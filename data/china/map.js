@@ -1,14 +1,20 @@
 // The map of mainland China, Hong Kong, Macau and Taiwan, with its English text.
-// The Chinese text is in zh.js, keyed by the English text here: if you change a name or note, change it there too.
+// The Chinese text is in zh.js and the Japanese text in ja.js, both keyed by the English text here:
+// if you change a name or note, change it in both files too.
 // Coordinates are [longitude, latitude]. Keep the order of places and lines: it decides which wins when they overlap.
 // Check your changes with: node tests/check-data.mjs
 RailMaps.add({
+  // The id must match the entry in js/maps.js. The three texts are the heading of the page.
   id: 'china',
   title: 'Rail networks of mainland China, Hong Kong, Macau and Taiwan',
   subtitle: 'Main high-speed corridors, intercity and suburban lines, fast and conventional lines shared with freight, and metro lines in 50 cities, with each type of rail on its own layer.',
   asOf: 'Network as of December 2026.',
 
-  // Projection and cameras. scale: map units per degree of longitude and latitude.
+  // Projection and cameras. Distances are in map units.
+  // origin: the point at the centre of the projection. scale: map units per degree of longitude and latitude.
+  // grid: centre of the background grid, in map units east and south of origin.
+  // whole: the "Whole map" view: the point it looks at, the camera's distance, and its tilt (0 looks straight down; larger looks more from the side, in radians).
+  // start: the camera when the page opens: its height above the map, and how far it stands back (south) from whole.at.
   view: {
     origin: [113.6, 23],
     scale: [92, 100],
@@ -17,7 +23,7 @@ RailMaps.add({
     start: { height: 5000, back: 2600 }
   },
 
-  // Quick buttons under "Fly to".
+  // Quick buttons under "Fly to". at, distance and tilt work as in view.whole.
   regions: [
     { id: 'jjj', name: 'Beijing–Tianjin–Hebei', at: [116.5, 39.3], distance: 520, tilt: 0.72 },
     { id: 'yrd', name: 'Yangtze River Delta', at: [120.3, 31.2], distance: 560, tilt: 0.72 },
@@ -510,7 +516,8 @@ RailMaps.add({
     _myn: [116.84, 40.4, 'Miyun North', 3]
   },
 
-  // Metro systems. distance: how far away the camera stops when flying to the city.
+  // Metro systems: key: { city, name, color, at, distance }. The key is the type of the system's lines. color: a hex colour.
+  // distance: how far away the camera stops when flying to the city.
   systems: {
     gz: { city: 'Guangzhou', name: 'Guangzhou Metro', color: '#ffc44d', at: [113.3, 23.12], distance: 95 },
     sz: { city: 'Shenzhen', name: 'Shenzhen Metro', color: '#6ee7b7', at: [114.03, 22.6], distance: 90 },
@@ -566,7 +573,13 @@ RailMaps.add({
 
   // type: hsr (high-speed), icr (intercity), cr (fast or conventional), uc (under construction) or a metro system's key.
   // sub: for icr, i (intercity) or s (suburban); for cr, f (fast) or c (conventional).
+  // note: shown when you point at the line. A note with 2025 or 2026 also marks the line as new.
   // points: place keys and coordinates, joined by a smooth curve.
+  // path, with stops: used instead of points for an exact route. No line here uses it yet.
+  //   path: whole-number steps of 0.00001 degree: longitude, latitude, each from the point before. stops: keys of the places where the line stops.
+  // loop: true joins the last point to the first. thin: true draws a thinner line.
+  // building: only for uc. color: the line's hex colour. kind: what is being built, shown when you point at the line.
+  //   short: the name on the map. becomes: the layer it joins when finished: hsr, icr or cr.
   lines: [
     { type: 'hsr', name: 'Wuhan–Guangzhou–Shenzhen–Hong Kong HSR', note: 'Southern half of the Beijing–Guangzhou corridor: Wuhan–Guangzhou line through Hunan (Yueyang, Changsha South, Zhuzhou, Hengyang, Chenzhou) into Guangdong, then on to Shenzhen and Hong Kong. Runs at 350 km/h; fastest Changsha South–Guangzhou South trip is about 2 hours.', points: ['n1', [113.9, 29.95], 'yye', 'mle', 'csn', 'zzw', 'hsw', 'hye', 'lyw', 'czw', 'lce', 'sg', 'qy', 'hd', 'gzs', 'hm', 'szn', 'sz', 'hk'] },
     { type: 'hsr', name: 'Shanghai–Kunming HSR (Nanchang–Guiyang)', note: 'Middle section: from Nanchang across Hunan, crossing the Wuhan–Guangzhou line at Changsha South, then via Loudi, Shaoyang and Huaihua to Guiyang.', points: ['ecs', 'lle', 'csn', 'xtb', 'ssh', 'ldi', 'syn', 'xhs', 'xps', 'hhs', 'wkm'] },
@@ -1261,7 +1274,8 @@ RailMaps.add({
     'c-xzm': [['95.44 km', 'xzm', 'Xuzhou Metro, 4 lines (Wikipedia, Nov 2026)']]
   },
 
-  // Provinces and regions. box: west, south, east, north. labelAt: only where the middle of the outline is a poor spot.
+  // Provinces and regions, for the list under "Fly to". label: the first entry of that list. aria: its name for screen readers.
+  // box: west, south, east, north. labelAt: only where the middle of the outline is a poor spot.
   // Outlines, land and borders are whole-number steps of 0.01 degree: longitude, latitude, each from the point before.
   areas: {
     label: 'Province or region…',
