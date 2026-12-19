@@ -6,7 +6,7 @@ const DEGREE = 111195;                  // metres in one degree of latitude
 const LOOK = 30;                        // a line's direction at a point is taken over this distance, so one short kink doesn't count
 const TURN = 30;                        // a bend sharper than this many degrees means going back
 const JOIN = 400, JOIN_COST = 10;       // the widest gap that may be joined, and how much dearer it is than track
-const END_SLACK = 50, END_COST = 40;    // a route may start this much farther away than the nearest node, at this cost per metre
+const END_COST = 40;                    // a route may start at a node farther away than the nearest one, at this cost per metre more
 const CELL = 0.005;                     // size in degrees of the squares that hold the graph's nodes
 const STEP = 25;                        // distance between the spots that compare measures
 
@@ -233,6 +233,7 @@ function stopsOf(piece) {
 // Only track within `corridor` metres of the piece counts. The route is the cheapest one, where an edge costs
 // length x (1 + metres from the piece at its middle / 25) x want(way). It may jump between loose ends up to 400 m apart at 10 times the
 // distance; `gaps` lists each jump as {metres, from, to}. It turns back only where the piece does, so it can't go up a branch and return.
+// Where the track ends early, the route may stop up to 400 m short of the piece; comparing the piece with the route shows that.
 export function follow(graph, piece, { corridor = 300, want = () => 1 } = {}) {
   const line = tidy(piece);
   if (line.length < 2) return null;
@@ -302,10 +303,11 @@ function search(graph, line, whole, stops, corridor, want) {
       }
       return edges.get(e);
     };
-    // What it costs to count a node as the spot of a stop: nothing for the nearest one.
+    // What it costs to count a node as the spot of a stop: nothing for the nearest one. Others count too, because the nearest
+    // often belongs to another line that crosses here. Track may end as far from the spot as a jump may reach.
     const spotCosts = p => {
-      const found = around(graph, graph.cells, p, corridor).filter(c => near(c.node)), least = found.reduce((d, c) => Math.min(d, c.metres), Infinity);
-      return new Map(found.filter(c => c.metres <= least + END_SLACK).map(c => [c.node, (c.metres - least) * END_COST]));
+      const found = around(graph, graph.cells, p, Math.max(corridor, JOIN)).filter(c => near(c.node)), least = found.reduce((d, c) => Math.min(d, c.metres), Infinity);
+      return new Map(found.map(c => [c.node, (c.metres - least) * END_COST]));
     };
     if (k === 1) sources = new Map([...spotCosts(here.point)].map(([n, cost]) => [-1 - n, { cost, from: null }]));
     const costs = new Map(), previous = new Map(), queue = heap(), reached = new Map(), spots = goal.point && spotCosts(goal.point), passes = new Map();

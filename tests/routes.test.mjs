@@ -104,6 +104,11 @@ test('follow crosses a 100 m gap and reports it', () => {
   assert.equal(r.gaps.length, 1); about(r.gaps[0].metres, 100, 0.5);
   assert.deepEqual([r.gaps[0].from, r.gaps[0].to], [at(1000), at(1100)]);
 });
+test('follow prefers track to a gap', () => {
+  const g = trackGraph([way(1, straight(0, 1000)), way(2, straight(1100, 2000)), way(3, [[950, 0], [1000, 30], [1100, 30], [1150, 0]])]);
+  const r = follow(g, draw([[0, 0], [2000, 0]]));
+  assert.deepEqual(r.gaps, []); assert.ok(has(r.points, at(1100, 30)));
+});
 test('follow gives null when the track is broken for 1 km or missing', () => {
   const piece = draw([[0, 0], [3000, 0]]);
   assert.equal(follow(trackGraph([way(1, straight(0, 1000)), way(2, straight(2000, 3000))]), piece), null);
@@ -112,18 +117,33 @@ test('follow gives null when the track is broken for 1 km or missing', () => {
   assert.equal(follow(trackGraph([way(1, straight(0, 3000))]), draw([[0, 0], [0, 0]])), null);
 });
 test('follow does not join ways that only cross', () => {
-  const g = trackGraph([way(1, [[0, 0], [1010, 0]]), way(2, [[505, -500], [505, 500]])]);
-  assert.equal(follow(g, draw([[0, 0], [500, 0], [505, 250]]))?.points.some(p => has([p], at(505, 500))) ?? false, false);
+  const up = Array.from({ length: 31 }, (_, i) => [505, -495 + i * 50]), piece = draw([[0, 0], [505, 0], [505, 1005]]);
+  assert.equal(follow(trackGraph([way(1, straight(0, 1000)), way(2, up)]), piece), null);
+  const joined = follow(trackGraph([way(1, [...straight(0, 500), [505, 5], ...straight(550, 1000)]), way(2, up)]), piece);
+  assert.deepEqual(joined.points.at(-1), at(505, 1005));
 });
-test('follow never goes out on a branch and back', () => {
-  // The main track is broken for 300 m. A double-track branch beside the break ends in two stubs 4 m apart.
-  const main = [way(1, straight(0, 1000)), way(2, straight(1300, 2500))];
-  const branch = [way(3, [[900, 0], [1000, 15], [1050, 20]]), way(4, [[1000, 0], [1050, 16]])];
-  const r = follow(trackGraph([...main, ...branch]), draw([[0, 0], [2500, 0]]));
-  for (let i = 1; i < r.points.length; i++) assert.ok(r.points[i][0] > r.points[i - 1][0], 'runs back at ' + i);
-  // The piece ends on the branch's side of a sharp fork: the track would have to reverse, and the piece does not.
-  const fork = trackGraph([way(1, straight(0, 1000)), way(2, [[1000, 0], [500, 60], [0, 120]])]);
-  assert.equal(follow(fork, draw([[500, 0], [900, 0], [900, 40], [500, 60]])), null);
+test('follow starts on its own track when another line is nearer', () => {
+  const across = Array.from({ length: 41 }, (_, i) => [2, -500 + i * 25]);
+  const g = trackGraph([way(1, across, 'theirs'), way(2, straight(100, 3000))]);
+  const r = follow(g, draw([[0, 0], [3000, 0]]), { want: ours });
+  assert.deepEqual(r.points[0], at(100)); assert.deepEqual(r.gaps, []);
+});
+test('follow stops short when the track ends up to 400 m early, not more', () => {
+  const g = trackGraph([way(1, straight(0, 3000))]);
+  assert.deepEqual(follow(g, draw([[0, 0], [3350, 0]])).points.at(-1), at(3000));
+  assert.equal(follow(g, draw([[0, 0], [3450, 0]])), null);
+});
+test('follow never goes up a branch and back', () => {
+  // The way on leaves from a sharp fork, so the route would have to go past it and back. The piece does not.
+  const fork = [way(1, straight(0, 1000)), way(2, [[800, 0], [500, 40], [0, 100]])], round = draw([[0, 0], [780, 0], [800, 10], [780, 20], [0, 100]]);
+  assert.equal(follow(trackGraph(fork), round), null);
+  // Nor by jumping between the ends of two tracks side by side.
+  const pair = [way(1, straight(0, 1000)), way(2, straight(0, 1000, 60))];
+  assert.equal(follow(trackGraph(pair), draw([[0, 0], [980, 0], [1000, 30], [980, 60], [0, 60]])), null);
+  // Nor by overshooting a corner and jumping back to a track that starts there, in either direction.
+  const corner = [way(1, straight(0, 1000)), way(2, Array.from({ length: 20 }, (_, i) => [800, 50 + i * 50]))], bend = draw([[0, 0], [800, 0], [800, 1000]]);
+  assert.equal(follow(trackGraph(corner), bend), null);
+  assert.equal(follow(trackGraph(corner), bend.toReversed()), null);
 });
 test('follow turns back where the piece does', () => {
   const g = trackGraph([way(1, straight(0, 2000)), way(2, [[1500, 0], [1000, 70], [500, 140], [0, 210]])]);
@@ -135,13 +155,13 @@ for (const r of [60, 400, 5000]) test(`follow goes all the way round a loop of r
   const ring = circle(r, 48), outer = circle(r + 4, 48), size = lengthOf(draw(ring));
   // Two tracks, each in two ways, and a siding whose stub is the point nearest the start.
   const ways = [way(1, ring.slice(0, 20)), way(2, ring.slice(19)), way(3, outer.slice(0, 30).reverse()), way(4, outer.slice(29)),
-    way(5, [ring[2], [r - 1, 3]])];
+    way(5, [ring[2], [r - 1, 0.2]])];
   for (const turn of [0, 7]) for (const back of [false, true]) {
     const piece = draw(circle(r - 1, 48, turn)); if (back) piece.reverse();
     const got = follow(trackGraph(ways), piece);
     assert.ok(got); assert.deepEqual(got.points[0], got.points.at(-1)); assert.deepEqual(got.gaps, []);
     about(lengthOf(got.points), size, size * 0.03);
-    assert.ok(metres(got.points[0], piece[0]) < r * 0.2);
+    assert.equal(metres(got.points[0], piece[0]), Math.min(...got.points.map(p => metres(p, piece[0]))));
     assert.ok(metres(got.points[6], piece[6]) < r * 0.3, 'goes round the other way');
     assert.equal(new Set(got.points.map(String)).size, got.points.length - 1);
   }
@@ -152,9 +172,13 @@ test('follow goes round a loop at the end of a line', () => {
   about(lengthOf(r.points), 4000 + lengthOf(draw(ring)), 20);
 });
 test('follow does not depend on the order of the ways', () => {
-  const ways = [way(1, straight(0, 1000, 4)), way(2, straight(0, 1000, -4)), way(3, [[1000, 4], [1050, 0]]), way(4, [[1000, -4], [1050, 0]]), way(5, straight(1050, 2000))];
-  const first = follow(trackGraph(ways), draw([[0, 0], [2000, 0]]));
-  for (const list of orders(ways)) assert.deepEqual(follow(trackGraph(list), draw([[0, 0], [2000, 0]])), first);
+  // Two tracks that are exactly as good as each other, one on each side of the piece, and one of them twice.
+  const side = x => [[0, 35], [x, 35.001], [x, 35.009], [0, 35.01]], piece = [[0, 34.99], [0, 35.02]];
+  const ways = [{ id: 1, points: side(0.00005) }, { id: 1, points: side(-0.00005) }, { id: 1, points: side(-0.00005).reverse() },
+    { id: 3, points: [[0, 34.99], [0, 35]] }, { id: 4, points: [[0, 35.02], [0, 35.01]] }];
+  const first = follow(trackGraph(ways), piece);
+  assert.equal(first.points.length, 6);
+  for (const list of orders(ways)) assert.deepEqual(follow(trackGraph(list), piece), first);
 });
 
 test('compare measures a line moved 20 m', () => {
