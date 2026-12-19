@@ -24,6 +24,7 @@ test('filesFor asks only for files that exist', () => {
   assert.deepEqual(plain(R.filesFor(m, 'en')), []);
 });
 test('decodeBorder', () => assert.deepEqual(plain(R.decodeBorder('12044,2244,20,-20')), [[120.44, 22.44], [120.64, 22.24]]));
+test('decodeBorder takes a finer unit', () => assert.deepEqual(plain(R.decodeBorder('139767,35681,10,-1', 1000)), [[139.767, 35.681], [139.777, 35.68]]));
 test('decodePath', () => assert.deepEqual(plain(R.decodePath('13976710,3568120,-10,5')), [[139.7671, 35.6812], [139.767, 35.68125]]));
 test('track follows corners by length', () => {
   const t = R.makeTrack([[0, 0], [3, 0], [3, 1]]);
@@ -43,6 +44,28 @@ test('stopsOf', () => {
   assert.deepEqual(plain(R.stopsOf({ points: ['a', [1, 2], 'b'] })), ['a', 'b']);
   assert.deepEqual(plain(R.stopsOf({ path: '1,2,3,4', stops: ['c'] })), ['c']);
   assert.deepEqual(plain(R.stopsOf({ path: '1,2,3,4' })), []);
+});
+test('piecesOf', () => {
+  assert.equal(R.piecesOf({ points: ['a'] }), null);
+  assert.equal(R.piecesOf({ path: '0,0,1,1' }).length, 1);
+  assert.equal(R.piecesOf({ path: ['0,0,1,1', '5,5,1,1'] }).length, 2);
+});
+test('stops can carry their own position', () => {
+  const l = { path: '0,0,1,1', stops: ['a', ['b', 3, 4]] }, places = { a: [1, 2, 'A', 3], b: [9, 9, 'B', 3] };
+  assert.deepEqual(plain(R.stopsOf(l)), ['a', 'b']);
+  assert.deepEqual(l.stops.map(s => plain(R.stopAt(s, places))), [[1, 2], [3, 4]]);
+});
+test('isRecent', () => {
+  assert.equal(R.isRecent({ note: 'Opened 2026.' }), true);
+  assert.equal(R.isRecent({ note: 'Opened 2024.' }), false);
+  assert.equal(R.isRecent({ note: 'Suspended since 2025.', recent: false }), false);
+  assert.equal(R.isRecent({ note: '', recent: true }), true);
+});
+test('mapLink and languageIn', () => {
+  assert.equal(R.mapLink('japan'), '?map=japan');
+  assert.equal(R.mapLink('japan', 'ja'), '?map=japan&lang=ja');
+  assert.equal(R.languageIn('?map=japan&lang=ja'), 'ja');
+  assert.equal(R.languageIn('?map=japan'), null);
 });
 
 // ---- check-data: checkMap ----
@@ -82,6 +105,32 @@ bad('a place with a rank that is not a number', c => c.places.a = [0, 0, 'A', 'x
 bad('a place name that is not text', c => c.places.a = [0, 0, 5, 0]);
 good('a real route with stops', c => { c.lines[0] = { type: 'icr', sub: 'i', name: 'L', note: '', path: '0,0,100000,100000', stops: ['a', 'b'] }; });
 good('an unfinished line with details', c => { c.lines[0].type = 'uc'; c.lines[0].building = { color: '#fff', kind: 'High-speed rail', short: 'X', becomes: 'hsr' }; });
+good('pieces, named layers and a system to be', c => {
+  c.layers = { cr: { name: 'JR lines', kind: 'JR line' } };
+  c.lines[0] = { type: 'cr', name: 'L', note: '', path: ['0,0,1000,0', '5000,0,1000,0'], stops: ['a'] };
+  c.lines.push({ type: 'uc', name: 'M', note: '', points: ['a', 'b'], building: { color: '#fff', kind: 'Metro', short: 'X', becomes: 'met' } });
+});
+bad('an empty list of pieces', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: [] }, /path/);
+bad('a broken second piece', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: ['0,0,1,1', '0,0'] }, /path/);
+bad('a stop far from its line', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: ['b'] }, /stop "b" is .* from the line/);
+good('a far place with its own stop position', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['b', 0.005, 0]] });
+bad('a stop position out of range', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['b', 200, 0]] }, /stop "b"/);
+bad('a stop position with an unknown place', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['zz', 0.005, 0]] }, /unknown place "zz"/);
+bad('a stop that is not a key or a position', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [5] }, /stops/);
+bad('a recent that is not true or false', c => c.lines[0].recent = 'yes', /recent/);
+good('recent as true or false', c => { c.lines[0].recent = true; });
+bad('a layer without a name', c => c.layers = { cr: { kind: 'x' } }, /layers/);
+bad('layers that is not an object', c => c.layers = null, /layers/);
+bad('a path piece that is not text', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: [5], stops: ['a'] }, /path/);
+bad('a layer for a type that has no sub', c => c.layers = { hsr: { name: 'x', kind: 'y' } }, /layers/);
+bad('outlineUnit that is not a whole number', c => c.outlineUnit = 0.5, /outlineUnit/);
+good('a finer outlineUnit', c => { c.outlineUnit = 1000; c.land = ['139767,35681,10,-1']; });
+bad('an outline out of range at a finer unit', c => { c.outlineUnit = 1000; c.land = ['139767,35681,100000,-1']; }, /land 1/);
+bad('view.detail of zero', c => c.view.detail = 0, /view\.detail/);
+good('view.detail and view.near', c => { c.view.detail = 0.5; c.view.near = { r1: 3000, r2: 400, r3: 100, dots: Infinity }; });
+bad('a view.near that is not a number', c => c.view.near = { r3: 'x' }, /view\.near/);
+bad('a footer that is not text', c => c.footer = 5, /footer/);
+good('a footer', c => c.footer = '<p>x</p>');
 good('a metro line, figures and a loop', c => {
   c.systems.m = { city: 'A', name: 'M', color: '#fff', at: [0, 0], distance: 50 };
   c.lines[0] = { type: 'm', name: 'L', note: '', loop: true, points: ['a', [0.5, 0.5], 'b'] };
@@ -112,6 +161,12 @@ test('a system name must be translated in systems, not only in ui', () => {
   assert.deepEqual(checkMap(c, 't', { zh: x }), { errors: [], warnings: ['zh: no translation of system "M"'] });
   x.systems = { M: 'M-zh' };
   assert.deepEqual(checkMap(c, 't', { zh: x }), { errors: [], warnings: [] });
+});
+test('a footer, layer names and a short name are translated', () => {
+  const c = ok(); c.footer = '<p>f</p>'; c.layers = { cr: { name: 'JR lines', kind: 'JR line' } };
+  const r = checkMap(c, 't', { zh: words() });
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, ['zh: no translation of layer name "JR lines"', 'zh: no translation of layer kind "JR line"', 'zh: no footer text']);
 });
 test('a language that is not passed gives no warning', () => assert.deepEqual(checkMap(ok(), 't', {}), { errors: [], warnings: [] }));
 
@@ -153,8 +208,8 @@ for (const [name, value] of [['an unknown colour', [['1', 'green', 'x']]], ['an 
 
 // ---- check-data: checkLanguages ----
 const record = ui => ({ html: 'zh-Hans', locale: 'zh-Hans-CN', value: t => t, lineCount: n => n + '', systemCount: n => n + '', ui });
-const records = () => ({ en: { ...record({}), html: 'en', locale: 'en' }, zh: record({ T: '題', Map: '地図' }), ja: record({ T: '題', Map: '地図' }) });
-const listed = [{ id: 't', name: 'T' }];
+const records = () => ({ en: { ...record({}), html: 'en', locale: 'en' }, zh: record({ T: '題', Tee: '短', Map: '地図' }), ja: record({ T: '題', Tee: '短', Map: '地図' }) });
+const listed = [{ id: 't', name: 'T', short: 'Tee' }];
 test('valid languages have no messages', () => assert.deepEqual(checkLanguages(records(), listed), { errors: [], warnings: [] }));
 for (const key of ['html', 'locale', 'value', 'lineCount', 'systemCount']) test('rejects a language without ' + key, () => {
   const r = records(); delete r.ja[key];
@@ -167,8 +222,12 @@ test('a map name missing from a language is one warning', () => {
   const r = records(); delete r.ja.ui.T;
   assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/ja.js: no translation of map name "T"'] });
 });
+test('a short name missing from a language is one warning', () => {
+  const r = records(); delete r.ja.ui.Tee;
+  assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/ja.js: no translation of map short name "Tee"'] });
+});
 test('shared text that another language has is one warning', () => {
   const r = records(); delete r.zh.ui.Map;
   assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/zh.js: no translation of "Map"'] });
 });
-test('a language without ui warns for each text', () => { const r = records(); delete r.ja.ui; assert.equal(checkLanguages(r, listed).warnings.length, 2); });
+test('a language without ui warns for each text', () => { const r = records(); delete r.ja.ui; assert.equal(checkLanguages(r, listed).warnings.length, 3); });

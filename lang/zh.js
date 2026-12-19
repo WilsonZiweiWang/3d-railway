@@ -66,6 +66,7 @@ RailMaps.addLanguage('zh', {
     'Zoom': '缩放',
     'All layers': '全部图层',
     'Map': '地图',
-    'Mainland China, Hong Kong, Macau and Taiwan': '中国大陆、香港、澳门和台湾'
+    'Mainland China, Hong Kong, Macau and Taiwan': '中国大陆、香港、澳门和台湾',
+    'Greater China': '两岸四地'
   }
 });

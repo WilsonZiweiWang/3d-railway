@@ -4,6 +4,7 @@
 // that a lang/<id>.js lacks.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { nearest } from '../tools/routes/geo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = vm.createContext({ URLSearchParams });
@@ -13,11 +14,12 @@ vm.runInContext('globalThis.R = RailMaps', ctx);
 const R = ctx.R;
 
 const own = (o, k) => o != null && typeof o === 'object' && Object.hasOwn(o, k);
-const TYPES = ['hsr', 'icr', 'cr', 'uc'], BECOMES = ['hsr', 'icr', 'cr'];
+const TYPES = ['hsr', 'icr', 'cr', 'uc'], BECOMES = ['hsr', 'icr', 'cr', 'met'], LAYERS = ['icr', 'cr'], STOP_METRES = 50;
 const SUBS = { icr: ['i', 's'], cr: ['f', 'c'] };
 const text = x => typeof x === 'string' && x !== '';
 const hex = x => typeof x === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x);
 const object = x => x !== null && typeof x === 'object';
+const number = x => typeof x === 'number' && !Number.isNaN(x);
 const lonLat = (lon, lat) => Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
 
 // Returns {errors, warnings}. texts: {languageId: tables with the shared ui merged in} for the languages the map lists.
@@ -26,10 +28,11 @@ export function checkMap(country, id, texts) {
   const err = m => errors.push(m);
   const where = (label, a) => label + (a ? ' [' + a.join(', ') + ']' : '');
   const coord = (label, p) => { if (!Array.isArray(p) || !lonLat(p[0], p[1])) err(where(label + ': longitude or latitude is missing or out of range', p)); };
+  const unit = country.outlineUnit === undefined ? 100 : country.outlineUnit;
   // An encoded string (land, border or province outline): reports the first point out of range.
   const encoded = (label, s) => {
     if (typeof s !== 'string') return err(label + ': is not text');
-    const pts = R.decodeBorder(s);
+    const pts = R.decodeBorder(s, Number.isInteger(unit) && unit > 0 ? unit : 100);
     if (!pts.length) err(label + ': has no points');
     else if (!pts.every(p => lonLat(p[0], p[1]))) err(label + ': a point is out of range or not a number');
   };
@@ -41,6 +44,14 @@ export function checkMap(country, id, texts) {
 
   if (country.id !== id) err('id "' + country.id + '" differs from the list entry "' + id + '"');
   named('title', country.title);
+  if (country.outlineUnit !== undefined && !(Number.isInteger(country.outlineUnit) && country.outlineUnit > 0)) err('outlineUnit is not a whole number above zero');
+  if (country.footer !== undefined && !text(country.footer)) err('footer is not text');
+  const layers = object(country.layers) && !Array.isArray(country.layers) ? country.layers : {};
+  if (country.layers !== undefined && layers !== country.layers) err('layers is not an object');
+  else for (const [k, l] of Object.entries(layers)) {
+    if (!LAYERS.includes(k)) err('layers: "' + k + '" is not one of ' + LAYERS.join(', '));
+    else if (!object(l) || !text(l.name) || !text(l.kind)) err('layers.' + k + ': needs name and kind, both text');
+  }
 
   const places = country.places || {}, systems = country.systems || {};
   const systemList = objects('system', Object.entries(systems));
@@ -54,6 +65,11 @@ export function checkMap(country, id, texts) {
   coord('view.whole.at', whole.at);
   finite('view.whole.distance', whole.distance); finite('view.whole.tilt', whole.tilt);
   finite('view.start.height', start.height); finite('view.start.back', start.back);
+  if (view.detail !== undefined && !(Number.isFinite(view.detail) && view.detail > 0)) err('view.detail is not a number above zero');
+  if (view.near !== undefined) {
+    if (!object(view.near)) err('view.near is not an object');
+    else for (const k of ['r1', 'r2', 'r3', 'dots']) if (view.near[k] !== undefined && !(number(view.near[k]) && view.near[k] >= 0)) err('view.near.' + k + ' is not a number of zero or more');
+  }
   for (const [k, p] of Object.entries(places)) {
     // The page skips a place with an empty name, so only a named place needs a numeric rank.
     if (!Array.isArray(p) || typeof p[2] !== 'string' || (p[3] !== undefined && !Number.isFinite(p[3])) || (p[2] !== '' && p[3] === undefined)) err('place ' + k + ': expected [lon, lat, name, rank] (rank may be left out when the name is empty)');
@@ -89,12 +105,14 @@ export function checkMap(country, id, texts) {
     names.add(line.name);
 
     if (!TYPES.includes(line.type) && !own(systems, line.type)) err(label + ': unknown type "' + line.type + '"');
-    if (own(SUBS, line.type) && !SUBS[line.type].includes(line.sub)) err(label + ': ' + line.type + ' needs sub ' + SUBS[line.type].map(s => '"' + s + '"').join(' or '));
+    if (own(SUBS, line.type) && !own(layers, line.type) && !SUBS[line.type].includes(line.sub)) err(label + ': ' + line.type + ' needs sub ' + SUBS[line.type].map(s => '"' + s + '"').join(' or '));
     if (line.type === 'uc') {
       const b = line.building;
       if (!b || !hex(b.color) || !text(b.kind) || !text(b.short) || !BECOMES.includes(b.becomes))
         err(label + ': an unfinished line needs building with color (a hex colour such as #22d3ee), kind, short and becomes (' + BECOMES.join(', ') + ')');
     }
+
+    if (line.recent !== undefined && typeof line.recent !== 'boolean') err(label + ': recent is not true or false');
 
     const hasPoints = line.points !== undefined, hasPath = line.path !== undefined;
     if (hasPoints === hasPath) return err(label + ': needs exactly one of points and path');
@@ -104,21 +122,37 @@ export function checkMap(country, id, texts) {
       if (line.points.length < 2) err(label + ': points needs at least two entries');
       line.points.forEach(p => { if (typeof p !== 'string') coord(label + ' point', p); });
     } else {
-      const raw = line.path;
-      if (typeof raw !== 'string') { err(label + ': path is not text'); readable = false; }
-      else {
-        const parts = raw.split(',');
-        if (!parts.every(s => /^-?\d+$/.test(s))) err(label + ': path must be whole numbers separated by commas');
-        else if (parts.length % 2) err(label + ': path has an odd count of numbers (' + parts.length + ')');
+      const raw = line.path, pieces = typeof raw === 'string' ? [raw] : raw;
+      if (!Array.isArray(pieces) || !pieces.length) { err(label + ': path is not text or a list of text'); readable = false; }
+      else pieces.forEach((piece, i) => {
+        const at = label + (pieces.length > 1 ? ' path piece ' + (i + 1) : ' path');
+        if (typeof piece !== 'string') { readable = false; return err(at + ' is not text'); }
+        const parts = piece.split(',');
+        if (!parts.every(s => /^-?\d+$/.test(s))) err(at + ' must be whole numbers separated by commas');
+        else if (parts.length % 2) err(at + ' has an odd count of numbers (' + parts.length + ')');
         else {
-          const pts = R.decodePath(raw);
-          if (new Set(pts.map(p => p.join(','))).size < 2) err(label + ': path needs at least two different points');
-          else if (!pts.every(p => lonLat(p[0], p[1]))) err(label + ': a point of the path is out of range');
+          const pts = R.decodePath(piece);
+          if (new Set(pts.map(p => p.join(','))).size < 2) err(at + ' needs at least two different points');
+          else if (!pts.every(p => lonLat(p[0], p[1]))) err(at + ' has a point out of range');
         }
-      }
+      });
       if (line.stops !== undefined && !Array.isArray(line.stops)) { err(label + ': stops is not a list'); readable = false; }
+      else for (const s of line.stops || []) {
+        const ok = typeof s === 'string' || (Array.isArray(s) && s.length === 3 && typeof s[0] === 'string');
+        if (!ok) { err(label + ': each of stops must be a place key or [key, lon, lat]'); readable = false; }
+      }
     }
     if (readable) for (const k of R.stopsOf(line)) if (!own(places, k)) err(label + ': unknown place "' + k + '"');
+    if (readable && hasPath) {
+      const pieces = R.piecesOf(line);
+      if (pieces.every(piece => piece.every(p => lonLat(p[0], p[1])))) for (const stop of line.stops || []) {
+        const k = Array.isArray(stop) ? stop[0] : stop, at = own(places, k) ? R.stopAt(stop, places) : null;
+        if (!at) continue;
+        if (!lonLat(at[0], at[1])) { err(label + ': stop "' + k + '" has a longitude or latitude out of range'); continue; }
+        const away = Math.min(...pieces.map(piece => nearest(at, piece).metres));
+        if (away > STOP_METRES) err(label + ': stop "' + k + '" is ' + Math.round(away) + ' m from the line (the most is ' + STOP_METRES + ' m); give its own position as [key, lon, lat]');
+      }
+    }
   });
 
   const areaNames = areaList.map(a => a.name), regionIds = regions.map(r => r.id);
@@ -141,6 +175,7 @@ export function checkMap(country, id, texts) {
   for (const a of areaList) need('areas', a.name, 'area');
   for (const f of Object.values(country.figures || {})) for (const row of Array.isArray(f) ? f : []) need('figures', row && row[2], 'figure text');
   for (const r of regions) need('ui', r.name, 'region');
+  for (const l of Object.values(layers)) if (object(l)) { need('ui', l.name, 'layer name'); need('ui', l.kind, 'layer kind'); }
   if (country.areas) { need('ui', country.areas.label, 'areas label'); need('ui', country.areas.aria, 'areas aria'); }
   need('ui', country.title, 'title'); need('ui', country.subtitle, 'subtitle'); need('ui', country.asOf, 'asOf');
 
@@ -151,7 +186,7 @@ export function checkMap(country, id, texts) {
       seen.add(table + '\n' + english);
       warnings.push(lang + ': no translation of ' + what + ' "' + english + '"');
     }
-    for (const part of ['about', 'sources']) if (text(country[part]) && !text(t[part])) warnings.push(lang + ': no ' + part + ' text');
+    for (const part of ['about', 'sources', 'footer']) if (text(country[part]) && !text(t[part])) warnings.push(lang + ': no ' + part + ' text');
   }
   return { errors, warnings };
 }
@@ -168,11 +203,12 @@ export function checkLanguages(records, maps) {
     for (const k of ['value', 'lineCount', 'systemCount']) if (typeof r[k] !== 'function') err(k + ' is missing or not a function');
   }
   // English needs no translations. The others should have every map's name, and the shared text that any of them has.
-  const translated = Object.entries(records).filter(([id]) => id !== 'en'), mapNames = new Set(maps.map(m => m.name));
-  const shared = new Set(translated.flatMap(([, r]) => Object.keys(r.ui || {})).filter(k => !mapNames.has(k)));
+  const translated = Object.entries(records).filter(([id]) => id !== 'en'), mapNames = new Set(maps.map(m => m.name)), shortNames = new Set(maps.map(m => m.short).filter(text));
+  const shared = new Set(translated.flatMap(([, r]) => Object.keys(r.ui || {})).filter(k => !mapNames.has(k) && !shortNames.has(k)));
   for (const [id, r] of translated) {
     const lacks = k => !(own(r.ui, k) && text(r.ui[k]));
     for (const k of mapNames) if (lacks(k)) warnings.push('lang/' + id + '.js: no translation of map name "' + k + '"');
+    for (const k of shortNames) if (lacks(k)) warnings.push('lang/' + id + '.js: no translation of map short name "' + k + '"');
     for (const k of shared) if (lacks(k)) warnings.push('lang/' + id + '.js: no translation of "' + k + '"');
   }
   return { errors, warnings };

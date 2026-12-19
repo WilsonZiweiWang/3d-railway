@@ -2,7 +2,7 @@
 // Classic script: defines the global RailMaps. No DOM access.
 const RailMaps = (() => {
   const maps = [
-    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', folder: 'data/china', languages: ['zh', 'ja'] }
+    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', languages: ['zh', 'ja'] }
   ];
   const languages = [
     { id: 'en', name: 'English' },
@@ -24,6 +24,12 @@ const RailMaps = (() => {
     const id = new URLSearchParams(search).get('map');
     return list.find(m => m.id === id) || list[0];
   };
+
+  // The language named by ?lang=, or null.
+  const languageIn = search => new URLSearchParams(search).get('lang') || null;
+
+  // A link to a map, in a language if one is given.
+  const mapLink = (id, languageId) => '?map=' + encodeURIComponent(id) + (languageId ? '&lang=' + encodeURIComponent(languageId) : '');
 
   // The saved language if listed, else the longest listed id that starts the browser's language, else the first.
   const chooseLanguage = (saved, browser, list = languages) => {
@@ -53,7 +59,7 @@ const RailMaps = (() => {
     for (let i = 0; i + 1 < a.length; i += 2) { x += a[i]; y += a[i + 1]; out.push([x / unit, y / unit]); }
     return out;
   };
-  const decodeBorder = s => decode(s, 100);
+  const decodeBorder = (s, unit = 100) => decode(s, unit);
   const decodePath = s => decode(s, 1e5);
 
   // A polyline measured by length. lengths: the running length at each point. at(u): position at fraction u (0-1) of the length. even(n): n + 1 evenly spaced positions.
@@ -80,7 +86,17 @@ const RailMaps = (() => {
     return { points: pts, lengths: run, length, at, even };
   };
 
-  const stopsOf = line => typeof line.path === 'string' ? line.stops || [] : line.points.filter(p => typeof p === 'string');
+  // The pieces of a path as lists of [lon, lat]. null for a line given by points.
+  const piecesOf = line => line.path === undefined ? null : (Array.isArray(line.path) ? line.path : [line.path]).map(decodePath);
 
-  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, decodeBorder, decodePath, makeTrack, stopsOf };
+  // The place keys a line serves. A stop is a key, or [key, lon, lat].
+  const stopsOf = line => line.path !== undefined ? (line.stops || []).map(s => Array.isArray(s) ? s[0] : s) : line.points.filter(p => typeof p === 'string');
+
+  // Where a stop is: its own [key, lon, lat] position, else the place.
+  const stopAt = (stop, places) => Array.isArray(stop) ? [stop[1], stop[2]] : [places[stop][0], places[stop][1]];
+
+  // A line is new when its note names 2025 or 2026, unless the line says so itself.
+  const isRecent = line => typeof line.recent === 'boolean' ? line.recent : /202[56]/.test(line.note);
+
+  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, stopsOf, stopAt, isRecent };
 })();
