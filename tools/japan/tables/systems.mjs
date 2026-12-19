@@ -1,0 +1,31 @@
+// Metro and tram systems: one per operator in a city. The key is the type of the system's lines in lines.mjs.
+// city: the text in the "City" list. color: close to the operator's own where that can be told apart on the dark map.
+// at: the middle of the system's stations. distance: how far away the camera stops, in map units (200 to a degree of latitude).
+export const systems = {
+  sapporo: { city: { en: 'Sapporo', ja: '札幌', zh: '札幌' }, name: { en: 'Sapporo Subway', ja: '札幌市営地下鉄', zh: '札幌市营地铁' }, color: '#a3e635', at: [141.38, 43.05], distance: 45 },
+  sapporotram: { city: { en: 'Sapporo (tram)', ja: '札幌（市電）', zh: '札幌（市电）' }, name: { en: 'Sapporo Streetcar', ja: '札幌市電', zh: '札幌市电' }, color: '#fbbf24', at: [141.34, 43.04], distance: 40 },
+  hakodate: { city: { en: 'Hakodate', ja: '函館', zh: '函馆' }, name: { en: 'Hakodate City Tram', ja: '函館市電', zh: '函馆市电' }, color: '#e879f9', at: [140.75, 41.77], distance: 40 },
+  sendai: { city: { en: 'Sendai', ja: '仙台', zh: '仙台' }, name: { en: 'Sendai Subway', ja: '仙台市地下鉄', zh: '仙台市地铁' }, color: '#22d3ee', at: [140.89, 38.27], distance: 40 },
+  utsunomiya: { city: { en: 'Utsunomiya', ja: '宇都宮', zh: '宇都宫' }, name: { en: 'Haga-Utsunomiya LRT', ja: '芳賀・宇都宮LRT', zh: '芳贺·宇都宫LRT' }, color: '#fde047', at: [139.96, 36.56], distance: 40 },
+  tokyometro: { city: { en: 'Tokyo (Tokyo Metro)', ja: '東京（東京メトロ）', zh: '东京（东京地铁）' }, name: { en: 'Tokyo Metro', ja: '東京メトロ', zh: '东京地铁' }, color: '#38bdf8', at: [139.79, 35.71], distance: 85 },
+  toei: { city: { en: 'Tokyo (Toei)', ja: '東京（都営）', zh: '东京（都营）' }, name: { en: 'Toei Subway', ja: '都営地下鉄', zh: '都营地铁' }, color: '#4ade80', at: [139.78, 35.69], distance: 75 },
+  toden: { city: { en: 'Tokyo (tram)', ja: '東京（都電）', zh: '东京（都电）' }, name: { en: 'Toden', ja: '都電', zh: '都电' }, color: '#f9a8d4', at: [139.75, 35.73], distance: 40 },
+  yokohama: { city: { en: 'Yokohama', ja: '横浜', zh: '横滨' }, name: { en: 'Yokohama Subway', ja: '横浜市営地下鉄', zh: '横滨市营地铁' }, color: '#818cf8', at: [139.56, 35.48], distance: 55 },
+  toyama: { city: { en: 'Toyama', ja: '富山', zh: '富山' }, name: { en: 'Toyama trams', ja: '富山の路面電車', zh: '富山有轨电车' }, color: '#c4b5fd', at: [137.21, 36.72], distance: 40 },
+  takaoka: { city: { en: 'Takaoka', ja: '高岡', zh: '高冈' }, name: { en: 'Manyosen', ja: '万葉線', zh: '万叶线' }, color: '#ff9f7a', at: [137.06, 36.77], distance: 40 },
+  nagoya: { city: { en: 'Nagoya', ja: '名古屋', zh: '名古屋' }, name: { en: 'Nagoya Subway', ja: '名古屋市営地下鉄', zh: '名古屋市营地铁' }, color: '#facc15', at: [136.94, 35.16], distance: 45 },
+  toyohashi: { city: { en: 'Toyohashi', ja: '豊橋', zh: '丰桥' }, name: { en: 'Toyohashi City Tram', ja: '豊橋鉄道市内線', zh: '丰桥铁道市内线' }, color: '#fdba74', at: [137.41, 34.76], distance: 40 },
+  kyoto: { city: { en: 'Kyoto', ja: '京都', zh: '京都' }, name: { en: 'Kyoto Subway', ja: '京都市営地下鉄', zh: '京都市营地铁' }, color: '#34d399', at: [135.77, 35.00], distance: 40 },
+  randen: { city: { en: 'Kyoto (Randen)', ja: '京都（嵐電）', zh: '京都（岚电）' }, name: { en: 'Randen', ja: '嵐電', zh: '岚电' }, color: '#c084fc', at: [135.71, 35.02], distance: 40 },
+  osaka: { city: { en: 'Osaka', ja: '大阪', zh: '大阪' }, name: { en: 'Osaka Metro', ja: 'Osaka Metro', zh: '大阪地铁' }, color: '#ef4444', at: [135.49, 34.66], distance: 65 },
+  hankai: { city: { en: 'Osaka (Hankai tram)', ja: '大阪（阪堺電車）', zh: '大阪（阪堺电车）' }, name: { en: 'Hankai Tramway', ja: '阪堺電車', zh: '阪堺电车' }, color: '#86efac', at: [135.48, 34.60], distance: 40 },
+  kobe: { city: { en: 'Kobe', ja: '神戸', zh: '神户' }, name: { en: 'Kobe Subway', ja: '神戸市営地下鉄', zh: '神户市营地铁' }, color: '#2dd4bf', at: [135.11, 34.71], distance: 45 },
+  okayama: { city: { en: 'Okayama', ja: '岡山', zh: '冈山' }, name: { en: 'Okayama trams', ja: '岡山電気軌道', zh: '冈山电气轨道' }, color: '#7dd3c0', at: [133.93, 34.66], distance: 40 },
+  hiroshima: { city: { en: 'Hiroshima', ja: '広島', zh: '广岛' }, name: { en: 'Hiroden', ja: '広島電鉄', zh: '广岛电铁' }, color: '#bef264', at: [132.39, 34.36], distance: 45 },
+  matsuyama: { city: { en: 'Matsuyama', ja: '松山', zh: '松山' }, name: { en: 'Matsuyama City Tram', ja: '松山市内線', zh: '松山市内线' }, color: '#f97316', at: [132.77, 33.84], distance: 40 },
+  kochi: { city: { en: 'Kochi', ja: '高知', zh: '高知' }, name: { en: 'Tosaden', ja: 'とさでん', zh: '土佐电铁' }, color: '#fca5a5', at: [133.54, 33.56], distance: 60 },
+  fukuoka: { city: { en: 'Fukuoka', ja: '福岡', zh: '福冈' }, name: { en: 'Fukuoka Subway', ja: '福岡市地下鉄', zh: '福冈市地铁' }, color: '#fb923c', at: [130.38, 33.59], distance: 40 },
+  nagasaki: { city: { en: 'Nagasaki', ja: '長崎', zh: '长崎' }, name: { en: 'Nagasaki Electric Tramway', ja: '長崎電気軌道', zh: '长崎电气轨道' }, color: '#5eead4', at: [129.88, 32.76], distance: 40 },
+  kumamoto: { city: { en: 'Kumamoto', ja: '熊本', zh: '熊本' }, name: { en: 'Kumamoto City Tram', ja: '熊本市電', zh: '熊本市电' }, color: '#d8b4fe', at: [130.72, 32.80], distance: 40 },
+  kagoshima: { city: { en: 'Kagoshima', ja: '鹿児島', zh: '鹿儿岛' }, name: { en: 'Kagoshima City Tram', ja: '鹿児島市電', zh: '鹿儿岛市电' }, color: '#fef08a', at: [130.54, 31.57], distance: 40 },
+};

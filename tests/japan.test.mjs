@@ -1,5 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { assign } from '../tools/japan/assign.mjs';
+import { lines } from '../tools/japan/tables/lines.mjs';
+import { systems } from '../tools/japan/tables/systems.mjs';
 
 // A small made-up country. Stations lie on a flat row, 0.01 degrees (about 900 m) apart, each with a platform 0.002 degrees long.
 const round = n => Math.round(n * 1e5) / 1e5;
@@ -82,6 +84,23 @@ test('via settles a choice of ways', () => {
   assert.deepEqual(problems, []);
   assert.deepEqual(names(lines[0]), ['A', 'B', 'C', 'D']); assert.deepEqual(names(lines[1]), ['A', 'B', 'C', 'D', 'E']);
 });
+test('a line finds its own track where two lie side by side', () => {
+  // A second track from A to D, 100 m to the north, with platforms of its own at A and D.
+  const north = [['A', 139], ['D', 139.03]].map(([n, x]) => ({ ...station('JR', 'North Line', n, x, 35.001) }));
+  const side = [...north.map(s => s.points), [north[0].points[1], north[1].points[0]], [north[0].points[0], row.stations[0].points[0]]].map(points => ({ operator: 'JR', line: 'North Line', points }));
+  const { lines, problems } = assign(both(row, { stations: north, sections: side }), [
+    entry('Local', { operator: 'JR', line: 'North Line', from: 'A', to: 'D', via: ['C'] }),
+    entry('Express', { operator: 'JR', line: 'North Line', from: 'A', to: 'D' })], []);
+  assert.deepEqual(problems, []);
+  assert.deepEqual([...new Set(names(lines[1]))], ['A', 'D']);
+  assert.ok(lines[1].sections.some(s => s.points === side[2].points));
+});
+test('the same station at both ends means all the track that connects to it', () => {
+  const { lines, problems } = assign(both(row, official('JR', 'North Line', ['X', 'Y'], 139, 35.1)), [
+    entry('North', { operator: 'JR', line: 'North Line', from: 'A', to: 'D' }), entry('Far', { operator: 'JR', line: 'North Line', from: 'X', to: 'X' })], []);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(names(lines[1]), ['X', 'Y']);
+});
 test('a side track without stations goes with the line it leaves', () => {
   const b = row.stations[1].points[1], c = row.stations[2].points[0], d = row.stations[3].points[1];
   const extra = [[b, [139.015, 35.001], c], [d, [139.05, 35]]].map(points => ({ operator: 'JR', line: 'North Line', points }));
@@ -128,4 +147,32 @@ test('without sections only names and stations are checked', () => {
   has(assign(list, [], []).problems, 'JR', 'North Line');
   has(assign(list, [entry('West', { operator: 'JR', line: 'North Line', from: 'A', to: 'X' })], []).problems, 'X');
   has(assign(list, [north, entry('Again', { operator: 'JR', line: 'North Line' })], []).problems, 'North', 'Again');
+});
+
+// The tables themselves.
+const LAYERS = ['hsr', 'cr', 'icr'];
+test('every line has three names, and a layer or system that exists', () => {
+  for (const l of lines) {
+    for (const k of ['en', 'ja', 'zh']) assert.ok(typeof l[k] === 'string' && l[k].trim() === l[k] && l[k], `${l.en}: ${k}`);
+    if (l.services) for (const k of ['en', 'ja', 'zh']) assert.ok(l.services[k], `${l.en}: services.${k}`);
+    assert.ok(LAYERS.includes(l.type) || systems[l.type], `${l.en}: ${l.type}`);
+    assert.doesNotMatch(l.zh + (l.services?.zh ?? ''), /[\u3040-\u30fa\u30fc-\u30ff]/, l.en);
+  }
+});
+test('English names are the ones passengers see, without long-vowel marks, and each is used once', () => {
+  assert.deepEqual(lines.map(l => l.en).filter((n, i, all) => all.indexOf(n) !== i), []);
+  for (const { en } of lines) {
+    assert.doesNotMatch(en, /^(Line|No\.?) ?\d+ .*Line$/);
+    assert.match(en, /^[\x20-\x7e]+$/);
+  }
+});
+test('only the Yamanote Line draws track of other lines', () => assert.deepEqual(lines.filter(l => l.overlap).map(l => l.en), ['Yamanote Line']));
+test('every system has lines, three names, a colour of its own and a place', () => {
+  for (const [key, s] of Object.entries(systems)) {
+    assert.ok(lines.some(l => l.type === key), key);
+    for (const k of ['en', 'ja', 'zh']) assert.ok(s.city[k] && s.name[k], `${key}: ${k}`);
+    assert.match(s.color, /^#[0-9a-f]{6}$/);
+    assert.ok(s.at[0] > 122 && s.at[0] < 146 && s.at[1] > 24 && s.at[1] < 46 && s.distance >= 40, key);
+  }
+  for (const f of [s => s.color, s => s.city.en, s => s.city.ja, s => s.city.zh, s => s.name.en]) assert.equal(new Set(Object.values(systems).map(f)).size, Object.keys(systems).length);
 });
