@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D Railway Map</title>
-<meta name="claude:search" content="An interactive full-screen 3D rail map: high-speed rail, intercity and suburban railways, fast and conventional lines shared with freight, lines under construction, and metro and tram lines, each type of rail on its own glowing layer over the region outlines. Fly to a region or city, toggle each city's metro, pick a line to make it blink, pull the layers apart and watch animated trains. A dark, atlas-style transit map.">
+<title>3D Railway Map: mainland China, Hong Kong, Macau and Taiwan</title>
+<!-- For search engines and link previews, which don't run the script. Name the maps that can be seen. -->
+<meta name="description" content="An interactive 3D map of the railways of mainland China, Hong Kong, Macau and Taiwan: high-speed, intercity, suburban and conventional lines, lines under construction, and metros, each on its own layer.">
+<meta property="og:title" content="3D Railway Map: mainland China, Hong Kong, Macau and Taiwan">
+<meta property="og:description" content="High-speed, intercity, suburban and conventional lines, lines under construction, and metros, each on its own layer of an interactive 3D map.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wilsonziweiwang.github.io/3d-railway/">
+<meta property="og:image" content="https://wilsonziweiwang.github.io/3d-railway/screenshots/overview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An interactive full-screen 3D rail map of mainland China, Hong Kong, Macau and Taiwan: high-speed rail, intercity and suburban railways, fast and conventional lines shared with freight, lines under construction, and metro and tram lines, each type of rail on its own glowing layer over the region outlines. Fly to a region or city, toggle each city's metro, pick a line to make it blink, pull the layers apart and watch animated trains. A dark, atlas-style transit map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +53,7 @@ header p b{color:var(--ink);font-weight:500}
 </div>
 <h1 id="title">3D Railway Map</h1>
 <p><span id="subtitle"></span> <b id="asOf"></b></p>
+<noscript><p>This interactive 3D map shows the railways of mainland China, Hong Kong, Macau and Taiwan. It needs JavaScript: please turn it on and reload the page.</p></noscript>
 </header>
 
 <style>
@@ -169,7 +178,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 <div class="cols" id="cols"></div>
 </div>
 </div>
-<section id="figs" aria-label="Key figures" aria-live="polite" hidden>
+<section id="figs" aria-label="Key figures" data-ua="Key figures" aria-live="polite" hidden>
 <div class="figh"><span data-u="Key figures">Key figures</span> · <b id="figh"></b></div>
 <div class="figs" id="figlist"></div>
 </section>
@@ -219,13 +228,14 @@ document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dx').addEventL
 // Shows an error over the map. A message with keep set, about a file that could not load, is not replaced by the errors that follow from it.
 window.__mapErr=function(m,keep){var s=document.getElementById('stage'),l=document.getElementById('load');if(!s)return;var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.setAttribute('role','alert');s.appendChild(d)}if(d.dataset.keep)return;if(keep)d.dataset.keep='1';
   if(l)l.style.display='none';d.dataset.u=m;d.textContent=window.__mapText?__mapText(m):m};
+// Shows an error in the page's own code.
+window.__mapHit=function(e){__mapErr('The 3D map hit an error: '+(e&&e.message||'unknown error')+'. Reload the page to try again.')};
 // Map and language files, marked data-map, are left to the main script. While one is loading, so are errors in it (from disk, browsers don't name the file).
 addEventListener('error',function(e){var t=e.target;
   if(t&&t.tagName==='SCRIPT'){if('map' in t.dataset)return;
     __mapErr(/^https?:/.test(t.getAttribute('src'))?'The 3D library could not load from '+t.src.split('/')[2]+'. Check your connection and reload the page.':'This map could not load. Check your connection and reload the page.',true);return}
   if([].some.call(document.querySelectorAll('script[data-map=""]'),function(s){return !e.filename||s.src===e.filename}))return;
-  __mapErr('The 3D map hit an error: '+(e.message||'unknown error')+'. Reload the page to try again.')},true);
-addEventListener('unhandledrejection',function(e){__mapErr('The 3D map hit an error: '+(e.reason&&e.reason.message||'unknown error')+'. Reload the page to try again.')});
+  __mapHit(e)},true);
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -241,6 +251,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const map=RailMaps.choose(location.search),langSel=document.getElementById('langSel'),mapSel=document.getElementById('mapSel');
 let LANG=RailMaps.languages[0].id,wanted=null,langHook=null;   // LANG is the language on screen, wanted the one the drop-down shows
 let asked=null,turn=0,textMap=map;   // the last language asked for, the number of that request, and the map whose text it needs
+let picked=false;   // true once the visitor has used the language drop-down: every later request is for a language they picked
 const loading=new Map();
 // Adds scripts that aren't on the page yet. Rejects if one can't load; that file can then be asked for again.
 const loadScripts=files=>Promise.all(files.map(src=>{
@@ -257,8 +268,8 @@ function showText(){document.documentElement.lang=RailMaps.language(LANG).html;
   document.querySelectorAll('[data-ua]').forEach(e=>e.setAttribute('aria-label',tr('ui',e.dataset.ua)));
   if(langHook)langHook()}
 const setLangHook=fn=>{langHook=fn};
-// Shows a language whose files are loaded, and remembers it.
-function applyLang(id){LANG=id;try{localStorage.setItem('railLang',id)}catch(e){}
+// Shows a language whose files are loaded, and remembers it if the visitor picked it.
+function applyLang(id){LANG=id;if(picked)try{localStorage.setItem('railLang',id)}catch(e){}
   langSel.value=id;showText()}
 // Loads files that must register something. Rejects if one can't load, or has an error and registers nothing.
 const loadRecord=(files,registered)=>loadScripts(files).then(()=>{if(registered())return;files.forEach(f=>loading.delete(f));throw new Error(files+' did not register')});
@@ -268,21 +279,21 @@ function notice(text){note.dataset.u=text;note.textContent=tr('ui',text);note.hi
 // Loads a language's files if needed, then shows it. If they fail, the language on screen stays. Does nothing if another language has been chosen meanwhile.
 const chooseLang=id=>{asked=wanted=langSel.value=id;note.hidden=true;const mine=++turn,m=textMap;
   return loadRecord(RailMaps.filesFor(m,id),()=>RailMaps.language(id)&&(!m.languages.includes(id)||RailMaps.text(m.id,id))).then(()=>{if(mine===turn)applyLang(id)},
-    ()=>{if(mine!==turn)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')})};
+    ()=>{if(mine!==turn)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')}).catch(__mapHit)};
 mapSel.innerHTML=RailMaps.maps.map(m=>`<option value="${esc(m.id)}" data-u="${esc(m.name)}">${esc(m.name)}</option>`).join('');
 mapSel.value=map.id;document.getElementById('mapPick').hidden=RailMaps.maps.length<2;document.querySelector('.lang').classList.toggle('two',RailMaps.maps.length>1);
 mapSel.addEventListener('change',()=>{location.search='?map='+mapSel.value});
 // After Back, the browser can put older choices into the drop-downs. They must match the page.
 addEventListener('pageshow',()=>{mapSel.value=map.id;langSel.value=wanted});
 langSel.innerHTML=RailMaps.languages.map(l=>`<option value="${esc(l.id)}" lang="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-langSel.addEventListener('change',()=>chooseLang(langSel.value));
+langSel.addEventListener('change',()=>{picked=true;chooseLang(langSel.value)});
 let saved=null;try{saved=localStorage.getItem('railLang')}catch(e){}
 const firstLang=chooseLang(RailMaps.chooseLanguage(saved,navigator.language));
 // The English record is needed whatever the language: missing text falls back to it.
 loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(RailMaps.languages[0].id)).then(()=>firstLang.then(()=>startMap(RailMaps.get(map.id))),
   ()=>{__mapErr('This map could not load. Check your connection and reload the page.',true);
     // Without a map, a language needs only its shared text. Ask again for the last one, which may have failed for lack of the map's text.
-    textMap={...map,languages:[]};chooseLang(asked)});
+    textMap={...map,languages:[]};chooseLang(asked)}).catch(__mapHit);
 
 // Everything that needs a map. M is the record registered by the map's map.js, which may leave out the parts it has nothing for.
 function startMap(record){
