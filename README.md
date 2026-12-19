@@ -4,6 +4,12 @@ An interactive 3D map of the rail networks of mainland China, Hong Kong, Macau a
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
+![The whole map with the layer controls](screenshots/overview.jpg)
+
+| Layers pulled apart | Yangtze River Delta |
+| --- | --- |
+| ![Side view with each type of rail on its own layer](screenshots/layers.jpg) | ![High-speed, conventional and metro lines around Shanghai](screenshots/yangtze-delta.jpg) |
+
 ## What it shows
 
 - High-speed rail corridors
