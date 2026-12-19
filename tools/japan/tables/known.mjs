@@ -19,7 +19,49 @@ export const spurs = [
   { line: 'Kusatsu Line', at: [135.95754, 35.01731], to: [135.96146, 35.02242], why: 'Track beyond the last station, Kusatsu.' },
   { line: 'Nara Line', at: [135.75412, 34.98546], to: [135.75932, 34.98517], why: 'Track beyond the last station, Kyoto.' },
   { line: 'Sapporo Subway Namboku Line', at: [141.35797, 42.987], to: [141.35854, 42.99118], why: 'Track beyond the last station, Makomanai.' },
+  { line: 'JR Yumesaki Line', at: [135.43209, 34.66188], to: [135.43236, 34.66223], why: 'A hook of 24 m at the very end, beyond Sakurajima.' },
+];
+
+// Short dead ends that stay, because trains turn back there.
+export const tips = [
+  { line: 'Hisatsu Line', at: [130.72989, 32.07516], why: 'Masaki Station, on the upper dead end of a switchback.' },
+  { line: 'Hisatsu Line', at: [130.72619, 32.06956], why: 'The lower dead end of the switchback at Masaki.' },
 ];
 
 // Loose ends more than 400 m from a station of the line that are right.
-export const trackEnds = [];
+export const trackEnds = [
+  { line: 'Joetsu Shinkansen', at: [139.62452, 35.97526], why: 'Leaves the Tohoku Shinkansen north of Omiya.' },
+  { line: 'Hokuriku Shinkansen', at: [138.99996, 36.3548], why: 'Leaves the Joetsu Shinkansen north of Takasaki.' },
+  { line: 'Hidaka Main Line', at: [141.67107, 42.66457], why: 'Leaves the Muroran Main Line east of Tomakomai.' },
+  { line: 'Sekisho Line', at: [141.8089, 42.88403], why: 'Leaves the Muroran Main Line north of Oiwake.' },
+  { line: 'Sekisho Line', at: [141.81685, 42.85605], why: 'Joins the Muroran Main Line south of Oiwake.' },
+  { line: 'Saikyo Line', at: [139.70915, 35.72618], why: 'Leaves the track beside the Yamanote Line south of Ikebukuro.' },
+  { line: 'Yokosuka Line', at: [139.6771, 35.51197], why: 'Joins the Tokaido Line at Tsurumi.' },
+  { line: 'Yokosuka Line', at: [139.73762, 35.62049], why: 'Joins the Tokaido Line south of Shinagawa.' },
+  { line: 'Yokosuka Line', at: [139.53605, 35.41219], why: 'Joins the Tokaido Line north of Totsuka.' },
+  { line: 'Yokosuka Line', at: [139.57961, 35.44699], why: 'Leaves the Tokaido Line south of Hodogaya.' },
+  { line: 'Yokosuka Line', at: [139.66112, 35.49077], why: 'Joins the Tokaido Line north of Yokohama.' },
+  { line: 'Yokosuka Line', at: [139.66723, 35.49607], why: 'Leaves the Tokaido Line south of Tsurumi.' },
+  { line: 'Musashino Line', at: [139.63864, 35.88514], why: 'The link to Omiya, which its through trains use, joins the Utsunomiya Line at Yono.' },
+  { line: 'Hakushin Line', at: [139.08592, 37.90449], why: "Leaves the Shin'etsu Main Line east of Niigata." },
+  { line: 'Hakushin Line', at: [139.08217, 37.9073], why: "Leaves the Shin'etsu Main Line east of Niigata, on the other track." },
+  { line: 'Osaka Higashi Line', at: [135.4858, 34.69679], why: 'The tunnel south of Osaka, which the Haruka and Kuroshio trains use, joins the Osaka Loop Line at Fukushima.' },
+  { line: 'Seto-Ohashi Line', at: [133.82565, 34.31357], why: 'The curve towards Takamatsu, which the Marine Liner trains use, joins the Yosan Line.' },
+  { line: 'Kisuki Line', at: [133.11315, 35.10831], why: 'The upper dead end of the switchback at Izumo-Sakane.' },
+  { line: 'Hakata-Minami Line', at: [130.43394, 33.52659], why: 'Leaves the Kyushu Shinkansen.' },
+  { line: 'Hohi Main Line', at: [130.9523, 32.87836], why: 'The upper dead end of the switchback at Tateno.' },
+  { line: 'Hisatsu Line', at: [130.72619, 32.06956], why: 'The lower dead end of the switchback at Masaki.' },
+  { line: 'Abukuma Express Line', at: [140.46668, 37.78926], why: 'Leaves the Tohoku Main Line north of Fukushima.' },
+  { line: 'Abukuma Express Line', at: [140.80231, 38.06681], why: 'Joins the Tohoku Main Line south of Tsukinoki.' },
+  { line: 'Ibara Railway Line', at: [133.73243, 34.63716], why: 'Joins the Hakubi Line south of Kiyone.' },
+  { line: 'Tosa Kuroshio Railway Nakamura Line', at: [133.09589, 33.15744], why: 'The junction with the Yodo Line, in the mountains south of Wakai.' },
+  { line: 'Keisei Main Line', at: [140.38449, 35.77733], why: 'Joins the track of the JR Narita Line towards the airport.' },
+  { line: 'Keisei Higashi-Narita Line', at: [140.37806, 35.77581], why: 'Leaves the Keisei Main Line towards Higashi-Narita.' },
+  { line: 'Narita Sky Access Line', at: [140.32547, 35.79628], why: 'Joins the track of the JR Narita Line towards the airport.' },
+  { line: 'Narita Sky Access Line', at: [140.17323, 35.80153], why: 'Leaves the Hokuso Line at Imba Nihon-idai.' },
+  { line: 'Hakone Tozan Line', at: [139.08819, 35.23237], why: 'The dead end of the switchback at Deyama.' },
+  { line: 'Hakone Tozan Line', at: [139.07596, 35.23505], why: 'The upper dead end of the switchback beyond Ohiradai.' },
+  { line: 'Meitetsu Nagoya Main Line', at: [137.36253, 34.79286], why: 'Joins the track of the JR Iida Line towards Toyohashi.' },
+  { line: 'Meitetsu Inuyama Line', at: [136.86901, 35.19415], why: 'The junction with the Meitetsu Nagoya Main Line at Biwajima.' },
+  { line: 'Nankai Airport Line', at: [135.30472, 34.40714], why: 'Joins the track of the JR Kansai Airport Line.' },
+];

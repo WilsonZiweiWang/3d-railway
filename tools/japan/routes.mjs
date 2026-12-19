@@ -3,7 +3,7 @@
 import { lengthOf, metres, nearest } from '../routes/geo.mjs';
 import { cutAtMeetings, looseEnds, meetLike, partsOf, piecesFrom, simplifyPieces, trackAlong } from '../routes/pieces.mjs';
 import { compare, lineIndex, trackGraph } from '../routes/trace.mjs';
-import { breaks, spurs } from './tables/known.mjs';
+import { breaks, spurs, tips } from './tables/known.mjs';
 
 const FAR_OFF = 500;                    // a long line uses OpenStreetMap if more than this is over 30 m away in one stretch
 const LONGER = 0.05;                    // an OpenStreetMap route that differs more in length is not trusted
@@ -62,10 +62,11 @@ function drift(pieces, source) {
 
 // The route of one line: {pieces, source: 'official' | 'osm', why, stats}. `graph` is graphOf the ways of OpenStreetMap.
 // `known` holds the decisions of tables/known.mjs. An entry of the line with `route` and `why` wins over the rules.
-export function routeFor(entry, graph, known = { breaks, spurs }) {
+export function routeFor(entry, graph, known = { breaks, spurs, tips }) {
   const city = isCity(entry), kind = city ? 'city' : 'long', mine = list => list.filter(x => x.line === entry.en);
-  const serve = entry.stations.filter(s => !s.on).map(s => s.at);
-  let official = piecesFrom(entry.sections.map(s => s.points), { breaks: mine(known.breaks), spurs: mine(known.spurs), serve });
+  const serve = entry.stations.filter(s => !s.on).map(s => s.at), ends = mine(known.tips).map(t => t.at);
+  let official = piecesFrom(entry.sections.map(s => s.points), { breaks: mine(known.breaks), spurs: mine(known.spurs), serve, tips: ends });
+  for (const t of ends) if (!looseEnds(official).some(p => metres(p, t) < 2)) throw new Error(`${entry.en}: no track ends at ${t}`);
   if (entry.loop) official = official.filter(p => p[0].join() === p.at(-1).join());      // a full circle, without the tracks beside it
   if (!official.length) throw new Error(`${entry.en}: no ${entry.loop ? 'closed loop' : 'track'}`);
   const want = wantFor(entry), found = official.map(p => trackAlong(graph, p, { want, serve })), total = sum(official);
@@ -77,7 +78,7 @@ export function routeFor(entry, graph, known = { breaks, spurs }) {
   // A second track that OpenStreetMap doesn't have is left out of its route.
   const extra = (p, i) => i > 0 && found[i].missing > lengthOf(p) / 2 && looseEnds(official.filter(q => q !== p)).length <= looseEnds(official).length && partsOf(official.filter(q => q !== p)) <= partsOf(official)
     && !serve.some(s => nearest(s, p).metres < LOST && official.every(q => q === p || nearest(s, q).metres > LOST));
-  const used = official.map((p, i) => i).filter(i => !extra(official[i], i)), mapped = meetLike(used.map(i => found[i].points), used.map(i => official[i]), serve);
+  const used = official.map((p, i) => i).filter(i => !extra(official[i], i)), mapped = meetLike(used.map(i => found[i].points), used.map(i => official[i]), serve, ends);
   const off = found.reduce((all, f, i) => all + Math.abs(lengthOf(f.points) - lengthOf(official[i])), 0) / total;
   const awayFrom = at => Math.min(...mapped.map(p => nearest(at, p).metres));
   const lost = entry.stations.filter(s => !s.on).map(s => ({ name: s.name, away: awayFrom(s.at) })).filter(s => s.away > LOST).sort((a, b) => b.away - a.away);

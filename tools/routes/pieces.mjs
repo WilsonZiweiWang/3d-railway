@@ -11,6 +11,7 @@ const NUDGE = 20;                       // a break up to this long is closed by 
 const STEP = 25;                        // distance between the spots that are measured
 const BESIDE = 30, MEET = 300;          // tracks this close run side by side; where they part, the branch may start up to MEET metres earlier
 const APART = 500, FAR = 100;           // tracks have parted if they stay more than BESIDE metres away for APART metres, or get FAR metres away
+const GENTLE = 4;                       // a line moves over to a track beside it over this many times the distance
 const CROSS = 200;                      // a shorter stretch side by side is only two tracks that cross or touch
 const WIDE = 600, SHORT = 5000;                     // the corridor for a piece up to SHORT metres that has no track in the usual one
 const PATCH = 1500;                     // parts of a piece without track are narrowed down to about this length
@@ -104,8 +105,9 @@ function dense(points) {
 // Joins the sections of a line into pieces, ready to be followed: no zigzags, and one track where two run side by side.
 // breaks: [{from, to}], the end of a section and the spot where the track really goes on.
 // spurs: [{at, to}], loose ends whose track is left out, back to the spot `to` or else to the first junction.
-// serve: spots, such as stations, that must not lose their track. An entry of breaks or spurs that fits nothing throws.
-export function piecesFrom(sections, { breaks = [], spurs = [], serve = [] } = {}) {
+// serve: spots, such as stations, that must not lose their track. tips: loose ends that stay however short they are.
+// An entry of breaks or spurs that fits nothing throws.
+export function piecesFrom(sections, { breaks = [], spurs = [], serve = [], tips = [] } = {}) {
   let list = cutAtTouches(joinSections(sections).map(dropZigzags).flatMap(cutAtTurns));
   for (const { from, to } of breaks) {
     const section = list.find(s => metres(s[0], from) < 2 || metres(s.at(-1), from) < 2);
@@ -118,7 +120,7 @@ export function piecesFrom(sections, { breaks = [], spurs = [], serve = [] } = {
     list = cutAtTouches(list);
   }
   for (const { at, to } of spurs) list = cutBack(list, at, to);
-  return thin(joinSections(list), serve);
+  return thin(joinSections(list), serve, tips);
 }
 
 // Leaves out the track from a loose end back to the first junction, or to the spot `to` on the way.
@@ -142,11 +144,13 @@ function cutBack(sections, at, to) {
   return list;
 }
 
+const isTip = (p, tips) => tips.some(t => metres(p, t) < SERVED);
+
 // Leaves out short dead ends at a junction where the line goes on without them. At a switchback it doesn't, so its ends stay.
-function dropStubs(sections, serve) {
+function dropStubs(sections, serve, tips) {
   let list = sections;
   for (const stub of sections) {
-    if (lengthOf(stub) > STUB || closed(stub)) continue;
+    if (lengthOf(stub) > STUB || closed(stub) || [stub[0], stub.at(-1)].some(p => isTip(p, tips))) continue;
     const rest = list.filter(s => s !== stub), meets = p => rest.flatMap(s => [...(same(s[0], p) ? [s] : []), ...(same(s.at(-1), p) ? [s.toReversed()] : [])]);
     const [a, b] = [meets(stub[0]), meets(stub.at(-1))], others = a.length ? a : b;
     if (a.length && b.length || others.length < 2) continue;
@@ -158,7 +162,7 @@ function dropStubs(sections, serve) {
 
 // Makes one track of two that run side by side. The longest piece stays whole; of the others, only the parts that go away from it stay,
 // and they start on the track they leave. A piece that holds others together stays whole too, like the middle leg of a switchback.
-export function thin(pieces, serve = []) {
+export function thin(pieces, serve = [], tips = []) {
   const kept = [], indexes = [], distance = p => indexes.reduce((d, index) => Math.min(d, index(p, true)?.metres ?? Infinity), Infinity);
   const keep = piece => { kept.push(piece); indexes.push(lineIndex(piece, MEET)); };
   // The spot on the kept track nearest p, as a point of that track.
@@ -188,15 +192,15 @@ export function thin(pieces, serve = []) {
       const part = out.slice(from, to + 1), length = run[to] - run[from];
       if (part.some((p, i) => away[from + i] > BESIDE && starts.has(key(p)))) return true;
       if (serve.some(s => distance(s) > SERVED && nearest(s, part).metres <= SERVED)) return true;
-      if (dead(from) || dead(to)) return length > STUB;
+      if (dead(from) || dead(to)) return length > STUB || [from, to].some(i => dead(i) && isTip(out[i], tips));
       return from === 0 || to === last || length >= APART || part.some((_, i) => away[from + i] >= FAR);
     };
     const parts = runs.filter(stays).map(([from, to]) => {
       let a = from, b = to;
       for (let i = from; i >= 0 && run[from] - run[i] <= MEET; i--) if (away[i] < away[a]) a = i;
       for (let i = to; i <= last && run[i] - run[to] <= MEET; i++) if (away[i] < away[b]) b = i;
-      const [first, end] = [a, b].map(i => away[i] <= BESIDE), inner = [];
-      for (let i = first ? a + 1 : a; i <= (end ? b - 1 : b); i++) if (own[i]) inner.push(out[i]);
+      const [first, end] = [a, b].map(i => away[i] <= BESIDE), inner = [], room = i => Math.min(GENTLE * away[i], (run[b] - run[a]) / 4);
+      for (let i = a; i <= b; i++) if (own[i] && !(first && run[i] - run[a] <= room(a)) && !(end && run[b] - run[i] <= room(b))) inner.push(out[i]);
       return tidy([...(first ? [meet(out[a])] : []), ...inner, ...(end ? [meet(out[b])] : [])]);
     }).filter(p => p.length > 1);
     // Others that met this piece where it goes now meet the track beside it.
@@ -209,7 +213,7 @@ export function thin(pieces, serve = []) {
     parts.forEach(keep);
     others = moved;
   }
-  return joinSections(dropStubs(cutAtMeetings(kept), serve));
+  return joinSections(dropStubs(cutAtMeetings(kept), serve, tips));
 }
 
 // The track that runs along a piece, as `follow` finds it. Where the mapped track is broken or doesn't connect, the piece is followed part by
@@ -265,12 +269,17 @@ export function trackAlong(graph, piece, { serve = [], ...options } = {}) {
   return { points: ready.reduce(changeOver), gaps: joined.flatMap(p => p.gaps), missing };
 }
 
+// The line without its last `by` metres, but at least half of it.
+function shorten(line, by) {
+  let left = Math.min(by, lengthOf(line) / 2), i = line.length - 1;
+  for (let d; i > 0 && (d = metres(line[i], line[i - 1])) <= left; i--) left -= d;
+  return left > 0 && i > 0 ? [...line.slice(0, i), between(line[i], line[i - 1], left / metres(line[i], line[i - 1]))] : line.slice(0, i + 1);
+}
+
 // Puts b after a. If they are on two tracks side by side, the line changes over gently.
 function changeOver(a, b) {
-  const apart = metres(a.at(-1), b[0]), way = 4 * apart;
-  if (apart < 1) return [...a, ...b.slice(1)];
-  const trim = points => { let i = points.length - 1, run = 0; while (i > 1 && run + metres(points[i], points[i - 1]) <= way) { run += metres(points[i], points[i - 1]); i--; } return points.slice(0, i + 1); };
-  return [...trim(a), ...trim(b.toReversed()).reverse()];
+  const apart = metres(a.at(-1), b[0]);
+  return apart < 1 ? [...a, ...b.slice(1)] : [...shorten(a, GENTLE / 2 * apart), ...shorten(b.toReversed(), GENTLE / 2 * apart).reverse()];
 }
 
 // Puts the piece where the route jumps over a gap in the mapped track.
@@ -290,7 +299,7 @@ function fill({ points, gaps }, piece) {
 
 // Puts routes together the way their pieces are: routes[i] runs along pieces[i], as trackAlong gives it. Where pieces meet, their routes do.
 // Returns the pieces of the new route.
-export function meetLike(routes, pieces, serve = []) {
+export function meetLike(routes, pieces, serve = [], tips = []) {
   const lines = routes.map(r => r.map(p => p.slice()));
   const spots = new Map();               // where only ends meet: official spot -> the one for all routes
   pieces.forEach((piece, i) => {
@@ -307,11 +316,11 @@ export function meetLike(routes, pieces, serve = []) {
         spots.set(key(spot), goal.slice());
       }
       if (same(goal, end)) continue;
-      const close = metres(goal, end) < 2 && line.length > 2;
-      if (side === 0) line.splice(0, close ? 1 : 0, goal.slice()); else line.splice(close ? line.length - 1 : line.length, close ? 1 : 0, goal.slice());
+      const way = GENTLE * metres(goal, end);
+      lines[i] = side === 0 ? [goal.slice(), ...shorten(line.toReversed(), way).reverse()] : [...shorten(line, way), goal.slice()];
     }
   });
-  return thin(lines, serve);
+  return thin(lines, serve, tips);
 }
 
 // The spot on a line near p, as close to the line's end as there is one: a loop passes the same spot twice. `left` is the way from there to the end.
