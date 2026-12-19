@@ -1,0 +1,36 @@
+// Lines that are suspended, or that changed or will change, for the notes (up to 19 December 2026). Lines that closed for good are in left-out.mjs.
+// lines: English names in lines.mjs. date: when it happened or, for 'planned', is due; '' if no date is set.
+// kind: 'suspended' (no trains now, not formally closed), 'resumed', 'opened', 'renamed', 'transferred' or 'planned' (a decided closure or replacement).
+export const changes = [
+  // No trains now
+  { lines: ['Hisatsu Line'], kind: 'suspended', date: '2020-07', text: 'No trains have run between Yatsushiro and Yoshimatsu since the floods of July 2020; Yatsushiro to Hitoyoshi is due to reopen by the 2033 financial year.', source: 'https://tabiris.com/?p=63691' },
+  { lines: ['Tsugaru Line'], kind: 'suspended', date: '2022-08', text: 'No trains have run between Kanita and Minmaya since heavy rain in August 2022; this part is due to close on 1 April 2027.', source: 'https://www.pref.aomori.lg.jp/soshiki/kotsu/tetsudo/kouji_260324-1.html' },
+  { lines: ['Yonesaka Line'], kind: 'suspended', date: '2022-08', text: 'No trains have run between Imaizumi and Sakamachi since heavy rain in August 2022; buses run instead.', source: 'https://tabiris.com/archives/yonesakasen202610/' },
+  { lines: ['Oigawa Railway Main Line'], kind: 'suspended', date: '2022-09', text: 'No trains have run between Kawane-Onsen-Sasamado and Senzu since a typhoon in September 2022; the line is expected to reopen fully in spring 2029.', source: 'https://www.at-s.com/snews/article/ats/1994450.html' },
+  { lines: ['Mine Line'], kind: 'suspended', date: '2023-07', text: 'No trains have run since heavy rain at the start of July 2023; buses run instead, and a bus rapid transit line is planned.', source: 'https://www.westjr.co.jp/press/article/2026/08/24/items/260824_00_press_minesen_bus.pdf' },
+  { lines: ['Isumi Line'], kind: 'suspended', date: '2024-10', text: 'No trains have run since a derailment in October 2024; Ohara to Otaki is planned to reopen in autumn 2027.', source: 'https://trafficnews.jp/post/553284' },
+  { lines: ['Kururi Line'], kind: 'suspended', date: '2026-09-20', text: 'Trains between Kururi and Kazusa-Kameyama last ran on 20 September 2026, before a typhoon damaged the track; this part is due to close on 1 April 2027.', source: 'https://www.jreast.co.jp/press/2026/chiba_j/20261023_c01.pdf' },
+  { lines: ['Kamaishi Line'], kind: 'suspended', date: '2026-12-07', text: 'No trains have run between Hanamaki and Tono since a slope collapsed on 7 December 2026.', source: 'https://tabiris.com/archives/kamaishi-unkyu/' },
+  // Running again in 2026
+  { lines: ['Rikuu West Line'], kind: 'resumed', date: '2026-01-16', text: 'Trains returned on 16 January 2026, after a stop since May 2022 for the building of a road tunnel.', source: 'https://media.jreast.co.jp/articles/5555' },
+  { lines: ['Rokko Cable'], kind: 'resumed', date: '2026-04-11', text: 'Reopened on 11 April 2026 after three months of renewal work.', source: 'https://www.hanshin.co.jp/press/docs/20260327_rokkocable_untensaikai.pdf' },
+  { lines: ['Hisatsu Line'], kind: 'resumed', date: '2026-07-12', text: 'Trains returned between Yoshimatsu and Hayato in July 2026, 11 months after heavy rain stopped them.', source: 'https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2026/06/29/260629_hisatsu-line_2.pdf' },
+  { lines: ['Kyushu Shinkansen'], kind: 'resumed', date: '2026-09-18', text: 'An earthquake in July 2026 stopped trains between Kumamoto and Shin-Minamata until 18 September.', source: 'https://kumanichi.com/articles/2037243' },
+  { lines: ['Kumagawa Railway Yunomae Line'], kind: 'resumed', date: '2026-09-20', text: 'The whole line reopened on 20 September 2026, six years after the floods of July 2020.', source: 'https://kumanichi.com/articles/2037988' },
+  { lines: ['Kurobe Gorge Railway'], kind: 'resumed', date: '2026-10-01', text: 'Trains reached Keyakidaira again on 1 October 2026, for the first time since the Noto earthquake of January 2024.', source: 'https://kumanichi.com/articles/2041666' },
+  { lines: ['Kagoshima Main Line'], kind: 'resumed', date: '2026-10-10', text: 'An earthquake in July 2026 stopped trains between Uto and Yatsushiro until 10 October.', source: 'https://kumanichi.com/articles/2045321' },
+  { lines: ['Hisatsu Orange Railway Line'], kind: 'resumed', date: '2026-10-13', text: 'The whole line reopened on 13 October 2026, 77 days after an earthquake.', source: 'https://kumanichi.com/articles/2046136' },
+  // Opened, renamed or transferred in 2025 and 2026
+  { lines: ['Osaka Metro Chuo Line'], kind: 'opened', date: '2025-01-19', text: 'Extended from Cosmosquare to Yumeshima on 19 January 2025.', source: 'https://www.watch.impress.co.jp/docs/news/1647814.html' },
+  { lines: ['Keisei Matsudo Line'], kind: 'renamed', date: '2025-04-01', text: 'This was the Shin-Keisei Line until its operator merged into Keisei on 1 April 2025.', source: 'https://www.tetsudo.com/column/1204/' },
+  { lines: ['Nankai Semboku Line'], kind: 'renamed', date: '2025-04-01', text: 'This was the Semboku Rapid Railway until it merged into Nankai on 1 April 2025.', source: 'https://www.tetsudo.com/column/1204/' },
+  { lines: ['Hiroden City Lines'], kind: 'opened', date: '2025-08-03', text: 'The elevated approach to Hiroshima Station opened on 3 August 2025.', source: 'https://travel.watch.impress.co.jp/docs/news/2029746.html' },
+  { lines: ['Hiroden City Lines'], kind: 'opened', date: '2026-03-28', text: 'A loop service started on 28 March 2026, and the stops at Matobacho and Danbara 1-chome reopened.', source: 'https://trafficnews.jp/post/650515' },
+  { lines: ['Nankai Main Line', 'Nankai Koya Line', 'Nankai Shiomibashi Line', 'Nankai Airport Line', 'Nankai Semboku Line', 'Nankai Takashinohama Line', 'Nankai Tanagawa Line', 'Nankai Kada Line', 'Nankai Wakayamako Line', 'Koyasan Cable'], kind: 'transferred', date: '2026-04-01', text: 'On 1 April 2026 the railway passed to a new company, also called Nankai Electric Railway, owned by the renamed parent NANKAI.', source: 'https://www.nankai.co.jp/lib/company/news/pdf/260316.pdf' },
+  { lines: ['Oigawa Railway Ikawa Line'], kind: 'transferred', date: '2026-07-01', text: 'Run as a sightseeing railway with reserved seats since 1 July 2026.', source: 'https://www.travelvoice.jp/20260603-159903' },
+  // Decided, not yet done
+  { lines: ['Jukkoku Pass Cable Car'], kind: 'planned', date: '2027', text: 'Due to be replaced by an inclined lift in summer 2027.', source: 'https://trafficnews.jp/post/665422' },
+  { lines: ['Konan Railway Owani Line'], kind: 'planned', date: '2028-04-01', text: 'The operator will suspend the line from 1 April 2028.', source: 'https://tetsudo-ch.com/13012749.html' },
+  { lines: ['Meitetsu Hiromi Line'], kind: 'planned', date: '2029-04-01', text: 'The part from Shin-Kani to Mitake is due to close on 1 April 2029.', source: 'https://wwwtb.mlit.go.jp/chubu/press/pdf/tethudo2026080401.pdf' },
+  { lines: ['Heisei Chikuho Railway Ita Line', 'Heisei Chikuho Railway Itoda Line', 'Heisei Chikuho Railway Tagawa Line'], kind: 'planned', date: '', text: 'In March 2026 the local council chose to replace the line with buses; no closing date is set.', source: 'https://news.mynavi.jp/article/20261004-heichiku/' },
+];

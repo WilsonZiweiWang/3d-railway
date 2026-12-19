@@ -2,8 +2,10 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { assign } from '../tools/japan/assign.mjs';
 import { FOLDER, readOfficial } from '../tools/japan/official.mjs';
+import { changes } from '../tools/japan/tables/changes.mjs';
 import { leftOut } from '../tools/japan/tables/left-out.mjs';
 import { lines } from '../tools/japan/tables/lines.mjs';
+import { newStations, openings, renamedStations } from '../tools/japan/tables/openings.mjs';
 import { systems } from '../tools/japan/tables/systems.mjs';
 
 // A small made-up country. Stations lie on a flat row, 0.01 degrees (about 900 m) apart, each with a platform 0.002 degrees long.
@@ -180,8 +182,8 @@ test('every system has lines, three names, a colour of its own and a place', () 
   for (const f of [s => s.color, s => s.city.en, s => s.city.ja, s => s.city.zh, s => s.name.en]) assert.equal(new Set(Object.values(systems).map(f)).size, Object.keys(systems).length);
 });
 
+const rows = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url), 'utf8').trim().split('\n').map(r => r.split('\t'));
 test('every official line and station is on the map or left out for a reason', () => {
-  const rows = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url), 'utf8').trim().split('\n').map(r => r.split('\t'));
   assert.deepEqual(assign({ stations: rows.map(([operator, line, group, name]) => ({ operator, line, group, name })) }, lines, leftOut).problems, []);
   for (const x of leftOut) assert.ok(x.why && /^https:\/\//.test(x.source), `${x.operator} ${x.line}`);
 });
@@ -189,4 +191,24 @@ test('every official line and station is on the map or left out for a reason', (
 const downloads = new URL('../downloads/japan/', import.meta.url);
 test('every official section is on the map once', { skip: !fs.existsSync(new URL(FOLDER, downloads)) && 'needs the downloads' }, () => {
   assert.deepEqual(assign(readOfficial(fileURLToPath(downloads)), lines, leftOut).problems, []);
+});
+
+test('changes name lines of the map, with a date and a source', () => {
+  for (const c of changes) {
+    for (const n of c.lines) assert.ok(lines.some(l => l.en === n), n);
+    assert.ok(['suspended', 'resumed', 'opened', 'renamed', 'transferred', 'planned'].includes(c.kind), c.kind);
+    assert.match(c.date, c.kind === 'planned' ? /^(\d{4}(-\d\d){0,2})?$/ : /^\d{4}-\d\d(-\d\d)?$/);
+    assert.ok(c.kind === 'planned' || c.date <= '2026-12-19', c.text);
+    assert.match(c.text, /^[A-Z].*\.$/); assert.match(c.source, /^https:\/\//);
+  }
+});
+test('what opened in 2026 fits the lines it belongs to', () => {
+  const has = (line, name) => lines.find(l => l.en === line)?.take.some(t => rows.some(r => r[0] === t.operator && r[1] === t.line && r[3] === name));
+  for (const o of openings) assert.ok(!o.extends || lines.some(l => l.en === o.extends), o.en);
+  for (const s of newStations) {
+    for (const n of s.between) assert.ok(has(s.line, n), `${s.line}: ${n}`);
+    assert.ok(!has(s.line, s.ja), s.ja);
+  }
+  for (const s of renamedStations) assert.ok(has(s.line, s.was) && !has(s.line, s.ja), `${s.line}: ${s.was}`);
+  for (const s of [...newStations, ...renamedStations]) { assert.ok(s.ja && s.en && s.zh); assert.match(s.opened ?? s.renamed, /^2026-\d\d-\d\d$/); assert.match(s.source, /^https:\/\//); }
 });
