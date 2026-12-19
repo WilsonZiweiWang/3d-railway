@@ -71,6 +71,10 @@ bad('coordinate pair out of range', c => c.lines[0].points.push([0, 95]));
 bad('path out of range', c => { c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '18100000,0,100,100' }; });
 bad('border out of range', c => c.land = ['0,0,100,100,0,9500000']);
 bad('type that only inherits', c => c.lines[0].type = 'constructor');
+good('a place with no name', c => { c.places.w = [0.5, 0.5, '']; c.places.v = [0.6, 0.6, '', 3]; });
+bad('a named place without a rank', c => c.places.a = [0, 0, 'A']);
+bad('a place with a rank that is not a number', c => c.places.a = [0, 0, 'A', 'x']);
+bad('a place name that is not text', c => c.places.a = [0, 0, 5, 0]);
 good('a real route with stops', c => { c.lines[0] = { type: 'icr', sub: 'i', name: 'L', note: '', path: '0,0,100000,100000', stops: ['a', 'b'] }; });
 good('an unfinished line with details', c => { c.lines[0].type = 'uc'; c.lines[0].building = { color: '#fff', kind: 'High-speed rail', short: 'X', becomes: 'hsr' }; });
 good('a metro line, figures and a loop', c => {

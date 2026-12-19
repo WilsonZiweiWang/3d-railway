@@ -39,7 +39,8 @@ export function checkMap(country, id, texts) {
   coord('view.origin', country.view && country.view.origin);
   coord('view.whole.at', country.view && country.view.whole && country.view.whole.at);
   for (const [k, p] of Object.entries(places)) {
-    if (!Array.isArray(p) || !text(p[2])) err('place ' + k + ': expected [lon, lat, name, rank]');
+    // The page skips a place with an empty name, so only a named place needs a numeric rank.
+    if (!Array.isArray(p) || typeof p[2] !== 'string' || (p[3] !== undefined && typeof p[3] !== 'number') || (p[2] !== '' && p[3] === undefined)) err('place ' + k + ': expected [lon, lat, name, rank] (rank may be left out when the name is empty)');
     else coord('place ' + k, p);
   }
   for (const [k, s] of Object.entries(systems)) coord('system ' + k + ' at', s.at);
