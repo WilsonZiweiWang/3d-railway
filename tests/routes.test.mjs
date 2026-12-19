@@ -3,9 +3,9 @@ import fs from 'node:fs'; import vm from 'node:vm';
 import { metres, lengthOf, nearest, simplify, encode } from '../tools/routes/geo.mjs';
 import { joinSections, trackGraph, follow, compare } from '../tools/routes/trace.mjs';
 import os from 'node:os'; import path from 'node:path';
-import { fetchTiles, readWays } from '../tools/routes/overpass.mjs';
+import { fetchTiles, readWays, ask } from '../tools/routes/overpass.mjs';
 import { readOfficial, officialRows } from '../tools/japan/official.mjs';
-import { boxesFor } from '../tools/japan/fetch.mjs';
+import { boxesFor, downloadsFolder } from '../tools/japan/fetch.mjs';
 const ctx = vm.createContext({ URLSearchParams });
 vm.runInContext(fs.readFileSync(new URL('../js/maps.js', import.meta.url), 'utf8') + ';globalThis.R=RailMaps', ctx);
 const R = ctx.R, plain = x => JSON.parse(JSON.stringify(x));
@@ -260,63 +260,123 @@ const good = (...ways) => JSON.stringify({ elements: ways.map(([id, pts]) => ({ 
 const answer = (status, body) => ({ status, text: async () => body });
 const BOX_A = [0, 0, 2, 2], BOX_B = [2, 0, 4, 2];
 
-test('fetchTiles retries after a 502 and writes one file per box', async () => {
-  const folder = path.join(tempDir(), 'tiles'), calls = [];
-  const get = async (url, opts) => { calls.push(opts); return calls.length === 1 ? answer(502, 'bad gateway') : answer(200, good([1, [[0, 0], [1, 1]]])); };
-  const out = await fetchTiles({ query: 'way({{box}});out geom;', boxes: [BOX_A], folder, pause: 0, get });
+// A clock that never waits: sleep only moves the time on and writes down how long it was asked to sleep.
+function fakeClock() {
+  const c = { t: 0, waits: [], lastEnd: null, now: () => c.t, sleep: async seconds => { c.waits.push(seconds); c.t += seconds * 1000; } };
+  return c;
+}
+const pretty = value => JSON.stringify(value, null, 2);
+const quarterNames = ['tile-0_0_1_1.json', 'tile-0_1_1_2.json', 'tile-1_0_2_1.json', 'tile-1_1_2_2.json'];
+
+test('fetchTiles retries after a 502 and writes one compact file per box', async () => {
+  const folder = path.join(tempDir(), 'tiles'), calls = [], clock = fakeClock();
+  const get = async (url, opts) => { calls.push(opts); return calls.length === 1 ? answer(502, 'bad gateway') : answer(200, pretty(JSON.parse(good([1, [[0, 0], [1, 1]]])))); };
+  const out = await fetchTiles({ query: 'way({{box}});out geom;', boxes: [BOX_A], folder, get, clock });
   assert.equal(calls.length, 2);
+  assert.deepEqual(clock.waits, [10]);
   assert.equal(out.files.length, 1);
   assert.equal(decodeURIComponent(calls[1].body), 'data=way(0,0,2,2);out geom;');       // south, west, north, east
   assert.equal(calls[1].headers['User-Agent'], 'rail-map-trial/0.1');
   assert.deepEqual(fs.readdirSync(folder), out.files);
+  assert.equal(fs.readFileSync(path.join(folder, out.files[0]), 'utf8'), good([1, [[0, 0], [1, 1]]]));     // compact
 });
 test('fetchTiles treats a 200 answer that is not JSON or has a timeout remark as a failure', async () => {
   const answers = ['<html>busy</html>', JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 1' }), good([1, [[0, 0], [1, 1]]])];
   let n = 0;
-  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), pause: 0, get: async () => answer(200, answers[n++]) });
-  assert.equal(n, 3); assert.equal(out.files.length, 1);
+  const clock = fakeClock();
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), get: async () => answer(200, answers[n++]), clock });
+  assert.equal(n, 3); assert.equal(out.files.length, 1); assert.deepEqual(clock.waits, [10, 20]);
 });
-test('fetchTiles gives up after 5 tries and leaves no file', async () => {
-  const folder = tempDir(); let n = 0;
-  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, smallest: 2, get: async () => (n++, answer(503, '')) }), /keeps failing.*503/);
-  assert.equal(n, 5); assert.deepEqual(fs.readdirSync(folder), []);
+test('fetchTiles waits 10, 20, 40 and 80 s between the tries', async () => {
+  const clock = fakeClock(); let n = 0;
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), get: async () => answer(++n < 5 ? 429 : 200, good()), clock });
+  assert.deepEqual(clock.waits, [10, 20, 40, 80]);
 });
-test('fetchTiles waits 10, 20, 40 and 80 times the pause between tries', async () => {
-  const waits = [], real = global.setTimeout;
-  global.setTimeout = (fn, ms) => { waits.push(ms); return real(fn, 0); };
-  try {
-    let n = 0;
-    await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), pause: 10, get: async () => answer(++n < 5 ? 429 : 200, good()) });
-  } finally { global.setTimeout = real; }
-  assert.deepEqual(waits, [10000, 20000, 40000, 80000]);
+test('fetchTiles retries a network error, but fails at once on another 4xx answer', async () => {
+  let n = 0;
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), clock: fakeClock(), get: async () => { if (n++ === 0) throw new TypeError('fetch failed'); return answer(200, good()); } });
+  assert.equal(n, 2); assert.equal(out.files.length, 1);
+  n = 0;
+  const folder = tempDir(), clock = fakeClock();
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, clock, get: async () => (n++, answer(400, 'bad query')) }), /status 400/);
+  assert.equal(n, 1); assert.deepEqual(clock.waits, []); assert.deepEqual(fs.readdirSync(folder), []);
 });
-test('fetchTiles splits a box that keeps failing into four', async () => {
-  const boxes = [], folder = tempDir();
+test('fetchTiles splits a box that keeps failing into four, after waiting 80 s', async () => {
+  const boxes = [], folder = tempDir(), clock = fakeClock();
   const get = async (url, opts) => {
     const [s, w, n, e] = decodeURIComponent(opts.body).slice(5).split(',').map(Number);
     boxes.push([w, s, e, n]);
     return n - s > 1 ? answer(504, '') : answer(200, good());
   };
-  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, smallest: 0.5, get });
-  assert.equal(out.files.length, 4);
-  assert.deepEqual(out.files, ['tile-0_0_1_1.json', 'tile-0_1_1_2.json', 'tile-1_0_2_1.json', 'tile-1_1_2_2.json']);
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, get, clock });
+  assert.deepEqual(out.files, quarterNames);
+  assert.equal(boxes.length, 5 + 4);
+  assert.deepEqual(clock.waits, [10, 20, 40, 80, 80, 10, 10, 10]);        // the 80 before the first quarter, the usual pause after
+});
+test('fetchTiles splits only once: a quarter that fails 5 times stops the run', async () => {
+  const folder = tempDir(), clock = fakeClock(); let n = 0;
+  const log = [];
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder, clock, log: m => log.push(m), get: async () => (n++, answer(503, '')) }), /quarter .* of box 0,0,2,2 keeps failing.*503/);
+  assert.equal(n, 10);                                                    // 5 for the box, 5 for the first quarter
+  assert.ok(clock.waits.includes(80));
+  assert.deepEqual(fs.readdirSync(folder), []);
+});
+test('fetchTiles carries on with the missing quarters of a split box on a rerun', async () => {
+  const folder = tempDir(), asked = [];
+  for (const f of quarterNames.slice(0, 2)) fs.writeFileSync(path.join(folder, f), good());
+  const get = async (url, opts) => { asked.push(decodeURIComponent(opts.body).slice(5)); return answer(200, good()); };
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, get, clock: fakeClock() });
+  assert.deepEqual(asked, ['0,1,1,2', '1,1,2,2']);                        // south,west,north,east of the two missing quarters, not of the whole box
+  assert.deepEqual(out.files, quarterNames);
 });
 test('fetchTiles skips a finished file and removes a half-written one', async () => {
   const folder = tempDir(); let n = 0;
   const get = async () => (n++, answer(200, good([1, [[0, 0], [1, 1]]])));
-  await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, get });
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, get, clock: fakeClock() });
   fs.writeFileSync(path.join(folder, 'tile-2_0_4_2.json.tmp'), '{"elem');
-  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder, pause: 0, get });
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder, get, clock: fakeClock() });
   assert.equal(n, 2);                                          // BOX_A was not asked again
   assert.deepEqual(fs.readdirSync(folder), out.files);          // and the .tmp file is gone
 });
-test('fetchTiles stops at the size limit and says so', async () => {
+test('fetchTiles does not keep an answer that would pass the size limit, and says what is there and what is missing', async () => {
   const folder = tempDir(); let n = 0;
   const big = good([1, Array.from({ length: 20000 }, (_, i) => [i / 1e5, 0])]), limitMB = big.length * 1.5 / 1e6;      // room for one file, not two
   const get = async () => (n++, answer(200, big));
-  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B, [4, 0, 6, 2]], folder, pause: 0, limitMB, get }), /stopped: .* MB, past the limit of /);
-  assert.equal(n, 2);
-  assert.equal(fs.readdirSync(folder).length, 2);              // the file that passed the limit is complete
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B, [4, 0, 6, 2]], folder, limitMB, get, clock: fakeClock() }),
+    err => /stopped: .*\b0\.\d+ MB are kept.*limit of 0\.\d+ MB.*missing:.*2,0,4,2.*4,0,6,2/s.test(err.message) && !/missing:[^]*0,0,2,2/.test(err.message));
+  assert.equal(n, 2);                                          // the second answer came, but it was not kept
+  assert.deepEqual(fs.readdirSync(folder), ['tile-0_0_2_2.json']);
+});
+test('the size limit counts the other files that are kept, such as the station names', async () => {
+  const folder = tempDir(), other = path.join(tempDir(), 'names.json');
+  fs.writeFileSync(other, good([1, Array.from({ length: 20000 }, (_, i) => [i / 1e5, 0])]));
+  const limitMB = fs.statSync(other).size * 1.5 / 1e6;
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, limitMB, others: [other], clock: fakeClock(),
+    get: async () => answer(200, fs.readFileSync(other, 'utf8')) }), /stopped/);
+  assert.deepEqual(fs.readdirSync(folder), []);
+});
+test('fetchTiles rewrites a file that is not compact, with the same content', async () => {
+  const folder = tempDir(), data = JSON.parse(good([5, [[0, 0.1], [1.25, 1]]]));
+  fs.writeFileSync(path.join(folder, 'tile-0_0_2_2.json'), pretty(data));
+  fs.writeFileSync(path.join(folder, 'tile-2_0_4_2.json'), JSON.stringify(data));
+  const before = fs.statSync(path.join(folder, 'tile-2_0_4_2.json')).mtimeMs;
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder, get: async () => assert.fail('no request'), clock: fakeClock() });
+  for (const f of fs.readdirSync(folder)) { const text = fs.readFileSync(path.join(folder, f), 'utf8'); assert.equal(text, JSON.stringify(data)); }
+  assert.equal(fs.statSync(path.join(folder, 'tile-2_0_4_2.json')).mtimeMs, before);        // a compact file is left alone
+  assert.deepEqual(fs.readdirSync(folder).filter(f => f.endsWith('.tmp')), []);
+});
+test('one clock makes every request, from any caller, start 10 s after the last one ended', async () => {
+  const clock = fakeClock(), starts = [], ends = [];
+  const get = async () => { starts.push(clock.t); clock.t += 3000; ends.push(clock.t); return answer(200, good()); };
+  await ask('names', { get, clock });
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder: tempDir(), get, clock });
+  assert.equal(starts.length, 3);
+  for (let i = 1; i < 3; i++) assert.ok(starts[i] - ends[i - 1] >= 10000, `${starts[i] - ends[i - 1]}`);
+});
+test('fetch.mjs takes the downloads folder from the command line', () => {
+  assert.equal(downloadsFolder([]), downloadsFolder([]));
+  assert.ok(downloadsFolder([]).endsWith(path.join('downloads', 'japan')));
+  assert.equal(downloadsFolder(['somewhere']), path.resolve('somewhere'));
 });
 test('readWays returns a way that is in two tiles once, with the longer copy', () => {
   const folder = tempDir();
