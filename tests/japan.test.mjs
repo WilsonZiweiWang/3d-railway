@@ -1,5 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { assign } from '../tools/japan/assign.mjs';
+import { FOLDER, readOfficial } from '../tools/japan/official.mjs';
+import { leftOut } from '../tools/japan/tables/left-out.mjs';
 import { lines } from '../tools/japan/tables/lines.mjs';
 import { systems } from '../tools/japan/tables/systems.mjs';
 
@@ -175,4 +178,15 @@ test('every system has lines, three names, a colour of its own and a place', () 
     assert.ok(s.at[0] > 122 && s.at[0] < 146 && s.at[1] > 24 && s.at[1] < 46 && s.distance >= 40, key);
   }
   for (const f of [s => s.color, s => s.city.en, s => s.city.ja, s => s.city.zh, s => s.name.en]) assert.equal(new Set(Object.values(systems).map(f)).size, Object.keys(systems).length);
+});
+
+test('every official line and station is on the map or left out for a reason', () => {
+  const rows = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url), 'utf8').trim().split('\n').map(r => r.split('\t'));
+  assert.deepEqual(assign({ stations: rows.map(([operator, line, group, name]) => ({ operator, line, group, name })) }, lines, leftOut).problems, []);
+  for (const x of leftOut) assert.ok(x.why && /^https:\/\//.test(x.source), `${x.operator} ${x.line}`);
+});
+// official.tsv has no tracks, so it can't show which part of a split line has a station. With the downloads in place this checks that too, as the build does.
+const downloads = new URL('../downloads/japan/', import.meta.url);
+test('every official section is on the map once', { skip: !fs.existsSync(new URL(FOLDER, downloads)) && 'needs the downloads' }, () => {
+  assert.deepEqual(assign(readOfficial(fileURLToPath(downloads)), lines, leftOut).problems, []);
 });

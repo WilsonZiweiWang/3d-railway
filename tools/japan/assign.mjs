@@ -14,7 +14,7 @@ const some = names => { const list = [...new Set(names)]; return list.slice(0, 6
 
 // official: {sections, stations} from readOfficial, or only {stations} from official.tsv. Then stations are checked, but not which part of a split line has them.
 // A take in lines, and an item of leftOut, is {operator, line} for a whole official line, or also has from, to and via (station names) for the shortest way between them.
-// The same station as from and to means all the track that connects to it.
+// The same station as from and to means all the track that connects to it. trackOnly: an official line without stations, which official.tsv can't list.
 // The result has each entry of `lines` with its sections (cut in the middle of a station where a line is split) and its official station records.
 // `shares: [names of lines]` on an entry: track that one of those lines also uses is left to that line. The stations stay on both, marked `on: <that line>`.
 // `passes: [station names]` on an entry: stations on its track that it doesn't serve.
@@ -32,6 +32,7 @@ export function assign(official, lines, leftOut = []) {
   const takes = new Map();      // pair -> [{taker, from, to, via}]
   for (const taker of takers) for (const t of taker.take) {
     const pair = pairOf(t), known = stationsOf.get(pair) ?? [];
+    if (t.trackOnly && !official.sections) continue;
     if (!pairs.includes(pair)) { problems.push(`${taker.name}: ${at(pair)} is not an official line`); continue; }
     if (!t.from !== !t.to) { problems.push(`${taker.name}: ${at(pair)} needs both from and to`); continue; }
     const unknown = [t.from, t.to, ...(t.via ?? [])].filter(n => n && !known.some(s => s.name === n));
@@ -48,8 +49,8 @@ export function assign(official, lines, leftOut = []) {
     if (!own.length) { problems.push(`${at(pair)} is in no line: ${some(stations.map(s => s.name))}`); continue; }
     if (official.sections) shareOut(pair, own, sectionsOf.get(pair) ?? [], stations, found, problems);
     else {
-      const whole = own.filter(t => !t.from && !t.taker.overlap);
-      if (whole.length && own.filter(t => !t.taker.overlap).length > 1) problems.push(`${at(pair)} is used twice: ${some(own.map(t => t.taker.name))}`);
+      const drawn = own.map(t => t.taker).filter(t => !t.overlap && !own.some(o => t.entry?.shares?.includes(o.taker.name)));
+      if (drawn.length > 1 && own.some(t => !t.from && drawn.includes(t.taker))) problems.push(`${at(pair)} is used twice: ${some(drawn.map(t => t.name))}`);
       for (const t of own) if (!t.from) for (const s of stations) found.get(t.taker).stations.add(s);
     }
   }
