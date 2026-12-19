@@ -30,11 +30,12 @@ Network as of December 2026.
 - Switch layers and individual cities on or off, or pull the layers apart.
 - Fly to a region, province or city to see its key figures.
 - Pick a line from the list to find it on the map.
-- Switch between English and Chinese (中文) at the top right.
+- Change the language at the top right: English, 中文 (Chinese) or 日本語 (Japanese).
 
 ## Running it locally
 
-The whole map is one file, `index.html`, with no build step. Open it in a
+There is no build step. Keep the whole folder together, because `index.html`
+loads the files in `js/`, `lang/` and `data/`. Then open `index.html` in a
 browser, or serve the folder:
 
 ```sh
