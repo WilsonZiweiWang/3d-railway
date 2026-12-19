@@ -59,7 +59,14 @@ export function assign(official, lines, leftOut = []) {
     for (const n of entry.passes ?? []) if (official.sections && ![...stations].some(s => s.name === n)) problems.push(`${entry.en}: passes ${n}, which is not on its track`);
     return { ...entry, sections: official.sections && joinCuts(pieces), stations: [...stations].filter(s => !isClosed(s) && !entry.passes?.includes(s.name)) };
   });
-  if (official.sections) { leaveShared(out, found, takers, problems); findShared(out, problems); }
+  if (official.sections) {
+    const served = new Set(out.flatMap(l => l.stations.map(s => s.group)));
+    out.forEach((l, i) => {
+      for (const s of found.get(takers[i]).stations) if (l.passes?.includes(s.name) && !served.has(s.group)) problems.push(`${at(pairOf(s))}: ${s.name} is passed by ${l.en} and on no other line`);
+    });
+    leaveShared(out, found, takers, problems);
+    findShared(out, problems);
+  }
   return { lines: out, problems };
 }
 

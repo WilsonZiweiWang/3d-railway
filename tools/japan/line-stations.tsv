@@ -1,0 +1,626 @@
+Hokkaido Shinkansen	北海道旅客鉄道	北海道新幹線	all	4
+Tohoku Shinkansen	東日本旅客鉄道	東北新幹線	all	23
+Joetsu Shinkansen	東日本旅客鉄道	上越新幹線	all	10
+Joetsu Shinkansen	東日本旅客鉄道	上越線	越後湯沢 > ガーラ湯沢	2
+Hokuriku Shinkansen	東日本旅客鉄道	北陸新幹線	all	8
+Hokuriku Shinkansen	西日本旅客鉄道	北陸新幹線	all	12
+Tokaido Shinkansen	東海旅客鉄道	東海道新幹線	all	17
+Sanyo Shinkansen	西日本旅客鉄道	山陽新幹線	all	19
+Nishi Kyushu Shinkansen	九州旅客鉄道	西九州新幹線	all	5
+Kyushu Shinkansen	九州旅客鉄道	九州新幹線	all	12
+Hakodate Main Line	北海道旅客鉄道	函館線	all	82
+Chitose Line	北海道旅客鉄道	千歳線	all	15
+Muroran Main Line	北海道旅客鉄道	室蘭線	all	47
+Hidaka Main Line	北海道旅客鉄道	日高線	all	4
+Sekisho Line	北海道旅客鉄道	石勝線	all	7
+Nemuro Main Line	北海道旅客鉄道	根室線	滝川 > 富良野, 新得 > 釧路	33
+Hanasaki Line	北海道旅客鉄道	根室線	釧路 > 根室	17
+Furano Line	北海道旅客鉄道	富良野線	all	17
+Gakuentoshi Line	北海道旅客鉄道	札沼線	all	14
+Soya Main Line	北海道旅客鉄道	宗谷線	all	35
+Sekihoku Main Line	北海道旅客鉄道	石北線	all	31
+Senmo Main Line	北海道旅客鉄道	釧網線	all	24
+Tohoku Main Line	東日本旅客鉄道	東北線	黒磯 > 盛岡, 岩切 > 利府, 高城町 > 高城町	86
+Tsugaru Line	東日本旅客鉄道	津軽線	all	18
+Ominato Line	東日本旅客鉄道	大湊線	all	11
+Hachinohe Line	東日本旅客鉄道	八戸線	all	24
+Hanawa Line	東日本旅客鉄道	花輪線	all	27
+Yamada Line	東日本旅客鉄道	山田線	all	15
+Kamaishi Line	東日本旅客鉄道	釜石線	all	24
+Kitakami Line	東日本旅客鉄道	北上線	all	15
+Tazawako Line	東日本旅客鉄道	田沢湖線	all	18
+Ofunato Line	東日本旅客鉄道	大船渡線	all	14
+Kesennuma Line	東日本旅客鉄道	気仙沼線	all	6
+Ishinomaki Line	東日本旅客鉄道	石巻線	all	14
+Senseki Line	東日本旅客鉄道	仙石線	all	32
+Rikuu East Line	東日本旅客鉄道	陸羽東線	all	27
+Rikuu West Line	東日本旅客鉄道	陸羽西線	all	10
+Senzan Line	東日本旅客鉄道	仙山線	all	18
+Aterazawa Line	東日本旅客鉄道	左沢線	all	11
+Yonesaka Line	東日本旅客鉄道	米坂線	all	20
+Ou Main Line	東日本旅客鉄道	奥羽線	all	101
+Oga Line	東日本旅客鉄道	男鹿線	all	9
+Gono Line	東日本旅客鉄道	五能線	all	43
+Uetsu Main Line	東日本旅客鉄道	羽越線	all	60
+Ban'etsu East Line	東日本旅客鉄道	磐越東線	all	16
+Ban'etsu West Line	東日本旅客鉄道	磐越西線	all	43
+Tadami Line	東日本旅客鉄道	只見線	all	36
+Yamanote Line	東日本旅客鉄道	山手線	all	17
+Yamanote Line	東日本旅客鉄道	東北線	田端 > 秋葉原 > 東京	9
+Yamanote Line	東日本旅客鉄道	東海道線	東京 > 高輪ゲートウェイ > 品川	7
+Utsunomiya Line	東日本旅客鉄道	東北線	東京 > 尾久 > 東鷲宮 > 黒磯, 東京 > 秋葉原 > 上野 > 日暮里 > 田端 > 赤羽	50
+Takasaki Line	東日本旅客鉄道	高崎線	all	19
+Saikyo Line	東日本旅客鉄道	赤羽線	all	4
+Saikyo Line	東日本旅客鉄道	東北線	赤羽 > 武蔵浦和 > 大宮	12
+Kawagoe Line	東日本旅客鉄道	川越線	all	11
+Tokaido Line	東日本旅客鉄道	東海道線	東京 > 熱海, 新子安 > 東神奈川 > 横浜, not 保土ヶ谷	30
+Yokosuka Line	東日本旅客鉄道	東海道線	東京 > 西大井 > 鶴見, 鶴見 > 横浜, 横浜 > 保土ヶ谷 > 東戸塚 > 戸塚, 戸塚 > 大船, not 鶴見, 新子安, 東神奈川	11
+Yokosuka Line	東日本旅客鉄道	横須賀線	all, not 鶴見, 新子安, 東神奈川	9
+Sotetsu-JR Link Line	東日本旅客鉄道	東海道線	武蔵小杉 > 羽沢横浜国大	2
+Negishi Line	東日本旅客鉄道	根岸線	all	12
+Yokohama Line	東日本旅客鉄道	横浜線	all	20
+Nambu Line	東日本旅客鉄道	南武線	all	30
+Tsurumi Line	東日本旅客鉄道	鶴見線	all	13
+Sagami Line	東日本旅客鉄道	相模線	all	18
+Ito Line	東日本旅客鉄道	伊東線	all	6
+Chuo Line	東日本旅客鉄道	東北線	東京 > 神田	2
+Chuo Line	東日本旅客鉄道	中央線	神田 > 代々木 > 高尾	31
+Chuo Main Line	東日本旅客鉄道	中央線	高尾 > 塩尻, 岡谷 > 辰野 > 塩尻	42
+Ome Line	東日本旅客鉄道	青梅線	all	25
+Itsukaichi Line	東日本旅客鉄道	五日市線	all	7
+Musashino Line	東日本旅客鉄道	武蔵野線	all	27
+Hachiko Line	東日本旅客鉄道	八高線	all	23
+Sobu Line	東日本旅客鉄道	総武線	東京 > 西船橋 > 千葉, 御茶ノ水 > 錦糸町	25
+Sobu Main Line	東日本旅客鉄道	総武線	千葉 > 銚子	22
+Keiyo Line	東日本旅客鉄道	京葉線	all	19
+Sotobo Line	東日本旅客鉄道	外房線	all	27
+Uchibo Line	東日本旅客鉄道	内房線	all	30
+Kururi Line	東日本旅客鉄道	久留里線	all	14
+Togane Line	東日本旅客鉄道	東金線	all	5
+Narita Line	東日本旅客鉄道	成田線	all	27
+Kashima Line	東日本旅客鉄道	鹿島線	all	6
+Joban Line	東日本旅客鉄道	東北線	上野 > 日暮里	2
+Joban Line	東日本旅客鉄道	常磐線	all	80
+Mito Line	東日本旅客鉄道	水戸線	all	16
+Suigun Line	東日本旅客鉄道	水郡線	all	45
+Nikko Line	東日本旅客鉄道	日光線	all	7
+Karasuyama Line	東日本旅客鉄道	烏山線	all	8
+Ryomo Line	東日本旅客鉄道	両毛線	all	19
+Joetsu Line	東日本旅客鉄道	上越線	高崎 > 宮内	35
+Agatsuma Line	東日本旅客鉄道	吾妻線	all	18
+Shin'etsu Main Line	東日本旅客鉄道	信越線	all	55
+Shinonoi Line	東日本旅客鉄道	篠ノ井線	all	15
+Oito Line	東日本旅客鉄道	大糸線	all	33
+Oito Line	西日本旅客鉄道	大糸線	all	9
+Koumi Line	東日本旅客鉄道	小海線	all	31
+Iiyama Line	東日本旅客鉄道	飯山線	all	31
+Hakushin Line	東日本旅客鉄道	白新線	all	10
+Echigo Line	東日本旅客鉄道	越後線	all	33
+Yahiko Line	東日本旅客鉄道	弥彦線	all	8
+Tokaido Main Line	東海旅客鉄道	東海道線	all	86
+Gotemba Line	東海旅客鉄道	御殿場線	all	19
+Minobu Line	東海旅客鉄道	身延線	all	39
+Iida Line	東海旅客鉄道	飯田線	all	94
+Taketoyo Line	東海旅客鉄道	武豊線	all	10
+Chuo West Line	東海旅客鉄道	中央線	all	40
+Taita Line	東海旅客鉄道	太多線	all	8
+Takayama Main Line	東海旅客鉄道	高山線	all	36
+Takayama Main Line	西日本旅客鉄道	高山線	all	10
+Kansai Main Line	東海旅客鉄道	関西線	all	18
+Kansai Main Line	西日本旅客鉄道	関西線	亀山 > 加茂	12
+Kisei Main Line	東海旅客鉄道	紀勢線	all	41
+Meisho Line	東海旅客鉄道	名松線	all	15
+Sangu Line	東海旅客鉄道	参宮線	all	10
+Hokuriku Main Line	西日本旅客鉄道	北陸線	長浜 > 敦賀	9
+Kosei Line	西日本旅客鉄道	湖西線	all	21
+Kusatsu Line	西日本旅客鉄道	草津線	all	11
+Obama Line	西日本旅客鉄道	小浜線	all	24
+Kuzuryu Line	西日本旅客鉄道	越美北線	all	22
+Nanao Line	西日本旅客鉄道	七尾線	all	20
+Johana Line	西日本旅客鉄道	城端線	all	14
+Himi Line	西日本旅客鉄道	氷見線	all	8
+Biwako Line	西日本旅客鉄道	北陸線	長浜 > 米原	4
+Biwako Line	西日本旅客鉄道	東海道線	米原 > 京都	20
+JR Kyoto Line	西日本旅客鉄道	東海道線	京都 > 大阪	17
+JR Kobe Line	西日本旅客鉄道	東海道線	大阪 > 神戸	17
+JR Kobe Line	西日本旅客鉄道	山陽線	神戸 > 姫路	23
+Wadamisaki Line	西日本旅客鉄道	山陽線	兵庫 > 和田岬	2
+Sagano Line	西日本旅客鉄道	山陰線	京都 > 園部	16
+Nara Line	西日本旅客鉄道	奈良線	all	19
+Osaka Loop Line	西日本旅客鉄道	大阪環状線	all	19
+JR Yumesaki Line	西日本旅客鉄道	桜島線	all	4
+Osaka Higashi Line	西日本旅客鉄道	おおさか東線	all, not 福島	14
+Osaka Higashi Line	西日本旅客鉄道	東海道線	新大阪 > 福島, not 福島	2
+JR Tozai Line	西日本旅客鉄道	JR東西線	all	9
+Gakkentoshi Line	西日本旅客鉄道	片町線	all	24
+JR Takarazuka Line	西日本旅客鉄道	福知山線	尼崎 > 篠山口	21
+Fukuchiyama Line	西日本旅客鉄道	福知山線	篠山口 > 福知山	10
+Yamatoji Line	西日本旅客鉄道	関西線	加茂 > 王寺 > JR難波	22
+Man-yo Mahoroba Line	西日本旅客鉄道	桜井線	all	14
+Wakayama Line	西日本旅客鉄道	和歌山線	all	36
+Hanwa Line	西日本旅客鉄道	阪和線	all	36
+Kansai Airport Line	西日本旅客鉄道	関西空港線	all	3
+Kinokuni Line	西日本旅客鉄道	紀勢線	新宮 > 和歌山	54
+Kisei Main Line (Wakayamashi)	西日本旅客鉄道	紀勢線	和歌山 > 和歌山市	3
+Kakogawa Line	西日本旅客鉄道	加古川線	all	21
+Bantan Line	西日本旅客鉄道	播但線	all	18
+Kishin Line	西日本旅客鉄道	姫新線	all	36
+Ako Line	西日本旅客鉄道	赤穂線	all	19
+Maizuru Line	西日本旅客鉄道	舞鶴線	all	6
+Sanyo Main Line	西日本旅客鉄道	山陽線	姫路 > 天神川 > 戸田, 富海 > 下関	103
+Sanyo Main Line	九州旅客鉄道	山陽線	all	2
+San'in Main Line	西日本旅客鉄道	山陰線	園部 > 幡生, 長門市 > 仙崎	146
+Seto-Ohashi Line	西日本旅客鉄道	宇野線	岡山 > 茶屋町	8
+Seto-Ohashi Line	西日本旅客鉄道	本四備讃線	all	5
+Seto-Ohashi Line	四国旅客鉄道	本四備讃線	all	2
+Uno-Minato Line	西日本旅客鉄道	宇野線	茶屋町 > 宇野	8
+Tsuyama Line	西日本旅客鉄道	津山線	all	17
+Momotaro Line	西日本旅客鉄道	吉備線	all	10
+Hakubi Line	西日本旅客鉄道	伯備線	all	28
+Inbi Line	西日本旅客鉄道	因美線	all	19
+Sakai Line	西日本旅客鉄道	境線	all	16
+Kisuki Line	西日本旅客鉄道	木次線	all	18
+Fukuen Line	西日本旅客鉄道	福塩線	all	27
+Geibi Line	西日本旅客鉄道	芸備線	all	44
+Kabe Line	西日本旅客鉄道	可部線	all	14
+Kure Line	西日本旅客鉄道	呉線	all	28
+Gantoku Line	西日本旅客鉄道	岩徳線	all	15
+Yamaguchi Line	西日本旅客鉄道	山口線	all	28
+Ube Line	西日本旅客鉄道	宇部線	all	18
+Onoda Line	西日本旅客鉄道	小野田線	all	11
+Mine Line	西日本旅客鉄道	美祢線	all	12
+Hakata-Minami Line	西日本旅客鉄道	博多南線	all	2
+Yosan Line	四国旅客鉄道	予讃線	all	95
+Uchiko Line	四国旅客鉄道	内子線	all	4
+Yodo Line	四国旅客鉄道	予土線	all	20
+Dosan Line	四国旅客鉄道	土讃線	all	61
+Kotoku Line	四国旅客鉄道	高徳線	all	29
+Naruto Line	四国旅客鉄道	鳴門線	all	7
+Tokushima Line	四国旅客鉄道	徳島線	all	24
+Mugi Line	四国旅客鉄道	牟岐線	all	29
+Kagoshima Main Line	九州旅客鉄道	鹿児島線	all	96
+Fukuhoku Yutaka Line	九州旅客鉄道	筑豊線	折尾 > 桂川	16
+Fukuhoku Yutaka Line	九州旅客鉄道	篠栗線	all	11
+Wakamatsu Line	九州旅客鉄道	筑豊線	若松 > 折尾	6
+Haruda Line	九州旅客鉄道	筑豊線	桂川 > 原田	5
+Kashii Line	九州旅客鉄道	香椎線	all	16
+Chikuhi Line	九州旅客鉄道	筑肥線	all	31
+Karatsu Line	九州旅客鉄道	唐津線	all	13
+Nagasaki Main Line	九州旅客鉄道	長崎線	all	41
+Sasebo Line	九州旅客鉄道	佐世保線	all	14
+Omura Line	九州旅客鉄道	大村線	all	15
+Kyudai Main Line	九州旅客鉄道	久大線	all	37
+Nippo Main Line	九州旅客鉄道	日豊線	all	112
+Hitahikosan Line	九州旅客鉄道	日田彦山線	all	24
+Gotoji Line	九州旅客鉄道	後藤寺線	all	6
+Hohi Main Line	九州旅客鉄道	豊肥線	all	37
+Misumi Line	九州旅客鉄道	三角線	all	9
+Hisatsu Line	九州旅客鉄道	肥薩線	all	28
+Kitto Line	九州旅客鉄道	吉都線	all	17
+Nichinan Line	九州旅客鉄道	日南線	all	28
+Miyazaki Kuko Line	九州旅客鉄道	宮崎空港線	all	2
+Ibusuki Makurazaki Line	九州旅客鉄道	指宿枕崎線	all	36
+Sapporo Subway Namboku Line	札幌市	南北線	all	16
+Sapporo Subway Tozai Line	札幌市	東西線	all	19
+Sapporo Subway Toho Line	札幌市	東豊線	all	14
+Sendai Subway Namboku Line	仙台市	南北線	all	17
+Sendai Subway Tozai Line	仙台市	東西線	all	13
+Tokyo Metro Ginza Line	東京地下鉄	3号線銀座線	all	19
+Tokyo Metro Marunouchi Line	東京地下鉄	4号線丸ノ内線	all	25
+Tokyo Metro Marunouchi Line	東京地下鉄	4号線丸ノ内線分岐線	all	4
+Tokyo Metro Hibiya Line	東京地下鉄	2号線日比谷線	all	22
+Tokyo Metro Tozai Line	東京地下鉄	5号線東西線	all	23
+Tokyo Metro Chiyoda Line	東京地下鉄	9号線千代田線	all	20
+Tokyo Metro Yurakucho Line	東京地下鉄	8号線有楽町線	all	24
+Tokyo Metro Hanzomon Line	東京地下鉄	11号線半蔵門線	all	14
+Tokyo Metro Namboku Line	東京地下鉄	7号線南北線	all	19
+Tokyo Metro Fukutoshin Line	東京地下鉄	13号線副都心線	all	11
+Toei Asakusa Line	東京都	1号線浅草線	all	20
+Toei Mita Line	東京都	6号線三田線	all	27
+Toei Shinjuku Line	東京都	10号線新宿線	all	21
+Toei Oedo Line	東京都	12号線大江戸線	all	38
+Yokohama Subway Blue Line	横浜市	1号線	all	17
+Yokohama Subway Blue Line	横浜市	3号線	all	16
+Yokohama Subway Green Line	横浜市	4号線	all	10
+Nagoya Subway Higashiyama Line	名古屋市	1号線東山線	all	22
+Nagoya Subway Meijo Line	名古屋市	2号線名城線	all	12
+Nagoya Subway Meijo Line	名古屋市	4号線名城線	all	18
+Nagoya Subway Meiko Line	名古屋市	2号線名港線	all	7
+Nagoya Subway Tsurumai Line	名古屋市	3号線鶴舞線	all	20
+Nagoya Subway Sakura-dori Line	名古屋市	6号線桜通線	all	21
+Nagoya Subway Kamiiida Line	名古屋市	上飯田線	all	2
+Kyoto Subway Karasuma Line	京都市	烏丸線	all	15
+Kyoto Subway Tozai Line	京都市	東西線	all	17
+Osaka Metro Midosuji Line	大阪市高速電気軌道	1号線(御堂筋線)	all	20
+Osaka Metro Tanimachi Line	大阪市高速電気軌道	2号線(谷町線)	all	26
+Osaka Metro Yotsubashi Line	大阪市高速電気軌道	3号線(四つ橋線)	all	11
+Osaka Metro Chuo Line	大阪市高速電気軌道	4号線(中央線)	all	15
+Osaka Metro Sennichimae Line	大阪市高速電気軌道	5号線(千日前線)	all	14
+Osaka Metro Sakaisuji Line	大阪市高速電気軌道	6号線(堺筋線)	all	10
+Osaka Metro Nagahori Tsurumi-ryokuchi Line	大阪市高速電気軌道	7号線(長堀鶴見緑地線)	all	17
+Osaka Metro Imazatosuji Line	大阪市高速電気軌道	8号線(今里筋線)	all	11
+Osaka Metro New Tram	大阪市高速電気軌道	南港ポートタウン線	all	10
+Kobe Subway Seishin-Yamate Line	神戸市	西神延伸線	all	6
+Kobe Subway Seishin-Yamate Line	神戸市	西神線	all	4
+Kobe Subway Seishin-Yamate Line	神戸市	山手線	all	8
+Kobe Subway Seishin-Yamate Line	神戸市	北神線	all	2
+Kobe Subway Kaigan Line	神戸市	海岸線	all	10
+Fukuoka Subway Airport Line	福岡市	1号線(空港線)	all	13
+Fukuoka Subway Hakozaki Line	福岡市	2号線(箱崎線)	all	7
+Fukuoka Subway Nanakuma Line	福岡市	3号線(七隈線)	all	18
+Sapporo Streetcar	一般社団法人札幌市交通事業振興公社	1条線	all	4
+Sapporo Streetcar	一般社団法人札幌市交通事業振興公社	山鼻西線	all	9
+Sapporo Streetcar	一般社団法人札幌市交通事業振興公社	山鼻線	all	12
+Sapporo Streetcar	一般社団法人札幌市交通事業振興公社	都心線	all	3
+Hakodate City Tram	函館市	本線	all	7
+Hakodate City Tram	函館市	大森線	all	2
+Hakodate City Tram	函館市	宝来・谷地頭線	all	4
+Hakodate City Tram	函館市	湯の川線	all	16
+Toden Arakawa Line	東京都	荒川線	all	30
+Haga-Utsunomiya LRT	宇都宮ライトレール	宇都宮芳賀ライトレール線	all	19
+Toyama City Tram	富山地方鉄道	本線	南富山駅前 > 電鉄富山駅・エスタ前	14
+Toyama City Tram	富山地方鉄道	支線	all	4
+Toyama City Tram	富山地方鉄道	安野屋線	all	3
+Toyama City Tram	富山地方鉄道	呉羽線	all	3
+Toyama City Tram	富山地方鉄道	富山都心線	all	5
+Toyama City Tram	富山地方鉄道	富山駅南北接続線	all	1
+Toyama Tram Toyamako Line	富山地方鉄道	富山港線	all	15
+Manyosen	万葉線	高岡軌道線	all	18
+Manyosen	万葉線	新湊港線	all	8
+Toyohashi City Tram	豊橋鉄道	東田本線	all	14
+Randen Arashiyama Line	京福電気鉄道	嵐山本線	all	13
+Randen Kitano Line	京福電気鉄道	北野線	all	10
+Hankai Line	阪堺電気軌道	阪堺線	all	31
+Hankai Uemachi Line	阪堺電気軌道	上町線	all	10
+Okaden Higashiyama Line	岡山電気軌道	東山本線	all	10
+Okaden Seikibashi Line	岡山電気軌道	清輝橋線	all	7
+Hiroden City Lines	広島電鉄	本線	all	19
+Hiroden City Lines	広島電鉄	宇品線	all	20
+Hiroden City Lines	広島電鉄	皆実線	all	8
+Hiroden City Lines	広島電鉄	横川線	all	5
+Hiroden City Lines	広島電鉄	江波線	all	7
+Hiroden City Lines	広島電鉄	白島線	all	5
+Hiroden Miyajima Line	広島電鉄	宮島線	all	22
+Iyotetsu Matsuyama City Tram	伊予鉄道	城南線	all	12
+Iyotetsu Matsuyama City Tram	伊予鉄道	連絡線	all	2
+Iyotetsu Matsuyama City Tram	伊予鉄道	城北線	all	9
+Iyotetsu Matsuyama City Tram	伊予鉄道	大手町線	all	5
+Iyotetsu Matsuyama City Tram	伊予鉄道	本町線	all	5
+Iyotetsu Matsuyama City Tram	伊予鉄道	花園線	all	2
+Tosaden Ino Line	とさでん交通	伊野線	all	34
+Tosaden Gomen Line	とさでん交通	後免線	all	33
+Tosaden Sanbashi Line	とさでん交通	桟橋線	all	8
+Tosaden Sanbashi Line	とさでん交通	駅前線	all	4
+Nagasaki Electric Tramway	長崎電気軌道	本線	all	25
+Nagasaki Electric Tramway	長崎電気軌道	赤迫支線	all	2
+Nagasaki Electric Tramway	長崎電気軌道	桜町支線	all	3
+Nagasaki Electric Tramway	長崎電気軌道	蛍茶屋支線	all	8
+Nagasaki Electric Tramway	長崎電気軌道	大浦支線	all	5
+Kumamoto City Tram	熊本市	田崎線	all	3
+Kumamoto City Tram	熊本市	幹線	all	10
+Kumamoto City Tram	熊本市	水前寺線	all	7
+Kumamoto City Tram	熊本市	健軍線	all	9
+Kumamoto City Tram	熊本市	上熊本線	all	10
+Kagoshima City Tram	鹿児島市	第一期線	all	11
+Kagoshima City Tram	鹿児島市	第二期線	all	4
+Kagoshima City Tram	鹿児島市	谷山線	all	14
+Kagoshima City Tram	鹿児島市	唐湊線	all	10
+South Hokkaido Railway Line	道南いさりび鉄道	道南いさりび鉄道線	all	12
+Aoimori Railway Line	青い森鉄道	青い森鉄道線	all	27
+IGR Iwate Galaxy Railway Line	アイジーアールいわて銀河鉄道	いわて銀河鉄道線	all	18
+Sanriku Railway Rias Line	三陸鉄道	南リアス線	all	10
+Sanriku Railway Rias Line	三陸鉄道	リアス線	all	15
+Sanriku Railway Rias Line	三陸鉄道	北リアス線	all	18
+Akita Nairiku Line	秋田内陸縦貫鉄道	秋田内陸線	all	29
+Yuri Kogen Railway Chokai Sanroku Line	由利高原鉄道	鳥海山ろく線	all	12
+Flower Nagai Line	山形鉄道	フラワー長井線	all	17
+Sendai Airport Line	仙台空港鉄道	仙台空港線	all	4
+Abukuma Express Line	阿武隈急行	阿武隈急行線	all	24
+Aizu Railway Aizu Line	会津鉄道	会津線	all	21
+Yagan Railway Aizu Kinugawa Line	野岩鉄道	会津鬼怒川線	all	9
+Oarai Kashima Line	鹿島臨海鉄道	大洗鹿島線	all	15
+Hitachinaka Seaside Railway Minato Line	ひたちなか海浜鉄道	湊線	all	11
+Mooka Railway Mooka Line	真岡鐵道	真岡線	all	17
+Watarase Keikoku Line	わたらせ渓谷鐵道	わたらせ渓谷線	all	17
+Tsukuba Express	首都圏新都市鉄道	常磐新線	all	20
+Saitama Rapid Railway Line	埼玉高速鉄道	埼玉高速鉄道線	all	8
+New Shuttle	埼玉新都市交通	伊奈線	all	13
+Hokuso Line	北総鉄道	北総線	all	15
+Shibayama Railway Line	芝山鉄道	芝山鉄道線	all	2
+Toyo Rapid Railway Line	東葉高速鉄道	東葉高速線	all	9
+Isumi Line	いすみ鉄道	いすみ線	all	14
+Chiba Urban Monorail Line 1	千葉都市モノレール	1号線	all	6
+Chiba Urban Monorail Line 2	千葉都市モノレール	2号線	all	13
+Rinkai Line	東京臨海高速鉄道	臨海副都心線	all	8
+Yurikamome	ゆりかもめ	東京臨海新交通臨海線	all	16
+Nippori-Toneri Liner	東京都	日暮里・舎人ライナー	all	13
+Tama Monorail	多摩都市モノレール	多摩都市モノレール線	all	19
+Minatomirai Line	横浜高速鉄道	みなとみらい21線	all	6
+Kanazawa Seaside Line	横浜シーサイドライン	金沢シーサイドライン	all	14
+Hokuhoku Line	北越急行	ほくほく線	all	12
+Myoko Haneuma Line	えちごトキめき鉄道	妙高はねうまライン	all	10
+Nihonkai Hisui Line	えちごトキめき鉄道	日本海ひすいライン	all	13
+Shinano Railway Line	しなの鉄道	しなの鉄道線	all	19
+Kita-Shinano Line	しなの鉄道	北しなの線	all	8
+Ainokaze Toyama Railway Line	あいの風とやま鉄道	あいの風とやま鉄道線	all	23
+IR Ishikawa Railway Line	IRいしかわ鉄道	IRいしかわ鉄道線	all	19
+Hapi-Line Fukui Line	ハピラインふくい	ハピラインふくい線	all	19
+Noto Railway Nanao Line	のと鉄道	七尾線	all	8
+Echizen Railway Katsuyama Eiheiji Line	えちぜん鉄道	勝山永平寺線	all	23
+Echizen Railway Mikuni Awara Line	えちぜん鉄道	三国芦原線	all	22
+Tenhama Line	天竜浜名湖鉄道	天竜浜名湖線	all	39
+Aichi Loop Line	愛知環状鉄道	愛知環状鉄道線	all	23
+Linimo	愛知高速交通	東部丘陵線	all	9
+Yutorito Line	名古屋ガイドウェイバス	ガイドウェイバス志段味線	all	9
+Aonami Line	名古屋臨海高速鉄道	西名古屋港線	all	11
+Johoku Line	JR東海交通事業	城北線	all	6
+Akechi Railway Line	明知鉄道	明知線	all	11
+Nagaragawa Railway Etsumi-Nan Line	長良川鉄道	越美南線	all	38
+Tarumi Railway Line	樽見鉄道	樽見線	all	19
+Ise Railway Ise Line	伊勢鉄道	伊勢線	all	10
+Iga Railway Line	伊賀鉄道	伊賀線	all	15
+Yokkaichi Asunarou Railway Utsube Line	四日市あすなろう鉄道	内部線	all	8
+Yokkaichi Asunarou Railway Hachioji Line	四日市あすなろう鉄道	八王子線	all	2
+Shigaraki Kohgen Railway Line	信楽高原鐵道	信楽線	all	6
+Kita-Osaka Kyuko Line	北大阪急行電鉄	南北線	all	6
+Osaka Monorail Main Line	大阪モノレール	大阪モノレール線	all	14
+Osaka Monorail Saito Line	大阪モノレール	国際文化公園都市モノレール線(彩都線)	all	5
+Port Liner	神戸新交通	ポートアイランド線	all	12
+Rokko Liner	神戸新交通	六甲アイランド線	all	6
+Hojo Railway Line	北条鉄道	北条線	all	8
+Kyoto Tango Railway Miyafuku Line	WILLER　TRAINS	宮福線	all	14
+Kyoto Tango Railway Miyamai Line	WILLER　TRAINS	宮津線	西舞鶴 > 宮津	7
+Kyoto Tango Railway Miyatoyo Line	WILLER　TRAINS	宮津線	宮津 > 豊岡	13
+Chizu Express Line	智頭急行	智頭線	all	14
+Wakasa Railway Wakasa Line	若桜鉄道	若桜線	all	9
+Ibara Railway Line	井原鉄道	井原線	all	15
+Mizushima Rinkai Railway Line	水島臨海鉄道	水島本線	all	10
+Nishikigawa Seiryu Line	錦川鉄道	錦川清流線	all	13
+Astram Line	広島高速交通	広島新交通1号線	all	22
+Asa Coast Railway Asato Line	阿佐海岸鉄道	阿佐東線	all	4
+Tosa Kuroshio Railway Gomen-Nahari Line	土佐くろしお鉄道	阿佐線	all	21
+Tosa Kuroshio Railway Nakamura Line	土佐くろしお鉄道	中村線	all	15
+Tosa Kuroshio Railway Sukumo Line	土佐くろしお鉄道	宿毛線	all	8
+Kitakyushu Monorail	北九州高速鉄道	小倉線	all	13
+Heisei Chikuho Railway Ita Line	平成筑豊鉄道	伊田線	all	15
+Heisei Chikuho Railway Itoda Line	平成筑豊鉄道	糸田線	all	6
+Heisei Chikuho Railway Tagawa Line	平成筑豊鉄道	田川線	all	17
+Mojiko Retro Scenic Line	平成筑豊鉄道	門司港レトロ観光線	all	4
+Amagi Railway Amagi Line	甘木鉄道	甘木線	all	11
+Matsuura Railway Nishi-Kyushu Line	松浦鉄道	西九州線	all	57
+Minamiaso Railway Takamori Line	南阿蘇鉄道	高森線	all	10
+Kumagawa Railway Yunomae Line	くま川鉄道	湯前線	all	14
+Hisatsu Orange Railway Line	肥薩おれんじ鉄道	肥薩おれんじ鉄道線	all	28
+Yui Rail	沖縄都市モノレール	沖縄都市モノレール線	all	19
+Tsugaru Railway Line	津軽鉄道	津軽鉄道線	all	12
+Konan Railway Konan Line	弘南鉄道	弘南線	all	13
+Konan Railway Owani Line	弘南鉄道	大鰐線	all	14
+Fukushima Kotsu Iizaka Line	福島交通	飯坂線	all	12
+Kanto Railway Joso Line	関東鉄道	常総線	all	25
+Kanto Railway Ryugasaki Line	関東鉄道	竜ヶ崎線	all	3
+Joshin Dentetsu Line	上信電鉄	上信線	all	21
+Jomo Electric Railway Line	上毛電気鉄道	上毛線	all	23
+Chichibu Railway Line	秩父鉄道	秩父本線	all	37
+Tobu Skytree Line	東武鉄道	伊勢崎線	浅草 > 東武動物公園, 押上 > 押上	30
+Tobu Isesaki Line	東武鉄道	伊勢崎線	東武動物公園 > 伊勢崎	26
+Tobu Nikko Line	東武鉄道	日光線	all	26
+Tobu Kinugawa Line	東武鉄道	鬼怒川線	all	9
+Tobu Utsunomiya Line	東武鉄道	宇都宮線	all	11
+Tobu Urban Park Line	東武鉄道	野田線	all	35
+Tobu Kameido Line	東武鉄道	亀戸線	all	5
+Tobu Daishi Line	東武鉄道	大師線	all	2
+Tobu Sano Line	東武鉄道	佐野線	all	10
+Tobu Koizumi Line	東武鉄道	小泉線	all	9
+Tobu Kiryu Line	東武鉄道	桐生線	all	8
+Tobu Tojo Line	東武鉄道	東上本線	all	39
+Tobu Ogose Line	東武鉄道	越生線	all	8
+Seibu Ikebukuro Line	西武鉄道	池袋線	all	31
+Seibu Chichibu Line	西武鉄道	西武秩父線	all	6
+Seibu Yurakucho Line	西武鉄道	西武有楽町線	all	3
+Seibu Toshima Line	西武鉄道	豊島線	all	2
+Seibu Sayama Line	西武鉄道	狭山線	all	3
+Seibu Yamaguchi Line	西武鉄道	山口線	all	3
+Seibu Shinjuku Line	西武鉄道	新宿線	all	29
+Seibu Haijima Line	西武鉄道	拝島線	all	8
+Seibu Tamako Line	西武鉄道	多摩湖線	all	7
+Seibu Kokubunji Line	西武鉄道	国分寺線	all	5
+Seibu Seibuen Line	西武鉄道	西武園線	all	2
+Seibu Tamagawa Line	西武鉄道	多摩川線	all	6
+Keisei Main Line	京成電鉄	本線	all	42
+Keisei Oshiage Line	京成電鉄	押上線	all	6
+Keisei Kanamachi Line	京成電鉄	金町線	all	3
+Keisei Chiba Line	京成電鉄	千葉線	all	10
+Keisei Chihara Line	京成電鉄	千原線	all	6
+Keisei Matsudo Line	京成電鉄	松戸線	all	24
+Keisei Higashi-Narita Line	京成電鉄	東成田線	all	2
+Narita Sky Access Line	京成電鉄	成田空港線	all	8
+Ryutetsu Nagareyama Line	流鉄	流山線	all	6
+Choshi Electric Railway Line	銚子電気鉄道	銚子電気鉄道線	all	10
+Kominato Railway Line	小湊鐵道	小湊鐵道線	all	18
+Yukarigaoka Line	山万	ユーカリが丘線	all	6
+Disney Resort Line	舞浜リゾートライン	ディズニーリゾートライン	all	4
+Tokyo Monorail	東京モノレール	東京モノレール羽田空港線	all	11
+Keio Line	京王電鉄	京王線	all	34
+Keio Sagamihara Line	京王電鉄	相模原線	all	12
+Keio Takao Line	京王電鉄	高尾線	all	7
+Keio Dobutsuen Line	京王電鉄	動物園線	all	2
+Keio Keibajo Line	京王電鉄	競馬場線	all	2
+Keio Inokashira Line	京王電鉄	井の頭線	all	17
+Odakyu Odawara Line	小田急電鉄	小田原線	all	47
+Odakyu Enoshima Line	小田急電鉄	江ノ島線	all	17
+Odakyu Tama Line	小田急電鉄	多摩線	all	8
+Hakone Tozan Line	小田急箱根	鉄道線	all	11
+Tokyu Toyoko Line	東急電鉄	東横線	all	21
+Tokyu Meguro Line	東急電鉄	目黒線	all	8
+Tokyu Den-en-toshi Line	東急電鉄	田園都市線	all	27
+Tokyu Oimachi Line	東急電鉄	大井町線	all	15
+Tokyu Ikegami Line	東急電鉄	池上線	all	15
+Tokyu Tamagawa Line	東急電鉄	東急多摩川線	all	7
+Tokyu Shin-yokohama Line	東急電鉄	東急新横浜線	all	3
+Tokyu Setagaya Line	東急電鉄	世田谷線	all	10
+Kodomonokuni Line	東急電鉄	こどもの国線	all	3
+Keikyu Main Line	京浜急行電鉄	本線	all	50
+Keikyu Airport Line	京浜急行電鉄	空港線	all	7
+Keikyu Daishi Line	京浜急行電鉄	大師線	all	7
+Keikyu Zushi Line	京浜急行電鉄	逗子線	all	4
+Keikyu Kurihama Line	京浜急行電鉄	久里浜線	all	9
+Sotetsu Main Line	相模鉄道	相鉄本線	all	18
+Sotetsu Izumino Line	相模鉄道	相鉄いずみ野線	all	8
+Sotetsu Shin-yokohama Line	相模鉄道	相鉄新横浜線	all	3
+Enoden	江ノ島電鉄	江ノ島電鉄線	all	15
+Shonan Monorail	湘南モノレール	江の島線	all	8
+Izuhakone Railway Daiyuzan Line	伊豆箱根鉄道	大雄山線	all	12
+Izuhakone Railway Sunzu Line	伊豆箱根鉄道	駿豆線	all	13
+Izukyu Line	伊豆急行	伊豆急行線	all	16
+Gakunan Electric Train Line	岳南電車	岳南鉄道線	all	10
+Shizuoka Railway Shizuoka-Shimizu Line	静岡鉄道	静岡清水線	all	15
+Oigawa Railway Main Line	大井川鐵道	大井川本線	all	20
+Oigawa Railway Ikawa Line	大井川鐵道	井川線	all	14
+Enshu Railway Line	遠州鉄道	鉄道線	all	18
+Fujikyu Railway Line	富士山麓電気鉄道	大月線	all	16
+Fujikyu Railway Line	富士山麓電気鉄道	河口湖線	all	3
+Ueda Electric Railway Bessho Line	上田電鉄	別所線	all	15
+Alpico Kotsu Kamikochi Line	アルピコ交通	上高地線	all	14
+Nagano Dentetsu Line	長野電鉄	長野線	all	24
+Toyama Chiho Railway Main Line	富山地方鉄道	本線	電鉄富山 > 上市 > 宇奈月温泉	41
+Toyama Chiho Railway Tateyama Line	富山地方鉄道	立山線	all	14
+Toyama Chiho Railway Fujikoshi-Kamidaki Line	富山地方鉄道	不二越線	all	5
+Toyama Chiho Railway Fujikoshi-Kamidaki Line	富山地方鉄道	上滝線	all	11
+Kurobe Gorge Railway	黒部峡谷鉄道	本線	all	10
+Hokuriku Railroad Ishikawa Line	北陸鉄道	石川線	all	17
+Hokuriku Railroad Asanogawa Line	北陸鉄道	浅野川線	all	12
+Fukui Railway Fukubu Line	福井鉄道	福武線	all	25
+Meitetsu Nagoya Main Line	名古屋鉄道	名古屋本線	all	60
+Meitetsu Toyokawa Line	名古屋鉄道	豊川線	all	5
+Meitetsu Nishio Line	名古屋鉄道	西尾線	all	14
+Meitetsu Gamagori Line	名古屋鉄道	蒲郡線	all	10
+Meitetsu Mikawa Line	名古屋鉄道	三河線	all	23
+Meitetsu Toyota Line	名古屋鉄道	豊田線	all	8
+Meitetsu Tokoname Line	名古屋鉄道	常滑線	all	23
+Meitetsu Airport Line	名古屋鉄道	空港線	all	3
+Meitetsu Chikko Line	名古屋鉄道	築港線	all	2
+Meitetsu Kowa Line	名古屋鉄道	河和線	all	20
+Meitetsu Chita New Line	名古屋鉄道	知多新線	all	6
+Meitetsu Seto Line	名古屋鉄道	瀬戸線	all	20
+Meitetsu Inuyama Line	名古屋鉄道	犬山線	all	17
+Meitetsu Kakamigahara Line	名古屋鉄道	各務原線	all	18
+Meitetsu Hiromi Line	名古屋鉄道	広見線	all	11
+Meitetsu Komaki Line	名古屋鉄道	小牧線	all	14
+Meitetsu Tsushima Line	名古屋鉄道	津島線	all	8
+Meitetsu Bisai Line	名古屋鉄道	尾西線	all	22
+Meitetsu Takehana-Hashima Line	名古屋鉄道	竹鼻線	all	9
+Meitetsu Takehana-Hashima Line	名古屋鉄道	羽島線	all	2
+Toyohashi Railroad Atsumi Line	豊橋鉄道	渥美線	all	16
+Yoro Railway Yoro Line	養老鉄道	養老線	all	27
+Sangi Railway Sangi Line	三岐鉄道	三岐線	all	14
+Sangi Railway Sangi Line	三岐鉄道	近鉄連絡線	all	1
+Sangi Railway Hokusei Line	三岐鉄道	北勢線	all	13
+Kintetsu Nagoya Line	近畿日本鉄道	名古屋線	all	44
+Kintetsu Yunoyama Line	近畿日本鉄道	湯の山線	all	10
+Kintetsu Suzuka Line	近畿日本鉄道	鈴鹿線	all	5
+Kintetsu Yamada Line	近畿日本鉄道	山田線	all	14
+Kintetsu Toba Line	近畿日本鉄道	鳥羽線	all	5
+Kintetsu Shima Line	近畿日本鉄道	志摩線	all	16
+Kintetsu Osaka Line	近畿日本鉄道	大阪線	all	48
+Kintetsu Namba Line	近畿日本鉄道	難波線	all	3
+Kintetsu Nara Line	近畿日本鉄道	奈良線	all	19
+Kintetsu Keihanna Line	近畿日本鉄道	けいはんな線	all	8
+Kintetsu Ikoma Line	近畿日本鉄道	生駒線	all	12
+Kintetsu Shigi Line	近畿日本鉄道	信貴線	all	3
+Kintetsu Kyoto Line	近畿日本鉄道	京都線	all	26
+Kintetsu Kashihara Line	近畿日本鉄道	橿原線	all	17
+Kintetsu Tenri Line	近畿日本鉄道	天理線	all	4
+Kintetsu Tawaramoto Line	近畿日本鉄道	田原本線	all	8
+Kintetsu Minami-Osaka Line	近畿日本鉄道	南大阪線	all	28
+Kintetsu Nagano Line	近畿日本鉄道	長野線	all	8
+Kintetsu Domyoji Line	近畿日本鉄道	道明寺線	all	3
+Kintetsu Gose Line	近畿日本鉄道	御所線	all	4
+Kintetsu Yoshino Line	近畿日本鉄道	吉野線	all	16
+Ohmi Railway Main Line	近江鉄道	本線	all	25
+Ohmi Railway Taga Line	近江鉄道	多賀線	all	3
+Ohmi Railway Yokaichi Line	近江鉄道	八日市線	all	7
+Keihan Main Line	京阪電気鉄道	京阪本線	all	40
+Keihan Oto Line	京阪電気鉄道	鴨東線	all	3
+Keihan Nakanoshima Line	京阪電気鉄道	中之島線	all	5
+Keihan Katano Line	京阪電気鉄道	交野線	all	8
+Keihan Uji Line	京阪電気鉄道	宇治線	all	8
+Keihan Keishin Line	京阪電気鉄道	京津線	all	7
+Keihan Ishiyama-Sakamoto Line	京阪電気鉄道	石山坂本線	all	21
+Eizan Main Line	叡山電鉄	叡山本線	all	8
+Eizan Kurama Line	叡山電鉄	鞍馬線	all	10
+Sagano Scenic Railway	嵯峨野観光鉄道	嵯峨野観光線	all	4
+Nankai Main Line	南海電気鉄道	南海本線	all	43
+Nankai Koya Line	南海電気鉄道	南海本線	難波 > 岸里玉出	6
+Nankai Koya Line	南海電気鉄道	高野線	岸里玉出 > 極楽橋	37
+Nankai Shiomibashi Line	南海電気鉄道	高野線	汐見橋 > 岸里玉出	6
+Nankai Airport Line	南海電気鉄道	空港線	all	3
+Nankai Semboku Line	南海電気鉄道	泉北線	all	6
+Nankai Takashinohama Line	南海電気鉄道	高師浜線	all	3
+Nankai Tanagawa Line	南海電気鉄道	多奈川線	all	4
+Nankai Kada Line	南海電気鉄道	加太線	all	8
+Nankai Wakayamako Line	南海電気鉄道	和歌山港線	all	2
+Mizuma Railway Line	水間鉄道	水間線	all	10
+Wakayama Electric Railway Kishigawa Line	和歌山電鐵	貴志川線	all	14
+Kishu Railway Line	紀州鉄道	紀州鉄道線	all	5
+Hankyu Kyoto Line	阪急電鉄	宝塚線	大阪梅田 > 十三, not 中津	2
+Hankyu Kyoto Line	阪急電鉄	京都線	all, not 中津	27
+Hankyu Senri Line	阪急電鉄	千里線	all	11
+Hankyu Arashiyama Line	阪急電鉄	嵐山線	all	4
+Hankyu Takarazuka Line	阪急電鉄	宝塚線	大阪梅田 > 宝塚	19
+Hankyu Minoo Line	阪急電鉄	箕面線	all	4
+Hankyu Kobe Line	阪急電鉄	神戸線	all	16
+Hankyu Itami Line	阪急電鉄	伊丹線	all	4
+Hankyu Imazu Line	阪急電鉄	今津線	all	10
+Hankyu Koyo Line	阪急電鉄	甲陽線	all	3
+Hanshin Main Line	阪神電気鉄道	本線	all	33
+Hanshin Namba Line	阪神電気鉄道	阪神なんば線	all	11
+Hanshin Mukogawa Line	阪神電気鉄道	武庫川線	all	4
+Hanshin Kobe Kosoku Line	阪神電気鉄道	神戸高速線	all	7
+Hankyu Kobe Kosoku Line	阪急電鉄	神戸高速線	all	4
+Sanyo Electric Railway Main Line	山陽電気鉄道	本線	all	43
+Sanyo Electric Railway Aboshi Line	山陽電気鉄道	網干線	all	7
+Shintetsu Arima Line	神戸電鉄	有馬線	all	15
+Shintetsu Arima Line	神戸電鉄	神戸高速線	all	2
+Shintetsu Sanda Line	神戸電鉄	三田線	all	10
+Shintetsu Koen-Toshi Line	神戸電鉄	公園都市線	all	4
+Shintetsu Ao Line	神戸電鉄	粟生線	all	20
+Nose Electric Railway Myoken Line	能勢電鉄	妙見線	all	14
+Nose Electric Railway Nissei Line	能勢電鉄	日生線	all	2
+Ichibata Kita-Matsue Line	一畑電車	北松江線	all	22
+Ichibata Taisha Line	一畑電車	大社線	all	5
+Kotoden Kotohira Line	高松琴平電気鉄道	琴平線	all	23
+Kotoden Nagao Line	高松琴平電気鉄道	長尾線	all	16
+Kotoden Shido Line	高松琴平電気鉄道	志度線	all	16
+Iyotetsu Takahama Line	伊予鉄道	高浜線	all	10
+Iyotetsu Yokogawara Line	伊予鉄道	横河原線	all	15
+Iyotetsu Gunchu Line	伊予鉄道	郡中線	all	12
+Chikuho Electric Railroad Line	筑豊電気鉄道	筑豊電気鉄道線	all	20
+Nishitetsu Tenjin-Omuta Line	西日本鉄道	天神大牟田線	all	50
+Nishitetsu Dazaifu Line	西日本鉄道	太宰府線	all	3
+Nishitetsu Amagi Line	西日本鉄道	甘木線	all	12
+Nishitetsu Kaizuka Line	西日本鉄道	貝塚線	all	10
+Shimabara Railway Line	島原鉄道	島原鉄道線	all	24
+Kumamoto Electric Railway Kikuchi Line	熊本電気鉄道	菊池線	all	16
+Kumamoto Electric Railway Fujisaki Line	熊本電気鉄道	藤崎線	all	3
+Seikan Tunnel Tappi Shako Line	一般財団法人青函トンネル記念館	青函トンネル竜飛斜坑線	all	2
+Mt. Tsukuba Cable Car	筑波観光鉄道	筑波山鋼索鉄道線	all	2
+Mt. Takao Cable Car	高尾登山電鉄	高尾鋼索線	all	2
+Mitake Cable Car	御岳登山鉄道	ケーブルカー	all	2
+Oyama Cable Car	大山観光電鉄	大山鋼索線	all	3
+Hakone Tozan Cable Car	小田急箱根	鋼索線	all	6
+Jukkoku Pass Cable Car	十国峠	十国鋼索線	all	2
+Tateyama Cable Car	立山黒部貫光	鋼索線	立山 > 美女平	2
+Kurobe Cable Car	立山黒部貫光	鋼索線	黒部平 > 黒部湖	2
+Sakamoto Cable	比叡山鉄道	比叡山鉄道線	all	4
+Eizan Cable	京福電気鉄道	鋼索線	all	2
+Kuramadera Cable	鞍馬寺	鞍馬山鋼索鉄道	all	2
+Iwashimizu-Hachimangu Cable	京阪電気鉄道	鋼索線	all	2
+Amanohashidate Cable Car	丹後海陸交通	天橋立鋼索鉄道	all	2
+Kintetsu Ikoma Cable	近畿日本鉄道	生駒鋼索線	all	5
+Kintetsu Nishi-Shigi Cable	近畿日本鉄道	西信貴鋼索線	all	2
+Koyasan Cable	南海電気鉄道	鋼索線	all	2
+Rokko Cable	神戸六甲鉄道	六甲ケーブル線	all	2
+Maya Cable	こうべ未来都市機構	摩耶ケーブル線	all	2
+Yakuri Cable	四国ケーブル	八栗ケーブル	all	2
+Sarakurayama Cable Car	皿倉登山鉄道	帆柱ケーブル線	all	2
+Beppu Rakutenchi Cable	ラクテンチ	別府ラクテンチケーブル線	all	2

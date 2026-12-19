@@ -5,6 +5,7 @@
 //   shares: lines that draw a stretch this one also uses. Its stations there stay on this line.
 //   passes: stations on this track where the line's trains don't stop.
 //   services: well-known services over this track that have no line of their own, for the note.
+//   alsoCalled: another name in use for the same line.
 //   overlap: draws track that other lines draw too (only the Yamanote Line). loop: a full circle. thin: trams and cable cars.
 const on = (operator, line, from, to, via) => ({ operator, line, ...(from && { from, to }), ...(via && { via }) });
 
@@ -63,8 +64,8 @@ export const lines = [
   { en: 'Takasaki Line', ja: '高崎線', zh: '高崎线', type: 'cr', take: [on('東日本旅客鉄道', '高崎線')], services: { en: 'Ueno-Tokyo and Shonan-Shinjuku lines', ja: '上野東京ライン・湘南新宿ライン', zh: '上野东京线、湘南新宿线' } },
   { en: 'Saikyo Line', ja: '埼京線', zh: '埼京线', type: 'cr', take: [on('東日本旅客鉄道', '赤羽線'), on('東日本旅客鉄道', '東北線', '赤羽', '大宮', ['武蔵浦和'])] },
   { en: 'Kawagoe Line', ja: '川越線', zh: '川越线', type: 'cr', take: [on('東日本旅客鉄道', '川越線')], services: { en: 'Saikyo Line', ja: '埼京線', zh: '埼京线' } },
-  { en: 'Tokaido Line', ja: '東海道線', zh: '东海道线', type: 'cr', take: [on('東日本旅客鉄道', '東海道線', '東京', '熱海'), on('東日本旅客鉄道', '東海道線', '新子安', '横浜', ['東神奈川']), on('東日本旅客鉄道', '東海道線', '横浜', '戸塚', ['東戸塚'])], services: { en: 'Keihin-Tohoku, Ueno-Tokyo, Yokosuka and Shonan-Shinjuku lines', ja: '京浜東北線・上野東京ライン・横須賀線・湘南新宿ライン', zh: '京滨东北线、上野东京线、横须贺线、湘南新宿线' } },
-  { en: 'Yokosuka Line', ja: '横須賀線', zh: '横须贺线', type: 'cr', take: [on('東日本旅客鉄道', '東海道線', '東京', '鶴見', ['西大井']), on('東日本旅客鉄道', '横須賀線')], passes: ['鶴見'], shares: ['Tokaido Line'], services: { en: 'Shonan-Shinjuku Line', ja: '湘南新宿ライン', zh: '湘南新宿线' } },
+  { en: 'Tokaido Line', ja: '東海道線', zh: '东海道线', type: 'cr', take: [on('東日本旅客鉄道', '東海道線', '東京', '熱海'), on('東日本旅客鉄道', '東海道線', '新子安', '横浜', ['東神奈川'])], passes: ['保土ヶ谷'], services: { en: 'Keihin-Tohoku, Ueno-Tokyo, Yokosuka and Shonan-Shinjuku lines', ja: '京浜東北線・上野東京ライン・横須賀線・湘南新宿ライン', zh: '京滨东北线、上野东京线、横须贺线、湘南新宿线' } },
+  { en: 'Yokosuka Line', ja: '横須賀線', zh: '横须贺线', type: 'cr', take: [on('東日本旅客鉄道', '東海道線', '東京', '鶴見', ['西大井']), on('東日本旅客鉄道', '東海道線', '鶴見', '横浜'), on('東日本旅客鉄道', '東海道線', '横浜', '戸塚', ['保土ヶ谷', '東戸塚']), on('東日本旅客鉄道', '東海道線', '戸塚', '大船'), on('東日本旅客鉄道', '横須賀線')], passes: ['鶴見', '新子安', '東神奈川'], shares: ['Tokaido Line'], services: { en: 'Shonan-Shinjuku Line', ja: '湘南新宿ライン', zh: '湘南新宿线' } },
   { en: 'Sotetsu-JR Link Line', ja: '相鉄・JR直通線', zh: '相铁·JR直通线', type: 'cr', take: [on('東日本旅客鉄道', '東海道線', '武蔵小杉', '羽沢横浜国大')], shares: ['Yokosuka Line'] },
   { en: 'Negishi Line', ja: '根岸線', zh: '根岸线', type: 'cr', take: [on('東日本旅客鉄道', '根岸線')], services: { en: 'Keihin-Tohoku Line', ja: '京浜東北線', zh: '京滨东北线' } },
   { en: 'Yokohama Line', ja: '横浜線', zh: '横滨线', type: 'cr', take: [on('東日本旅客鉄道', '横浜線')] },
@@ -110,7 +111,7 @@ export const lines = [
   { en: 'Minobu Line', ja: '身延線', zh: '身延线', type: 'cr', take: [on('東海旅客鉄道', '身延線')] },
   { en: 'Iida Line', ja: '飯田線', zh: '饭田线', type: 'cr', take: [on('東海旅客鉄道', '飯田線')] },
   { en: 'Taketoyo Line', ja: '武豊線', zh: '武丰线', type: 'cr', take: [on('東海旅客鉄道', '武豊線')] },
-  { en: 'Chuo West Line', ja: '中央西線', zh: '中央西线', type: 'cr', take: [on('東海旅客鉄道', '中央線')] },
+  { en: 'Chuo West Line', ja: '中央西線', zh: '中央西线', type: 'cr', take: [on('東海旅客鉄道', '中央線')], alsoCalled: { en: 'Chuo Line', ja: '中央線', zh: '中央线' } },
   { en: 'Taita Line', ja: '太多線', zh: '太多线', type: 'cr', take: [on('東海旅客鉄道', '太多線')] },
   { en: 'Takayama Main Line', ja: '高山本線', zh: '高山本线', type: 'cr', take: [on('東海旅客鉄道', '高山線'), on('西日本旅客鉄道', '高山線')] },
   { en: 'Kansai Main Line', ja: '関西本線', zh: '关西本线', type: 'cr', take: [on('東海旅客鉄道', '関西線'), on('西日本旅客鉄道', '関西線', '亀山', '加茂')] },
@@ -145,7 +146,8 @@ export const lines = [
   { en: 'Wakayama Line', ja: '和歌山線', zh: '和歌山线', type: 'cr', take: [on('西日本旅客鉄道', '和歌山線')] },
   { en: 'Hanwa Line', ja: '阪和線', zh: '阪和线', type: 'cr', take: [on('西日本旅客鉄道', '阪和線')] },
   { en: 'Kansai Airport Line', ja: '関西空港線', zh: '关西机场线', type: 'cr', take: [on('西日本旅客鉄道', '関西空港線')] },
-  { en: 'Kinokuni Line', ja: 'きのくに線', zh: '纪之国线', type: 'cr', take: [on('西日本旅客鉄道', '紀勢線')] },
+  { en: 'Kinokuni Line', ja: 'きのくに線', zh: '纪之国线', type: 'cr', take: [on('西日本旅客鉄道', '紀勢線', '新宮', '和歌山')] },
+  { en: 'Kisei Main Line (Wakayamashi)', ja: '紀勢本線（和歌山～和歌山市）', zh: '纪势本线（和歌山—和歌山市）', type: 'cr', take: [on('西日本旅客鉄道', '紀勢線', '和歌山', '和歌山市')] },
   { en: 'Kakogawa Line', ja: '加古川線', zh: '加古川线', type: 'cr', take: [on('西日本旅客鉄道', '加古川線')] },
   { en: 'Bantan Line', ja: '播但線', zh: '播但线', type: 'cr', take: [on('西日本旅客鉄道', '播但線')] },
   { en: 'Kishin Line', ja: '姫新線', zh: '姬新线', type: 'cr', take: [on('西日本旅客鉄道', '姫新線')] },
@@ -194,7 +196,7 @@ export const lines = [
   { en: 'Omura Line', ja: '大村線', zh: '大村线', type: 'cr', take: [on('九州旅客鉄道', '大村線')] },
   { en: 'Kyudai Main Line', ja: '久大本線', zh: '久大本线', type: 'cr', take: [on('九州旅客鉄道', '久大線')] },
   { en: 'Nippo Main Line', ja: '日豊本線', zh: '日丰本线', type: 'cr', take: [on('九州旅客鉄道', '日豊線')] },
-  { en: 'Hitahikosan Line', ja: '日田彦山線', zh: '日田彦山线', type: 'cr', take: [on('九州旅客鉄道', '日田彦山線', '城野', '添田')] },
+  { en: 'Hitahikosan Line', ja: '日田彦山線', zh: '日田彦山线', type: 'cr', take: [on('九州旅客鉄道', '日田彦山線')] },
   { en: 'Gotoji Line', ja: '後藤寺線', zh: '后藤寺线', type: 'cr', take: [on('九州旅客鉄道', '後藤寺線')] },
   { en: 'Hohi Main Line', ja: '豊肥本線', zh: '丰肥本线', type: 'cr', take: [on('九州旅客鉄道', '豊肥線')] },
   { en: 'Misumi Line', ja: '三角線', zh: '三角线', type: 'cr', take: [on('九州旅客鉄道', '三角線')] },
@@ -249,7 +251,7 @@ export const lines = [
   // City trams
   { en: 'Sapporo Streetcar', ja: '札幌市電', zh: '札幌市电', type: 'sapporotram', take: [on('一般社団法人札幌市交通事業振興公社', '1条線'), on('一般社団法人札幌市交通事業振興公社', '山鼻西線'), on('一般社団法人札幌市交通事業振興公社', '山鼻線'), on('一般社団法人札幌市交通事業振興公社', '都心線')], loop: true, thin: true },
   { en: 'Hakodate City Tram', ja: '函館市電', zh: '函馆市电', type: 'hakodate', take: [on('函館市', '本線'), on('函館市', '大森線'), on('函館市', '宝来・谷地頭線'), on('函館市', '湯の川線')], thin: true },
-  { en: 'Toden Arakawa Line', ja: '都電荒川線', zh: '都电荒川线', type: 'toden', take: [on('東京都', '荒川線')], thin: true, services: { en: 'Tokyo Sakura Tram', ja: '東京さくらトラム', zh: '东京樱花电车' } },
+  { en: 'Toden Arakawa Line', ja: '都電荒川線', zh: '都电荒川线', type: 'toden', take: [on('東京都', '荒川線')], thin: true, alsoCalled: { en: 'Tokyo Sakura Tram', ja: '東京さくらトラム', zh: '东京樱花电车' } },
   { en: 'Haga-Utsunomiya LRT', ja: '芳賀・宇都宮LRT', zh: '芳贺·宇都宫LRT', type: 'utsunomiya', take: [on('宇都宮ライトレール', '宇都宮芳賀ライトレール線')], thin: true },
   { en: 'Toyama City Tram', ja: '富山市内電車', zh: '富山市内电车', type: 'toyama', take: [on('富山地方鉄道', '本線', '南富山駅前', '電鉄富山駅・エスタ前'), on('富山地方鉄道', '支線'), on('富山地方鉄道', '安野屋線'), on('富山地方鉄道', '呉羽線'), on('富山地方鉄道', '富山都心線'), on('富山地方鉄道', '富山駅南北接続線')], thin: true },
   { en: 'Toyama Tram Toyamako Line', ja: '富山港線', zh: '富山港线', type: 'toyama', take: [on('富山地方鉄道', '富山港線')], thin: true },
@@ -410,7 +412,7 @@ export const lines = [
   { en: 'Ryutetsu Nagareyama Line', ja: '流鉄流山線', zh: '流铁流山线', type: 'icr', take: [on('流鉄', '流山線')] },
   { en: 'Choshi Electric Railway Line', ja: '銚子電鉄線', zh: '铫子电铁线', type: 'icr', take: [on('銚子電気鉄道', '銚子電気鉄道線')] },
   { en: 'Kominato Railway Line', ja: '小湊鉄道線', zh: '小凑铁道线', type: 'icr', take: [on('小湊鐵道', '小湊鐵道線')] },
-  { en: 'Yukarigaoka Line', ja: '山万ユーカリが丘線', zh: '山万优加里之丘线', type: 'icr', take: [on('山万', 'ユーカリが丘線')] },
+  { en: 'Yukarigaoka Line', ja: '山万ユーカリが丘線', zh: '山万尤加利丘线', type: 'icr', take: [on('山万', 'ユーカリが丘線')] },
   { en: 'Disney Resort Line', ja: 'ディズニーリゾートライン', zh: '迪士尼度假区线', type: 'icr', take: [on('舞浜リゾートライン', 'ディズニーリゾートライン')], loop: true },
   // Private: Tokyo and Kanagawa
   { en: 'Tokyo Monorail', ja: '東京モノレール', zh: '东京单轨电车', type: 'icr', take: [on('東京モノレール', '東京モノレール羽田空港線')] },
@@ -558,8 +560,8 @@ export const lines = [
   { en: 'Shintetsu Sanda Line', ja: '神戸電鉄三田線', zh: '神户电铁三田线', type: 'icr', take: [on('神戸電鉄', '三田線')] },
   { en: 'Shintetsu Koen-Toshi Line', ja: '神戸電鉄公園都市線', zh: '神户电铁公园都市线', type: 'icr', take: [on('神戸電鉄', '公園都市線')] },
   { en: 'Shintetsu Ao Line', ja: '神戸電鉄粟生線', zh: '神户电铁粟生线', type: 'icr', take: [on('神戸電鉄', '粟生線')] },
-  { en: 'Nose Railway Myoken Line', ja: '能勢電鉄妙見線', zh: '能势电铁妙见线', type: 'icr', take: [on('能勢電鉄', '妙見線')] },
-  { en: 'Nose Railway Nissei Line', ja: '能勢電鉄日生線', zh: '能势电铁日生线', type: 'icr', take: [on('能勢電鉄', '日生線')] },
+  { en: 'Nose Electric Railway Myoken Line', ja: '能勢電鉄妙見線', zh: '能势电铁妙见线', type: 'icr', take: [on('能勢電鉄', '妙見線')] },
+  { en: 'Nose Electric Railway Nissei Line', ja: '能勢電鉄日生線', zh: '能势电铁日生线', type: 'icr', take: [on('能勢電鉄', '日生線')] },
   // Private: Chugoku, Shikoku and Kyushu
   { en: 'Ichibata Kita-Matsue Line', ja: '一畑電車北松江線', zh: '一畑电车北松江线', type: 'icr', take: [on('一畑電車', '北松江線')] },
   { en: 'Ichibata Taisha Line', ja: '一畑電車大社線', zh: '一畑电车大社线', type: 'icr', take: [on('一畑電車', '大社線')] },

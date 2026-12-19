@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { assign } from '../tools/japan/assign.mjs';
+import { COUNTS, countRows, takeRows } from '../tools/japan/counts.mjs';
 import { FOLDER, readOfficial } from '../tools/japan/official.mjs';
 import { changes } from '../tools/japan/tables/changes.mjs';
 import { leftOut } from '../tools/japan/tables/left-out.mjs';
@@ -136,7 +137,10 @@ test('a line can share a stretch of the same official line, and pass stations', 
     { ...entry('East', { operator: 'JR', line: 'North Line', from: 'B', to: 'D' }), shares: ['West'] }], []);
   assert.deepEqual(problems, []);
   assert.deepEqual(lines[1].stations.map(s => [s.name, s.on]).sort(), [['B', 'West'], ['C', 'West'], ['D', undefined]]);
-  const passing = assign(row, [{ ...entry('North', { operator: 'JR', line: 'North Line' }), passes: ['C'] }], []);
+  const pass = { ...entry('North', { operator: 'JR', line: 'North Line' }), passes: ['C'] };
+  has(assign(row, [pass], []).problems, 'JR', 'North Line', 'C', 'no other line');
+  const branch = official('Coast', 'Branch', ['C', 'G'], 139.02);
+  const passing = assign(both(row, branch), [pass, entry('Branch', { operator: 'Coast', line: 'Branch' })], []);
   assert.deepEqual(passing.problems, []); assert.deepEqual(names(passing.lines[0]), ['A', 'B', 'D']);
   has(assign(row, [{ ...entry('North', { operator: 'JR', line: 'North Line' }), passes: ['Z'] }], []).problems, 'North', 'Z');
 });
@@ -159,7 +163,7 @@ const LAYERS = ['hsr', 'cr', 'icr'];
 test('every line has three names, and a layer or system that exists', () => {
   for (const l of lines) {
     for (const k of ['en', 'ja', 'zh']) assert.ok(typeof l[k] === 'string' && l[k].trim() === l[k] && l[k], `${l.en}: ${k}`);
-    if (l.services) for (const k of ['en', 'ja', 'zh']) assert.ok(l.services[k], `${l.en}: services.${k}`);
+    for (const f of ['services', 'alsoCalled']) if (l[f]) for (const k of ['en', 'ja', 'zh']) assert.ok(l[f][k], `${l.en}: ${f}.${k}`);
     assert.ok(LAYERS.includes(l.type) || systems[l.type], `${l.en}: ${l.type}`);
     assert.doesNotMatch(l.zh + (l.services?.zh ?? ''), /[\u3040-\u30fa\u30fc-\u30ff]/, l.en);
   }
@@ -183,20 +187,35 @@ test('every system has lines, three names, a colour of its own and a place', () 
 });
 
 const rows = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url), 'utf8').trim().split('\n').map(r => r.split('\t'));
-test('every official line and station is on the map or left out for a reason', () => {
+test('every official line is on the map or left out for a reason, and every station of a line that is not split', () => {
   assert.deepEqual(assign({ stations: rows.map(([operator, line, group, name]) => ({ operator, line, group, name })) }, lines, leftOut).problems, []);
   for (const x of leftOut) assert.ok(x.why && /^https:\/\//.test(x.source), `${x.operator} ${x.line}`);
 });
-// official.tsv has no tracks, so it can't show which part of a split line has a station. With the downloads in place this checks that too, as the build does.
+// official.tsv doesn't show which part of a split line has a station. line-stations.tsv, made from the full data, does.
+const counts = fs.readFileSync(COUNTS, 'utf8').trimEnd().split('\n');
+test('no line is dropped or shortened without a new count of its stations', () => {
+  assert.deepEqual(lines.flatMap(takeRows), counts.map(r => r.slice(0, r.lastIndexOf('\t'))), 'run node tools/japan/counts.mjs');
+  const sum = new Map();
+  for (const r of counts) { const [en, operator, line, , n] = r.split('\t'), pair = operator + ' ' + line; assert.ok(n > 0, en); sum.set(pair, (sum.get(pair) ?? 0) + Number(n)); }
+  for (const pair of new Set(rows.map(r => r[0] + ' ' + r[1]))) {
+    const out = leftOut.filter(x => x.operator + ' ' + x.line === pair), closed = out.flatMap(x => x.stations ?? []);
+    for (const l of lines) if (l.passes && l.take.some(t => !t.from && t.operator + ' ' + t.line === pair)) closed.push(...l.passes);      // assign checks that another line has them
+    if (out.some(x => !x.stations)) continue;
+    const all = new Set(rows.filter(r => r[0] + ' ' + r[1] === pair && !closed.includes(r[3])).map(r => r[2])).size;
+    assert.ok((sum.get(pair) ?? 0) >= all, `${pair}: ${sum.get(pair) ?? 0} of ${all} stations are on a line`);
+  }
+});
 const downloads = new URL('../downloads/japan/', import.meta.url);
-test('every official section is on the map once', { skip: !fs.existsSync(new URL(FOLDER, downloads)) && 'needs the downloads' }, () => {
-  assert.deepEqual(assign(readOfficial(fileURLToPath(downloads)), lines, leftOut).problems, []);
+test('every official section is on the map once, and the counts of stations are right', { skip: !fs.existsSync(new URL(FOLDER, downloads)) && 'needs the downloads' }, () => {
+  const { lines: assigned, problems } = assign(readOfficial(fileURLToPath(downloads)), lines, leftOut);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(countRows(assigned), counts);
 });
 
 test('changes name lines of the map, with a date and a source', () => {
   for (const c of changes) {
     for (const n of c.lines) assert.ok(lines.some(l => l.en === n), n);
-    assert.ok(['suspended', 'resumed', 'opened', 'renamed', 'transferred', 'planned'].includes(c.kind), c.kind);
+    assert.ok(['suspended', 'resumed', 'opened', 'renamed', 'transferred', 'changed', 'planned'].includes(c.kind), c.kind);
     assert.match(c.date, c.kind === 'planned' ? /^(\d{4}(-\d\d){0,2})?$/ : /^\d{4}-\d\d(-\d\d)?$/);
     assert.ok(c.kind === 'planned' || c.date <= '2026-12-19', c.text);
     assert.match(c.text, /^[A-Z].*\.$/); assert.match(c.source, /^https:\/\//);
