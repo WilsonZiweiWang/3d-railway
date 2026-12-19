@@ -240,7 +240,8 @@ addEventListener('unhandledrejection',function(e){__mapErr('The 3D map hit an er
 // ---- map and language ----
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const map=RailMaps.choose(location.search),langSel=document.getElementById('langSel'),mapSel=document.getElementById('mapSel');
-let LANG=RailMaps.languages[0].id,wanted=null,langHook=null;   // LANG is the language on screen, wanted the last one chosen
+let LANG=RailMaps.languages[0].id,wanted=null,langHook=null;   // LANG is the language on screen, wanted the one the drop-down shows
+let asked=null,turn=0,textMap=map;   // the last language asked for, the number of that request, and the map whose text it needs
 const loading=new Map();
 // Adds scripts that aren't on the page yet. Rejects if one can't load; that file can then be asked for again.
 const loadScripts=files=>Promise.all(files.map(src=>{
@@ -266,9 +267,9 @@ const loadRecord=(files,registered)=>loadScripts(files).then(()=>{if(registered(
 const note=document.getElementById('note');let noteTimer=0;
 function notice(text){note.dataset.u=text;note.textContent=tr('ui',text);note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{note.hidden=true},6000)}
 // Loads a language's files if needed, then shows it. If they fail, the language on screen stays. Does nothing if another language has been chosen meanwhile.
-const chooseLang=id=>{wanted=langSel.value=id;note.hidden=true;
-  return loadRecord(RailMaps.filesFor(map,id),()=>RailMaps.language(id)&&(!map.languages.includes(id)||RailMaps.text(map.id,id))).then(()=>{if(id===wanted)applyLang(id)},
-    ()=>{if(id!==wanted)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')})};
+const chooseLang=id=>{asked=wanted=langSel.value=id;note.hidden=true;const mine=++turn,m=textMap;
+  return loadRecord(RailMaps.filesFor(m,id),()=>RailMaps.language(id)&&(!m.languages.includes(id)||RailMaps.text(m.id,id))).then(()=>{if(mine===turn)applyLang(id)},
+    ()=>{if(mine!==turn)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')})};
 mapSel.innerHTML=RailMaps.maps.map(m=>`<option value="${esc(m.id)}" data-u="${esc(m.name)}">${esc(m.name)}</option>`).join('');
 mapSel.value=map.id;document.getElementById('mapPick').hidden=RailMaps.maps.length<2;document.querySelector('.lang').classList.toggle('two',RailMaps.maps.length>1);
 mapSel.addEventListener('change',()=>{location.search='?map='+mapSel.value});
@@ -280,7 +281,9 @@ let saved=null;try{saved=localStorage.getItem('railLang')}catch(e){}
 const firstLang=chooseLang(RailMaps.chooseLanguage(saved,navigator.language));
 // The English record is needed whatever the language: missing text falls back to it.
 loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(RailMaps.languages[0].id)).then(()=>firstLang.then(()=>startMap(RailMaps.get(map.id))),
-  ()=>__mapErr('This map could not load. Check your connection and reload the page.',true));
+  ()=>{__mapErr('This map could not load. Check your connection and reload the page.',true);
+    // Without a map, a language needs only its shared text. Ask again for the last one, which may have failed for lack of the map's text.
+    textMap={...map,languages:[]};chooseLang(asked)});
 
 // Everything that needs a map. M is the record registered by the map's map.js, which may leave out the parts it has nothing for.
 function startMap(record){
