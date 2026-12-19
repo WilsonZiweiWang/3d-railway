@@ -13,7 +13,7 @@ const BESIDE = 30, MEET = 300;          // tracks this close run side by side; w
 const APART = 500, FAR = 100;           // tracks have parted if they stay more than BESIDE metres away for APART metres, or get FAR metres away
 const GENTLE = 4;                       // a line moves over to a track beside it over this many times the distance
 const CROSS = 200;                      // a shorter stretch side by side is only two tracks that cross or touch
-const WIDE = 600, SHORT = 5000;                     // the corridor for a piece up to SHORT metres that has no track in the usual one
+const WIDE = 600, SHORT = 5000;         // the corridor for a piece up to SHORT metres that has no track in the usual one
 const PATCH = 1500;                     // parts of a piece without track are narrowed down to about this length
 const STUB = 400, SERVED = 50;          // a shorter dead end goes, unless a spot it has to serve is farther than SERVED metres from the other track
 
