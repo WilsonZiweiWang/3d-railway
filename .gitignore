@@ -13,3 +13,7 @@ desktop.ini
 *.log
 .env
 .claude/
+
+# Planning notes and working files from the superpowers plugin
+.superpowers/
+docs/superpowers/
