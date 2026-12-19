@@ -204,7 +204,7 @@ dialog::backdrop{background:rgba(3,12,24,.7)}
 .db ul{margin:6px 0 0;padding-left:18px}.db li{margin:6px 0}
 </style>
 <footer class="wrap">
-<span data-u="Schematic map, positions approximate.">Schematic map, positions approximate.</span>
+<span id="footerText" data-u="Schematic map, positions approximate.">Schematic map, positions approximate.</span>
 <button type="button" class="lk" data-d="dlg-about" data-u="About this map">About this map</button>
 <button type="button" class="lk" data-d="dlg-src" data-u="Sources">Sources</button>
 </footer>
@@ -297,13 +297,15 @@ loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(Ra
 
 // Everything that needs a map. M is the record registered by the map's map.js, which may leave out the parts it has nothing for.
 function startMap(record){
-const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems:{},land:[],borders:[],figures:{},about:'',sources:'',...record};
+const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems:{},layers:{},land:[],borders:[],figures:{},about:'',sources:'',...record};
 const wide=ch=>ch.charCodeAt(0)>0x2e7f,lw=(t,n,c)=>[...t].reduce((a,ch)=>a+(wide(ch)?c:n),0);
 const COL={hsr:'#ff5c8a',icr:'#8fd3ff',cr:'#d6b97a',uc:'#9aa8b8'};
-const TYPE={hsr:'High-speed rail',icr:'Intercity railway',cr:'Fast or conventional railway',uc:'Under construction',met:'Metro'};
-const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),land=M.land.map(s=>RailMaps.decodeBorder(s));
+// The two middle layers, icr and cr, are split by sub unless the map names the layer itself.
+const subOf=l=>M.layers[l.type]?undefined:l.sub;
+const kindOf=l=>M.layers[l.type]?M.layers[l.type].kind:l.type==='icr'?(l.sub==='s'?'Suburban railway':'Intercity railway'):l.type==='cr'?(l.sub==='f'?'Fast railway (200 km/h, shared with freight)':'Conventional railway'):'High-speed rail';
+const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),outline=s=>RailMaps.decodeBorder(s,M.outlineUnit),land=M.land.map(outline);
 const middle=r=>{let A=0,cx=0,cy=0;for(let i=0;i<r.length;i++){const[a,b]=r[i],[c,d]=r[(i+1)%r.length],f=a*d-c*b;A+=f;cx+=(a+c)*f;cy+=(b+d)*f}return [cx/(3*A),cy/(3*A)]};
-const areas=M.areas.list.map(a=>{const rings=a.outlines.map(s=>RailMaps.decodeBorder(s));return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
+const areas=M.areas.list.map(a=>{const rings=a.outlines.map(outline);return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
 const cssCol=k=>({pink:'var(--pink)',sky:'var(--sky)'}[k]||M.systems[k].color);
 
 const title=document.getElementById('title');title.dataset.u=M.title;
@@ -311,31 +313,37 @@ document.getElementById('subtitle').dataset.u=M.subtitle;document.getElementById
 document.querySelector('#pre [data-v=all]').insertAdjacentHTML('afterend',M.regions.map(r=>`<button type="button" data-v="${esc(r.id)}" data-u="${esc(r.name)}"></button>`).join(''));
 document.getElementById('mcity').innerHTML=METROS.map(k=>`<label class="tg"><input type="checkbox" id="M-${k}" checked><span class="sw" style="background:${M.systems[k].color}"></span><span data-st="${esc(M.systems[k].city)}"></span></label>`).join('');
 const cols=document.getElementById('cols');
-const ICT=[['i','Intercity lines','#8fd3ff'],['s','Suburban rail','#b4a7f5']].map(t=>[...t,M.lines.filter(l=>l.type==='icr'&&l.sub===t[0]).length]).filter(t=>t[3]);
+const ICT=[['i','Intercity lines','#8fd3ff'],['s','Suburban rail','#b4a7f5']].map(t=>[...t,M.lines.filter(l=>l.type==='icr'&&subOf(l)===t[0]).length]).filter(t=>t[3]);
 document.getElementById('icsub').innerHTML=ICT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="I-${k}" checked><span class="sw" style="background:${c};width:14px"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
-const CRT=[['f','Fast railways (200 km/h)','#ffcf5c'],['c','Conventional lines','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='cr'&&l.sub===t[0]).length]).filter(t=>t[3]);
+const CRT=[['f','Fast railways (200 km/h)','#ffcf5c'],['c','Conventional lines','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='cr'&&subOf(l)===t[0]).length]).filter(t=>t[3]);
 document.getElementById('crsub').innerHTML=CRT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="R-${k}" checked><span class="sw" style="background:${c};width:14px"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
-const UCT=[['hsr','High-speed rail','#ff5c8a'],['icr','Intercity railway','#8fd3ff'],['cr','Fast & conventional rail','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='uc'&&l.building.becomes===t[0]).length]).filter(t=>t[3]);
+const layerName=(k,t)=>M.layers[k]?M.layers[k].name:t;
+const UCT=[['hsr','High-speed rail','#ff5c8a'],['icr',layerName('icr','Intercity railway'),'#8fd3ff'],['cr',layerName('cr','Fast & conventional rail'),'#d6b97a'],['met','Metro','#ffc44d']].map(t=>[...t,M.lines.filter(l=>l.type==='uc'&&l.building.becomes===t[0]).length]).filter(t=>t[3]);
 document.getElementById('ucsub').innerHTML=UCT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="U-${k}" checked><span class="sw d1" style="--c:${c}"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
 // Hides the controls this map has nothing for.
-const LAYERS={hsr:M.lines.some(l=>l.type==='hsr'),icr:ICT.length>0,cr:CRT.length>0,uc:UCT.length>0,met:METROS.length>0};
+const has=k=>M.lines.some(l=>l.type===k),LAYERS={hsr:has('hsr'),icr:has('icr'),cr:has('cr'),uc:UCT.length>0,met:METROS.length>0};
 for(const k in LAYERS)document.getElementById('L-'+k).closest('.tg').hidden=!LAYERS[k];
-for(const [id,on] of [['icsub',LAYERS.icr],['crsub',LAYERS.cr],['ucsub',LAYERS.uc],['mby',LAYERS.met],['selP',areas.length],['cityHead',SYSTEMS.length],['selC',SYSTEMS.length]])document.getElementById(id).hidden=!on;
-const groups=[['hsr','High-speed rail','var(--pink)'],['icri','Intercity lines','var(--sky)'],['icrs','Suburban rail','#b4a7f5'],['crf','Fast railways','#ffcf5c'],['crc','Conventional lines','#d6b97a'],['uc','Under construction','var(--uc)']].concat(METROS.map(k=>[k,M.systems[k].name,M.systems[k].color]));
+for(const k in M.layers)document.querySelector('#L-'+k+'~[data-u]').dataset.u=M.layers[k].name;
+for(const [id,on] of [['icsub',ICT.length],['crsub',CRT.length],['ucsub',LAYERS.uc],['mby',LAYERS.met],['selP',areas.length],['cityHead',SYSTEMS.length],['selC',SYSTEMS.length]])document.getElementById(id).hidden=!on;
+// The groups of the line list. The key is the type, and the sub if there is one.
+const groupKey=l=>l.type==='icr'||l.type==='cr'?l.type+(subOf(l)||''):l.type;
+const groups=[['hsr','High-speed rail','var(--pink)'],...(M.layers.icr?[['icr',M.layers.icr.name,'var(--sky)']]:[['icri','Intercity lines','var(--sky)'],['icrs','Suburban rail','#b4a7f5']]),
+  ...(M.layers.cr?[['cr',M.layers.cr.name,'#d6b97a']]:[['crf','Fast railways','#ffcf5c'],['crc','Conventional lines','#d6b97a']]),['uc','Under construction','var(--uc)']],metroGroups=METROS.map(k=>[k,M.systems[k].name,M.systems[k].color]);
 const coll=()=>{const r=RailMaps.language(LANG),c=new Intl.Collator(r.locale,{numeric:true,sensitivity:'base'}),k=r.sortKey||(t=>t);return {compare:(a,b)=>c.compare(k(a),k(b))}};
-function buildCols(){const C=coll(),gt=t=>tr('ui',tr('systems',t)),G=groups.slice(0,6).concat(groups.slice(6).sort((a,b)=>C.compare(gt(a[1]),gt(b[1]))));cols.innerHTML=G.map(([k,t,c])=>{const items=M.lines.map((l,i)=>[l,i]).filter(([l])=>k==='crf'?l.type==='cr'&&l.sub==='f':k==='crc'?l.type==='cr'&&l.sub==='c':k==='icri'?l.type==='icr'&&l.sub==='i':k==='icrs'?l.type==='icr'&&l.sub==='s':l.type===k);items.sort((a,b)=>C.compare(tr('lines',a[0].name),tr('lines',b[0].name)));
+function buildCols(){const C=coll(),gt=t=>tr('ui',tr('systems',t)),G=groups.concat([...metroGroups].sort((a,b)=>C.compare(gt(a[1]),gt(b[1]))));cols.innerHTML=G.map(([k,t,c])=>{const items=M.lines.map((l,i)=>[l,i]).filter(([l])=>groupKey(l)===k);items.sort((a,b)=>C.compare(tr('lines',a[0].name),tr('lines',b[0].name)));
   if(!items.length)return'';
-  return `<details><summary><span class="sw${k==='uc'?' d':''}" style="background:${c}"></span>${esc(gt(t))}<small>${esc(RailMaps.language(LANG).lineCount(items.length))}</small></summary><ul>${items.map(([l,i])=>`<li><button type="button" data-i="${i}">${l.building?`<span class="sw d1" style="--c:${l.building.color}"></span>`:''}${esc(tr('lines',l.name))}<small>${/202[56]/.test(l.note)?esc(tr('ui','new')):''}</small></button></li>`).join('')}</ul></details>`}).join('')}
+  return `<details><summary><span class="sw${k==='uc'?' d':''}" style="background:${c}"></span>${esc(gt(t))}<small>${esc(RailMaps.language(LANG).lineCount(items.length))}</small></summary><ul>${items.map(([l,i])=>`<li><button type="button" data-i="${i}">${l.building?`<span class="sw d1" style="--c:${l.building.color}"></span>`:''}${esc(tr('lines',l.name))}<small>${RailMaps.isRecent(l)?esc(tr('ui','new')):''}</small></button></li>`).join('')}</ul></details>`}).join('')}
 const selP=document.getElementById('selP'),selC=document.getElementById('selC');selP.dataset.ua=M.areas.aria;
 function buildSel(){const C=coll(),vp=selP.value,vc=selC.value;selP.innerHTML='<option value="">'+esc(tr('ui',M.areas.label))+'</option>'+areas.map(p=>[tr('areas',p.name),p.name]).sort((a,b)=>C.compare(a[0],b[0])).map(([t,n])=>`<option value="p-${esc(n)}">${esc(t)}</option>`).join('');
 selC.innerHTML='<option value="">'+esc(tr('ui','City…'))+'</option>'+SYSTEMS.map(k=>[tr('places',M.systems[k].city),k]).sort((a,b)=>C.compare(a[0],b[0])).map(([n,k])=>`<option value="c-${k}">${esc(n)}</option>`).join('');selP.value=vp;selC.value=vc}
-// A dialog without a translation shows the map's own text, which is in the first language in the list.
-function fillDialog(id,part){const T=RailMaps.text(map.id,LANG),own=T&&T[part],d=document.getElementById(id);d.innerHTML=own||M[part];d.lang=RailMaps.language(own?LANG:RailMaps.languages[0].id).html}
+// Text with HTML: the dialogs, and the footer if the map has its own. Without a translation it shows the map's own text, which is in the first language in the list.
+if(M.footer)document.getElementById('footerText').removeAttribute('data-u');
+function fillPart(id,part){const T=RailMaps.text(map.id,LANG),own=T&&T[part],d=document.getElementById(id);d.innerHTML=own||M[part];d.lang=RailMaps.language(own?LANG:RailMaps.languages[0].id).html}
 let labelHook=()=>{};   // the part of the text that exists only once the map is drawn
 setLangHook(()=>{document.title=title.textContent;title.classList.toggle('wide',[...title.textContent].some(wide));
   document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=tr('places',e.dataset.st)});
   document.getElementById('mcount').textContent=RailMaps.language(LANG).systemCount(METROS.length);
-  fillDialog('aboutText','about');fillDialog('sourcesText','sources');buildCols();buildSel();labelHook()});
+  fillPart('aboutText','about');fillPart('sourcesText','sources');if(M.footer)fillPart('footerText','footer');buildCols();buildSel();labelHook()});
 showText();   // not applyLang: another language may have been chosen and still be loading
 
 const stage=document.getElementById('stage'),load=document.getElementById('load');
@@ -349,9 +357,11 @@ else{
 load.remove();
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();__mapErr('The graphics context was lost. Reload the page to bring the map back.')});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
+// The map's scale for sizes and heights in map units, and the distances below which labels of rank 1 to 3 show.
+const detail=M.view.detail||1,near={r1:2900,r2:420,r3:150,...M.view.near};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#07203a');scene.fog=new THREE.Fog('#07203a',9000,26000);
 const cam=new THREE.PerspectiveCamera(45,1,1,40000);
-const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.48;ctl.minDistance=15;ctl.maxDistance=9000;ctl.screenSpacePanning=false;
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.48;ctl.minDistance=15*detail;ctl.maxDistance=9000;ctl.screenSpacePanning=false;
 scene.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(200,400,150);scene.add(dl);
 const [lon0,lat0]=M.view.origin,[perLon,perLat]=M.view.scale;
 const X=lo=>(lo-lon0)*perLon,Z=la=>-(la-lat0)*perLat;
@@ -364,13 +374,13 @@ const segs=[];
 const shapeOf=r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));return sh};
 function addLand(rings,y){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,landMat);m.position.y=y;m.renderOrder=-2;scene.add(m)}
 addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
-M.borders.map(s=>RailMaps.decodeBorder(s)).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
+M.borders.map(outline).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
 const bl=new THREE.LineSegments(bGeo,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.6}));bl.position.y=.05;scene.add(bl);
 const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(M.view.grid[0],-.2,M.view.grid[1]);grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
 
-const lay={met:{base:1,k:0},icr:{base:2.6,k:1},cr:{base:2.6,k:1},uc:{base:4.2,k:2},hsr:{base:4.2,k:2}};
+const lay={met:{base:1,k:0},icr:{base:2.6,k:1},cr:{base:2.6,k:1},uc:{base:4.2,k:2},hsr:{base:4.2,k:2}};for(const k in lay)lay[k].base*=detail;
 const G={};for(const k in lay){G[k]=new THREE.Group();G[k].visible=LAYERS[k];scene.add(G[k]);
   const gm=new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.18});G[k].ghost=new THREE.LineSegments(bGeo,gm);G[k].add(G[k].ghost)}
 const MG={};METROS.forEach(k=>{MG[k]=new THREE.Group();G.met.add(MG[k])});
@@ -378,17 +388,16 @@ const IG={};ICT.forEach(([k])=>{IG[k]=new THREE.Group();G.icr.add(IG[k])});
 const CG={};CRT.forEach(([k])=>{CG[k]=new THREE.Group();G.cr.add(CG[k])});
 const UG={};UCT.forEach(([k])=>{UG[k]=new THREE.Group();G.uc.add(UG[k])});
 const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
-const R0={hsr:1.1,icr:.8,cr:.55,uc:.6,met:.38},PX={hsr:2.6,icr:2,cr:1.7,uc:1.8,met:1.5};
+const R0={hsr:1.1,icr:.8,cr:.55,uc:.6,met:.38},PX={hsr:2.6,icr:2,cr:1.7,uc:1.8,met:1.5};for(const k in R0)R0[k]*=detail;
 const res=new THREE.Vector2(1,1);
 const picks=[],trains=[],trMat=new THREE.MeshBasicMaterial({color:'#ffffff'});
 const cityLayer={};
 const ball=new THREE.SphereGeometry(1,12,10),stations=new Map(),stMat=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.3});
-// A line's route in map units, as {track, stops}. Points are joined by a smooth curve. A path keeps its own points, so its corners stay exact.
-function trackOf(l){let pts;
-  if(typeof l.path==='string')pts=RailMaps.decodePath(l.path).map(([lo,la])=>[X(lo),Z(la)]);
-  else{const cur=new THREE.CatmullRomCurve3(l.points.map(p=>V(p,0)),!!l.loop,'centripetal');
-    pts=cur.getSpacedPoints(Math.min(500,Math.max(24,Math.round(cur.getLength()*1.2)))).map(v=>[v.x,v.z])}
-  return {track:RailMaps.makeTrack(pts,!!l.loop),stops:RailMaps.stopsOf(l)}}
+// A line's route in map units, as a list of tracks, one per piece. Points are joined by a smooth curve. A path keeps its own points, so its corners stay exact.
+function tracksOf(l,closed){const pieces=RailMaps.piecesOf(l);
+  if(pieces)return pieces.map(p=>RailMaps.makeTrack(p.map(([lo,la])=>[X(lo),Z(la)]),closed));
+  const cur=new THREE.CatmullRomCurve3(l.points.map(p=>V(p,0)),closed,'centripetal');
+  return [RailMaps.makeTrack(cur.getSpacedPoints(Math.min(500,Math.max(24,Math.round(cur.getLength()*1.2)))).map(v=>[v.x,v.z]),closed)]}
 // Cuts a track into n parts of equal length. Each part is a list of positions that keeps the track's own points in between.
 function partsOf(track,n){const e=1e-6,run=track.lengths;let i=0;
   return Array.from({length:n},(_,j)=>{const part=[track.at(j/n)],a=j/n*track.length,b=(j+1)/n*track.length;
@@ -411,30 +420,34 @@ function mergeTubes(geometries){if(geometries.length===1)return geometries[0];
   const pos=new Float32Array(v*3),nor=new Float32Array(v*3),ix=new Uint32Array(n);v=n=0;
   for(const g of geometries){const a=g.index.array;pos.set(g.attributes.position.array,v*3);nor.set(g.attributes.normal.array,v*3);for(let i=0;i<a.length;i++)ix[n+i]=a[i]+v;v+=g.attributes.position.count;n+=a.length}
   return solid(pos,nor,ix)}
-// A line's tube, or the tubes of its dashes if it is unfinished.
-const tubesOf=({track,cat,l})=>cat==='uc'?partsOf(track,Math.max(8,Math.round(track.length/3))).filter((p,j)=>j%2===0).map(p=>tubeAlong(p,R0.uc,false)):[tubeAlong(track.points,R0[cat]*(l.thin?.6:1),!!l.loop)];
+// A line's tubes, one per piece, or the tubes of its dashes if it is unfinished.
+const tubesOf=({tracks,closed,cat,l})=>tracks.flatMap(track=>cat==='uc'?partsOf(track,Math.max(8,Math.round(track.length/(3*detail)))).filter((p,j)=>j%2===0).map(p=>tubeAlong(p,R0.uc,false)):[tubeAlong(track.points,R0[cat]*(l.thin?.6:1),closed)]);
 // Draws lines that share a switch group, colour and width as one tube mesh and one set of fat lines. cuts holds each line's range in the tube's index.
-function drawLines(list){const {cat,col,px,grp}=list[0],uc=cat==='uc',tubes=[],cuts=new Map();
+function drawLines(list){const {cat,col,px,grp}=list[0],uc=cat==='uc',tracks=list.flatMap(ud=>ud.tracks),tubes=[],cuts=new Map();
   const mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.25,roughness:.5,transparent:uc,opacity:uc?.8:1});
-  const fm=new THREE.LineMaterial({color:new THREE.Color(col).getHex(),linewidth:px,dashed:uc,dashSize:8,gapSize:6});fm.uniforms.resolution.value=res;
+  const fm=new THREE.LineMaterial({color:new THREE.Color(col).getHex(),linewidth:px,dashed:uc,dashSize:8*detail,gapSize:6*detail});fm.uniforms.resolution.value=res;
   if(uc)fm.defines.USE_DASH='';
-  const fg=new THREE.LineSegmentsGeometry(),fl=new THREE.LineSegments2(fg,fm),ends=new Float32Array(6*list.reduce((n,{track})=>n+track.points.length-1,0));let e=0;   // both ends of every segment
-  for(const {track:{points:p}} of list)for(let i=1;i<p.length;i++,e+=6){ends[e]=p[i-1][0];ends[e+2]=p[i-1][1];ends[e+3]=p[i][0];ends[e+5]=p[i][1]}
+  const fg=new THREE.LineSegmentsGeometry(),fl=new THREE.LineSegments2(fg,fm),ends=new Float32Array(6*tracks.reduce((n,track)=>n+track.points.length-1,0));let e=0;   // both ends of every segment
+  for(const {points:p} of tracks)for(let i=1;i<p.length;i++,e+=6){ends[e]=p[i-1][0];ends[e+2]=p[i-1][1];ends[e+3]=p[i][0];ends[e+5]=p[i][1]}
   fg.setPositions(ends);
-  if(uc){fl.computeLineDistances();const d=fg.attributes.instanceDistanceStart.data.array;let i=0;   // each line starts its own dashes
-    for(const {track} of list)for(const d0=d[i],end=i+2*(track.points.length-1);i<end;i++)d[i]-=d0}
+  if(uc){fl.computeLineDistances();const d=fg.attributes.instanceDistanceStart.data.array;let i=0;   // each piece starts its own dashes
+    for(const track of tracks)for(const d0=d[i],end=i+2*(track.points.length-1);i<end;i++)d[i]-=d0}
   let n=0;for(const ud of list){const t=tubesOf(ud),a=n;for(const g of t)n+=g.index.count;tubes.push(...t);cuts.set(ud,[a,n])}
   const tube=new THREE.Mesh(mergeTubes(tubes),mat);grp.add(fl,tube);return {mat,fm,fl,tube,cuts}}
 M.lines.forEach((l,i)=>{
-  const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const col=cat==='uc'?l.building.color:cat==='cr'&&l.sub==='f'?'#ffcf5c':cat==='icr'&&l.sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'?CG[l.sub]:cat==='icr'?IG[l.sub]:G[cat];
-  const {track,stops}=trackOf(l),len=track.length,closed=!!l.loop,xs=track.points.map(p=>p[0]),zs=track.points.map(p=>p[1]);
-  const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,track,box:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
-  if(cat!=='uc'){const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
-    for(let q=0;q<nt;q++)trains.push({track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(l.sub==='f'?30:24):9,closed,grp:PG,layer:G[cat]})}
-  const m=Math.min(160,Math.max(8,Math.round(len/4))),mid=Math.floor((m+1)/2)/m;
-  ud.samp=typeof l.path==='string'?partsOf(track,m).flatMap((p,j)=>j?p.slice(1):p):track.even(m);ud.mid=track.at(mid);picks.push(ud);
-  stops.forEach(p=>{cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
-    if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*1.7,at:[]});stations.get(PG).at.push(V(p,0))});
+  const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const sub=subOf(l),col=cat==='uc'?l.building.color:cat==='cr'&&sub==='f'?'#ffcf5c':cat==='icr'&&sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'&&sub?CG[sub]:cat==='icr'&&sub?IG[sub]:G[cat];
+  // Only a line in one piece can be a loop: closing a piece of several would join its two ends.
+  const closed=!!l.loop&&!(Array.isArray(l.path)&&l.path.length>1),tracks=tracksOf(l,closed),longest=tracks.reduce((a,b)=>b.length>a.length?b:a),box=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const {points} of tracks)for(const [x,z] of points){box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],z);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],z)}
+  const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,tracks,closed,box};
+  // Trains, on each piece that isn't much shorter than the longest.
+  if(cat!=='uc')for(const track of tracks){const len=track.length;if(len<longest.length/10)continue;const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
+    for(let q=0;q<nt;q++)trains.push({track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(sub==='f'?30:24):9,closed,grp:PG,layer:G[cat]})}
+  // For pointing: positions along each piece. mid: where the label of an unfinished line sits.
+  const count=track=>Math.min(160,Math.max(8,Math.round(track.length/4))),m=count(longest);
+  ud.samps=tracks.map(track=>l.path!==undefined?partsOf(track,count(track)).flatMap((p,j)=>j?p.slice(1):p):track.even(count(track)));ud.mid=longest.at(Math.floor((m+1)/2)/m);picks.push(ud);
+  (l.path!==undefined?l.stops||[]:RailMaps.stopsOf(l)).forEach(stop=>{const p=Array.isArray(stop)?stop[0]:stop;cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
+    if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*1.7,at:[]});stations.get(PG).at.push(V(RailMaps.stopAt(stop,M.places),0))});
 });
 // Lines that share a switch group, colour and width are drawn together, in the order of the list. Where lines overlap, the later one must stay on top,
 // so a line can't join its batch if one drawn after that batch may touch it. It then starts another batch. Finished and unfinished lines are drawn separately anyway.
@@ -448,18 +461,20 @@ stations.forEach(({r,at},grp)=>{const s=new THREE.InstancedMesh(ball,stMat,at.le
 const trainMesh=new THREE.InstancedMesh(ball,trMat,trains.length),trainAt=trainMesh.instanceMatrix;trainAt.setUsage(THREE.DynamicDrawUsage);trains.forEach((d,i)=>{trainAt.array[i*16+15]=1});trainMesh.frustumCulled=false;scene.add(trainMesh);
 function dotTex(fill,ring){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.fillStyle=fill;x.fill();
   if(ring){x.lineWidth=8;x.strokeStyle=ring;x.stroke()}return new THREE.CanvasTexture(c)}
-const cityPts=[];for(const k in M.places){const p=M.places[k];if(p[2]&&p[3]<=1)cityPts.push(X(p[0]),.3,Z(p[1]))}
+const cityPts=[];for(const k in M.places){const p=M.places[k];if(p[2]&&p[3]<=1)cityPts.push(X(p[0]),.3*detail,Z(p[1]))}
 const cpG=new THREE.BufferGeometry();cpG.setAttribute('position',new THREE.Float32BufferAttribute(cityPts,3));
 scene.add(new THREE.Points(cpG,new THREE.PointsMaterial({size:6,sizeAttenuation:false,map:dotTex('#ffffff'),transparent:true,alphaTest:.3,depthWrite:false})));
 const pins=Object.keys(M.places).filter(k=>M.places[k][2]&&!(M.places[k][3]>2)),pinAt=new THREE.Float32BufferAttribute(pins.flatMap(k=>{const v=V(k,0);return [v.x,0,v.z,v.x,1,v.z]}),3);
 {const g=new THREE.BufferGeometry();g.setAttribute('position',pinAt);const ln=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.35}));ln.frustumCulled=false;scene.add(ln)}
 
+// The gap between layers: the slider's value, more when the camera is far away.
 const sepEl=document.getElementById('sep');let sepK=1;
+const gap=()=>+sepEl.value*sepK*detail,setSepK=()=>{sepK=Math.max(1,cam.position.distanceTo(ctl.target)/(330*detail))};
 const lh=(ly,sep)=>[lay.met.base,lay.icr.base,lay.hsr.base][ly]+sep*ly;
-function applySep(){const s=+sepEl.value*sepK;
+function applySep(){const s=gap();
   for(const k in lay){G[k].position.y=lay[k].base+s*lay[k].k;G[k].ghost.visible=+sepEl.value>8}
   pins.forEach((k,i)=>pinAt.setY(2*i+1,lh(Math.max(cityLayer[k]??0,0),s)));pinAt.needsUpdate=true}
-sepEl.addEventListener('input',()=>{sepK=Math.max(1,cam.position.distanceTo(ctl.target)/330);applySep()});applySep();
+sepEl.addEventListener('input',()=>{setSepK();applySep()});applySep();
 
 const lab=document.getElementById('labels');const LBL=[];
 for(const k in M.places){const p=M.places[k];if(!p[2])continue;const d=document.createElement('div');const r=p[3];d.className='lb r'+r;lab.appendChild(d);
@@ -489,9 +504,9 @@ function flyTo(tx,tz,dist,pol=.85,az=0,dur=900){if(window.__tip)__tip.style.disp
   fly={t0:performance.now(),dur:dist>2000||cam.position.distanceTo(pos)>3000?1400:dur,p0:cam.position.clone(),q0:ctl.target.clone(),p1:pos,q1:tg};}
 const flyView=v=>flyTo(X(v.at[0]),Z(v.at[1]),v.distance,v.tilt);
 const VIEWS={all:()=>flyView(M.view.whole),
-  stack:()=>{sepEl.value=30;sepK=Math.max(1,cam.position.distanceTo(ctl.target)/330);applySep();const t=ctl.target;flyTo(t.x,t.z,Math.max(330,cam.position.distanceTo(t)),1.25,.55)}};
+  stack:()=>{sepEl.value=30;setSepK();applySep();const t=ctl.target;flyTo(t.x,t.z,Math.max(330*detail,cam.position.distanceTo(t)),1.25,.55)}};
 M.regions.forEach(r=>{VIEWS[r.id]=()=>flyView(r)});
-areas.forEach(p=>{const[a,b,c,d]=p.box;VIEWS['p-'+p.name]=()=>flyTo(X((a+c)/2),Z((b+d)/2),Math.min(4200,Math.max(140,Math.max((c-a)*perLon,(d-b)*perLat)*1.35)),.7)});
+areas.forEach(p=>{const[a,b,c,d]=p.box;VIEWS['p-'+p.name]=()=>flyTo(X((a+c)/2),Z((b+d)/2),Math.min(4200,Math.max(140*detail,Math.max((c-a)*perLon,(d-b)*perLat)*1.35)),.7)});
 SYSTEMS.forEach(k=>{const s=M.systems[k];VIEWS['c-'+k]=()=>flyTo(X(s.at[0]),Z(s.at[1]),s.distance,.8)});
 const figsEl=document.getElementById('figs'),fighEl=document.getElementById('figh'),figList=document.getElementById('figlist');
 let curFig=null;const labelFor=v=>v==='all'?tr('ui','Whole map'):v.startsWith('p-')?tr('areas',v.slice(2)):v.startsWith('c-')?tr('places',M.systems[v.slice(2)].city):tr('ui',M.regions.find(r=>r.id===v).name);
@@ -516,8 +531,8 @@ function endBlink(){paint(blink.ud,hl===blink.ud,false);blink=null}
 function setHL(ud){if(hl&&hl!==ud)paint(hl,false,false);hl=ud;if(ud)paint(ud,true,false)}
 cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=M.lines[+b.dataset.i],ud=picks[+b.dataset.i];
   const [x0,z0,x1,z1]=ud.box;
-  const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';G[cat].visible=true;document.getElementById('L-'+cat).checked=true;if(cat==='met'){MG[l.type].visible=true;document.getElementById('M-'+l.type).checked=true}if(cat==='icr'){IG[l.sub].visible=true;document.getElementById('I-'+l.sub).checked=true}if(cat==='cr'){CG[l.sub].visible=true;document.getElementById('R-'+l.sub).checked=true}if(cat==='uc'){UG[l.building.becomes].visible=true;document.getElementById('U-'+l.building.becomes).checked=true}
-  flyTo((x0+x1)/2,(z0+z1)/2,Math.max(60,Math.max(x1-x0,z1-z0)*1.5),.8);
+  const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';G[cat].visible=true;document.getElementById('L-'+cat).checked=true;if(cat==='met'){MG[l.type].visible=true;document.getElementById('M-'+l.type).checked=true}const sub=subOf(l);if(cat==='icr'&&sub){IG[sub].visible=true;document.getElementById('I-'+sub).checked=true}if(cat==='cr'&&sub){CG[sub].visible=true;document.getElementById('R-'+sub).checked=true}if(cat==='uc'){UG[l.building.becomes].visible=true;document.getElementById('U-'+l.building.becomes).checked=true}
+  flyTo((x0+x1)/2,(z0+z1)/2,Math.max(60*detail,Math.max(x1-x0,z1-z0)*1.5),.8);
   if(blink)endBlink();setHL(ud);clearTimeout(hlTimer);hlTimer=setTimeout(()=>setHL(null),5200);
   if(!reduceMotion)blink={ud,t0:performance.now()+(fly?fly.dur*.7:650),dur:2600};
   const sr=stage.getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -525,13 +540,13 @@ cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 const tip=window.__tip=document.getElementById('tip'),ray=new THREE.Raycaster(),mv=new THREE.Vector2(),pv=new THREE.Vector3();
 function scr(x,y,z,w,h){pv.set(x,y,z).project(cam);return pv.z>1?null:[(pv.x+1)/2*w,(1-pv.y)/2*h]}
 function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight;let best=null,bd=10;
-  for(const ud of picks){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);let prev=null;
-    for(const v of ud.samp){const q=scr(v[0],y,v[1],w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
-      const d=Math.hypot(mx-(prev[0]+t*dx),my-(prev[1]+t*dy));if(d<bd){bd=d;best={ud}}}prev=q}}
+  for(const ud of picks){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);
+    for(const samp of ud.samps){let prev=null;for(const v of samp){const q=scr(v[0],y,v[1],w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+      const d=Math.hypot(mx-(prev[0]+t*dx),my-(prev[1]+t*dy));if(d<bd){bd=d;best={ud}}}prev=q}}}
   return best}
 let pend=null;
 function probe(e){const r=R.domElement.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=nearest(x,y);
-  if(hit){let t,s;{setHL(hit.ud);const l0=M.lines[hit.ud.i];t=tr('lines',l0.name);s=(hit.ud.cat==='met'?tr('systems',M.systems[l0.type].name):hit.ud.cat==='uc'?tr('ui','Under construction · future ')+tr('ui',l0.building.kind):tr('ui',hit.ud.cat==='icr'?(l0.sub==='s'?'Suburban railway':'Intercity railway'):hit.ud.cat==='cr'?(l0.sub==='f'?'Fast railway (200 km/h, shared with freight)':'Conventional railway'):TYPE[hit.ud.cat]))+(hit.ud.note?' · '+tr('notes',hit.ud.note):'')}
+  if(hit){let t,s;{setHL(hit.ud);const l0=M.lines[hit.ud.i];t=tr('lines',l0.name);s=(hit.ud.cat==='met'?tr('systems',M.systems[l0.type].name):hit.ud.cat==='uc'?tr('ui','Under construction · future ')+tr('ui',l0.building.kind):tr('ui',kindOf(l0)))+(hit.ud.note?' · '+tr('notes',hit.ud.note):'')}
     tip.innerHTML=`<b>${hit.ud.cat==='uc'?`<span class="sw d1" style="--c:${hit.ud.col}"></span>`:''}${esc(t)}</b><span>${esc(s)}</span>`;tip.style.display='block';
     tip.style.left=Math.min(x+14,r.width-290)+'px';tip.style.top=Math.min(y+14,r.height-90)+'px';R.domElement.style.cursor='pointer'}
   else{if(!blink)setHL(null);tip.style.display='none';R.domElement.style.cursor=''}}
@@ -542,7 +557,7 @@ R.domElement.addEventListener('dblclick',e=>{const r=R.domElement.getBoundingCli
   mv.x=(e.clientX-r.left)/r.width*2-1;mv.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mv,cam);
   if(!ray.ray.intersectPlane(ground,hitPt))return;
   const off=cam.position.clone().sub(ctl.target),d=off.length(),pol=Math.acos(Math.min(1,Math.max(-1,off.y/d))),az=Math.atan2(off.x,off.z);
-  flyTo(hitPt.x,hitPt.z,d>200?Math.max(120,d*.45):d,pol,az,700);choose(null,'',null);showFigs(null)});
+  flyTo(hitPt.x,hitPt.z,d>200*detail?Math.max(120*detail,d*.45):d,pol,az,700);choose(null,'',null);showFigs(null)});
 R.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
 
 const panel=document.getElementById('panel'),show=document.getElementById('show');
@@ -573,10 +588,10 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
       a[k]=a[k+5]=a[k+10]=size}
     trainAt.needsUpdate=true}
   R.render(scene,cam);
-  const dist=cam.position.distanceTo(ctl.target),w=stage.clientWidth,h=stage.clientHeight,s=+sepEl.value*sepK;boxes.length=0;
-  for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:r===1?dist<2900:r===2?dist<420:dist<150;
+  const dist=cam.position.distanceTo(ctl.target),w=stage.clientWidth,h=stage.clientHeight,s=gap();boxes.length=0;
+  for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:dist<(r===1?near.r1:r===2?near.r2:near.r3);
     let show=false;
-    if(ok){const y=r==='uc'?lh(2,s)+1.5:o.k?lh(Math.max(cityLayer[o.k]??0,0),s)+1.5:0;const q=scr(X(o.p[0]),y,Z(o.p[1]),w,h);
+    if(ok){const y=r==='uc'?lh(2,s)+1.5*detail:o.k?lh(Math.max(cityLayer[o.k]??0,0),s)+1.5*detail:0;const q=scr(X(o.p[0]),y,Z(o.p[1]),w,h);
       if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){const bx=q[0]-o.w/2,by=q[1]-(r==='pv'?8:26);let clash=false;
         for(const b of boxes){if(bx<b[2]&&bx+o.w>b[0]&&by<b[3]&&by+18>b[1]){clash=true;break}}
         if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r==='pv'?'-50%':'-130%'})`}}}
