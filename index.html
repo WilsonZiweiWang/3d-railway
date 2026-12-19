@@ -26,16 +26,22 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 </head>
 <body>
 <style>
-header,header.wrap{padding:16px 190px 12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;position:relative}
-.lang{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
-@media(max-width:640px){header,header.wrap{padding-right:16px}.lang{position:static;order:-1;margin-left:auto}}
+header,header.wrap{padding:16px 150px 12px 16px;min-height:100px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:4px 24px;position:relative}
+.lang{position:absolute;top:16px;right:12px;display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:12px}
+.lang div{display:flex;align-items:center;gap:5px}
+.lang div[hidden]{display:none}
+#mapSel{flex:1 1 0;width:0}
+@media(max-width:640px){header,header.wrap{padding-right:16px;min-height:0}.lang{position:static;order:-1;margin-left:auto;flex-direction:row;gap:12px}.lang.two{flex-basis:100%;justify-content:flex-end}#mapSel{flex:none;width:112px}}
 h1.wide{letter-spacing:.02em}
 h1{font-weight:300;font-size:clamp(24px,3.1vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em}
 header p{margin:0;color:var(--mut);max-width:72ch;font-size:15px}
 header p b{color:var(--ink);font-weight:500}
 </style>
 <header class="wrap">
-<div class="lang"><label for="langSel" data-u="Language">Language</label><select id="langSel"></select></div>
+<div class="lang">
+<div id="mapPick" hidden><label for="mapSel" data-u="Map">Map</label><select id="mapSel" autocomplete="off"></select></div>
+<div><label for="langSel" data-u="Language">Language</label><select id="langSel" autocomplete="off"></select></div>
+</div>
 <h1 id="title">3D Railway Map</h1>
 <p><span id="subtitle"></span> <b id="asOf"></b></p>
 </header>
@@ -72,6 +78,7 @@ header p b{color:var(--ink);font-weight:500}
 #panel h2{font-size:13px;font-weight:500;color:var(--mut);margin:0 0 6px}
 #panel h2+*{margin-bottom:12px}
 .tg{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;user-select:none}
+.tg[hidden]{display:none}
 .tg input{width:18px;height:18px;accent-color:var(--sky);margin:0}
 .sw{width:22px;height:4px;border-radius:2px;flex:none}
 .sw.d{background:repeating-linear-gradient(90deg,#22d3ee 0 4px,transparent 4px 6px,#facc15 6px 10px,transparent 10px 12px,#c084fc 12px 16px,transparent 16px 18px,#a3e635 18px 22px,transparent 22px 24px)!important}
@@ -84,7 +91,8 @@ header p b{color:var(--ink);font-weight:500}
 .pre{display:flex;flex-wrap:wrap;gap:6px}
 .pre select{flex-basis:100%}
 .pre select,.lang select{background:rgba(7,32,58,.9);color:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px;cursor:pointer}
-.lang select{min-height:38px}
+.lang select{min-height:34px;padding:4px 2px 4px 7px;font-size:13px}
+@media(max-width:640px){.lang select{min-height:38px}}
 .pre select:focus-visible,.lang select:focus-visible{outline:2px solid var(--sky)}
 .mby summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);list-style:none;padding-left:26px}
 .mby summary::-webkit-details-marker{display:none}
@@ -116,6 +124,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 #show{position:absolute;top:12px;left:12px;z-index:4;display:none;background:rgba(7,32,58,.88);border:1px solid var(--line);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px}
 #err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;max-width:min(440px,calc(100% - 32px));background:rgba(7,32,58,.96);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--ink);text-align:center}
+#note{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(440px,calc(100% - 32px));background:rgba(7,32,58,.96);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;text-align:center}
 #hint{position:absolute;right:12px;top:10px;font-size:12px;color:var(--mut);pointer-events:none}
 @media(max-width:640px){#panel{width:auto;right:12px;max-height:calc(100% - 24px)}#hint{display:none}}
 </style>
@@ -123,6 +132,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 <canvas id="cv"></canvas>
 <div id="labels"></div>
 <div id="load" data-u="Loading the 3D map…">Loading the 3D map…</div>
+<div id="note" role="status" hidden></div>
 <div id="tip" role="status"></div>
 <button id="show" type="button" data-u="Map controls">Map controls</button>
 <div id="panel">
@@ -139,7 +149,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 <label class="tg"><input type="checkbox" id="L-uc" checked><span class="sw d"></span><span data-u="Under construction">Under construction</span></label>
 <div class="sub1" id="ucsub"></div>
 <label class="tg"><input type="checkbox" id="L-met" checked><span class="dots"><i style="background:#ffc44d"></i><i style="background:#38bdf8"></i><i style="background:#facc15"></i></span><span data-u="Metro &amp; tram (all cities)">Metro &amp; tram (all cities)</span></label>
-<details class="mby"><summary><span data-u="By city">By city</span> <small id="mcount"></small></summary><div class="mall"><button type="button" data-a="1" data-u="All">All</button><button type="button" data-a="0" data-u="None">None</button></div><div class="sub" id="mcity"></div></details>
+<details class="mby" id="mby"><summary><span data-u="By city">By city</span> <small id="mcount"></small></summary><div class="mall"><button type="button" data-a="1" data-u="All">All</button><button type="button" data-a="0" data-u="None">None</button></div><div class="sub" id="mcity"></div></details>
 <label class="tg"><input type="checkbox" id="trains" checked><span data-u="Animated trains">Animated trains</span></label>
 </div>
 <h2 data-u="Pull layers apart">Pull layers apart</h2>
@@ -149,7 +159,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 <span class="pl" data-u="Region">Region</span>
 <button type="button" data-v="all" data-u="Whole map" class="on">Whole map</button>
 <select id="selP"></select>
-<span class="pl" data-u="City">City</span>
+<span class="pl" id="cityHead" data-u="City">City</span>
 <select id="selC" aria-label="Fly to a city" data-ua="Fly to a city"></select>
 <span class="pl" data-u="Angle">Angle</span>
 <button type="button" data-v="stack" data-u="Side view of layers">Side view of layers</button>
@@ -205,8 +215,15 @@ document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dx').addEventL
 </script>
 
 <script>
-window.__mapErr=function(m){var s=document.getElementById('stage');if(!s)return;var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.setAttribute('role','alert');s.appendChild(d)}d.textContent=m};
-addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'){__mapErr('The 3D library could not load from '+(t.src.split('/')[2]||'its server')+'. Check your connection and reload the page.');return}__mapErr('The 3D map hit an error: '+(e.message||'unknown error')+'. Reload the page to try again.')},true);
+// Shows an error over the map. A message with keep set, about a file that could not load, is not replaced by the errors that follow from it.
+window.__mapErr=function(m,keep){var s=document.getElementById('stage'),l=document.getElementById('load');if(!s)return;var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.setAttribute('role','alert');s.appendChild(d)}if(d.dataset.keep)return;if(keep)d.dataset.keep='1';
+  if(l)l.style.display='none';d.dataset.u=m;d.textContent=window.__mapText?__mapText(m):m};
+// Map and language files, marked data-map, are left to the main script. While one is loading, so are errors in it (from disk, browsers don't name the file).
+addEventListener('error',function(e){var t=e.target;
+  if(t&&t.tagName==='SCRIPT'){if('map' in t.dataset)return;
+    __mapErr(/^https?:/.test(t.getAttribute('src'))?'The 3D library could not load from '+t.src.split('/')[2]+'. Check your connection and reload the page.':'This map could not load. Check your connection and reload the page.',true);return}
+  if([].some.call(document.querySelectorAll('script[data-map=""]'),function(s){return !e.filename||s.src===e.filename}))return;
+  __mapErr('The 3D map hit an error: '+(e.message||'unknown error')+'. Reload the page to try again.')},true);
 addEventListener('unhandledrejection',function(e){__mapErr('The 3D map hit an error: '+(e.reason&&e.reason.message||'unknown error')+'. Reload the page to try again.')});
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -222,37 +239,56 @@ addEventListener('unhandledrejection',function(e){__mapErr('The 3D map hit an er
 {
 // ---- map and language ----
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const map=RailMaps.choose(location.search),langSel=document.getElementById('langSel');
+const map=RailMaps.choose(location.search),langSel=document.getElementById('langSel'),mapSel=document.getElementById('mapSel');
 let LANG=RailMaps.languages[0].id,wanted=null,langHook=null;   // LANG is the language on screen, wanted the last one chosen
 const loading=new Map();
 // Adds scripts that aren't on the page yet. Rejects if one can't load; that file can then be asked for again.
 const loadScripts=files=>Promise.all(files.map(src=>{
   if(!loading.has(src))loading.set(src,new Promise((done,fail)=>{const s=document.createElement('script');s.src=src;s.dataset.map='';
-    s.onload=()=>done();s.onerror=()=>{loading.delete(src);s.remove();fail(new Error(src+' could not load'))};document.head.appendChild(s)}));
+    s.onload=()=>{s.dataset.map='loaded';done()};s.onerror=()=>{loading.delete(src);s.remove();fail(new Error(src+' could not load'))};document.head.appendChild(s)}));
   return loading.get(src)})).then(()=>{});
 // Text in the language on screen: the map's own table, then for ui the shared text, then the English.
 function tr(table,text){const T=RailMaps.text(map.id,LANG),own=(t,k)=>t&&Object.prototype.hasOwnProperty.call(t,k)&&t[k];
-  return own(T&&T[table],text)||table==='ui'&&own(RailMaps.language(LANG).ui,text)||text}
-// Shows a language whose files are loaded: the shared text, then the running map's part.
-function applyLang(id){LANG=id;try{localStorage.setItem('railLang',id)}catch(e){}
-  document.documentElement.lang=RailMaps.language(id).html;langSel.value=id;
+  const R=RailMaps.language(LANG);return own(T&&T[table],text)||table==='ui'&&own(R&&R.ui,text)||text}
+window.__mapText=t=>tr('ui',t);
+// Writes all text in the language on screen: the shared text, then the running map's part.
+function showText(){document.documentElement.lang=RailMaps.language(LANG).html;
   document.querySelectorAll('[data-u]').forEach(e=>{e.textContent=tr('ui',e.dataset.u)});
   document.querySelectorAll('[data-ua]').forEach(e=>e.setAttribute('aria-label',tr('ui',e.dataset.ua)));
   if(langHook)langHook()}
 const setLangHook=fn=>{langHook=fn};
-// Loads a language's files if needed, then shows it, unless another language has been chosen meanwhile.
-const chooseLang=id=>{wanted=id;return loadScripts(RailMaps.filesFor(map,id)).then(()=>{if(id===wanted)applyLang(id)})};
+// Shows a language whose files are loaded, and remembers it.
+function applyLang(id){LANG=id;try{localStorage.setItem('railLang',id)}catch(e){}
+  langSel.value=id;showText()}
+// Loads files that must register something. Rejects if one can't load, or has an error and registers nothing.
+const loadRecord=(files,registered)=>loadScripts(files).then(()=>{if(registered())return;files.forEach(f=>loading.delete(f));throw new Error(files+' did not register')});
+// A message that goes away after six seconds, in the language on screen.
+const note=document.getElementById('note');let noteTimer=0;
+function notice(text){note.dataset.u=text;note.textContent=tr('ui',text);note.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{note.hidden=true},6000)}
+// Loads a language's files if needed, then shows it. If they fail, the language on screen stays. Does nothing if another language has been chosen meanwhile.
+const chooseLang=id=>{wanted=langSel.value=id;note.hidden=true;
+  return loadRecord(RailMaps.filesFor(map,id),()=>RailMaps.language(id)&&(!map.languages.includes(id)||RailMaps.text(map.id,id))).then(()=>{if(id===wanted)applyLang(id)},
+    ()=>{if(id!==wanted)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')})};
+mapSel.innerHTML=RailMaps.maps.map(m=>`<option value="${esc(m.id)}" data-u="${esc(m.name)}">${esc(m.name)}</option>`).join('');
+mapSel.value=map.id;document.getElementById('mapPick').hidden=RailMaps.maps.length<2;document.querySelector('.lang').classList.toggle('two',RailMaps.maps.length>1);
+mapSel.addEventListener('change',()=>{location.search='?map='+mapSel.value});
+// After Back, the browser can put older choices into the drop-downs. They must match the page.
+addEventListener('pageshow',()=>{mapSel.value=map.id;langSel.value=wanted});
 langSel.innerHTML=RailMaps.languages.map(l=>`<option value="${esc(l.id)}" lang="${esc(l.id)}">${esc(l.name)}</option>`).join('');
 langSel.addEventListener('change',()=>chooseLang(langSel.value));
 let saved=null;try{saved=localStorage.getItem('railLang')}catch(e){}
-Promise.all([loadScripts([map.folder+'/map.js']),chooseLang(RailMaps.chooseLanguage(saved,navigator.language))]).then(()=>startMap(RailMaps.get(map.id)));
+const firstLang=chooseLang(RailMaps.chooseLanguage(saved,navigator.language));
+// The English record is needed whatever the language: missing text falls back to it.
+loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(RailMaps.languages[0].id)).then(()=>firstLang.then(()=>startMap(RailMaps.get(map.id))),
+  ()=>__mapErr('This map could not load. Check your connection and reload the page.',true));
 
-// Everything that needs a map. M is the record registered by the map's map.js.
-function startMap(M){
+// Everything that needs a map. M is the record registered by the map's map.js, which may leave out the parts it has nothing for.
+function startMap(record){
+const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems:{},land:[],borders:[],figures:{},about:'',sources:'',...record};
 const wide=ch=>ch.charCodeAt(0)>0x2e7f,lw=(t,n,c)=>[...t].reduce((a,ch)=>a+(wide(ch)?c:n),0);
 const COL={hsr:'#ff5c8a',icr:'#8fd3ff',cr:'#d6b97a',uc:'#9aa8b8'};
 const TYPE={hsr:'High-speed rail',icr:'Intercity railway',cr:'Fast or conventional railway',uc:'Under construction',met:'Metro'};
-const METROS=Object.keys(M.systems),land=M.land.map(RailMaps.decodeBorder);
+const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),land=M.land.map(RailMaps.decodeBorder);
 const middle=r=>{let A=0,cx=0,cy=0;for(let i=0;i<r.length;i++){const[a,b]=r[i],[c,d]=r[(i+1)%r.length],f=a*d-c*b;A+=f;cx+=(a+c)*f;cy+=(b+d)*f}return [cx/(3*A),cy/(3*A)]};
 const areas=M.areas.list.map(a=>{const rings=a.outlines.map(RailMaps.decodeBorder);return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
 const cssCol=k=>({pink:'var(--pink)',sky:'var(--sky)'}[k]||M.systems[k].color);
@@ -262,12 +298,16 @@ document.getElementById('subtitle').dataset.u=M.subtitle;document.getElementById
 document.querySelector('#pre [data-v=all]').insertAdjacentHTML('afterend',M.regions.map(r=>`<button type="button" data-v="${esc(r.id)}" data-u="${esc(r.name)}"></button>`).join(''));
 document.getElementById('mcity').innerHTML=METROS.map(k=>`<label class="tg"><input type="checkbox" id="M-${k}" checked><span class="sw" style="background:${M.systems[k].color}"></span><span data-st="${esc(M.systems[k].city)}"></span></label>`).join('');
 const cols=document.getElementById('cols');
-const ICT=[['i','Intercity lines','#8fd3ff'],['s','Suburban rail','#b4a7f5']].map(t=>[...t,M.lines.filter(l=>l.type==='icr'&&l.sub===t[0]).length]);
+const ICT=[['i','Intercity lines','#8fd3ff'],['s','Suburban rail','#b4a7f5']].map(t=>[...t,M.lines.filter(l=>l.type==='icr'&&l.sub===t[0]).length]).filter(t=>t[3]);
 document.getElementById('icsub').innerHTML=ICT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="I-${k}" checked><span class="sw" style="background:${c};width:14px"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
-const CRT=[['f','Fast railways (200 km/h)','#ffcf5c'],['c','Conventional lines','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='cr'&&l.sub===t[0]).length]);
+const CRT=[['f','Fast railways (200 km/h)','#ffcf5c'],['c','Conventional lines','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='cr'&&l.sub===t[0]).length]).filter(t=>t[3]);
 document.getElementById('crsub').innerHTML=CRT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="R-${k}" checked><span class="sw" style="background:${c};width:14px"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
 const UCT=[['hsr','High-speed rail','#ff5c8a'],['icr','Intercity railway','#8fd3ff'],['cr','Fast & conventional rail','#d6b97a']].map(t=>[...t,M.lines.filter(l=>l.type==='uc'&&l.building.becomes===t[0]).length]).filter(t=>t[3]);
 document.getElementById('ucsub').innerHTML=UCT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="U-${k}" checked><span class="sw d1" style="--c:${c}"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
+// Hides the controls this map has nothing for.
+const LAYERS={hsr:M.lines.some(l=>l.type==='hsr'),icr:ICT.length>0,cr:CRT.length>0,uc:UCT.length>0,met:METROS.length>0};
+for(const k in LAYERS)document.getElementById('L-'+k).closest('.tg').hidden=!LAYERS[k];
+for(const [id,on] of [['icsub',LAYERS.icr],['crsub',LAYERS.cr],['ucsub',LAYERS.uc],['mby',LAYERS.met],['selP',areas.length],['cityHead',SYSTEMS.length],['selC',SYSTEMS.length]])document.getElementById(id).hidden=!on;
 const groups=[['hsr','High-speed rail','var(--pink)'],['icri','Intercity lines','var(--sky)'],['icrs','Suburban rail','#b4a7f5'],['crf','Fast railways','#ffcf5c'],['crc','Conventional lines','#d6b97a'],['uc','Under construction','var(--uc)']].concat(METROS.map(k=>[k,M.systems[k].name,M.systems[k].color]));
 const coll=()=>{const r=RailMaps.language(LANG),c=new Intl.Collator(r.locale,{numeric:true,sensitivity:'base'}),k=r.sortKey||(t=>t);return {compare:(a,b)=>c.compare(k(a),k(b))}};
 function buildCols(){const C=coll(),gt=t=>tr('ui',tr('systems',t)),G=groups.slice(0,6).concat(groups.slice(6).sort((a,b)=>C.compare(gt(a[1]),gt(b[1]))));cols.innerHTML=G.map(([k,t,c])=>{const items=M.lines.map((l,i)=>[l,i]).filter(([l])=>k==='crf'?l.type==='cr'&&l.sub==='f':k==='crc'?l.type==='cr'&&l.sub==='c':k==='icri'?l.type==='icr'&&l.sub==='i':k==='icrs'?l.type==='icr'&&l.sub==='s':l.type===k);items.sort((a,b)=>C.compare(tr('lines',a[0].name),tr('lines',b[0].name)));
@@ -275,7 +315,7 @@ function buildCols(){const C=coll(),gt=t=>tr('ui',tr('systems',t)),G=groups.slic
   return `<details><summary><span class="sw${k==='uc'?' d':''}" style="background:${c}"></span>${esc(gt(t))}<small>${esc(RailMaps.language(LANG).lineCount(items.length))}</small></summary><ul>${items.map(([l,i])=>`<li><button type="button" data-i="${i}">${l.building?`<span class="sw d1" style="--c:${l.building.color}"></span>`:''}${esc(tr('lines',l.name))}<small>${/202[56]/.test(l.note)?esc(tr('ui','new')):''}</small></button></li>`).join('')}</ul></details>`}).join('')}
 const selP=document.getElementById('selP'),selC=document.getElementById('selC');selP.dataset.ua=M.areas.aria;
 function buildSel(){const C=coll(),vp=selP.value,vc=selC.value;selP.innerHTML='<option value="">'+esc(tr('ui',M.areas.label))+'</option>'+areas.map(p=>[tr('areas',p.name),p.name]).sort((a,b)=>C.compare(a[0],b[0])).map(([t,n])=>`<option value="p-${esc(n)}">${esc(t)}</option>`).join('');
-selC.innerHTML='<option value="">'+esc(tr('ui','City…'))+'</option>'+METROS.map(k=>[tr('places',M.systems[k].city),k]).sort((a,b)=>C.compare(a[0],b[0])).map(([n,k])=>`<option value="c-${k}">${esc(n)}</option>`).join('');selP.value=vp;selC.value=vc}
+selC.innerHTML='<option value="">'+esc(tr('ui','City…'))+'</option>'+SYSTEMS.map(k=>[tr('places',M.systems[k].city),k]).sort((a,b)=>C.compare(a[0],b[0])).map(([n,k])=>`<option value="c-${k}">${esc(n)}</option>`).join('');selP.value=vp;selC.value=vc}
 // A dialog without a translation shows the map's own text, which is in the first language in the list.
 function fillDialog(id,part){const T=RailMaps.text(map.id,LANG),own=T&&T[part],d=document.getElementById(id);d.innerHTML=own||M[part];d.lang=RailMaps.language(own?LANG:RailMaps.languages[0].id).html}
 let labelHook=()=>{};   // the part of the text that exists only once the map is drawn
@@ -283,10 +323,10 @@ setLangHook(()=>{document.title=title.textContent;title.classList.toggle('wide',
   document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=tr('places',e.dataset.st)});
   document.getElementById('mcount').textContent=RailMaps.language(LANG).systemCount(METROS.length);
   fillDialog('aboutText','about');fillDialog('sourcesText','sources');buildCols();buildSel();labelHook()});
-applyLang(LANG);
+showText();   // not applyLang: another language may have been chosen and still be loading
 
 const stage=document.getElementById('stage'),load=document.getElementById('load');
-const noMap=m=>{load.removeAttribute('data-u');load.textContent=m};
+const noMap=m=>{load.removeAttribute('data-u');load.style.display='';load.textContent=m};
 if(!window.THREE||!THREE.OrbitControls||!THREE.Line2){noMap('The 3D library could not load. Check your connection and reload the page.')}
 else{
 let R;
@@ -318,7 +358,7 @@ const bl=new THREE.LineSegments(bGeo,new THREE.LineBasicMaterial({color:'#8fd3ff
 const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(M.view.grid[0],-.2,M.view.grid[1]);grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
 
 const lay={met:{base:1,k:0},icr:{base:2.6,k:1},cr:{base:2.6,k:1},uc:{base:4.2,k:2},hsr:{base:4.2,k:2}};
-const G={};for(const k in lay){G[k]=new THREE.Group();scene.add(G[k]);
+const G={};for(const k in lay){G[k]=new THREE.Group();G[k].visible=LAYERS[k];scene.add(G[k]);
   const gm=new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:0});G[k].ghost={material:gm};G[k].add(new THREE.LineSegments(bGeo,gm))}
 const MG={};METROS.forEach(k=>{MG[k]=new THREE.Group();G.met.add(MG[k])});
 const IG={};ICT.forEach(([k])=>{IG[k]=new THREE.Group();G.icr.add(IG[k])});
@@ -330,28 +370,39 @@ const fatMats=[];const res=new THREE.Vector2(1,1);
 const picks=[],trains=[],trMat=new THREE.MeshBasicMaterial({color:'#ffffff'});
 const cityLayer={};
 const stGeo={},stMat=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.3});
+// A line's route in map units, as {track, stops}. Points are joined by a smooth curve. A path keeps its own points, so its corners stay exact.
+function trackOf(l){let pts;
+  if(typeof l.path==='string')pts=RailMaps.decodePath(l.path).map(([lo,la])=>[X(lo),Z(la)]);
+  else{const cur=new THREE.CatmullRomCurve3(l.points.map(p=>V(p,0)),!!l.loop,'centripetal');
+    pts=cur.getSpacedPoints(Math.min(500,Math.max(24,Math.round(cur.getLength()*1.2)))).map(v=>[v.x,v.z])}
+  return {track:RailMaps.makeTrack(pts,!!l.loop),stops:RailMaps.stopsOf(l)}}
+// Cuts a track into n parts of equal length. Each part is a list of positions that keeps the track's own points in between.
+function partsOf(track,n){const run=[0],e=1e-6;track.points.forEach((p,i,a)=>{if(i)run.push(run[i-1]+Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]))});
+  return Array.from({length:n},(_,j)=>{const a=j/n*track.length,b=(j+1)/n*track.length;return [track.at(j/n),...track.points.filter((p,i)=>run[i]>a+e&&run[i]<b-e),track.at((j+1)/n)]})}
+// A tube with one ring at each of the given positions, set halfway between the directions before and after it.
+function tubeAlong(points,radius,sides,closed){const p=points.filter((q,i,a)=>!i||q[0]!==a[i-1][0]||q[1]!==a[i-1][1]),n=p.length-1,cur=new THREE.Curve();
+  const dir=i=>new THREE.Vector3(p[i+1][0]-p[i][0],0,p[i+1][1]-p[i][1]).normalize();
+  cur.getPointAt=u=>{const q=p[Math.round(u*n)];return new THREE.Vector3(q[0],0,q[1])};
+  cur.getTangentAt=u=>{const i=Math.round(u*n),a=i>0?dir(i-1):closed?dir(n-1):dir(0),b=i<n?dir(i):closed?dir(0):a,t=a.clone().add(b);return t.length()>1e-6?t.normalize():a};
+  return new THREE.TubeGeometry(cur,n,radius,sides,closed)}
 M.lines.forEach((l,i)=>{
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const col=cat==='uc'?l.building.color:cat==='cr'&&l.sub==='f'?'#ffcf5c':cat==='icr'&&l.sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'?CG[l.sub]:cat==='icr'?IG[l.sub]:G[cat];
-  const pts=l.points.map(p=>V(p,0));const closed=!!l.loop;
-  const cur=new THREE.CatmullRomCurve3(pts,closed,'centripetal');
-  const len=cur.getLength();
+  const {track,stops}=trackOf(l),len=track.length,closed=!!l.loop;
   const mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.25,roughness:.5,transparent:cat==='uc',opacity:cat==='uc'?.8:1});
-  const n=Math.min(500,Math.max(24,Math.round(len*1.2)));
-  const sp=cur.getSpacedPoints(n);
   const fm=new THREE.LineMaterial({color:new THREE.Color(col).getHex(),linewidth:PX[cat]*(l.thin?.7:1),dashed:cat==='uc',dashSize:8,gapSize:6,resolution:res});
   if(cat==='uc')fm.defines.USE_DASH='';
   fatMats.push(fm);
-  const fg=new THREE.LineGeometry();fg.setPositions(sp.flatMap(v=>[v.x,v.y,v.z]));
+  const fg=new THREE.LineGeometry();fg.setPositions(track.points.flatMap(p=>[p[0],0,p[1]]));
   const fl=new THREE.Line2(fg,fm);if(cat==='uc')fl.computeLineDistances();PG.add(fl);
-  const ud={i,name:l.name,cat,col,note:l.note,mat,fm,px:fm.linewidth,grp:PG,len};
-  if(cat==='uc'){const k=Math.max(8,Math.round(len/3));const sq=cur.getSpacedPoints(k);
-    for(let j=0;j<k;j+=2)PG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(sq[j],sq[j+1]),1,R0.uc,6,false),mat))}
-  else{PG.add(new THREE.Mesh(new THREE.TubeGeometry(cur,n,R0[cat]*(l.thin?.6:1),8,closed),mat));
+  const ud={i,name:l.name,cat,col,note:l.note,mat,fm,px:fm.linewidth,grp:PG,track};
+  if(cat==='uc'){partsOf(track,Math.max(8,Math.round(len/3))).forEach((p,j)=>{if(j%2===0)PG.add(new THREE.Mesh(tubeAlong(p,R0.uc,6,false),mat))})}
+  else{PG.add(new THREE.Mesh(tubeAlong(track.points,R0[cat]*(l.thin?.6:1),8,closed),mat));
     const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
     for(let q=0;q<nt;q++){const tr=new THREE.Mesh(new THREE.SphereGeometry(tr0,12,10),trMat);
-      tr.userData={cur,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(l.sub==='f'?30:24):9,closed};PG.add(tr);trains.push(tr)}}
-  const m=Math.min(160,Math.max(8,Math.round(len/4))),ps=cur.getSpacedPoints(m);ud.samp=ps;picks.push(ud);
-  l.points.forEach(p=>{if(typeof p!=='string')return;cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
+      tr.userData={track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(l.sub==='f'?30:24):9,closed};PG.add(tr);trains.push(tr)}}
+  const m=Math.min(160,Math.max(8,Math.round(len/4))),mid=Math.floor((m+1)/2)/m;
+  ud.samp=typeof l.path==='string'?partsOf(track,m).flat():track.even(m);ud.mid=track.at(mid);picks.push(ud);
+  stops.forEach(p=>{cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
     if(!M.places[p][2]||M.places[p][3]>3)return;const r=R0[cat]*1.7;const sg=stGeo[r]||(stGeo[r]=new THREE.SphereGeometry(r,12,10));
     const s=new THREE.Mesh(sg,stMat);s.position.copy(V(p,0));PG.add(s)});
 });
@@ -376,8 +427,8 @@ const lab=document.getElementById('labels');const LBL=[];
 for(const k in M.places){const p=M.places[k];if(!p[2])continue;const d=document.createElement('div');const r=p[3];d.className='lb r'+r;lab.appendChild(d);
   LBL.push({k,t:p[2],d,r,pr:r===0?0:r+1.5,p:[p[0],p[1]],on:false})}
 areas.forEach(p=>{const d=document.createElement('div');d.className='lb pv';lab.appendChild(d);LBL.push({k:null,t:p.name,d,r:'pv',pr:1,p:p.mid,on:false})});
-picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building,m=u.samp[Math.floor(u.samp.length/2)],d=document.createElement('div');d.className='lb uc';d.style.setProperty('--c',u.col);lab.appendChild(d);
-  LBL.push({k:null,t:b.short,d,r:'uc',g:UG[b.becomes],pr:2,p:[m.x/perLon+lon0,lat0-m.z/perLat],on:false})});
+picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building,d=document.createElement('div');d.className='lb uc';d.style.setProperty('--c',u.col);lab.appendChild(d);
+  LBL.push({k:null,t:b.short,d,r:'uc',g:UG[b.becomes],pr:2,p:[u.mid[0]/perLon+lon0,lat0-u.mid[1]/perLat],on:false})});
 LBL.sort((a,b)=>a.pr-b.pr);
 
 ['hsr','icr','cr','uc','met'].forEach(k=>document.getElementById('L-'+k).addEventListener('change',e=>{G[k].visible=e.target.checked}));
@@ -387,7 +438,7 @@ UCT.forEach(([k])=>document.getElementById('U-'+k).addEventListener('change',e=>
 METROS.forEach(k=>document.getElementById('M-'+k).addEventListener('change',e=>{MG[k].visible=e.target.checked;if(e.target.checked){G.met.visible=true;document.getElementById('L-met').checked=true}}));
 document.querySelector('.mall').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.dataset.a==='1';
   METROS.forEach(k=>{document.getElementById('M-'+k).checked=on;MG[k].visible=on});if(on){G.met.visible=true;document.getElementById('L-met').checked=true}});
-const allEl=document.getElementById('A-all'),layBoxes=()=>[...document.querySelectorAll('#panel input[type=checkbox]')].filter(i=>/^[LIRUM]-/.test(i.id));
+const allEl=document.getElementById('A-all'),layBoxes=()=>[...document.querySelectorAll('#panel input[type=checkbox]')].filter(i=>/^[LIRUM]-/.test(i.id)&&!i.closest('[hidden]'));
 function syncAll(){const b=layBoxes(),n=b.filter(i=>i.checked).length;allEl.checked=n===b.length;allEl.indeterminate=n>0&&n<b.length}
 allEl.addEventListener('change',e=>{const on=e.target.checked;layBoxes().forEach(i=>{if(i.checked!==on){i.checked=on;i.dispatchEvent(new Event('change'))}});syncAll()});
 document.getElementById('panel').addEventListener('change',e=>{if(e.target!==allEl)syncAll()});setInterval(syncAll,400);syncAll();
@@ -403,7 +454,7 @@ const VIEWS={all:()=>flyView(M.view.whole),
   stack:()=>{sepEl.value=30;sepK=Math.max(1,cam.position.distanceTo(ctl.target)/330);applySep();const t=ctl.target;flyTo(t.x,t.z,Math.max(330,cam.position.distanceTo(t)),1.25,.55)}};
 M.regions.forEach(r=>{VIEWS[r.id]=()=>flyView(r)});
 areas.forEach(p=>{const[a,b,c,d]=p.box;VIEWS['p-'+p.name]=()=>flyTo(X((a+c)/2),Z((b+d)/2),Math.min(4200,Math.max(140,Math.max((c-a)*perLon,(d-b)*perLat)*1.35)),.7)});
-METROS.forEach(k=>{const s=M.systems[k];VIEWS['c-'+k]=()=>flyTo(X(s.at[0]),Z(s.at[1]),s.distance,.8)});
+SYSTEMS.forEach(k=>{const s=M.systems[k];VIEWS['c-'+k]=()=>flyTo(X(s.at[0]),Z(s.at[1]),s.distance,.8)});
 const figsEl=document.getElementById('figs'),fighEl=document.getElementById('figh'),figList=document.getElementById('figlist');
 let curFig=null;const labelFor=v=>v==='all'?tr('ui','Whole map'):v.startsWith('p-')?tr('areas',v.slice(2)):v.startsWith('c-')?tr('places',M.systems[v.slice(2)].city):tr('ui',M.regions.find(r=>r.id===v).name);
 function showFigs(v){curFig=v;const f=v&&M.figures[v];figsEl.hidden=!f;if(!f)return;fighEl.textContent=labelFor(v);
@@ -419,10 +470,10 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paint(ud,on,white){ud.mat.emissive.set(white?'#ffffff':ud.col);ud.mat.emissiveIntensity=white?1.6:on?1.1:.25;ud.fm.color.set(white?'#ffffff':ud.col);ud.fm.linewidth=on||white?ud.px*1.9:ud.px}
 function endBlink(){paint(blink.ud,hl===blink.ud,false);blink=null}
 function setHL(ud){if(hl&&hl!==ud)paint(hl,false,false);hl=ud;if(ud)paint(ud,true,false)}
-cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=M.lines[+b.dataset.i];
-  const box=new THREE.Box3();l.points.forEach(p=>box.expandByPoint(V(p,0)));const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=M.lines[+b.dataset.i],ud=picks[+b.dataset.i];
+  const box=new THREE.Box3();ud.track.points.forEach(p=>box.expandByPoint(new THREE.Vector3(p[0],0,p[1])));const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';G[cat].visible=true;document.getElementById('L-'+cat).checked=true;if(cat==='met'){MG[l.type].visible=true;document.getElementById('M-'+l.type).checked=true}if(cat==='icr'){IG[l.sub].visible=true;document.getElementById('I-'+l.sub).checked=true}if(cat==='cr'){CG[l.sub].visible=true;document.getElementById('R-'+l.sub).checked=true}if(cat==='uc'){UG[l.building.becomes].visible=true;document.getElementById('U-'+l.building.becomes).checked=true}
-  flyTo(c.x,c.z,Math.max(60,Math.max(s.x,s.z)*1.5),.8);const ud=picks[+b.dataset.i];
+  flyTo(c.x,c.z,Math.max(60,Math.max(s.x,s.z)*1.5),.8);
   if(blink)endBlink();setHL(ud);clearTimeout(hlTimer);hlTimer=setTimeout(()=>setHL(null),5200);
   if(!reduceMotion)blink={ud,t0:performance.now()+(fly?fly.dur*.7:650),dur:2600};
   const sr=stage.getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -431,7 +482,7 @@ const tip=window.__tip=document.getElementById('tip'),ray=new THREE.Raycaster(),
 function scr(x,y,z,w,h){pv.set(x,y,z).project(cam);return pv.z>1?null:[(pv.x+1)/2*w,(1-pv.y)/2*h]}
 function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight;let best=null,bd=10;
   for(const ud of picks){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);let prev=null;
-    for(const v of ud.samp){const q=scr(v.x,y,v.z,w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+    for(const v of ud.samp){const q=scr(v[0],y,v[1],w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
       const d=Math.hypot(mx-(prev[0]+t*dx),my-(prev[1]+t*dy));if(d<bd){bd=d;best={ud}}}prev=q}}
   return best}
 let pend=null;
@@ -471,7 +522,7 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   {const dd=cam.position.distanceTo(ctl.target);ctl.panSpeed=Math.min(3,Math.max(1,Math.sqrt(300/dd)))}
   ctl.update();
   if(blink){const t=now-blink.t0;if(t>=blink.dur)endBlink();else if(t>=0)paint(blink.ud,true,Math.floor(t/220)%2===0)}
-  if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);trains.forEach(t=>{if(!vis(t.parent))return;const d=t.userData;t.scale.setScalar(Math.max(1,3*wpp/d.r));d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));if(u===u)t.position.copy(d.cur.getPointAt(u))})}
+  if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);trains.forEach(t=>{if(!vis(t.parent))return;const d=t.userData;t.scale.setScalar(Math.max(1,3*wpp/d.r));d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));if(u===u){const p=d.track.at(u);t.position.set(p[0],0,p[1])}})}
   R.render(scene,cam);
   const dist=cam.position.distanceTo(ctl.target),w=stage.clientWidth,h=stage.clientHeight,s=+sepEl.value*sepK;boxes.length=0;
   for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:r===1?dist<2900:r===2?dist<420:dist<150;

@@ -38,6 +38,8 @@ RailMaps.addLanguage('zh', {
     'Key figures': '关键数据',
     'Map controls': '地图控制',
     'Loading the 3D map…': '正在加载3D地图…',
+    'This map could not load. Check your connection and reload the page.': '地图数据无法加载，请检查网络连接后重新加载页面。',
+    'This language could not load. Check your connection and try again.': '该语言无法加载，请检查网络连接后重试。',
     'Intercity lines': '城际铁路',
     'Suburban rail': '市域（郊）铁路',
     'Fast railways (200 km/h)': '快速铁路（时速200公里）',
