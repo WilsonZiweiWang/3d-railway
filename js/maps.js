@@ -1,0 +1,85 @@
+// Lists of maps and languages, plus pure helpers shared by the page and its tests.
+// Classic script: defines the global RailMaps. No DOM access.
+const RailMaps = (() => {
+  const maps = [
+    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', folder: 'data/china', languages: ['zh'] }
+  ];
+  const languages = [
+    { id: 'en', name: 'English' },
+    { id: 'zh', name: '中文' }
+  ];
+
+  // Registries are Maps so that names like "constructor" or "__proto__" are never found by accident.
+  const countries = new Map(), records = new Map(), texts = new Map();
+  const add = country => { countries.set(country.id, country); };
+  const get = id => countries.get(id);
+  const addLanguage = (id, record) => { records.set(id, record); };
+  const language = id => records.get(id);
+  const addText = (mapId, languageId, tables) => { texts.set(mapId + '\n' + languageId, tables); };
+  const text = (mapId, languageId) => texts.get(mapId + '\n' + languageId);
+
+  // The listed map named by ?map=, else the first one.
+  const choose = (search, list = maps) => {
+    const id = new URLSearchParams(search).get('map');
+    return list.find(m => m.id === id) || list[0];
+  };
+
+  // The saved language if listed, else the longest listed id that starts the browser's language, else the first.
+  const chooseLanguage = (saved, browser, list = languages) => {
+    const listed = list.find(l => l.id === saved);
+    if (listed) return listed.id;
+    const b = String(browser || '').toLowerCase().replace('_', '-');
+    let best;
+    for (const l of list) {
+      const id = l.id.toLowerCase();
+      if ((b === id || b.startsWith(id + '-')) && (!best || id.length > best.id.length)) best = { id, listed: l.id };
+    }
+    return best ? best.listed : list[0].id;
+  };
+
+  // Scripts needed beyond lang/en.js and the map file itself.
+  const filesFor = (map, languageId) => {
+    if (languageId === 'en') return [];
+    const files = ['lang/' + languageId + '.js'];
+    if (map.languages.includes(languageId)) files.push(map.folder + '/' + languageId + '.js');
+    return files;
+  };
+
+  // Sums whole-number steps and divides once at the end, so rounding error does not build up.
+  const decode = (s, unit) => {
+    const a = s.split(',').map(Number), out = [];
+    let x = 0, y = 0;
+    for (let i = 0; i + 1 < a.length; i += 2) { x += a[i]; y += a[i + 1]; out.push([x / unit, y / unit]); }
+    return out;
+  };
+  const decodeBorder = s => decode(s, 100);
+  const decodePath = s => decode(s, 1e5);
+
+  // A polyline measured by length. at(u): position at fraction u (0-1) of the length. even(n): n + 1 evenly spaced positions.
+  const makeTrack = (points, closed = false) => {
+    const pts = points.slice();
+    if (closed && pts.length) {
+      const f = pts[0], l = pts[pts.length - 1];
+      if (f[0] !== l[0] || f[1] !== l[1]) pts.push(f);
+    }
+    const run = [0];                       // running length at each point
+    for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const length = run[run.length - 1] || 0;
+    const at = u => {
+      if (pts.length < 2 || length === 0) return pts[0].slice();
+      const d = Math.min(Math.max(u, 0), 1) * length;
+      let lo = 1, hi = pts.length - 1;     // first index whose running length reaches d
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (run[mid] >= d) hi = mid; else lo = mid + 1; }
+      const a = pts[lo - 1], b = pts[lo], seg = run[lo] - run[lo - 1];
+      if (seg === 0) return b.slice();
+      const t = (d - run[lo - 1]) / seg;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    };
+    const even = n => Array.from({ length: n + 1 }, (_, i) => at(n > 0 ? i / n : 0));
+    return { points: pts, length, at, even };
+  };
+
+  const stopsOf = line => typeof line.path === 'string' ? line.stops || [] : line.points.filter(p => typeof p === 'string');
+
+  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, decodeBorder, decodePath, makeTrack, stopsOf };
+})();
