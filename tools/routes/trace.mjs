@@ -5,6 +5,7 @@ import { metres, lengthOf, nearest } from './geo.mjs';
 const DEGREE = 111195;                  // metres in one degree of latitude
 const LOOK = 30;                        // a line's direction at a point is taken over this distance, so one short kink doesn't count
 const TURN = 30;                        // a bend sharper than this many degrees means going back
+const BACK = 60;                        // several bends within this distance that add up to going back count as one
 const JOIN = 400, JOIN_COST = 10;       // the widest gap that may be joined, and how much dearer it is than track
 const END_COST = 40;                    // a route may start at a node farther away than the nearest one, at this cost per metre more
 const CELL = 0.005;                     // size in degrees of the squares that hold the graph's nodes
@@ -21,6 +22,9 @@ function angle(p, a, b) {
   return Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)) * 180 / Math.PI;
 }
 
+// The same for a line that arrives at p from a and leaves q for b, where q is a little farther on.
+const angleOver = (p, a, q, b) => angle(p, a, [b[0] - q[0] + p[0], b[1] - q[1] + p[1]]);
+
 // The spot LOOK metres along the points from number i, going forward (by = 1) or backward (by = -1).
 function lookFrom(points, i, by) {
   for (let left = LOOK; points[i + by]; i += by) {
@@ -29,6 +33,20 @@ function lookFrom(points, i, by) {
     left -= d;
   }
   return points[i];
+}
+
+// Whether the line turns back, in one sharp bend or in several within BACK metres. It compares the LOOK metres before one point
+// with those after the same point or a later one. Only what the last segment adds is judged: the points that only now have
+// LOOK metres of line after them, or, if the line ends here, those that have less. `legs` are the lengths of the segments.
+function turnsBack(line, legs, ends) {
+  // `before` is the way from q to the start of the last segment. Points with LOOK metres by then were judged earlier.
+  for (let q = line.length - 2, before = 0; q > 0 && before < LOOK + 0.001; before += legs[--q]) {
+    if (ends !== before + legs.at(-1) < LOOK) continue;
+    const ahead = lookFrom(line, q, 1);
+    for (let p = q, between = 0; p > 0 && between <= BACK; between += legs[--p])
+      if (angleOver(line[p], lookFrom(line, p, -1), line[q], ahead) < TURN) return true;
+  }
+  return false;
 }
 
 function comparePoints(a, b) {
@@ -78,8 +96,9 @@ export function joinSections(sections) {
 // All tracks as one network. Ways meet only where they share a point with exactly the same coordinates.
 // Edge e joins two neighbouring points of a way; its two directions are the steps 2e and 2e + 1.
 export function trackGraph(ways) {
-  const text = w => JSON.stringify(w.points);
-  const sorted = [...ways].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : text(a) < text(b) ? -1 : 1);
+  // A fixed direction and order first, so that neither can decide between two routes that are equally good.
+  const sorted = ways.map(way => ({ way, line: forward(way.points) }))
+    .sort((a, b) => a.way.id < b.way.id ? -1 : a.way.id > b.way.id ? 1 : comparePoints(a.line, b.line));
   const ids = new Map(), points = [], target = [], wayOf = [];
   const node = p => {
     const key = p[0] + ',' + p[1];
@@ -87,9 +106,9 @@ export function trackGraph(ways) {
     if (n === undefined) { ids.set(key, n = points.length); points.push(p); }
     return n;
   };
-  sorted.forEach((w, number) => {
-    for (let i = 1, a = w.points.length ? node(w.points[0]) : 0; i < w.points.length; i++) {
-      const b = node(w.points[i]);
+  sorted.forEach(({ line }, number) => {
+    for (let i = 1, a = line.length ? node(line[0]) : 0; i < line.length; i++) {
+      const b = node(line[i]);
       if (a !== b) { target.push(b, a); wayOf.push(number); }
       a = b;
     }
@@ -113,7 +132,7 @@ export function trackGraph(ways) {
     for (let i = first[n] + 1; i < first[n + 1]; i++) if (target[out[i]] !== to) loose[n] = 0;
     if (loose[n]) put(looseCells, n);
   }
-  return { ways: sorted, points, target, wayOf, first, out, cells, looseCells, loose };
+  return { ways: sorted.map(w => w.way), points, target, wayOf, first, out, cells, looseCells, loose };
 }
 
 // The nodes in one of the graph's two sets of squares that lie within reach of p, with their distances.
@@ -223,6 +242,8 @@ function stopsOf(piece) {
     if (seen.has(key)) loops.push([run[seen.get(key)], run[i]]);
     seen.set(key, i);
   });
+  // A long piece that ends near its start is a loop too: the shortest route would hardly leave the spot.
+  if (size > 2 * JOIN && metres(piece[0], piece.at(-1)) < JOIN) loops.push([0, size]);
   const stops = [...turns];
   for (const [from, to] of loops.sort((a, b) => a[1] - a[0] - (b[1] - b[0])))
     if (!stops.some(s => s.at > from && s.at < to)) stops.push(...stretches(from, to - from));
@@ -232,26 +253,27 @@ function stopsOf(piece) {
 // Finds the track that runs along an official piece, or null if there is none without a break.
 // Only track within `corridor` metres of the piece counts. The route is the cheapest one, where an edge costs
 // length x (1 + metres from the piece at its middle / 25) x want(way). It may jump between loose ends up to 400 m apart at 10 times the
-// distance; `gaps` lists each jump as {metres, from, to}. It turns back only where the piece does, so it can't go up a branch and return.
+// distance; `gaps` lists each jump as {metres, from, to}. It turns back only where the piece does, so it can't go up a branch and return:
+// a bend under 30 degrees counts, and so do several within 60 m that add up to one.
 // Where the track ends early, the route may stop up to 400 m short of the piece; comparing the piece with the route shows that.
 export function follow(graph, piece, { corridor = 300, want = () => 1 } = {}) {
   const line = tidy(piece);
   if (line.length < 2) return null;
   const { ring, size, stops } = stopsOf(line), { points, target } = graph;
   if (!ring) return finish(search(graph, line, line, stops, corridor, want));
-  // A closed loop has no real start. Go round twice, then keep one round: from the first step that comes again to where it does.
+  // A closed loop has no real start. Go round twice, then keep one round: from the first hop that comes again, with the same track before it, to where it does.
   const twice = [...line, ...line.slice(1)], shift = by => s => ({ ...s, at: s.at + by, from: s.from + by, to: s.to + by });
   const end = at => ({ point: line[0], at, from: at, to: at }), seam = { at: size, from: size * 5 / 6, to: size * 7 / 6 };
   const hops = search(graph, twice, line, [end(0), ...stops, seam, ...stops.map(shift(size)), end(size * 2)], corridor, want);
   const seen = new Map();
   for (let i = 0; i < (hops?.length ?? 0); i++) {
-    const key = hops[i].from + '>' + hops[i].to;
-    if (seen.has(key)) {
-      const round = hops.slice(seen.get(key), i), away = round.map(h => metres(points[h.from], line[0]));
+    const { state } = hops[i];
+    if (seen.has(state)) {
+      const round = hops.slice(seen.get(state), i), away = round.map(h => metres(points[h.from], line[0]));
       const start = away.indexOf(away.reduce((a, b) => Math.min(a, b)));
       return finish([...round.slice(start), ...round.slice(0, start)]);
     }
-    seen.set(key, i);
+    seen.set(state, i);
   }
   return null;
 
@@ -264,14 +286,29 @@ export function follow(graph, piece, { corridor = 300, want = () => 1 } = {}) {
   }
 }
 
-// The cheapest way past all stops, as a list of hops {from, to, jump} between nodes, or null.
-// A state of the search is the step it arrived by, because what may follow depends on the direction. There are two more kinds:
-// -1 - n stands at node n and may leave in any direction, and steps + e x nodes + f jumped from loose end e to loose end f.
-// `whole` is the piece itself; `line` may go round it twice.
+// The cheapest way past all stops, as a list of hops {from, to, jump, state} between nodes, or null.
+// What may follow at a node depends on how the route got there, so a state of the search is the last stretch of a route: `trail` holds its
+// nodes and `legs` the metres between them, as far back as turnsBack can look. `jump` tells if the last hop was a jump.
+// A trail of one node may leave in any direction. `whole` is the piece itself; `line` may go round it twice.
 function search(graph, line, whole, stops, corridor, want) {
-  const { points, target, first, out, wayOf } = graph, steps = target.length, count = points.length;
-  const at = s => s < 0 ? -1 - s : s < steps ? target[s] : (s - steps) % count;
-  const before = s => s < steps ? target[s ^ 1] : Math.floor((s - steps) / count);
+  const { points, target, first, out, wayOf } = graph, states = [], ids = new Map();
+  const stateOf = (trail, legs, jump) => {
+    const key = trail.join() + (jump ? ' jump' : '');
+    let id = ids.get(key);
+    if (id === undefined) { ids.set(key, id = states.length); states.push({ trail, legs, jump }); }
+    return id;
+  };
+  const at = id => states[id].trail.at(-1), alone = n => stateOf([n], [], false);
+  const turned = (trail, legs, ends) => trail.length > 2 && turnsBack(trail.map(n => points[n]), legs, ends);
+  // The state after one more hop, or null if the route has turned back.
+  const onward = (id, n, length, jump) => {
+    let trail = [...states[id].trail, n], legs = [...states[id].legs, length];
+    if (turned(trail, legs, false)) return null;
+    let from = legs.length;
+    for (let sum = 0; from > 0 && sum < BACK + 2 * LOOK;) sum += legs[--from];
+    if (from > 0) { trail = trail.slice(from); legs = legs.slice(from); }
+    return stateOf(trail, legs, jump);
+  };
   const wants = new Map(), jumps = new Map();
   const wanted = w => { if (!wants.has(w)) wants.set(w, want(graph.ways[w])); return wants.get(w); };
   // The jumps from a loose end. They may not turn back either: not at either end, and not by coming home on a track beside the first.
@@ -280,8 +317,8 @@ function search(graph, line, whole, stops, corridor, want) {
     const list = [], a = points[e], behind = points[target[out[first[e]]]];
     for (const { node: f, metres: d } of around(graph, graph.looseCells, a, JOIN)) {
       if (f === e) continue;
-      const b = points[f], ahead = points[target[out[first[f]]]], moved = [ahead[0] - b[0] + a[0], ahead[1] - b[1] + a[1]];
-      if (angle(a, behind, b) >= TURN && angle(b, a, ahead) >= TURN && angle(a, behind, moved) >= TURN) list.push({ state: steps + e * count + f, cost: d * JOIN_COST });
+      const b = points[f], ahead = points[target[out[first[f]]]];
+      if (angle(a, behind, b) >= TURN && angle(b, a, ahead) >= TURN && angleOver(a, behind, b, ahead) >= TURN) list.push({ to: f, length: d });
     }
     jumps.set(e, list);
     return list;
@@ -295,11 +332,11 @@ function search(graph, line, whole, stops, corridor, want) {
     const index = part.length > 1 ? lineIndex(part, corridor) : (p, only, d = metres(p, part[0] ?? goal.point)) => d <= corridor ? { metres: d } : null;
     const inside = new Map(), edges = new Map();
     const near = n => { if (!inside.has(n)) inside.set(n, index(points[n], true) !== null); return inside.get(n); };
-    const edgeCost = s => {
+    const edgeOf = s => {
       const e = s >> 1;
       if (!edges.has(e)) {
-        const a = points[target[s]], b = points[target[s ^ 1]], middle = index([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], true);
-        edges.set(e, middle ? metres(a, b) * (1 + middle.metres / 25) * wanted(wayOf[e]) : Infinity);
+        const a = points[target[s]], b = points[target[s ^ 1]], middle = index([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], true), length = metres(a, b);
+        edges.set(e, { length, cost: middle ? length * (1 + middle.metres / 25) * wanted(wayOf[e]) : Infinity });
       }
       return edges.get(e);
     };
@@ -309,7 +346,7 @@ function search(graph, line, whole, stops, corridor, want) {
       const found = around(graph, graph.cells, p, Math.max(corridor, JOIN)).filter(c => near(c.node)), least = found.reduce((d, c) => Math.min(d, c.metres), Infinity);
       return new Map(found.map(c => [c.node, (c.metres - least) * END_COST]));
     };
-    if (k === 1) sources = new Map([...spotCosts(here.point)].map(([n, cost]) => [-1 - n, { cost, from: null }]));
+    if (k === 1) sources = new Map([...spotCosts(here.point)].map(([n, cost]) => [alone(n), { cost, from: null }]));
     const costs = new Map(), previous = new Map(), queue = heap(), reached = new Map(), spots = goal.point && spotCosts(goal.point), passes = new Map();
     const isPassed = n => {
       if (!passes.has(n)) {
@@ -319,7 +356,7 @@ function search(graph, line, whole, stops, corridor, want) {
       return passes.get(n);
     };
     const offer = (state, cost, from) => {
-      if (cost < (costs.get(state) ?? Infinity)) { costs.set(state, cost); previous.set(state, from); queue.push([cost, state]); }
+      if (state !== null && cost < (costs.get(state) ?? Infinity)) { costs.set(state, cost); previous.set(state, from); queue.push([cost, state]); }
     };
     const reach = (state, cost, from) => { if (cost < (reached.get(state)?.cost ?? Infinity)) reached.set(state, { cost, from }); };
     for (const [state, { cost }] of sources) if (near(at(state))) offer(state, cost, null);
@@ -327,18 +364,19 @@ function search(graph, line, whole, stops, corridor, want) {
     for (let top; (top = queue.pop()) && top[0] < best;) {
       const [cost, state] = top;
       if (cost > costs.get(state)) continue;
-      const n = at(state), jumped = state >= steps, back = state < 0 ? null : points[before(state)];
+      const { trail, legs, jump } = states[state], n = trail.at(-1), back = trail.length > 1 ? points[trail.at(-2)] : null;
       if (!spots) { if (isPassed(n)) reach(state, cost, state); }
-      else if (spots.has(n)) {
-        reach(-1 - n, cost + spots.get(n), state);
+      else if (spots.has(n) && !turned(trail, legs, true)) {
+        reach(alone(n), cost + spots.get(n), state);
         if (last) best = Math.min(best, cost + spots.get(n));
       }
       for (let i = first[n]; i < first[n + 1]; i++) {
-        const s = out[i];
-        if (!near(target[s]) || back && !jumped && angle(points[n], back, points[target[s]]) < TURN) continue;
-        offer(s, cost + edgeCost(s), state);
+        const to = target[out[i]];
+        if (!near(to) || back && !jump && angle(points[n], back, points[to]) < TURN) continue;
+        const edge = edgeOf(out[i]);
+        if (edge.cost < Infinity) offer(onward(state, to, edge.length, false), cost + edge.cost, state);
       }
-      if (!jumped && graph.loose[n]) for (const jump of jumpsFrom(n)) if (near(at(jump.state))) offer(jump.state, cost + jump.cost, state);
+      if (!jump && graph.loose[n]) for (const { to, length } of jumpsFrom(n)) if (near(to)) offer(onward(state, to, length, true), cost + length * JOIN_COST, state);
     }
     if (!reached.size) return null;
     layers.push({ previous, reached });
@@ -350,7 +388,7 @@ function search(graph, line, whole, stops, corridor, want) {
   const hops = [];
   for (const { previous, reached } of layers.reverse()) {
     state = reached.get(state).from;
-    for (let from; (from = previous.get(state)) !== null; state = from) hops.push({ from: before(state), to: at(state), jump: state >= steps });
+    for (let from; (from = previous.get(state)) !== null; state = from) hops.push({ from: at(from), to: at(state), jump: states[state].jump, state });
   }
   return hops.reverse();
 }

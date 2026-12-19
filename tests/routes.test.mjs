@@ -141,9 +141,54 @@ test('follow never goes up a branch and back', () => {
   const pair = [way(1, straight(0, 1000)), way(2, straight(0, 1000, 60))];
   assert.equal(follow(trackGraph(pair), draw([[0, 0], [980, 0], [1000, 30], [980, 60], [0, 60]])), null);
   // Nor by overshooting a corner and jumping back to a track that starts there, in either direction.
-  const corner = [way(1, straight(0, 1000)), way(2, Array.from({ length: 20 }, (_, i) => [800, 50 + i * 50]))], bend = draw([[0, 0], [800, 0], [800, 1000]]);
-  assert.equal(follow(trackGraph(corner), bend), null);
-  assert.equal(follow(trackGraph(corner), bend.toReversed()), null);
+  for (const [x, y] of [[800, 50], [990, 3]]) {
+    const corner = [way(1, straight(0, 1000)), way(2, Array.from({ length: 20 }, (_, i) => [x, y + i * 50]))], bend = draw([[0, 0], [x, 0], [x, 950 + y]]);
+    assert.equal(follow(trackGraph(corner), bend), null);
+    assert.equal(follow(trackGraph(corner), bend.toReversed()), null);
+  }
+});
+for (const kink of [1, 5, 20]) test(`follow does not turn back at a sharp fork with a kink of ${kink} m`, () => {
+  const piece = draw([[0, 0], [780, 0], [800, 10], [780, 20], [0, 100]]);
+  for (const degrees of [30, 60, 90, 120, 145]) {
+    const a = degrees * Math.PI / 180, bent = [800 + kink * Math.cos(a), kink * Math.sin(a)];
+    const g = trackGraph([way(1, straight(0, 1000)), way(2, [[800, 0], bent, [500, 40], [0, 100]])]);
+    assert.equal(follow(g, piece), null, degrees + ' degrees');
+    assert.equal(follow(g, piece.toReversed()), null, degrees + ' degrees, reversed');
+  }
+});
+for (const degrees of [34, 45]) test(`follow does not run past the end to come back over a crossover at ${degrees} degrees`, () => {
+  for (const apart of [8, 20]) {
+    // The piece moves over from one track to the other, but the only crossover is 50 m past its end and leads back.
+    const ways = [way(1, straight(0, 1100)), way(2, straight(0, 1100, apart)), way(3, [[1050, 0], [1050 - apart / Math.tan(degrees * Math.PI / 180), apart]])];
+    // The crossover's far end has to be a point of the second track.
+    ways[1] = way(2, [...straight(0, 1000, apart), [1050 - apart / Math.tan(degrees * Math.PI / 180), apart], [1100, apart]]);
+    const g = trackGraph(ways), piece = draw([[0, 0], [1000, apart]]);
+    for (const q of [piece, piece.toReversed()]) {
+      const r = follow(g, q);
+      about(lengthOf(r.points), 1000, 1); assert.deepEqual(r.gaps, []);
+      assert.equal(new Set(r.points.map(p => p[1])).size, 1, 'changes track');
+    }
+  }
+});
+test('follow takes a dearer way on when the cheapest one turns back', () => {
+  // A sharp fork with a 5 m kink leads on at once; a curve past it reaches the same track without turning back.
+  const on = [[800, 0], [800, 5], [500, 40], [400, 60], [0, 100]];
+  const curve = [[1000, 0], [1080, 40], [1080, 120], [1000, 160], [600, 150], [400, 60]];
+  const piece = draw([[0, 0], [900, 0], [940, 40], [900, 80], [400, 60], [0, 100]]);
+  const r = follow(trackGraph([way(1, straight(0, 1000)), way(2, on), way(3, curve)]), piece);
+  assert.ok(has(r.points, at(1080, 120))); assert.ok(!has(r.points, at(800, 5)));
+});
+test('follow may use a switch from its other side, even if the near side is cheaper', () => {
+  // From the west the kink after the switch at 800 is a sharp fork. Coming back to the switch from the east, it is a good way on.
+  const round = [[1000, 0], [1080, -40], [1080, -120], [1000, -160], [900, -60], [800, 0]], on = [[800, 0], [800, 5], [500, 40], [450, 46]];
+  const g = trackGraph([way(1, straight(0, 1000)), way(2, round), way(3, on)]);
+  const r = follow(g, draw([[0, 0], ...round, ...on.slice(1)]));
+  assert.ok(r); assert.ok(has(r.points, at(1080, -120))); assert.deepEqual(r.points.at(-1), at(450, 46));
+});
+test('follow copes with many ways drawn twice', () => {
+  const list = straight(0, 1000, 0, 2);
+  const r = follow(trackGraph([1, 2, 3].map(id => way(id, list))), draw([[0, 0], [1000, 0]]));
+  assert.equal(r.points.length, 501);
 });
 test('follow turns back where the piece does', () => {
   const g = trackGraph([way(1, straight(0, 2000)), way(2, [[1500, 0], [1000, 70], [500, 140], [0, 210]])]);
@@ -179,6 +224,18 @@ test('follow does not depend on the order of the ways', () => {
   const first = follow(trackGraph(ways), piece);
   assert.equal(first.points.length, 6);
   for (const list of orders(ways)) assert.deepEqual(follow(trackGraph(list), piece), first);
+});
+test('follow does not depend on the direction of the ways', () => {
+  // A ring with two sides that are exactly as good as each other: as one way, and as two ways with the same id.
+  const left = [[0, 35], [-0.00005, 35.001], [-0.00005, 35.009], [0, 35.01]], right = left.map(([x, y]) => [0 - x, y]);
+  const ends = [{ id: 8, points: [[0, 34.99], [0, 35]] }, { id: 9, points: [[0, 35.02], [0, 35.01]] }], piece = [[0, 34.99], [0, 35.02]];
+  const ring = [...left, ...right.toReversed().slice(1)], turned = list => list.map(w => ({ ...w, points: w.points.toReversed() }));
+  for (const list of [[{ id: 1, points: ring }], [{ id: 1, points: left }, { id: 1, points: right }], [{ id: 1, points: left }, { id: 2, points: right }]]) {
+    const first = follow(trackGraph([...list, ...ends]), piece);
+    assert.equal(first.points.length, 6);
+    for (const other of [[...turned(list), ...ends], [...list, ...turned(ends)], turned([...list, ...ends]), [...turned([list[0]]), ...list.slice(1), ...ends], [...ends, ...turned(list).reverse()]])
+      assert.deepEqual(follow(trackGraph(other), piece), first);
+  }
 });
 
 test('compare measures a line moved 20 m', () => {
