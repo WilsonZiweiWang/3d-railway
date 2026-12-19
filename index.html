@@ -301,9 +301,9 @@ const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems
 const wide=ch=>ch.charCodeAt(0)>0x2e7f,lw=(t,n,c)=>[...t].reduce((a,ch)=>a+(wide(ch)?c:n),0);
 const COL={hsr:'#ff5c8a',icr:'#8fd3ff',cr:'#d6b97a',uc:'#9aa8b8'};
 const TYPE={hsr:'High-speed rail',icr:'Intercity railway',cr:'Fast or conventional railway',uc:'Under construction',met:'Metro'};
-const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),land=M.land.map(RailMaps.decodeBorder);
+const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),land=M.land.map(s=>RailMaps.decodeBorder(s));
 const middle=r=>{let A=0,cx=0,cy=0;for(let i=0;i<r.length;i++){const[a,b]=r[i],[c,d]=r[(i+1)%r.length],f=a*d-c*b;A+=f;cx+=(a+c)*f;cy+=(b+d)*f}return [cx/(3*A),cy/(3*A)]};
-const areas=M.areas.list.map(a=>{const rings=a.outlines.map(RailMaps.decodeBorder);return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
+const areas=M.areas.list.map(a=>{const rings=a.outlines.map(s=>RailMaps.decodeBorder(s));return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
 const cssCol=k=>({pink:'var(--pink)',sky:'var(--sky)'}[k]||M.systems[k].color);
 
 const title=document.getElementById('title');title.dataset.u=M.title;
@@ -364,7 +364,7 @@ const segs=[];
 const shapeOf=r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));return sh};
 function addLand(rings,y){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,landMat);m.position.y=y;m.renderOrder=-2;scene.add(m)}
 addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
-M.borders.map(RailMaps.decodeBorder).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
+M.borders.map(s=>RailMaps.decodeBorder(s)).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
 const bl=new THREE.LineSegments(bGeo,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.6}));bl.position.y=.05;scene.add(bl);
