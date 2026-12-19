@@ -63,7 +63,6 @@ RailMaps.addLanguage('zh', {
     'Layer separation': '图层间距',
     'Interactive 3D rail map': '交互式3D铁路地图',
     'Language': '语言',
-    'Lines <span class="hn2">· pick one to fly to it</span>': '线路 <span class="hn2">· 点击即可飞往该线路</span>',
     'Zoom': '缩放',
     'All layers': '全部图层',
     'Map': '地图',

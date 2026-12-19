@@ -2,11 +2,12 @@
 // Classic script: defines the global RailMaps. No DOM access.
 const RailMaps = (() => {
   const maps = [
-    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', folder: 'data/china', languages: ['zh'] }
+    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', folder: 'data/china', languages: ['zh', 'ja'] }
   ];
   const languages = [
     { id: 'en', name: 'English' },
-    { id: 'zh', name: '中文' }
+    { id: 'zh', name: '中文' },
+    { id: 'ja', name: '日本語' }
   ];
 
   // Registries are Maps so that names like "constructor" or "__proto__" are never found by accident.
