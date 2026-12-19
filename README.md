@@ -46,3 +46,8 @@ The sources for the data are listed under **Sources** at the bottom of the map.
 ## Contributing
 
 Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Third-party material, including three.js, the web font and the
+boundary data derived from Apache ECharts, keeps its own license.
