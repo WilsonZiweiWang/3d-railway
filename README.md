@@ -1,0 +1,48 @@
+# 3D Railway Map
+
+An interactive 3D map of the rail networks of mainland China, Hong Kong, Macau and Taiwan.
+
+**Live map: https://wilsonziweiwang.github.io/3d-railway/**
+
+## What it shows
+
+- High-speed rail corridors
+- Intercity and suburban lines
+- Fast and conventional lines shared with freight
+- Lines under construction
+- Metro and tram lines in 50 cities
+
+Network as of December 2026.
+
+## Using the map
+
+- Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
+- Switch layers and individual cities on or off, or pull the layers apart.
+- Fly to a region, province or city to see its key figures.
+- Pick a line from the list to find it on the map.
+- Switch between English and Chinese (中文) at the top right.
+
+## Running it locally
+
+The whole map is one file, `index.html`, with no build step. Open it in a
+browser, or serve the folder:
+
+```sh
+python -m http.server 8000
+```
+
+Then visit http://localhost:8000. An internet connection is needed because the
+page loads [three.js](https://threejs.org/) and a web font from public CDNs.
+
+## Accuracy
+
+This is a schematic, not a survey map. Station positions and routes are placed
+by hand and are approximate. Province and region boundaries are simplified from
+[Apache ECharts](https://echarts.apache.org/) map data and are not
+authoritative, especially along disputed borders.
+
+The sources for the data are listed under **Sources** at the bottom of the map.
+
+## Contributing
+
+Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
