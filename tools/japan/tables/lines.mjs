@@ -77,7 +77,7 @@ export const lines = [
   { en: 'Chuo Main Line', ja: '中央本線', zh: '中央本线', type: 'cr', take: [on('東日本旅客鉄道', '中央線', '高尾', '塩尻'), on('東日本旅客鉄道', '中央線', '岡谷', '塩尻', ['辰野'])] },
   { en: 'Ome Line', ja: '青梅線', zh: '青梅线', type: 'cr', take: [on('東日本旅客鉄道', '青梅線')] },
   { en: 'Itsukaichi Line', ja: '五日市線', zh: '五日市线', type: 'cr', take: [on('東日本旅客鉄道', '五日市線')] },
-  { en: 'Musashino Line', ja: '武蔵野線', zh: '武藏野线', type: 'cr', take: [on('東日本旅客鉄道', '武蔵野線')] },
+  { en: 'Musashino Line', ja: '武蔵野線', zh: '武藏野线', type: 'cr', take: [on('東日本旅客鉄道', '武蔵野線')], passes: ['与野'] },
   { en: 'Hachiko Line', ja: '八高線', zh: '八高线', type: 'cr', take: [on('東日本旅客鉄道', '八高線')], shares: ['Takasaki Line'] },
   { en: 'Sobu Line', ja: '総武線', zh: '总武线', type: 'cr', take: [on('東日本旅客鉄道', '総武線', '東京', '千葉', ['西船橋']), on('東日本旅客鉄道', '総武線', '御茶ノ水', '錦糸町')], services: { en: 'Chuo-Sobu and Yokosuka lines', ja: '中央・総武線各駅停車、横須賀線', zh: '中央·总武线各站停车、横须贺线' } },
   { en: 'Sobu Main Line', ja: '総武本線', zh: '总武本线', type: 'cr', take: [on('東日本旅客鉄道', '総武線', '千葉', '銚子')] },
@@ -412,7 +412,7 @@ export const lines = [
   { en: 'Ryutetsu Nagareyama Line', ja: '流鉄流山線', zh: '流铁流山线', type: 'icr', take: [on('流鉄', '流山線')] },
   { en: 'Choshi Electric Railway Line', ja: '銚子電鉄線', zh: '铫子电铁线', type: 'icr', take: [on('銚子電気鉄道', '銚子電気鉄道線')] },
   { en: 'Kominato Railway Line', ja: '小湊鉄道線', zh: '小凑铁道线', type: 'icr', take: [on('小湊鐵道', '小湊鐵道線')] },
-  { en: 'Yukarigaoka Line', ja: '山万ユーカリが丘線', zh: '山万尤加利丘线', type: 'icr', take: [on('山万', 'ユーカリが丘線')] },
+  { en: 'Yukarigaoka Line', ja: '山万ユーカリが丘線', zh: '山万有加利丘线', type: 'icr', take: [on('山万', 'ユーカリが丘線')] },
   { en: 'Disney Resort Line', ja: 'ディズニーリゾートライン', zh: '迪士尼度假区线', type: 'icr', take: [on('舞浜リゾートライン', 'ディズニーリゾートライン')], loop: true },
   // Private: Tokyo and Kanagawa
   { en: 'Tokyo Monorail', ja: '東京モノレール', zh: '东京单轨电车', type: 'icr', take: [on('東京モノレール', '東京モノレール羽田空港線')] },
