@@ -1,0 +1,176 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
+import { dropZigzags, looseEnds, partsOf, piecesFrom, simplifyPieces, trackAlong } from '../tools/routes/pieces.mjs';
+import { graphOf, isCity, routeFor, routesFor, wantFor } from '../tools/japan/routes.mjs';
+
+// Made-up tracks on a flat sheet near 35 degrees north: at(x, y) is x metres east and y metres north of one spot.
+const at = (x, y = 0) => [139 + x / (111195 * Math.cos(35 * Math.PI / 180)), 35 + y / 111195], draw = list => list.map(([x, y]) => at(x, y));
+// A track through the spots, with a point about every 50 m.
+const track = (...spots) => draw(spots.flatMap(([x, y], i) => {
+  if (!i) return [[x, y]];
+  const [a, b] = spots[i - 1], n = Math.max(1, Math.round(Math.hypot(x - a, y - b) / 50));
+  return Array.from({ length: n }, (_, k) => [a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n]);
+}));
+const circle = (r, n = 48) => draw(Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(i % n / n * 2 * Math.PI), r * Math.sin(i % n / n * 2 * Math.PI)]));
+const way = (id, points, tags = {}) => ({ id, points, tags: { railway: 'rail', name: 'JR試験線', ...tags } });
+const none = { breaks: [], spurs: [] };
+// A line of the map as assign gives it. Kind 12 is an ordinary railway, 21 a tram.
+const line = (sections, more = {}) => ({ en: 'Test Line', ja: '試験線', zh: '试验线', type: 'icr', take: [{ operator: '試験鉄道', line: '試験線' }],
+  sections: sections.map(points => ({ kind: more.kind ?? '12', points })), stations: [], ...more });
+const stop = (name, x, y = 0) => ({ name, at: at(x, y) });
+const km = pieces => pieces.reduce((sum, p) => sum + lengthOf(p), 0) / 1000;
+const about = (value, want, slack) => assert.ok(Math.abs(value - want) <= slack, `${value} is not ${want} \u00b1 ${slack}`);
+const isOn = (pieces, p, slack = 12) => pieces.some(q => nearest(p, q).metres <= slack);
+// Every end of a piece that should meet another one is exactly a point of it.
+const meets = (pieces, p) => pieces.filter(q => q.some(s => metres(s, p) < 15)).length > 1 && new Set(pieces.flatMap(q => q.filter(s => metres(s, p) < 15).map(String))).size === 1;
+
+const straight = track([0, 0], [10000, 0]);
+const bulge = (length, off) => track([0, 0], [4000, 0], [4060, off], [4060 + length, off], [4120 + length, 0], [10000, 0]);
+
+test('a long line keeps the official route where the two sources agree', () => {
+  const r = routeFor(line([straight]), graphOf([way(1, track([0, 8], [10000, 8]))]), none);
+  assert.equal(r.source, 'official'); assert.ok(r.why); assert.equal(r.stats.city, false);
+  assert.ok(r.pieces[0].every(p => Math.abs(p[1] - 35) < 1e-5)); about(r.stats.median, 8, 0.5);
+});
+test('a long line uses OpenStreetMap only if over 500 m in one stretch are over 30 m away', () => {
+  assert.equal(routeFor(line([straight]), graphOf([way(1, bulge(400, 50))]), none).source, 'official');
+  const r = routeFor(line([straight]), graphOf([way(1, bulge(700, 50))]), none);
+  assert.equal(r.source, 'osm'); assert.match(r.why, /over 30 m/);
+  assert.ok(isOn(r.pieces, at(4400, 50))); about(r.stats.worst, 50, 1);
+});
+test('a city line uses OpenStreetMap even if the two agree', () => {
+  const tram = line([straight], { type: 'tram', thin: true, kind: '21' });
+  assert.ok(isCity(tram)); assert.ok(!isCity(line([straight]))); assert.ok(isCity(line([straight], { kind: '21' }))); assert.ok(isCity(line([straight], { type: 'tokyo' })));
+  const r = routeFor(tram, graphOf([way(1, track([0, 8], [10000, 8]), { railway: 'tram' })]), none);
+  assert.equal(r.source, 'osm'); assert.ok(isOn(r.pieces, at(5000, 8), 1)); assert.ok(r.stats.drift <= 10);
+});
+test('a city line falls back to the official route, with the reason', () => {
+  const tram = line([straight], { type: 'tram', thin: true, kind: '21', stations: [stop('端', 9900)] });
+  for (const [ways, why] of [
+    [[], /no unbroken track/],
+    [[way(1, track([0, 0], [4000, 0])), way(2, track([6000, 0], [10000, 0]))], /no unbroken track for 2\.\d of 10\.0 km/],
+    [[way(1, track([0, 0], ...Array.from({ length: 19 }, (_, i) => [500 * (i + 1), i % 2 ? 0 : 280]), [10000, 0]))], /length .* differs by \d/],
+  ]) {
+    const r = routeFor(tram, graphOf(ways), none);
+    assert.equal(r.source, 'official'); assert.match(r.why, why); about(km(r.pieces), 10, 0.01);
+  }
+});
+test('the table wins over the rules', () => {
+  const graph = graphOf([way(1, bulge(700, 50))]);
+  const kept = routeFor(line([straight], { route: 'official', why: 'because' }), graph, none);
+  assert.deepEqual([kept.source, kept.why], ['official', 'because']);
+  assert.equal(routeFor(line([straight], { route: 'osm', why: 'because' }), graphOf([way(1, track([0, 8], [10000, 8]))]), none).source, 'osm');
+});
+test('track that is being built is never used, and the line\'s own track is cheapest', () => {
+  const want = wantFor(line([straight]));
+  assert.equal(want({ tags: { railway: 'construction', name: 'JR試験線' } }), Infinity);
+  const own = want({ tags: { railway: 'rail', name: 'JR試験線' } });
+  for (const t of [{ railway: 'rail', name: '別線' }, { railway: 'tram', name: 'JR試験線' }, { railway: 'rail', highspeed: 'yes', name: '新幹線' }, {}]) assert.ok(want({ tags: t }) > own);
+});
+
+// A branch leaves the main line at 5000 and goes north-east.
+const branch = track([5000, 0], [5600, 150], [8000, 2500]);
+for (const source of ['official', 'osm']) test(`pieces still share the junction exactly after simplifying: ${source}`, () => {
+  // On the other map the branch starts from a second track, 6 m to the north.
+  const ways = [way(1, track([0, 0], [10000, 0])), way(2, track([4700, 6], [5000, 6], [5600, 156], [8000, 2506]))];
+  const r = routeFor(line([track([0, 0], [5000, 0]), track([5000, 0], [10000, 0]), branch], { route: source, why: 'test' }), graphOf(ways), none);
+  assert.equal(r.pieces.length, 2); assert.equal(partsOf(r.pieces), 1); assert.equal(looseEnds(r.pieces).length, 3);
+  assert.ok(r.pieces.flat().length < 20, 'not simplified'); assert.ok(isOn(r.pieces, at(8000, 2503)));
+});
+test('simplifyPieces keeps a junction that lies on a straight line', () => {
+  const [a, b] = simplifyPieces([straight, branch], 10);
+  assert.equal(a.length > 2 && a.some(p => p.join() === b[0].join()), true);
+});
+for (const source of ['official', 'osm']) test(`a closed loop stays one closed piece: ${source}`, () => {
+  const ring = circle(2000), side = track([1950, -260], [1960, 0], [1950, 260]);
+  const sections = [ring.slice(0, 20), ring.slice(19, 37), ring.slice(36)], r = routeFor(line([...sections, side], { loop: true, route: source, why: 'test' }), graphOf([way(1, circle(2005))]), none);
+  assert.equal(r.pieces.length, 1); assert.deepEqual(r.pieces[0][0], r.pieces[0].at(-1)); about(km(r.pieces), 4 * Math.PI, 0.1);
+  assert.throws(() => routeFor(line(sections.slice(1), { loop: true }), graphOf([]), none), /no closed loop/);
+});
+test('a depot spur goes through known.mjs, and an entry that fits nothing throws', () => {
+  const sections = [track([0, 0], [5000, 0]), track([5000, 0], [10000, 0]), track([5000, 0], [5800, 200]), track([5800, 200], [6800, 900])], graph = graphOf([way(1, straight)]);
+  assert.equal(routeFor(line(sections), graph, none).pieces.length, 2);
+  const r = routeFor(line(sections), graph, { breaks: [], spurs: [{ line: 'Test Line', at: at(6800, 900) }, { line: 'Other Line', at: at(1, 1) }] });
+  assert.equal(r.pieces.length, 1); about(km(r.pieces), 10, 0.01);
+  assert.throws(() => routeFor(line(sections), graph, { breaks: [], spurs: [{ line: 'Test Line', at: at(6000, 900) }] }), /no track ends at/);
+  // With `to` the track is cut there.
+  about(km(piecesFrom([straight], { spurs: [{ at: at(10000), to: at(9010, 20) }] })), 9.01, 0.005);
+});
+test('a break in the official track is joined where known.mjs says so', () => {
+  for (const gap of [5, 150]) {
+    const list = [track([0, 0], [5000, 0]), track([5000 + gap, 0], [10000, 0])];
+    const pieces = piecesFrom(list, { breaks: [{ from: at(5000), to: at(5000 + gap) }] });
+    assert.equal(pieces.length, 1); about(km(pieces), 10, 0.01);
+    if (gap > 30) assert.equal(partsOf(piecesFrom(list)), 2);
+  }
+  assert.throws(() => piecesFrom([straight], { breaks: [{ from: at(5000), to: at(0) }] }), /no section ends at/);
+});
+
+// Up to a tip, back over a second leg to another tip, and on. The legs are close to each other near the tips.
+const legs = [track([0, 0], [3000, 0], [3100, 0]), track([3000, 0], [1600, 160], [1500, 170]), track([1600, 160], [4600, 700])];
+for (const source of ['official', 'osm']) test(`a switchback keeps all its legs and tips: ${source}`, () => {
+  const ways = legs.map((points, i) => way(i + 1, points));
+  const r = routeFor(line(legs, { route: source, why: 'test' }), graphOf(ways), none);
+  assert.equal(partsOf(r.pieces), 1);
+  for (const p of [at(1500), at(2300, 80), at(3100), at(1500, 170), at(4600, 700)]) assert.ok(isOn(r.pieces, p, 15), `${source}: ${p}`);
+  about(km(r.pieces), 3.1 + 1.51 + 3.05, 0.2);
+});
+test('two tracks side by side become one, and stay two where they part', () => {
+  const side = (off, from = 3000, to = 6000) => [track([from, 0], [from + 100, off], [to - 100, off], [to, 0])];
+  const main = [track([0, 0], [3000, 0]), track([3000, 0], [6000, 0]), track([6000, 0], [10000, 0])];
+  assert.equal(piecesFrom([...main, ...side(20)]).length, 1);
+  const apart = piecesFrom([...main, ...side(400)]);
+  assert.equal(partsOf(apart), 1); assert.equal(looseEnds(apart).length, 2); assert.ok(isOn(apart, at(4500, 0)) && isOn(apart, at(4500, 400)));
+  // A short side track 45 m away goes, unless a station is there.
+  const short = [track([3000, 0], [3050, 55], [3300, 55], [3350, 0])], cut = [track([0, 0], [3000, 0]), track([3000, 0], [3350, 0]), track([3350, 0], [10000, 0])];
+  assert.equal(piecesFrom([...cut, ...short]).length, 1);
+  assert.ok(isOn(piecesFrom([...cut, ...short], { serve: [at(3150, 56)] }), at(3150, 55)));
+});
+test('a branch that left from the second track now leaves from the first', () => {
+  const pieces = piecesFrom([track([0, 0], [3000, 0]), track([3000, 0], [6000, 0]), track([6000, 0], [10000, 0]),
+    track([3000, 0], [3100, 15], [4500, 15]), track([4500, 15], [5900, 15], [6000, 0]), track([4500, 15], [5000, 200], [5000, 3000])]);
+  assert.equal(pieces.length, 2); assert.equal(partsOf(pieces), 1); assert.equal(looseEnds(pieces).length, 3);
+});
+test('a short dead end beyond a junction goes', () => {
+  const pieces = piecesFrom([track([0, 0], [5000, 0]), track([5000, 0], [5150, 0]), track([5000, 0], [5600, 200], [9000, 3000])]);
+  assert.equal(pieces.length, 1); assert.equal(looseEnds(pieces).length, 2);
+});
+test('small zigzags go and a switchback stays', () => {
+  const p = dropZigzags(draw([[0, 0], [500, 0], [490, 1], [1000, 0]]));
+  about(lengthOf(p), 1000, 0.5);
+  assert.equal(dropZigzags(legs[0].concat(legs[1])).length, legs[0].length + legs[1].length);
+});
+test('a section\'s end that touches the middle of another section is a junction', () => {
+  const pieces = piecesFrom([draw([[0, 0], [10000, 0]]), track([5000, 0], [5000, 3000])]);
+  assert.equal(partsOf(pieces), 1); assert.equal(looseEnds(pieces).length, 3);
+});
+
+test('trackAlong fills a break with the piece and says how much', () => {
+  const r = trackAlong(graphOf([way(1, track([0, 5], [4500, 5])), way(2, track([5500, 5], [10000, 5]))]), straight);
+  assert.ok(r.missing >= 999 && r.missing < 2600, String(r.missing)); about(lengthOf(r.points), 10000, 5);
+  about(trackAlong(graphOf([]), straight).missing, 10000, 1);
+});
+test('trackAlong does not follow another line away from a station', () => {
+  // The mapped main track passes the station 200 m away. The track through the station is dear and doesn't connect.
+  const ways = [way(1, track([0, 0], [3000, 0], [3500, 200], [5500, 200], [6000, 0], [10000, 0])), way(2, track([2900, 8], [6100, 8]))];
+  const graph = graphOf(ways), want = w => w.id === 2 ? 100 : 1, away = r => nearest(at(4500), r.points).metres;
+  assert.ok(away(trackAlong(graph, straight, { want, serve: [at(4500)] })) < 20); assert.ok(away(trackAlong(graph, straight, { want })) > 150);
+});
+test('a route that misses a station is not used', () => {
+  const r = routeFor(line([straight], { stations: [stop('中央', 4400, 0), stop('端', 100)], type: 'tram', thin: true, kind: '21' }), graphOf([way(1, bulge(800, 140))]), none);
+  assert.ok(isOn(r.pieces, at(4400, 0), 100) && isOn(r.pieces, at(9900)));
+});
+test('a line that goes on over another line\'s track ends on that line\'s route', () => {
+  const main = line([track([0, 0], [5000, 0]), track([5000, 0], [10000, 0])], { en: 'Main Line', route: 'osm', why: 'test' });
+  const own = line([branch], { en: 'Branch Line', shares: ['Main Line'], stations: [{ ...stop('西', 100), on: 'Main Line' }] });
+  const [m, b] = routesFor([main, own], graphOf([way(1, track([0, -25], [10000, -25]))]), none);
+  assert.deepEqual([m.source, b.source], ['osm', 'official']);
+  const start = b.pieces[0].find(p => metres(p, at(5000)) < 60);
+  assert.ok(nearest(start, m.pieces[0]).metres < 1);
+});
+test('the order and direction of the sections make no difference', () => {
+  const list = [track([0, 0], [5000, 0]), track([5000, 0], [10000, 0]), branch, track([5000, 0], [5800, -300], [6200, -300], [7000, 0]), ...legs.map(l => l.map(([x, y]) => [x, y + 0.1]))];
+  const first = piecesFrom(list);
+  assert.deepEqual(piecesFrom(list.map(s => s.toReversed()).reverse()), first);
+  assert.deepEqual(piecesFrom([...list.slice(3), ...list.slice(0, 3)]), first);
+});

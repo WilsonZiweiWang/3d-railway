@@ -6,6 +6,7 @@
 //   passes: stations on this track where the line's trains don't stop.
 //   services: well-known services over this track that have no line of their own, for the note.
 //   alsoCalled: another name in use for the same line.
+//   route, why: 'official' or 'osm', the source of its route where the rules of ../routes.mjs choose wrong, and the reason.
 //   overlap: draws track that other lines draw too (only the Yamanote Line). loop: a full circle. thin: trams and cable cars.
 const on = (operator, line, from, to, via) => ({ operator, line, ...(from && { from, to }), ...(via && { via }) });
 
@@ -59,7 +60,7 @@ export const lines = [
   { en: "Ban'etsu West Line", ja: '磐越西線', zh: '磐越西线', type: 'cr', take: [on('東日本旅客鉄道', '磐越西線')] },
   { en: 'Tadami Line', ja: '只見線', zh: '只见线', type: 'cr', take: [on('東日本旅客鉄道', '只見線')] },
   // JR East: Tokyo and around
-  { en: 'Yamanote Line', ja: '山手線', zh: '山手线', type: 'cr', take: [on('東日本旅客鉄道', '山手線'), on('東日本旅客鉄道', '東北線', '田端', '東京', ['秋葉原']), on('東日本旅客鉄道', '東海道線', '東京', '品川', ['高輪ゲートウェイ'])], overlap: true, loop: true, services: { en: 'Saikyo and Shonan-Shinjuku lines between Osaki and Ikebukuro', ja: '埼京線・湘南新宿ライン（大崎～池袋）', zh: '埼京线、湘南新宿线（大崎—池袋）' } },
+  { en: 'Yamanote Line', ja: '山手線', zh: '山手线', type: 'cr', take: [on('東日本旅客鉄道', '山手線'), on('東日本旅客鉄道', '東北線', '田端', '東京', ['秋葉原']), on('東日本旅客鉄道', '東海道線', '東京', '品川', ['高輪ゲートウェイ'])], overlap: true, loop: true, route: 'osm', why: 'the official track is in two halves that end at different platforms of Tokyo Station', services: { en: 'Saikyo and Shonan-Shinjuku lines between Osaki and Ikebukuro', ja: '埼京線・湘南新宿ライン（大崎～池袋）', zh: '埼京线、湘南新宿线（大崎—池袋）' } },
   { en: 'Utsunomiya Line', ja: '宇都宮線', zh: '宇都宫线', type: 'cr', take: [on('東日本旅客鉄道', '東北線', '東京', '黒磯', ['尾久', '東鷲宮']), on('東日本旅客鉄道', '東北線', '東京', '赤羽', ['秋葉原', '上野', '日暮里', '田端'])], services: { en: 'Keihin-Tohoku, Ueno-Tokyo and Shonan-Shinjuku lines', ja: '京浜東北線・上野東京ライン・湘南新宿ライン', zh: '京滨东北线、上野东京线、湘南新宿线' } },
   { en: 'Takasaki Line', ja: '高崎線', zh: '高崎线', type: 'cr', take: [on('東日本旅客鉄道', '高崎線')], services: { en: 'Ueno-Tokyo and Shonan-Shinjuku lines', ja: '上野東京ライン・湘南新宿ライン', zh: '上野东京线、湘南新宿线' } },
   { en: 'Saikyo Line', ja: '埼京線', zh: '埼京线', type: 'cr', take: [on('東日本旅客鉄道', '赤羽線'), on('東日本旅客鉄道', '東北線', '赤羽', '大宮', ['武蔵浦和'])] },
@@ -452,7 +453,7 @@ export const lines = [
   { en: 'Gakunan Electric Train Line', ja: '岳南電車線', zh: '岳南电车线', type: 'icr', take: [on('岳南電車', '岳南鉄道線')] },
   { en: 'Shizuoka Railway Shizuoka-Shimizu Line', ja: '静鉄静岡清水線', zh: '静铁静冈清水线', type: 'icr', take: [on('静岡鉄道', '静岡清水線')] },
   { en: 'Oigawa Railway Main Line', ja: '大井川鐵道大井川本線', zh: '大井川铁道大井川本线', type: 'icr', take: [on('大井川鐵道', '大井川本線')] },
-  { en: 'Oigawa Railway Ikawa Line', ja: '大井川鐵道井川線', zh: '大井川铁道井川线', type: 'icr', take: [on('大井川鐵道', '井川線')] },
+  { en: 'Oigawa Railway Ikawa Line', ja: '大井川鐵道井川線', zh: '大井川铁道井川线', type: 'icr', route: 'osm', why: 'the official track has two square corners near Okuizumi, where the mapped one is a smooth curve', take: [on('大井川鐵道', '井川線')] },
   { en: 'Enshu Railway Line', ja: '遠州鉄道線', zh: '远州铁道线', type: 'icr', take: [on('遠州鉄道', '鉄道線')] },
   { en: 'Fujikyu Railway Line', ja: '富士急行線', zh: '富士急行线', type: 'icr', take: [on('富士山麓電気鉄道', '大月線'), on('富士山麓電気鉄道', '河口湖線')] },
   { en: 'Ueda Electric Railway Bessho Line', ja: '上田電鉄別所線', zh: '上田电铁别所线', type: 'icr', take: [on('上田電鉄', '別所線')] },

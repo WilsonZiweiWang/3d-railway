@@ -220,6 +220,14 @@ test('follow goes round a loop at the end of a line', () => {
   const r = follow(trackGraph([way(1, tail), way(2, ring)]), draw([...tail, ...ring.slice(1)]));
   about(lengthOf(r.points), 4000 + lengthOf(draw(ring)), 20);
 });
+test('follow goes round a loop that crosses over its own track', () => {
+  // The line climbs round a loop of radius 500 m and passes over itself without a junction. A second track changes over near the crossing.
+  const round = Array.from({ length: 41 }, (_, i) => { const a = -Math.PI / 2 + i / 40 * 2 * Math.PI; return [500 * Math.cos(a), 500 + 500 * Math.sin(a)]; });
+  const piece = [...straight(-3000, -100), ...round.slice(1, -1), ...straight(100, 3000, 10)], short = [[-150, 0], [0, 6], [150, 10]];
+  const g = trackGraph([way(1, piece), way(2, short)]), r = follow(g, draw(piece));
+  about(lengthOf(r.points), lengthOf(draw(piece)), 20);
+  assert.ok(r.points.some(p => metres(p, at(0, 1000)) < 60));
+});
 test('follow does not depend on the order of the ways', () => {
   // Two tracks that are exactly as good as each other, one on each side of the piece, and one of them twice.
   const side = x => [[0, 35], [x, 35.001], [x, 35.009], [0, 35.01]], piece = [[0, 34.99], [0, 35.02]];

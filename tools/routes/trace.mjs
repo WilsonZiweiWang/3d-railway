@@ -10,6 +10,7 @@ const JOIN = 400, JOIN_COST = 10;       // the widest gap that may be joined, an
 const END_COST = 40;                    // a route may start at a node farther away than the nearest one, at this cost per metre more
 const CELL = 0.005;                     // size in degrees of the squares that hold the graph's nodes
 const STEP = 25;                        // distance between the spots that compare measures
+const RETURN_STEP = 100;                // distance between the spots where a piece is checked for coming back near itself
 
 const rad = d => d * Math.PI / 180;
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -17,7 +18,7 @@ const tidy = points => points.filter((p, i) => i === 0 || !same(p, points[i - 1]
 const square = (x, y) => Math.floor(x) * 2 ** 26 + Math.floor(y);
 
 // The angle at p between the ways to a and to b: 180 is straight on, 0 is back the same way.
-function angle(p, a, b) {
+export function angle(p, a, b) {
   const k = Math.cos(rad(p[1])), ax = (a[0] - p[0]) * k, ay = a[1] - p[1], bx = (b[0] - p[0]) * k, by = b[1] - p[1];
   return Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)) * 180 / Math.PI;
 }
@@ -26,7 +27,7 @@ function angle(p, a, b) {
 const angleOver = (p, a, q, b) => angle(p, a, [b[0] - q[0] + p[0], b[1] - q[1] + p[1]]);
 
 // The spot LOOK metres along the points from number i, going forward (by = 1) or backward (by = -1).
-function lookFrom(points, i, by) {
+export function lookFrom(points, i, by) {
   for (let left = LOOK; points[i + by]; i += by) {
     const a = points[i], b = points[i + by], d = metres(a, b);
     if (d >= left) return [a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d];
@@ -149,7 +150,7 @@ function around(graph, cells, p, reach) {
 
 // The same answers as nearest in geo.mjs, without scanning a long line each time: its segments are sorted into squares at least `size` metres wide.
 // With `only`, spots farther than `size` give null, at once.
-function lineIndex(points, size) {
+export function lineIndex(points, size) {
   let top = 0;
   for (const p of points) top = Math.max(top, Math.abs(p[1]));
   const h = size * 1.01 / DEGREE, w = h / Math.max(0.01, Math.cos(rad(Math.min(90, top + 1))));
@@ -227,9 +228,31 @@ function heap() {
   };
 }
 
+// The stretches after which a piece is back within `reach` metres of itself, as [from, to] in metres from its start. `run` is the way to each point.
+// A wide bend doesn't count: the stretch must be over 1 km and over 4 times as long as the way across.
+function returns(piece, run, reach) {
+  const spots = [], cells = new Map(), found = [], w = reach / DEGREE / Math.cos(rad(piece[0][1])), h = reach / DEGREE;
+  for (let i = 1, next = 0; i < piece.length; i++) for (; next <= run[i]; next += RETURN_STEP) {
+    const t = run[i] === run[i - 1] ? 0 : (next - run[i - 1]) / (run[i] - run[i - 1]), a = piece[i - 1], b = piece[i];
+    spots.push({ at: next, point: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] });
+  }
+  for (const spot of spots) {
+    const x = Math.floor((spot.point[0] + 180) / w), y = Math.floor((spot.point[1] + 90) / h);
+    let last = null;                    // the latest earlier spot that counts makes the shortest stretch
+    for (let cx = x - 1; cx <= x + 1; cx++) for (let cy = y - 1; cy <= y + 1; cy++) for (const other of cells.get(square(cx, cy)) ?? []) {
+      const long = spot.at - other.at, across = metres(spot.point, other.point);
+      if (long > Math.max(1000, 4 * across) && across <= reach && (!last || other.at > last.at)) last = other;
+    }
+    if (last) found.push([last.at, spot.at]);
+    const key = square(x, y);
+    if (cells.has(key)) cells.get(key).push(spot); else cells.set(key, [spot]);
+  }
+  return found;
+}
+
 // The places a route has to pass, in order, so that it can't skip part of the piece. Each is either a spot (`point`: the start, the end, or
 // where the piece turns back) or any node along a stretch of the piece: a loop has three such stretches, or the shortest route would leave it out.
-function stopsOf(piece) {
+function stopsOf(piece, corridor) {
   const run = [0], seen = new Map(), turns = [], loops = [];
   for (let i = 1; i < piece.length; i++) run.push(run[i - 1] + metres(piece[i - 1], piece[i]));
   const spot = i => ({ point: piece[i], at: run[i], from: run[i], to: run[i] }), size = run.at(-1);
@@ -244,6 +267,8 @@ function stopsOf(piece) {
   });
   // A long piece that ends near its start is a loop too: the shortest route would hardly leave the spot.
   if (size > 2 * JOIN && metres(piece[0], piece.at(-1)) < JOIN) loops.push([0, size]);
+  // So does one that comes back near itself, like a spiral that crosses over its own track: the shortest route could change over there.
+  loops.push(...returns(piece, run, corridor * 2));
   const stops = [...turns];
   for (const [from, to] of loops.sort((a, b) => a[1] - a[0] - (b[1] - b[0])))
     if (!stops.some(s => s.at > from && s.at < to)) stops.push(...stretches(from, to - from));
@@ -259,7 +284,7 @@ function stopsOf(piece) {
 export function follow(graph, piece, { corridor = 300, want = () => 1 } = {}) {
   const line = tidy(piece);
   if (line.length < 2) return null;
-  const { ring, size, stops } = stopsOf(line), { points, target } = graph;
+  const { ring, size, stops } = stopsOf(line, corridor), { points, target } = graph;
   if (!ring) return finish(search(graph, line, line, stops, corridor, want));
   // A closed loop has no real start. Go round twice, then keep one round: from the first hop that comes again, with the same track before it, to where it does.
   const twice = [...line, ...line.slice(1)], shift = by => s => ({ ...s, at: s.at + by, from: s.from + by, to: s.to + by });
