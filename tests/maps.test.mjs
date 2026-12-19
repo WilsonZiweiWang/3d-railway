@@ -46,13 +46,14 @@ test('stopsOf', () => {
 });
 
 // ---- check-data: checkMap ----
-import { checkMap } from './check-data.mjs';
+import { checkMap, checkLanguages } from './check-data.mjs';
 const words = () => ({ places: { A: '甲', B: '乙' }, lines: { L: '線' }, ui: { T: '題', S: '副', A: '現在' } });
-const ok = () => ({ id: 't', title: 'T', subtitle: 'S', asOf: 'A', view: { origin: [0, 0], scale: [100, 100], whole: { at: [0, 0], distance: 500, tilt: .5 }, start: { height: 500, back: 300 } },
+const ok = () => ({ id: 't', title: 'T', subtitle: 'S', asOf: 'A', view: { origin: [0, 0], scale: [100, 100], grid: [0, 0], whole: { at: [0, 0], distance: 500, tilt: .5 }, start: { height: 500, back: 300 } },
   regions: [], areas: { label: '', aria: '', list: [] }, land: [], borders: [], places: { a: [0, 0, 'A', 0], b: [1, 1, 'B', 1] }, systems: {},
   lines: [{ type: 'hsr', name: 'L', note: '', points: ['a', 'b'] }], figures: {}, about: '', sources: '' });
 test('a valid country has no messages', () => assert.deepEqual(checkMap(ok(), 't', { zh: words(), ja: words() }), { errors: [], warnings: [] }));
-const bad = (name, change) => test('rejects ' + name, () => { const c = ok(); change(c); assert.ok(checkMap(c, 't', {}).errors.length); });
+// message: what one of the errors must say.
+const bad = (name, change, message = /./) => test('rejects ' + name, () => { const c = ok(); change(c); assert.match(checkMap(c, 't', {}).errors.join('\n'), message); });
 const good = (name, change) => test('accepts ' + name, () => { const c = ok(); change(c); assert.deepEqual(checkMap(c, 't', {}), { errors: [], warnings: [] }); });
 bad('wrong id', c => c.id = 'x');
 bad('unknown type', c => c.lines[0].type = 'tram');
@@ -90,24 +91,84 @@ for (const lang of ['zh', 'ja']) test('missing ' + lang + ' is a warning', () =>
 test('every kind of untranslated text warns once per language', () => {
   const c = ok();
   Object.assign(c, { about: '<p>x</p>', sources: '<p>y</p>', regions: [{ id: 'r', name: 'R', at: [0, 0], distance: 1, tilt: 0 }],
-    areas: { label: '', aria: '', list: [{ name: 'P', box: [0, 0, 1, 1], outlines: [] }] }, figures: { all: [['1', 'pink', 'F']] },
+    areas: { label: 'AL', aria: 'AA', list: [{ name: 'P', box: [0, 0, 1, 1], outlines: ['0,0,100,100'] }] }, figures: { all: [['1', 'pink', 'F']] },
     systems: { m: { city: 'A', name: 'M', color: '#fff', at: [0, 0], distance: 50 } } });
   c.lines[0].note = 'N';
   c.lines.push({ type: 'uc', name: 'L2', note: '', points: ['a', 'b'], building: { color: '#fff', kind: 'K', short: 'S', becomes: 'hsr' } });
   const r = checkMap(c, 't', { zh: { ui: {} } });
   assert.equal(r.errors.length, 0);
-  // places A, B; lines L, L2; note N; area P; system M; figure F; title, subtitle, asOf; region R; kind K; short S; about; sources
-  assert.equal(r.warnings.length, 16);
-  assert.equal(new Set(r.warnings).size, 16);
+  // places A, B; lines L, L2; note N; area P; system M; figure F; title, subtitle, asOf; region R; kind K; short S; areas label and aria; about; sources
+  assert.equal(r.warnings.length, 18);
+  assert.equal(new Set(r.warnings).size, 18);
   assert.ok(r.warnings.every(w => w.startsWith('zh')));
 });
 test('the same text is reported once', () => {
   const c = ok(); c.places.c = [2, 2, 'A', 2];
   assert.equal(checkMap(c, 't', { zh: { ui: { T: 't', S: 's', A: 'a' }, places: { B: 'b' }, lines: { L: 'l' } } }).warnings.length, 1);
 });
-test('a system name may be translated in ui', () => {
+test('a system name must be translated in systems, not only in ui', () => {
   const c = ok(); c.systems.m = { city: 'A', name: 'M', color: '#fff', at: [0, 0], distance: 50 };
   const x = words(); x.ui.M = 'M-zh';
+  assert.deepEqual(checkMap(c, 't', { zh: x }), { errors: [], warnings: ['zh: no translation of system "M"'] });
+  x.systems = { M: 'M-zh' };
   assert.deepEqual(checkMap(c, 't', { zh: x }), { errors: [], warnings: [] });
 });
 test('a language that is not passed gives no warning', () => assert.deepEqual(checkMap(ok(), 't', {}), { errors: [], warnings: [] }));
+
+// Values that would stop the page or draw nothing.
+for (const key of ['origin', 'scale', 'grid']) {
+  bad('a view without ' + key, c => delete c.view[key], new RegExp('view\\.' + key));
+  bad('a view.' + key + ' that is not finite', c => c.view[key] = [0, NaN], new RegExp('view\\.' + key));
+}
+for (const [part, key] of [['whole', 'at'], ['whole', 'distance'], ['whole', 'tilt'], ['start', 'height'], ['start', 'back']]) {
+  const says = new RegExp('view\\.' + part + '\\.' + key);
+  bad('a view without ' + part + '.' + key, c => delete c.view[part][key], says);
+  bad('a view.' + part + '.' + key + ' that is not finite', c => c.view[part][key] = key === 'at' ? [0, Infinity] : Infinity, says);
+}
+bad('no view', c => delete c.view, /view\.origin/);
+bad('no title', c => delete c.title, /title/);
+bad('no lines', c => delete c.lines, /no lines/);
+bad('an empty list of lines', c => c.lines = [], /no lines/);
+bad('a line without a name', c => delete c.lines[0].name, /line 1: has no name/);
+bad('a null line', c => c.lines.push(null), /line 2/);
+bad('a place rank that is not finite', c => c.places.a = [0, 0, 'A', NaN], /place a/);
+const region = () => ({ id: 'r', name: 'R', at: [0, 0], distance: 1, tilt: 0 });
+good('a full region', c => c.regions = [region()]);
+for (const key of ['at', 'distance', 'tilt', 'name']) bad('a region without ' + key, c => { c.regions = [region()]; delete c.regions[0][key]; }, /region r/);
+const system = () => ({ city: 'A', name: 'M', color: '#ffc44d', at: [0, 0], distance: 50 });
+good('a full system', c => c.systems.m = system());
+for (const key of ['city', 'name', 'at', 'distance', 'color']) bad('a system without ' + key, c => { c.systems.m = system(); delete c.systems.m[key]; }, /system m/);
+for (const color of ['red', '#ff', '#ggg', 'ffc44d']) bad('system colour ' + color, c => c.systems.m = { ...system(), color }, /system m: color/);
+bad('a null system', c => c.systems.m = null, /system m/);
+const area = () => ({ name: 'P', box: [0, 0, 1, 1], outlines: ['0,0,100,0,0,100'] });
+good('a full area', c => c.areas.list = [area()]);
+for (const key of ['name', 'box', 'outlines']) bad('an area without ' + key, c => { c.areas.list = [area()]; delete c.areas.list[0][key]; }, /area/);
+bad('an area with an unfinished box', c => c.areas.list = [{ ...area(), box: [0, 0, 1] }], /area P: box/);
+bad('an area with no outline in the list', c => c.areas.list = [{ ...area(), outlines: [] }], /area P: .*outlines/);
+bad('building.color that is not a hex colour', c => { c.lines[0].type = 'uc'; c.lines[0].building = { color: 'red', kind: 'K', short: 'S', becomes: 'hsr' }; }, /color/);
+good('figures in pink, sky and a system colour', c => { c.systems.m = system(); c.figures.all = [['1', 'pink', 'x'], ['2', 'sky', 'x'], ['3', 'm', 'x']]; });
+for (const [name, value] of [['an unknown colour', [['1', 'green', 'x']]], ['an inherited name as colour', [['1', 'constructor', 'x']]], ['a row without a text', [['1', 'pink']]],
+  ['a row that is not a list', ['1 km']], ['a single row instead of a list of rows', ['1', 'pink', 'x']], ['a number as value', [[1, 'pink', 'x']]], ['null', null]])
+  bad('figures with ' + name, c => c.figures.all = value, /figures "all"/);
+
+// ---- check-data: checkLanguages ----
+const record = ui => ({ html: 'zh-Hans', locale: 'zh-Hans-CN', value: t => t, lineCount: n => n + '', systemCount: n => n + '', ui });
+const records = () => ({ en: { ...record({}), html: 'en', locale: 'en' }, zh: record({ T: '題', Map: '地図' }), ja: record({ T: '題', Map: '地図' }) });
+const listed = [{ id: 't', name: 'T' }];
+test('valid languages have no messages', () => assert.deepEqual(checkLanguages(records(), listed), { errors: [], warnings: [] }));
+for (const key of ['html', 'locale', 'value', 'lineCount', 'systemCount']) test('rejects a language without ' + key, () => {
+  const r = records(); delete r.ja[key];
+  const { errors } = checkLanguages(r, listed);
+  assert.equal(errors.length, 1); assert.match(errors[0], new RegExp('lang/ja\\.js: .*' + key));
+});
+test('English is checked too', () => { const r = records(); delete r.en.value; assert.equal(checkLanguages(r, listed).errors.length, 1); });
+for (const locale of ['', 'x', 'zh_CN', 5]) test('rejects locale ' + JSON.stringify(locale), () => { const r = records(); r.zh.locale = locale; assert.equal(checkLanguages(r, listed).errors.length, 1); });
+test('a map name missing from a language is one warning', () => {
+  const r = records(); delete r.ja.ui.T;
+  assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/ja.js: no translation of map name "T"'] });
+});
+test('shared text that another language has is one warning', () => {
+  const r = records(); delete r.zh.ui.Map;
+  assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/zh.js: no translation of "Map"'] });
+});
+test('a language without ui warns for each text', () => { const r = records(); delete r.ja.ui; assert.equal(checkLanguages(r, listed).warnings.length, 2); });

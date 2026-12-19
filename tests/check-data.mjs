@@ -1,6 +1,7 @@
 // Checks the map and language files listed in js/maps.js. Run with: node tests/check-data.mjs
-// Errors (exit code 1): broken structure, unknown keys, bad routes, missing or broken files.
-// Warnings: text with no translation in a language that the map lists.
+// Errors (exit code 1): broken structure, missing values, unknown keys, bad routes, missing or broken files.
+// Warnings: map text with no translation in a language that the map lists, and shared text or a map name
+// that a lang/<id>.js lacks.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,8 @@ const own = (o, k) => o != null && typeof o === 'object' && Object.hasOwn(o, k);
 const TYPES = ['hsr', 'icr', 'cr', 'uc'], BECOMES = ['hsr', 'icr', 'cr'];
 const SUBS = { icr: ['i', 's'], cr: ['f', 'c'] };
 const text = x => typeof x === 'string' && x !== '';
+const hex = x => typeof x === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x);
+const object = x => x !== null && typeof x === 'object';
 const lonLat = (lon, lat) => Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
 
 // Returns {errors, warnings}. texts: {languageId: tables with the shared ui merged in} for the languages the map lists.
@@ -31,39 +34,66 @@ export function checkMap(country, id, texts) {
     else if (!pts.every(p => lonLat(p[0], p[1]))) err(label + ': a point is out of range or not a number');
   };
 
+  const finite = (label, x) => { if (!Number.isFinite(x)) err(label + ' is missing or not a number'); };
+  const named = (label, x) => { if (!text(x)) err(label + ' is missing or not text'); };
+  // Reports the entries that aren't objects and returns the rest, so that the checks below can read their fields.
+  const objects = (label, entries) => entries.filter(([k, x]) => { if (!object(x)) err(label + ' ' + k + ': is not an object'); return object(x); });
+
   if (country.id !== id) err('id "' + country.id + '" differs from the list entry "' + id + '"');
+  named('title', country.title);
 
-  const places = country.places || {}, systems = country.systems || {}, regions = country.regions || [];
-  const areaList = (country.areas && country.areas.list) || [];
+  const places = country.places || {}, systems = country.systems || {};
+  const systemList = objects('system', Object.entries(systems));
+  const regions = objects('region', (country.regions || []).map((r, i) => [i + 1, r])).map(([, r]) => r);
+  const areaList = objects('area', ((country.areas && country.areas.list) || []).map((a, i) => [i + 1, a])).map(([, a]) => a);
+  const lines = objects('line', (country.lines || []).map((l, i) => [i + 1, l]));
 
-  coord('view.origin', country.view && country.view.origin);
-  coord('view.whole.at', country.view && country.view.whole && country.view.whole.at);
+  const view = country.view || {}, whole = view.whole || {}, start = view.start || {};
+  coord('view.origin', view.origin);
+  for (const k of ['scale', 'grid']) if (!Array.isArray(view[k]) || !Number.isFinite(view[k][0]) || !Number.isFinite(view[k][1])) err('view.' + k + ': expected two numbers');
+  coord('view.whole.at', whole.at);
+  finite('view.whole.distance', whole.distance); finite('view.whole.tilt', whole.tilt);
+  finite('view.start.height', start.height); finite('view.start.back', start.back);
   for (const [k, p] of Object.entries(places)) {
     // The page skips a place with an empty name, so only a named place needs a numeric rank.
-    if (!Array.isArray(p) || typeof p[2] !== 'string' || (p[3] !== undefined && typeof p[3] !== 'number') || (p[2] !== '' && p[3] === undefined)) err('place ' + k + ': expected [lon, lat, name, rank] (rank may be left out when the name is empty)');
+    if (!Array.isArray(p) || typeof p[2] !== 'string' || (p[3] !== undefined && !Number.isFinite(p[3])) || (p[2] !== '' && p[3] === undefined)) err('place ' + k + ': expected [lon, lat, name, rank] (rank may be left out when the name is empty)');
     else coord('place ' + k, p);
   }
-  for (const [k, s] of Object.entries(systems)) coord('system ' + k + ' at', s.at);
-  for (const r of regions) coord('region ' + r.id + ' at', r.at);
+  for (const [k, s] of systemList) {
+    const label = 'system ' + k;
+    named(label + ': city', s.city); named(label + ': name', s.name);
+    if (!hex(s.color)) err(label + ': color "' + s.color + '" is not a hex colour such as #ffc44d');
+    coord(label + ' at', s.at); finite(label + ': distance', s.distance);
+  }
+  for (const r of regions) {
+    const label = 'region ' + r.id;
+    named(label + ': name', r.name); coord(label + ' at', r.at); finite(label + ': distance', r.distance); finite(label + ': tilt', r.tilt);
+  }
   for (const a of areaList) {
-    if (a.labelAt) coord('area ' + a.name + ' labelAt', a.labelAt);
-    (a.outlines || []).forEach((s, i) => encoded('area ' + a.name + ' outline ' + (i + 1), s));
+    const label = 'area ' + a.name, b = a.box;
+    named(label + ': name', a.name);
+    if (!Array.isArray(b) || b.length !== 4 || !lonLat(b[0], b[1]) || !lonLat(b[2], b[3])) err(label + ': box: expected [west, south, east, north]');
+    if (a.labelAt) coord(label + ' labelAt', a.labelAt);
+    if (!Array.isArray(a.outlines) || !a.outlines.length) err(label + ': needs a list of outlines');
+    else a.outlines.forEach((s, i) => encoded(label + ' outline ' + (i + 1), s));
   }
   (country.land || []).forEach((s, i) => encoded('land ' + (i + 1), s));
   (country.borders || []).forEach((s, i) => encoded('border ' + (i + 1), s));
 
   const names = new Set();
-  (country.lines || []).forEach((line, i) => {
-    const label = 'line ' + (i + 1) + (text(line.name) ? ' "' + line.name + '"' : '');
-    if (names.has(line.name)) err(label + ': duplicate name');
+  if (!(country.lines || []).length) err('there are no lines');
+  lines.forEach(([n, line]) => {
+    const label = 'line ' + n + (text(line.name) ? ' "' + line.name + '"' : '');
+    if (!text(line.name)) err(label + ': has no name');
+    else if (names.has(line.name)) err(label + ': duplicate name');
     names.add(line.name);
 
     if (!TYPES.includes(line.type) && !own(systems, line.type)) err(label + ': unknown type "' + line.type + '"');
     if (own(SUBS, line.type) && !SUBS[line.type].includes(line.sub)) err(label + ': ' + line.type + ' needs sub ' + SUBS[line.type].map(s => '"' + s + '"').join(' or '));
     if (line.type === 'uc') {
       const b = line.building;
-      if (!b || !text(b.color) || !text(b.kind) || !text(b.short) || !BECOMES.includes(b.becomes))
-        err(label + ': an unfinished line needs building with color, kind, short and becomes (' + BECOMES.join(', ') + ')');
+      if (!b || !hex(b.color) || !text(b.kind) || !text(b.short) || !BECOMES.includes(b.becomes))
+        err(label + ': an unfinished line needs building with color (a hex colour such as #22d3ee), kind, short and becomes (' + BECOMES.join(', ') + ')');
     }
 
     const hasPoints = line.points !== undefined, hasPath = line.path !== undefined;
@@ -92,34 +122,58 @@ export function checkMap(country, id, texts) {
   });
 
   const areaNames = areaList.map(a => a.name), regionIds = regions.map(r => r.id);
-  for (const key of Object.keys(country.figures || {})) {
+  for (const [key, rows] of Object.entries(country.figures || {})) {
     const ok = key === 'all' || regionIds.includes(key) || (key.startsWith('p-') && areaNames.includes(key.slice(2))) || (key.startsWith('c-') && own(systems, key.slice(2)));
     if (!ok) err('figure key "' + key + '" is not all, a region id, p-<area name> or c-<system key>');
+    const row = r => Array.isArray(r) && r.length === 3 && text(r[0]) && text(r[2]) && (['pink', 'sky'].includes(r[1]) || own(systems, r[1]));
+    if (!Array.isArray(rows) || !rows.every(row)) err('figures "' + key + '": expected a list of [value, colour, text], with pink, sky or a system key as the colour');
   }
 
   // Text that needs a translation in every language the map lists. Each entry: [table, English text, what it is].
   const needs = [];
   const need = (table, t, what) => { if (text(t)) needs.push([table, t, what]); };
   for (const p of Object.values(places)) need('places', p && p[2], 'place');
-  for (const s of Object.values(systems)) { need('systems', s.name, 'system'); need('places', s.city, 'place'); }
-  for (const l of country.lines || []) {
+  for (const [, s] of systemList) { need('systems', s.name, 'system'); need('places', s.city, 'place'); }
+  for (const [, l] of lines) {
     need('lines', l.name, 'line'); need('notes', l.note, 'note');
     if (l.building) { need('ui', l.building.kind, 'kind'); need('short', l.building.short, 'short label'); }
   }
   for (const a of areaList) need('areas', a.name, 'area');
-  for (const f of Object.values(country.figures || {})) for (const row of Array.isArray(f) ? f : []) need('figures', row[2], 'figure text');
+  for (const f of Object.values(country.figures || {})) for (const row of Array.isArray(f) ? f : []) need('figures', row && row[2], 'figure text');
   for (const r of regions) need('ui', r.name, 'region');
+  if (country.areas) { need('ui', country.areas.label, 'areas label'); need('ui', country.areas.aria, 'areas aria'); }
   need('ui', country.title, 'title'); need('ui', country.subtitle, 'subtitle'); need('ui', country.asOf, 'asOf');
 
   for (const [lang, t] of Object.entries(texts || {})) {
     const seen = new Set();
     for (const [table, english, what] of needs) {
-      const found = own(t[table], english) && text(t[table][english]) || (table === 'systems' && own(t.ui, english) && text(t.ui[english]));
-      if (found || seen.has(table + '\n' + english)) continue;
+      if (own(t[table], english) && text(t[table][english]) || seen.has(table + '\n' + english)) continue;
       seen.add(table + '\n' + english);
       warnings.push(lang + ': no translation of ' + what + ' "' + english + '"');
     }
     for (const part of ['about', 'sources']) if (text(country[part]) && !text(t[part])) warnings.push(lang + ': no ' + part + ' text');
+  }
+  return { errors, warnings };
+}
+
+// Checks the shared language files. Returns {errors, warnings}.
+// records: {languageId: record}. maps: the list in js/maps.js.
+export function checkLanguages(records, maps) {
+  const errors = [], warnings = [];
+  const isLocale = x => { try { return text(x) && Intl.getCanonicalLocales(x).length === 1; } catch { return false; } };
+  for (const [id, r] of Object.entries(records)) {
+    const err = m => errors.push('lang/' + id + '.js: ' + m);
+    if (!text(r.html)) err('html is missing or not text');
+    if (!isLocale(r.locale)) err('locale is missing or not a valid language tag');
+    for (const k of ['value', 'lineCount', 'systemCount']) if (typeof r[k] !== 'function') err(k + ' is missing or not a function');
+  }
+  // English needs no translations. The others should have every map's name, and the shared text that any of them has.
+  const translated = Object.entries(records).filter(([id]) => id !== 'en'), mapNames = new Set(maps.map(m => m.name));
+  const shared = new Set(translated.flatMap(([, r]) => Object.keys(r.ui || {})).filter(k => !mapNames.has(k)));
+  for (const [id, r] of translated) {
+    const lacks = k => !(own(r.ui, k) && text(r.ui[k]));
+    for (const k of mapNames) if (lacks(k)) warnings.push('lang/' + id + '.js: no translation of map name "' + k + '"');
+    for (const k of shared) if (lacks(k)) warnings.push('lang/' + id + '.js: no translation of "' + k + '"');
   }
   return { errors, warnings };
 }
@@ -143,7 +197,10 @@ function main() {
     if (!tried.has(id)) { tried.add(id); const e = load('lang/' + id + '.js', () => R.language(id)); if (e) errors.push(e); }
     return R.language(id);
   };
-  for (const l of R.languages) loadLanguage(l.id);
+  const records = Object.fromEntries(R.languages.map(l => [l.id, loadLanguage(l.id)]).filter(([, r]) => r));
+  const shared = checkLanguages(records, R.maps);
+  errors.push(...shared.errors);
+  report('warning: ', shared.warnings);
 
   for (const map of R.maps) {
     const e = load(map.folder + '/map.js', () => R.get(map.id));
