@@ -17,3 +17,6 @@ desktop.ini
 # Planning notes and working files from the superpowers plugin
 .superpowers/
 docs/superpowers/
+
+# Big downloads for the Japan map, made by tools/japan/fetch.mjs
+/downloads/

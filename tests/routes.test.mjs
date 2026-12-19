@@ -2,6 +2,10 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import vm from 'node:vm';
 import { metres, lengthOf, nearest, simplify, encode } from '../tools/routes/geo.mjs';
 import { joinSections, trackGraph, follow, compare } from '../tools/routes/trace.mjs';
+import os from 'node:os'; import path from 'node:path';
+import { fetchTiles, readWays } from '../tools/routes/overpass.mjs';
+import { readOfficial, officialRows } from '../tools/japan/official.mjs';
+import { boxesFor } from '../tools/japan/fetch.mjs';
 const ctx = vm.createContext({ URLSearchParams });
 vm.runInContext(fs.readFileSync(new URL('../js/maps.js', import.meta.url), 'utf8') + ';globalThis.R=RailMaps', ctx);
 const R = ctx.R, plain = x => JSON.parse(JSON.stringify(x));
@@ -249,3 +253,117 @@ test('compare finds a 600 m bulge of 50 m', () => {
   about(c.within30, 94, 1); about(c.within10, 93, 1);
 });
 test('compare copes with lines far apart', () => about(compare(draw([[0, 9000], [1000, 9000]]), draw(straight(0, 1000))).median, 9000, 20));
+
+// Downloads and the official list. Nothing here uses the internet or the downloads folder.
+const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'rail-test-'));
+const good = (...ways) => JSON.stringify({ elements: ways.map(([id, pts]) => ({ type: 'way', id, tags: { railway: 'rail' }, geometry: pts.map(([lon, lat]) => ({ lat, lon })) })) });
+const answer = (status, body) => ({ status, text: async () => body });
+const BOX_A = [0, 0, 2, 2], BOX_B = [2, 0, 4, 2];
+
+test('fetchTiles retries after a 502 and writes one file per box', async () => {
+  const folder = path.join(tempDir(), 'tiles'), calls = [];
+  const get = async (url, opts) => { calls.push(opts); return calls.length === 1 ? answer(502, 'bad gateway') : answer(200, good([1, [[0, 0], [1, 1]]])); };
+  const out = await fetchTiles({ query: 'way({{box}});out geom;', boxes: [BOX_A], folder, pause: 0, get });
+  assert.equal(calls.length, 2);
+  assert.equal(out.files.length, 1);
+  assert.equal(decodeURIComponent(calls[1].body), 'data=way(0,0,2,2);out geom;');       // south, west, north, east
+  assert.equal(calls[1].headers['User-Agent'], 'rail-map-trial/0.1');
+  assert.deepEqual(fs.readdirSync(folder), out.files);
+});
+test('fetchTiles treats a 200 answer that is not JSON or has a timeout remark as a failure', async () => {
+  const answers = ['<html>busy</html>', JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 1' }), good([1, [[0, 0], [1, 1]]])];
+  let n = 0;
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), pause: 0, get: async () => answer(200, answers[n++]) });
+  assert.equal(n, 3); assert.equal(out.files.length, 1);
+});
+test('fetchTiles gives up after 5 tries and leaves no file', async () => {
+  const folder = tempDir(); let n = 0;
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, smallest: 2, get: async () => (n++, answer(503, '')) }), /keeps failing.*503/);
+  assert.equal(n, 5); assert.deepEqual(fs.readdirSync(folder), []);
+});
+test('fetchTiles waits 10, 20, 40 and 80 times the pause between tries', async () => {
+  const waits = [], real = global.setTimeout;
+  global.setTimeout = (fn, ms) => { waits.push(ms); return real(fn, 0); };
+  try {
+    let n = 0;
+    await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), pause: 10, get: async () => answer(++n < 5 ? 429 : 200, good()) });
+  } finally { global.setTimeout = real; }
+  assert.deepEqual(waits, [10000, 20000, 40000, 80000]);
+});
+test('fetchTiles splits a box that keeps failing into four', async () => {
+  const boxes = [], folder = tempDir();
+  const get = async (url, opts) => {
+    const [s, w, n, e] = decodeURIComponent(opts.body).slice(5).split(',').map(Number);
+    boxes.push([w, s, e, n]);
+    return n - s > 1 ? answer(504, '') : answer(200, good());
+  };
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, smallest: 0.5, get });
+  assert.equal(out.files.length, 4);
+  assert.deepEqual(out.files, ['tile-0_0_1_1.json', 'tile-0_1_1_2.json', 'tile-1_0_2_1.json', 'tile-1_1_2_2.json']);
+});
+test('fetchTiles skips a finished file and removes a half-written one', async () => {
+  const folder = tempDir(); let n = 0;
+  const get = async () => (n++, answer(200, good([1, [[0, 0], [1, 1]]])));
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, pause: 0, get });
+  fs.writeFileSync(path.join(folder, 'tile-2_0_4_2.json.tmp'), '{"elem');
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B], folder, pause: 0, get });
+  assert.equal(n, 2);                                          // BOX_A was not asked again
+  assert.deepEqual(fs.readdirSync(folder), out.files);          // and the .tmp file is gone
+});
+test('fetchTiles stops at the size limit and says so', async () => {
+  const folder = tempDir(); let n = 0;
+  const big = good([1, Array.from({ length: 20000 }, (_, i) => [i / 1e5, 0])]), limitMB = big.length * 1.5 / 1e6;      // room for one file, not two
+  const get = async () => (n++, answer(200, big));
+  await assert.rejects(fetchTiles({ query: '{{box}}', boxes: [BOX_A, BOX_B, [4, 0, 6, 2]], folder, pause: 0, limitMB, get }), /stopped: .* MB, past the limit of /);
+  assert.equal(n, 2);
+  assert.equal(fs.readdirSync(folder).length, 2);              // the file that passed the limit is complete
+});
+test('readWays returns a way that is in two tiles once, with the longer copy', () => {
+  const folder = tempDir();
+  fs.writeFileSync(path.join(folder, 'tile-0_0_2_2.json'), good([7, [[0, 0], [1, 1]]], [3, [[5, 5], [6, 6]]]));
+  fs.writeFileSync(path.join(folder, 'tile-2_0_4_2.json'), good([7, [[0, 0], [1, 1], [2, 2]]]) );
+  fs.writeFileSync(path.join(folder, 'tile-x.json.tmp'), 'not json');
+  const ways = readWays(folder);
+  assert.deepEqual(ways.map(w => w.id), [3, 7]);
+  assert.equal(ways[1].points.length, 3); assert.deepEqual(ways[1].points[2], [2, 2]); assert.equal(ways[1].tags.railway, 'rail');
+});
+
+const feature = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+const collection = features => '\uFEFF' + JSON.stringify({ type: 'FeatureCollection', features });
+function officialFolder() {
+  const folder = tempDir(), dir = path.join(folder, 'N02-25_GML', 'UTF-8');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'N02-25_RailroadSection.geojson'), collection([
+    feature({ N02_001: '11', N02_002: '2', N02_003: '山手線', N02_004: '東日本旅客鉄道' }, [[139.7, 35.6], [139.8, 35.7]])]));
+  fs.writeFileSync(path.join(dir, 'N02-25_Station.geojson'), collection([
+    feature({ N02_001: '11', N02_002: '2', N02_003: '山手線', N02_004: '東日本旅客鉄道', N02_005: '東京', N02_005c: '001', N02_005g: '001' }, [[139.0, 35.0], [139.2, 35.2]]),
+    feature({ N02_001: '11', N02_002: '2', N02_003: 'B線', N02_004: 'A社', N02_005: '駅', N02_005c: '002', N02_005g: '001' }, [[140, 36], [140, 36], [140.2, 36]])]));
+  return folder;
+}
+test('readOfficial reads sections and stations from files that start with a byte order mark', () => {
+  const { sections, stations } = readOfficial(officialFolder());
+  assert.deepEqual(sections, [{ operator: '東日本旅客鉄道', line: '山手線', kind: '11', owner: '2', points: [[139.7, 35.6], [139.8, 35.7]] }]);
+  assert.equal(stations.length, 2);
+  assert.deepEqual({ ...stations[0], at: stations[0].at.map(x => +x.toFixed(4)) }, { operator: '東日本旅客鉄道', line: '山手線', name: '東京', code: '001', group: '001', at: [139.1, 35.1] });
+  assert.ok(Math.abs(stations[1].at[0] - 140.1) < 1e-9 && stations[1].at[1] === 36);        // halfway along the line, repeated points included
+});
+test('officialRows are sorted by code point, one per record, tab separated', () => {
+  const rows = officialRows([
+    { operator: 'b', line: 'l', group: '2', name: 'x' }, { operator: 'a', line: 'l', group: '1', name: '\u{1F682}' },
+    { operator: 'a', line: 'l', group: '1', name: '\uFF21' }, { operator: 'b', line: 'l', group: '2', name: 'x' }]);
+  assert.deepEqual(rows, ['a\tl\t1\t\uFF21', 'a\tl\t1\t\u{1F682}', 'b\tl\t2\tx', 'b\tl\t2\tx']);      // U+FF21 comes before U+1F682, though not in UTF-16 order
+});
+test('official.tsv is sorted, has LF endings and one row for each of the 10,234 station records', () => {
+  const bytes = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url));
+  assert.notEqual(bytes[0], 0xEF);                                          // no byte order mark
+  const text = bytes.toString('utf8');
+  assert.ok(!text.includes('\r') && text.endsWith('\n'));
+  const rows = text.slice(0, -1).split('\n');
+  assert.equal(rows.length, 10234);
+  assert.ok(rows.every(r => r.split('\t').length === 4));
+  assert.deepEqual(rows, officialRows(rows.map(r => { const [operator, line, group, name] = r.split('\t'); return { operator, line, group, name }; })));
+});
+test('boxesFor gives one 2-degree box for each grid cell that has a section in it', () => {
+  const boxes = boxesFor([{ points: [[139.7, 35.6], [140.5, 35.7]] }, { points: [[141.0, 35.9], [141.5, 36.1]] }, { points: [[127.7, 26.2]] }]);
+  assert.deepEqual(boxes, [[126, 26, 128, 28], [138, 34, 140, 36], [140, 34, 142, 36], [140, 36, 142, 38]]);
+});
