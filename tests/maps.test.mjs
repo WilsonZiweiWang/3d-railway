@@ -55,6 +55,20 @@ test('stops can carry their own position', () => {
   assert.deepEqual(plain(R.stopsOf(l)), ['a', 'b']);
   assert.deepEqual(l.stops.map(s => plain(R.stopAt(s, places))), [[1, 2], [3, 4]]);
 });
+test('boxesTouch', () => {
+  const a = [0, 0, 10, 10];
+  for (const [name, b, margin, touch] of [
+    ['overlapping', [5, 5, 15, 15], 0, true],
+    ['one inside the other', [4, 4, 5, 5], 0, true],
+    ['touching at an edge', [10, 0, 20, 10], 0, true],
+    ['a flat box across', [-5, 3, 15, 3], 0, true],
+    ['apart in x', [12, 0, 20, 10], 0, false],
+    ['apart in z', [0, 12, 10, 20], 0, false],
+    ['apart, but within the margin', [12, 12, 20, 20], 3, true],
+    ['apart by more than the margin', [12, 0, 20, 10], 1, false]
+  ]) { assert.equal(R.boxesTouch(a, b, margin), touch, name); assert.equal(R.boxesTouch(b, a, margin), touch, name + ', swapped'); }
+  assert.equal(R.boxesTouch(a, [12, 0, 20, 10]), false, 'no margin by default');
+});
 test('isRecent', () => {
   assert.equal(R.isRecent({ note: 'Opened 2026.' }), true);
   assert.equal(R.isRecent({ note: 'Opened 2024.' }), false);

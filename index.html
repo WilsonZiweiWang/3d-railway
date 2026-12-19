@@ -385,8 +385,8 @@ else{
 load.remove();
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();__mapErr('The graphics context was lost. Reload the page to bring the map back.')});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
-// The map's scale for sizes and heights in map units, and the distances below which labels of rank 1 to 3 show.
-const detail=M.view.detail||1,near={r1:2900,r2:420,r3:150,...M.view.near};
+// The map's scale for sizes and heights in map units, and the distances below which labels of rank 1 to 3 and small dots show.
+const detail=M.view.detail||1,near={r1:2900,r2:420,r3:150,dots:Infinity,...M.view.near};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#07203a');scene.fog=new THREE.Fog('#07203a',9000,26000);
 const cam=new THREE.PerspectiveCamera(45,1,1,40000);
 const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.48;ctl.minDistance=15*detail;ctl.maxDistance=9000;ctl.screenSpacePanning=false;
@@ -462,11 +462,12 @@ function drawLines(list){const {cat,col,px,grp}=list[0],uc=cat==='uc',tracks=lis
     for(const track of tracks)for(const d0=d[i],end=i+2*(track.points.length-1);i<end;i++)d[i]-=d0}
   let n=0;for(const ud of list){const t=tubesOf(ud),a=n;for(const g of t)n+=g.index.count;tubes.push(...t);cuts.set(ud,[a,n])}
   const tube=new THREE.Mesh(mergeTubes(tubes),mat);grp.add(fl,tube);return {mat,fm,fl,tube,cuts}}
+const emptyBox=()=>[Infinity,Infinity,-Infinity,-Infinity],grow=(box,x,z)=>{box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],z);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],z)};
 M.lines.forEach((l,i)=>{
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const sub=subOf(l),col=cat==='uc'?l.building.color:cat==='cr'&&sub==='f'?'#ffcf5c':cat==='icr'&&sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'&&sub?CG[sub]:cat==='icr'&&sub?IG[sub]:G[cat];
   // Only a line in one piece can be a loop: closing a piece of several would join its two ends.
-  const closed=!!l.loop&&!(Array.isArray(l.path)&&l.path.length>1),tracks=tracksOf(l,closed),longest=tracks.reduce((a,b)=>b.length>a.length?b:a),box=[Infinity,Infinity,-Infinity,-Infinity];
-  for(const {points} of tracks)for(const [x,z] of points){box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],z);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],z)}
+  const closed=!!l.loop&&!(Array.isArray(l.path)&&l.path.length>1),tracks=tracksOf(l,closed),longest=tracks.reduce((a,b)=>b.length>a.length?b:a),box=emptyBox();
+  for(const {points} of tracks)for(const [x,z] of points)grow(box,x,z);
   const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,tracks,closed,box};
   // Trains, on each piece that isn't much shorter than the longest.
   if(cat!=='uc')for(const track of tracks){const len=track.length;if(len<longest.length/10)continue;const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
@@ -475,17 +476,20 @@ M.lines.forEach((l,i)=>{
   const count=track=>Math.min(160,Math.max(8,Math.round(track.length/4))),m=count(longest);
   ud.samps=tracks.map(track=>l.path!==undefined?partsOf(track,count(track)).flatMap((p,j)=>j?p.slice(1):p):track.even(count(track)));ud.mid=longest.at(Math.floor((m+1)/2)/m);picks.push(ud);
   (l.path!==undefined?l.stops||[]:RailMaps.stopsOf(l)).forEach(stop=>{const p=Array.isArray(stop)?stop[0]:stop;cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
-    if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*1.7,at:[]});stations.get(PG).at.push(V(RailMaps.stopAt(stop,M.places),0))});
+    if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*1.7,at:[],small:[]});stations.get(PG)[M.places[p][3]===3&&near.dots<Infinity?'small':'at'].push(V(RailMaps.stopAt(stop,M.places),0))});
 });
 // Lines that share a switch group, colour and width are drawn together, in the order of the list. Where lines overlap, the later one must stay on top,
 // so a line can't join its batch if one drawn after that batch may touch it. It then starts another batch. Finished and unfinished lines are drawn separately anyway.
 // The 40 map units allow for the width of fat lines seen from far away.
-const batches=[],touch=(a,b)=>(a.cat==='uc')===(b.cat==='uc')&&a.box[0]<b.box[2]+40&&b.box[0]<a.box[2]+40&&a.box[1]<b.box[3]+40&&b.box[1]<a.box[3]+40;
+const batches=[],touch=(a,b)=>(a.cat==='uc')===(b.cat==='uc')&&RailMaps.boxesTouch(a.box,b.box,40);
 picks.forEach(ud=>{let b=batches.length-1;const mine=([o])=>o.grp===ud.grp&&o.col===ud.col&&o.px===ud.px;
   while(b>=0&&!mine(batches[b]))b=batches[b].some(o=>touch(o,ud))?-1:b-1;
   if(b<0)batches.push([ud]);else batches[b].push(ud)});
 batches.forEach(list=>{const d=drawLines(list);list.forEach(ud=>{ud.batch=d})});
-stations.forEach(({r,at},grp)=>{const s=new THREE.InstancedMesh(ball,stMat,at.length),m=new THREE.Matrix4().makeScale(r,r,r);at.forEach((p,i)=>s.setMatrixAt(i,m.setPosition(p)));s.frustumCulled=false;s.renderOrder=-1;grp.add(s)});
+// Station dots, one mesh per switch group. If the map sets a distance for small dots, those of rank 3 get a simpler mesh of their own, shown only below it.
+const smallBall=new THREE.OctahedronGeometry(1,1),smallDots=[];
+function addDots(shape,r,at,grp){const s=new THREE.InstancedMesh(shape,stMat,at.length),m=new THREE.Matrix4().makeScale(r,r,r);at.forEach((p,i)=>s.setMatrixAt(i,m.setPosition(p)));s.frustumCulled=false;s.renderOrder=-1;grp.add(s);return s}
+stations.forEach(({r,at,small},grp)=>{if(at.length)addDots(ball,r,at,grp);if(small.length)smallDots.push(addDots(smallBall,r,small,grp))});
 const trainMesh=new THREE.InstancedMesh(ball,trMat,trains.length),trainAt=trainMesh.instanceMatrix;trainAt.setUsage(THREE.DynamicDrawUsage);trains.forEach((d,i)=>{trainAt.array[i*16+15]=1});trainMesh.frustumCulled=false;scene.add(trainMesh);
 function dotTex(fill,ring){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.fillStyle=fill;x.fill();
   if(ring){x.lineWidth=8;x.strokeStyle=ring;x.stroke()}return new THREE.CanvasTexture(c)}
@@ -505,12 +509,19 @@ function applySep(){const s=gap();
 sepEl.addEventListener('input',()=>{setSepK();applySep()});applySep();
 
 const lab=document.getElementById('labels');const LBL=[];
-for(const k in M.places){const p=M.places[k];if(!p[2])continue;const d=document.createElement('div');const r=p[3];d.className='lb r'+r;lab.appendChild(d);
-  LBL.push({k,t:p[2],d,r,pr:r===0?0:r+1.5,p:[p[0],p[1]],on:false})}
-areas.forEach(p=>{const d=document.createElement('div');d.className='lb pv';lab.appendChild(d);LBL.push({k:null,t:p.name,d,r:'pv',pr:1,p:p.mid,on:false})});
-picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building,d=document.createElement('div');d.className='lb uc';d.style.setProperty('--c',u.col);lab.appendChild(d);
-  LBL.push({k:null,t:b.short,d,r:'uc',g:UG[b.becomes],pr:2,p:[u.mid[0]/perLon+lon0,lat0-u.mid[1]/perLat],on:false})});
-LBL.sort((a,b)=>a.pr-b.pr);
+for(const k in M.places){const p=M.places[k];if(!p[2])continue;const r=p[3];
+  LBL.push({k,t:p[2],r,pr:r===0?0:r+1.5,p:[p[0],p[1]],on:false})}
+areas.forEach(p=>{LBL.push({k:null,t:p.name,r:'pv',pr:1,p:p.mid,on:false})});
+picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building;
+  LBL.push({k:null,t:b.short,r:'uc',c:u.col,g:UG[b.becomes],pr:2,p:[u.mid[0]/perLon+lon0,lat0-u.mid[1]/perLat],on:false})});
+LBL.forEach((o,i)=>{o.nth=i});LBL.sort((a,b)=>a.pr-b.pr);
+// Sets a label's text in the language on screen, and the width kept free for it.
+function setName(o){const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):byKey!==o.k?byKey:tr('places',o.t);o.name=t;if(o.d)o.d.textContent=t;
+  o.w=r==='pv'?lw(t,8,14)+8:r==='uc'?lw(t,6.6,12.5)+6:lw(t,r<=1?8:7,r<=1?14.5:13.5)+6}
+// A label's element, made the first time it shows. Elements stay in the map's order, which decides what is on top.
+function addLabel(o){const d=document.createElement('div'),all=lab.children;d.className='lb '+(typeof o.r==='number'?'r'+o.r:o.r);if(o.c)d.style.setProperty('--c',o.c);d.textContent=o.name;d.nth=o.nth;
+  let a=0,b=all.length;while(a<b){const m=(a+b)>>1;if(all[m].nth<o.nth)a=m+1;else b=m}
+  lab.insertBefore(d,all[a]||null);return d}
 
 ['hsr','icr','cr','uc','met'].forEach(k=>document.getElementById('L-'+k).addEventListener('change',e=>{G[k].visible=e.target.checked}));
 ICT.forEach(([k])=>document.getElementById('I-'+k).addEventListener('change',e=>{IG[k].visible=e.target.checked;if(e.target.checked){G.icr.visible=true;document.getElementById('L-icr').checked=true}}));
@@ -567,9 +578,19 @@ cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 
 const tip=window.__tip=document.getElementById('tip'),ray=new THREE.Raycaster(),mv=new THREE.Vector2(),pv=new THREE.Vector3();
 function scr(x,y,z,w,h){pv.set(x,y,z).project(cam);return pv.z>1?null:[(pv.x+1)/2*w,(1-pv.y)/2*h]}
-function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight;let best=null,bd=10;
+// The box, in map units, around what lies within 12 px of the pointer at height y. null if part of that is above the horizon.
+const level=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPt=new THREE.Vector3();
+function spotAt(mx,my,y,w,h){const box=emptyBox();level.constant=-y;
+  for(const [dx,dy] of [[-12,-12],[12,-12],[-12,12],[12,12]]){mv.set((mx+dx)/w*2-1,1-(my+dy)/h*2);ray.setFromCamera(mv,cam);
+    if(!ray.ray.intersectPlane(level,hitPt))return null;grow(box,hitPt.x,hitPt.z)}
+  return box}
+// The line within 10 px of the pointer. Lines and segments that don't come near the pointer's spot are skipped, as projecting them all is slow.
+function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight,spots=new Map();let best=null,bd=10;
   for(const ud of picks){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);
-    for(const samp of ud.samps){let prev=null;for(const v of samp){const q=scr(v[0],y,v[1],w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+    if(!spots.has(y))spots.set(y,spotAt(mx,my,y,w,h));const spot=spots.get(y);if(spot&&!RailMaps.boxesTouch(ud.box,spot))continue;
+    for(const samp of ud.samps){let prev;for(let i=1;i<samp.length;i++){const a=samp[i-1],b=samp[i];
+      if(spot&&!RailMaps.boxesTouch([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])],spot)){prev=undefined;continue}
+      if(prev===undefined)prev=scr(a[0],y,a[1],w,h);const q=scr(b[0],y,b[1],w,h);if(q&&prev){const dx=q[0]-prev[0],dy=q[1]-prev[1],L2=dx*dx+dy*dy;let t=L2?((mx-prev[0])*dx+(my-prev[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
       const d=Math.hypot(mx-(prev[0]+t*dx),my-(prev[1]+t*dy));if(d<bd){bd=d;best={ud}}}prev=q}}}
   return best}
 let pend=null;
@@ -580,10 +601,9 @@ function probe(e){const r=R.domElement.getBoundingClientRect(),x=e.clientX-r.lef
   else{if(!blink)setHL(null);tip.style.display='none';R.domElement.style.cursor=''}}
 R.domElement.addEventListener('pointermove',e=>{if(e.buttons!==0)return;if(!pend){pend=e;requestAnimationFrame(()=>{const p=pend;pend=null;probe(p)})}else pend=e});
 R.domElement.addEventListener('click',probe);
-const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPt=new THREE.Vector3();
 R.domElement.addEventListener('dblclick',e=>{const r=R.domElement.getBoundingClientRect();
   mv.x=(e.clientX-r.left)/r.width*2-1;mv.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mv,cam);
-  if(!ray.ray.intersectPlane(ground,hitPt))return;
+  level.constant=0;if(!ray.ray.intersectPlane(level,hitPt))return;
   const off=cam.position.clone().sub(ctl.target),d=off.length(),pol=Math.acos(Math.min(1,Math.max(-1,off.y/d))),az=Math.atan2(off.x,off.z);
   flyTo(hitPt.x,hitPt.z,d>200*detail?Math.max(120*detail,d*.45):d,pol,az,700);choose(null,'',null);showFigs(null)});
 R.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
@@ -608,6 +628,7 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   if(fly){const u=Math.min(1,(now-fly.t0)/fly.dur),e=u<.5?2*u*u:1-(-2*u+2)**2/2;cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.q0,fly.q1,e);if(u>=1)fly=null}
   {const dd=cam.position.distanceTo(ctl.target);ctl.panSpeed=Math.min(3,Math.max(1,Math.sqrt(300/dd)))}
   ctl.update();
+  for(const s of smallDots)s.visible=cam.position.distanceTo(ctl.target)<near.dots;
   if(blink){const t=now-blink.t0;if(t>=blink.dur)endBlink();else if(t>=0)paint(blink.ud,true,Math.floor(t/220)%2===0)}
   if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);const a=trainAt.array;
     for(let i=0;i<trains.length;i++){const d=trains[i],k=i*16;let size=0;
@@ -620,13 +641,12 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:dist<(r===1?near.r1:r===2?near.r2:near.r3);
     let show=false;
     if(ok){const y=r==='uc'?lh(2,s)+1.5*detail:o.k?lh(Math.max(cityLayer[o.k]??0,0),s)+1.5*detail:0;const q=scr(X(o.p[0]),y,Z(o.p[1]),w,h);
-      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){const bx=q[0]-o.w/2,by=q[1]-(r==='pv'?8:26);let clash=false;
+      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){if(!o.w)setName(o);const bx=q[0]-o.w/2,by=q[1]-(r==='pv'?8:26);let clash=false;
         for(const b of boxes){if(bx<b[2]&&bx+o.w>b[0]&&by<b[3]&&by+18>b[1]){clash=true;break}}
-        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r==='pv'?'-50%':'-130%'})`}}}
+        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;if(!o.d)o.d=addLabel(o);o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r==='pv'?'-50%':'-130%'})`}}}
     if(show!==o.on){o.on=show;o.d.style.display=show?'block':'none'}}}
-function relabel(){LBL.forEach(o=>{const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):byKey!==o.k?byKey:tr('places',o.t);o.d.textContent=t;
-  o.w=r==='pv'?lw(t,8,14)+8:r==='uc'?lw(t,6.6,12.5)+6:lw(t,r<=1?8:7,r<=1?14.5:13.5)+6})}
-labelHook=()=>{relabel();if(curFig)showFigs(curFig);tip.style.display='none'};
+// In a new language, labels that have an element are renamed at once, the others when next needed.
+labelHook=()=>{LBL.forEach(o=>{if(o.d)setName(o);else o.w=0});if(curFig)showFigs(curFig);tip.style.display='none'};
 labelHook();
 requestAnimationFrame(frame);
 }}

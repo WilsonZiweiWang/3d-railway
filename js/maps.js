@@ -98,5 +98,8 @@ const RailMaps = (() => {
   // A line is new when its note names 2025 or 2026, unless the line says so itself.
   const isRecent = line => typeof line.recent === 'boolean' ? line.recent : /202[56]/.test(line.note);
 
-  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, stopsOf, stopAt, isRecent };
+  // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
+  const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
+
+  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, stopsOf, stopAt, isRecent, boxesTouch };
 })();
