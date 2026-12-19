@@ -56,7 +56,7 @@ const RailMaps = (() => {
   const decodeBorder = s => decode(s, 100);
   const decodePath = s => decode(s, 1e5);
 
-  // A polyline measured by length. at(u): position at fraction u (0-1) of the length. even(n): n + 1 evenly spaced positions.
+  // A polyline measured by length. lengths: the running length at each point. at(u): position at fraction u (0-1) of the length. even(n): n + 1 evenly spaced positions.
   const makeTrack = (points, closed = false) => {
     const pts = points.slice();
     if (closed && pts.length) {
@@ -77,7 +77,7 @@ const RailMaps = (() => {
       return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     };
     const even = n => Array.from({ length: n + 1 }, (_, i) => at(n > 0 ? i / n : 0));
-    return { points: pts, length, at, even };
+    return { points: pts, lengths: run, length, at, even };
   };
 
   const stopsOf = line => typeof line.path === 'string' ? line.stops || [] : line.points.filter(p => typeof p === 'string');

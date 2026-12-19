@@ -230,10 +230,8 @@ addEventListener('unhandledrejection',function(e){__mapErr('The 3D map hit an er
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/Line2.js"></script>
 <script src="js/maps.js"></script>
 <script src="lang/en.js"></script>
 <script>
@@ -331,7 +329,7 @@ showText();   // not applyLang: another language may have been chosen and still 
 
 const stage=document.getElementById('stage'),load=document.getElementById('load');
 const noMap=m=>{load.removeAttribute('data-u');load.style.display='';load.textContent=m};
-if(!window.THREE||!THREE.OrbitControls||!THREE.Line2){noMap('The 3D library could not load. Check your connection and reload the page.')}
+if(!window.THREE||!THREE.OrbitControls||!THREE.LineSegments2){noMap('The 3D library could not load. Check your connection and reload the page.')}
 else{
 let R;
 try{R=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true});}catch(e){R=null}
@@ -350,11 +348,11 @@ const ll=p=>typeof p==='string'?M.places[p]:p;
 const V=(p,y)=>{const q=ll(p);return new THREE.Vector3(X(q[0]),y,Z(q[1]))};
 
 const landMat=new THREE.MeshStandardMaterial({color:'#123d66',roughness:1});
-land.forEach(r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));
-  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,landMat);m.position.y=-.08;scene.add(m)});
 const segs=[];
-areas.forEach(p=>p.rings.forEach(r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));
-  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);scene.add(new THREE.Mesh(g,landMat))}));
+// Rings as one flat mesh. Its renderOrder keeps it first: from far away, depth can't tell the layers apart and the order decides what is on top.
+const shapeOf=r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));return sh};
+function addLand(rings,y){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,landMat);m.position.y=y;m.renderOrder=-2;scene.add(m)}
+addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
 M.borders.map(RailMaps.decodeBorder).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
@@ -363,17 +361,17 @@ const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(
 
 const lay={met:{base:1,k:0},icr:{base:2.6,k:1},cr:{base:2.6,k:1},uc:{base:4.2,k:2},hsr:{base:4.2,k:2}};
 const G={};for(const k in lay){G[k]=new THREE.Group();G[k].visible=LAYERS[k];scene.add(G[k]);
-  const gm=new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:0});G[k].ghost={material:gm};G[k].add(new THREE.LineSegments(bGeo,gm))}
+  const gm=new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.18});G[k].ghost=new THREE.LineSegments(bGeo,gm);G[k].add(G[k].ghost)}
 const MG={};METROS.forEach(k=>{MG[k]=new THREE.Group();G.met.add(MG[k])});
 const IG={};ICT.forEach(([k])=>{IG[k]=new THREE.Group();G.icr.add(IG[k])});
 const CG={};CRT.forEach(([k])=>{CG[k]=new THREE.Group();G.cr.add(CG[k])});
 const UG={};UCT.forEach(([k])=>{UG[k]=new THREE.Group();G.uc.add(UG[k])});
 const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const R0={hsr:1.1,icr:.8,cr:.55,uc:.6,met:.38},PX={hsr:2.6,icr:2,cr:1.7,uc:1.8,met:1.5};
-const fatMats=[];const res=new THREE.Vector2(1,1);
+const res=new THREE.Vector2(1,1);
 const picks=[],trains=[],trMat=new THREE.MeshBasicMaterial({color:'#ffffff'});
 const cityLayer={};
-const stGeo={},stMat=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.3});
+const ball=new THREE.SphereGeometry(1,12,10),stations=new Map(),stMat=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.3});
 // A line's route in map units, as {track, stops}. Points are joined by a smooth curve. A path keeps its own points, so its corners stay exact.
 function trackOf(l){let pts;
   if(typeof l.path==='string')pts=RailMaps.decodePath(l.path).map(([lo,la])=>[X(lo),Z(la)]);
@@ -381,50 +379,75 @@ function trackOf(l){let pts;
     pts=cur.getSpacedPoints(Math.min(500,Math.max(24,Math.round(cur.getLength()*1.2)))).map(v=>[v.x,v.z])}
   return {track:RailMaps.makeTrack(pts,!!l.loop),stops:RailMaps.stopsOf(l)}}
 // Cuts a track into n parts of equal length. Each part is a list of positions that keeps the track's own points in between.
-function partsOf(track,n){const run=[0],e=1e-6;track.points.forEach((p,i,a)=>{if(i)run.push(run[i-1]+Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]))});
-  return Array.from({length:n},(_,j)=>{const a=j/n*track.length,b=(j+1)/n*track.length;return [track.at(j/n),...track.points.filter((p,i)=>run[i]>a+e&&run[i]<b-e),track.at((j+1)/n)]})}
-// A tube with one ring at each of the given positions, set halfway between the directions before and after it.
-function tubeAlong(points,radius,sides,closed){const p=points.filter((q,i,a)=>!i||q[0]!==a[i-1][0]||q[1]!==a[i-1][1]),n=p.length-1,cur=new THREE.Curve();
-  const dir=i=>new THREE.Vector3(p[i+1][0]-p[i][0],0,p[i+1][1]-p[i][1]).normalize();
-  cur.getPointAt=u=>{const q=p[Math.round(u*n)];return new THREE.Vector3(q[0],0,q[1])};
-  cur.getTangentAt=u=>{const i=Math.round(u*n),a=i>0?dir(i-1):closed?dir(n-1):dir(0),b=i<n?dir(i):closed?dir(0):a,t=a.clone().add(b);return t.length()>1e-6?t.normalize():a};
-  return new THREE.TubeGeometry(cur,n,radius,sides,closed)}
+function partsOf(track,n){const e=1e-6,run=track.lengths;let i=0;
+  return Array.from({length:n},(_,j)=>{const part=[track.at(j/n)],a=j/n*track.length,b=(j+1)/n*track.length;
+    while(run[i]<=a+e)i++;while(run[i]<b-e)part.push(track.points[i++]);part.push(track.at((j+1)/n));return part})}
+const COS=[0,1,2,3,4,5,6,7].map(j=>Math.cos(j*Math.PI/4)),SIN=COS.map((c,j)=>Math.sin(j*Math.PI/4));
+const solid=(pos,nor,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setIndex(new THREE.BufferAttribute(ix,1));return g};
+// An eight-sided tube through the given positions. Corners are mitred, so the tube keeps its width on both sides of them. For turns over 120° the mitre stops growing, so it can't spike.
+function tubeAlong(points,radius,closed){const p=points.filter((q,i,a)=>!i||q[0]!==a[i-1][0]||q[1]!==a[i-1][1]),n=p.length-1,pos=new Float32Array(24*(n+1)),nor=new Float32Array(24*(n+1)),ix=new Uint32Array(48*n);
+  const dir=i=>{const x=p[i+1][0]-p[i][0],z=p[i+1][1]-p[i][1],d=Math.hypot(x,z);return [x/d,z/d]};
+  let a=dir(closed?n-1:0),v=0,f=0;
+  for(let i=0;i<=n;i++){const b=i<n?dir(i):closed?dir(0):a;let x=a[0]+b[0],z=a[1]+b[1];const d=Math.hypot(x,z);if(d>1e-6){x/=d;z/=d}else[x,z]=a;
+    const w=radius*Math.min(2,1/(x*a[0]+z*a[1]));
+    for(let j=0;j<8;j++,v+=3){const c=COS[j],s=SIN[j];nor[v]=z*s;nor[v+1]=c;nor[v+2]=-x*s;pos[v]=p[i][0]+z*s*w;pos[v+1]=c*radius;pos[v+2]=p[i][1]-x*s*w;
+      if(i){const q=i*8,o=q-8,k=(j+1)%8;ix[f++]=o+j;ix[f++]=q+j;ix[f++]=o+k;ix[f++]=q+j;ix[f++]=q+k;ix[f++]=o+k}}
+    a=b}
+  return solid(pos,nor,ix)}
+// Joins tubes into one geometry.
+function mergeTubes(geometries){if(geometries.length===1)return geometries[0];
+  let v=0,n=0;for(const g of geometries){v+=g.attributes.position.count;n+=g.index.count}
+  const pos=new Float32Array(v*3),nor=new Float32Array(v*3),ix=new Uint32Array(n);v=n=0;
+  for(const g of geometries){const a=g.index.array;pos.set(g.attributes.position.array,v*3);nor.set(g.attributes.normal.array,v*3);for(let i=0;i<a.length;i++)ix[n+i]=a[i]+v;v+=g.attributes.position.count;n+=a.length}
+  return solid(pos,nor,ix)}
+// A line's tube, or the tubes of its dashes if it is unfinished.
+const tubesOf=({track,cat,l})=>cat==='uc'?partsOf(track,Math.max(8,Math.round(track.length/3))).filter((p,j)=>j%2===0).map(p=>tubeAlong(p,R0.uc,false)):[tubeAlong(track.points,R0[cat]*(l.thin?.6:1),!!l.loop)];
+// Draws lines that share a switch group, colour and width as one tube mesh and one set of fat lines. cuts holds each line's range in the tube's index.
+function drawLines(list){const {cat,col,px,grp}=list[0],uc=cat==='uc',tubes=[],cuts=new Map();
+  const mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.25,roughness:.5,transparent:uc,opacity:uc?.8:1});
+  const fm=new THREE.LineMaterial({color:new THREE.Color(col).getHex(),linewidth:px,dashed:uc,dashSize:8,gapSize:6});fm.uniforms.resolution.value=res;
+  if(uc)fm.defines.USE_DASH='';
+  const fg=new THREE.LineSegmentsGeometry(),fl=new THREE.LineSegments2(fg,fm),ends=new Float32Array(6*list.reduce((n,{track})=>n+track.points.length-1,0));let e=0;   // both ends of every segment
+  for(const {track:{points:p}} of list)for(let i=1;i<p.length;i++,e+=6){ends[e]=p[i-1][0];ends[e+2]=p[i-1][1];ends[e+3]=p[i][0];ends[e+5]=p[i][1]}
+  fg.setPositions(ends);
+  if(uc){fl.computeLineDistances();const d=fg.attributes.instanceDistanceStart.data.array;let i=0;   // each line starts its own dashes
+    for(const {track} of list)for(const d0=d[i],end=i+2*(track.points.length-1);i<end;i++)d[i]-=d0}
+  let n=0;for(const ud of list){const t=tubesOf(ud),a=n;for(const g of t)n+=g.index.count;tubes.push(...t);cuts.set(ud,[a,n])}
+  const tube=new THREE.Mesh(mergeTubes(tubes),mat);grp.add(fl,tube);return {mat,fm,fl,tube,cuts}}
 M.lines.forEach((l,i)=>{
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const col=cat==='uc'?l.building.color:cat==='cr'&&l.sub==='f'?'#ffcf5c':cat==='icr'&&l.sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'?CG[l.sub]:cat==='icr'?IG[l.sub]:G[cat];
-  const {track,stops}=trackOf(l),len=track.length,closed=!!l.loop;
-  const mat=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.25,roughness:.5,transparent:cat==='uc',opacity:cat==='uc'?.8:1});
-  const fm=new THREE.LineMaterial({color:new THREE.Color(col).getHex(),linewidth:PX[cat]*(l.thin?.7:1),dashed:cat==='uc',dashSize:8,gapSize:6,resolution:res});
-  if(cat==='uc')fm.defines.USE_DASH='';
-  fatMats.push(fm);
-  const fg=new THREE.LineGeometry();fg.setPositions(track.points.flatMap(p=>[p[0],0,p[1]]));
-  const fl=new THREE.Line2(fg,fm);if(cat==='uc')fl.computeLineDistances();PG.add(fl);
-  const ud={i,name:l.name,cat,col,note:l.note,mat,fm,px:fm.linewidth,grp:PG,track};
-  if(cat==='uc'){partsOf(track,Math.max(8,Math.round(len/3))).forEach((p,j)=>{if(j%2===0)PG.add(new THREE.Mesh(tubeAlong(p,R0.uc,6,false),mat))})}
-  else{PG.add(new THREE.Mesh(tubeAlong(track.points,R0[cat]*(l.thin?.6:1),8,closed),mat));
-    const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
-    for(let q=0;q<nt;q++){const tr=new THREE.Mesh(new THREE.SphereGeometry(tr0,12,10),trMat);
-      tr.userData={track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(l.sub==='f'?30:24):9,closed};PG.add(tr);trains.push(tr)}}
+  const {track,stops}=trackOf(l),len=track.length,closed=!!l.loop,xs=track.points.map(p=>p[0]),zs=track.points.map(p=>p[1]);
+  const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,track,box:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
+  if(cat!=='uc'){const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
+    for(let q=0;q<nt;q++)trains.push({track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(l.sub==='f'?30:24):9,closed,grp:PG,layer:G[cat]})}
   const m=Math.min(160,Math.max(8,Math.round(len/4))),mid=Math.floor((m+1)/2)/m;
-  ud.samp=typeof l.path==='string'?partsOf(track,m).flat():track.even(m);ud.mid=track.at(mid);picks.push(ud);
+  ud.samp=typeof l.path==='string'?partsOf(track,m).flatMap((p,j)=>j?p.slice(1):p):track.even(m);ud.mid=track.at(mid);picks.push(ud);
   stops.forEach(p=>{cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
-    if(!M.places[p][2]||M.places[p][3]>3)return;const r=R0[cat]*1.7;const sg=stGeo[r]||(stGeo[r]=new THREE.SphereGeometry(r,12,10));
-    const s=new THREE.Mesh(sg,stMat);s.position.copy(V(p,0));PG.add(s)});
+    if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*1.7,at:[]});stations.get(PG).at.push(V(p,0))});
 });
+// Lines that share a switch group, colour and width are drawn together, in the order of the list. Where lines overlap, the later one must stay on top,
+// so a line can't join its batch if one drawn after that batch may touch it. It then starts another batch. Finished and unfinished lines are drawn separately anyway.
+// The 40 map units allow for the width of fat lines seen from far away.
+const batches=[],touch=(a,b)=>(a.cat==='uc')===(b.cat==='uc')&&a.box[0]<b.box[2]+40&&b.box[0]<a.box[2]+40&&a.box[1]<b.box[3]+40&&b.box[1]<a.box[3]+40;
+picks.forEach(ud=>{let b=batches.length-1;const mine=([o])=>o.grp===ud.grp&&o.col===ud.col&&o.px===ud.px;
+  while(b>=0&&!mine(batches[b]))b=batches[b].some(o=>touch(o,ud))?-1:b-1;
+  if(b<0)batches.push([ud]);else batches[b].push(ud)});
+batches.forEach(list=>{const d=drawLines(list);list.forEach(ud=>{ud.batch=d})});
+stations.forEach(({r,at},grp)=>{const s=new THREE.InstancedMesh(ball,stMat,at.length),m=new THREE.Matrix4().makeScale(r,r,r);at.forEach((p,i)=>s.setMatrixAt(i,m.setPosition(p)));s.frustumCulled=false;s.renderOrder=-1;grp.add(s)});
+const trainMesh=new THREE.InstancedMesh(ball,trMat,trains.length),trainAt=trainMesh.instanceMatrix;trainAt.setUsage(THREE.DynamicDrawUsage);trains.forEach((d,i)=>{trainAt.array[i*16+15]=1});trainMesh.frustumCulled=false;scene.add(trainMesh);
 function dotTex(fill,ring){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.arc(32,32,26,0,Math.PI*2);x.fillStyle=fill;x.fill();
   if(ring){x.lineWidth=8;x.strokeStyle=ring;x.stroke()}return new THREE.CanvasTexture(c)}
 const cityPts=[];for(const k in M.places){const p=M.places[k];if(p[2]&&p[3]<=1)cityPts.push(X(p[0]),.3,Z(p[1]))}
 const cpG=new THREE.BufferGeometry();cpG.setAttribute('position',new THREE.Float32BufferAttribute(cityPts,3));
 scene.add(new THREE.Points(cpG,new THREE.PointsMaterial({size:6,sizeAttenuation:false,map:dotTex('#ffffff'),transparent:true,alphaTest:.3,depthWrite:false})));
-const pins=[];
-for(const k in M.places){const p=M.places[k];if(!p[2]||p[3]>2)continue;
-  const g=new THREE.BufferGeometry().setFromPoints([V(k,0),V(k,1)]);
-  const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.35}));scene.add(ln);pins.push([k,ln])}
+const pins=Object.keys(M.places).filter(k=>M.places[k][2]&&!(M.places[k][3]>2)),pinAt=new THREE.Float32BufferAttribute(pins.flatMap(k=>{const v=V(k,0);return [v.x,0,v.z,v.x,1,v.z]}),3);
+{const g=new THREE.BufferGeometry();g.setAttribute('position',pinAt);const ln=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.35}));ln.frustumCulled=false;scene.add(ln)}
 
 const sepEl=document.getElementById('sep');let sepK=1;
 const lh=(ly,sep)=>[lay.met.base,lay.icr.base,lay.hsr.base][ly]+sep*ly;
 function applySep(){const s=+sepEl.value*sepK;
-  for(const k in lay){G[k].position.y=lay[k].base+s*lay[k].k;G[k].ghost.material.opacity=+sepEl.value>8?.18:0}
-  pins.forEach(([k,ln])=>{const top=lh(Math.max(cityLayer[k]??0,0),s);const a=ln.geometry.attributes.position;a.setY(1,top);a.needsUpdate=true})}
+  for(const k in lay){G[k].position.y=lay[k].base+s*lay[k].k;G[k].ghost.visible=+sepEl.value>8}
+  pins.forEach((k,i)=>pinAt.setY(2*i+1,lh(Math.max(cityLayer[k]??0,0),s)));pinAt.needsUpdate=true}
 sepEl.addEventListener('input',()=>{sepK=Math.max(1,cam.position.distanceTo(ctl.target)/330);applySep()});applySep();
 
 const lab=document.getElementById('labels');const LBL=[];
@@ -447,7 +470,7 @@ function syncAll(){const b=layBoxes(),n=b.filter(i=>i.checked).length;allEl.chec
 allEl.addEventListener('change',e=>{const on=e.target.checked;layBoxes().forEach(i=>{if(i.checked!==on){i.checked=on;i.dispatchEvent(new Event('change'))}});syncAll()});
 document.getElementById('panel').addEventListener('change',e=>{if(e.target!==allEl)syncAll()});setInterval(syncAll,400);syncAll();
 let runTrains=!matchMedia('(prefers-reduced-motion: reduce)').matches;const trEl=document.getElementById('trains');trEl.checked=runTrains;
-trEl.addEventListener('change',e=>{runTrains=e.target.checked;trains.forEach(t=>t.visible=runTrains)});trains.forEach(t=>t.visible=runTrains);
+trEl.addEventListener('change',e=>{trainMesh.visible=runTrains=e.target.checked});trainMesh.visible=runTrains;
 
 let fly=null;
 function flyTo(tx,tz,dist,pol=.85,az=0,dur=900){if(window.__tip)__tip.style.display='none';const tg=new THREE.Vector3(tx,0,tz);
@@ -471,13 +494,19 @@ document.getElementById('pre').addEventListener('click',e=>{const b=e.target.clo
 
 let hl=null,hlTimer=0,blink=null;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function paint(ud,on,white){ud.mat.emissive.set(white?'#ffffff':ud.col);ud.mat.emissiveIntensity=white?1.6:on?1.1:.25;ud.fm.color.set(white?'#ffffff':ud.col);ud.fm.linewidth=on||white?ud.px*1.9:ud.px}
+// A lit line is drawn once more on its own, over its batch. An unfinished line is see-through, so its dashes leave the batch meanwhile.
+function paint(ud,on,white){
+  if(!on&&!white){if(ud.lit){const {mat,fm,fl,tube}=ud.lit;ud.grp.remove(fl,tube);[mat,fm,fl.geometry,tube.geometry].forEach(o=>o.dispose());ud.lit=null;if(ud.cat==='uc')showDashes(ud,true)}return}
+  if(!ud.lit){ud.lit=drawLines([ud]);ud.lit.fl.renderOrder=ud.lit.tube.renderOrder=1;ud.lit.fm.linewidth=ud.px*1.9;if(ud.cat==='uc')showDashes(ud,false)}
+  const {mat,fm}=ud.lit,c=white?'#ffffff':ud.col;mat.emissive.set(c);mat.emissiveIntensity=white?1.6:1.1;fm.color.set(c)}
+function showDashes(ud,on){const ix=ud.batch.tube.geometry.index,[a,b]=ud.batch.cuts.get(ud);
+  if(on)ix.array.set(ud.dashes,a);else{ud.dashes=ix.array.slice(a,b);ix.array.fill(0,a,b)}ix.needsUpdate=true}
 function endBlink(){paint(blink.ud,hl===blink.ud,false);blink=null}
 function setHL(ud){if(hl&&hl!==ud)paint(hl,false,false);hl=ud;if(ud)paint(ud,true,false)}
 cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=M.lines[+b.dataset.i],ud=picks[+b.dataset.i];
-  const box=new THREE.Box3();ud.track.points.forEach(p=>box.expandByPoint(new THREE.Vector3(p[0],0,p[1])));const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+  const [x0,z0,x1,z1]=ud.box;
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';G[cat].visible=true;document.getElementById('L-'+cat).checked=true;if(cat==='met'){MG[l.type].visible=true;document.getElementById('M-'+l.type).checked=true}if(cat==='icr'){IG[l.sub].visible=true;document.getElementById('I-'+l.sub).checked=true}if(cat==='cr'){CG[l.sub].visible=true;document.getElementById('R-'+l.sub).checked=true}if(cat==='uc'){UG[l.building.becomes].visible=true;document.getElementById('U-'+l.building.becomes).checked=true}
-  flyTo(c.x,c.z,Math.max(60,Math.max(s.x,s.z)*1.5),.8);
+  flyTo((x0+x1)/2,(z0+z1)/2,Math.max(60,Math.max(x1-x0,z1-z0)*1.5),.8);
   if(blink)endBlink();setHL(ud);clearTimeout(hlTimer);hlTimer=setTimeout(()=>setHL(null),5200);
   if(!reduceMotion)blink={ud,t0:performance.now()+(fly?fly.dur*.7:650),dur:2600};
   const sr=stage.getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -510,7 +539,7 @@ document.getElementById('hide').onclick=()=>{panel.style.display='none';show.sty
 show.onclick=()=>{panel.style.display='';show.style.display='none'};
 if(innerWidth<640){panel.style.display='none';show.style.display='block'}
 
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();res.set(w,h);fatMats.forEach(m=>m.resolution.set(w,h))}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();res.set(w,h)}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 VIEWS.all();showFigs('all','Whole map');
 
@@ -526,7 +555,12 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   {const dd=cam.position.distanceTo(ctl.target);ctl.panSpeed=Math.min(3,Math.max(1,Math.sqrt(300/dd)))}
   ctl.update();
   if(blink){const t=now-blink.t0;if(t>=blink.dur)endBlink();else if(t>=0)paint(blink.ud,true,Math.floor(t/220)%2===0)}
-  if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);trains.forEach(t=>{if(!vis(t.parent))return;const d=t.userData;t.scale.setScalar(Math.max(1,3*wpp/d.r));d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));if(u===u){const p=d.track.at(u);t.position.set(p[0],0,p[1])}})}
+  if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);const a=trainAt.array;
+    for(let i=0;i<trains.length;i++){const d=trains[i],k=i*16;let size=0;
+      if(vis(d.grp)){d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));
+        if(u===u){const p=d.track.at(u);a[k+12]=p[0];a[k+13]=d.layer.position.y;a[k+14]=p[1];size=Math.max(d.r,3*wpp)}}
+      a[k]=a[k+5]=a[k+10]=size}
+    trainAt.needsUpdate=true}
   R.render(scene,cam);
   const dist=cam.position.distanceTo(ctl.target),w=stage.clientWidth,h=stage.clientHeight,s=+sepEl.value*sepK;boxes.length=0;
   for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:r===1?dist<2900:r===2?dist<420:dist<150;

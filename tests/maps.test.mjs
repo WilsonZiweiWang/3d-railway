@@ -30,6 +30,10 @@ test('track follows corners by length', () => {
   assert.equal(t.length, 4); assert.deepEqual(plain(t.at(.75)), [3, 0]); assert.deepEqual(plain(t.at(9)), [3, 1]);
   assert.deepEqual(plain(t.even(4)), [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1]]);
 });
+test('track gives the running length at each point', () => {
+  assert.deepEqual(plain(R.makeTrack([[0, 0], [3, 0], [3, 1]]).lengths), [0, 3, 4]);
+  assert.deepEqual(plain(R.makeTrack([[0, 0], [1, 0], [1, 1], [0, 1]], true).lengths), [0, 1, 2, 3, 4]);
+});
 test('closed track returns to the start', () => assert.equal(R.makeTrack([[0, 0], [1, 0], [1, 1], [0, 1]], true).length, 4));
 test('repeated points never give NaN', () => {
   assert.deepEqual(plain(R.makeTrack([[2, 2], [2, 2]]).at(.5)), [2, 2]);
