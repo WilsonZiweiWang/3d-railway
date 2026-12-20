@@ -5,6 +5,7 @@ import { cutAtMeetings } from '../routes/pieces.mjs';
 import { angle, lookFrom } from '../routes/trace.mjs';
 import { newStations, renamedStations } from './tables/openings.mjs';
 import { english, englishAt, ranks } from './tables/stations.mjs';
+import { characters, chinese, rare, words } from './tables/zh.mjs';
 
 const OWN = 50;                         // a stop farther than this from its place has a position of its own
 const JOIN = 300;                       // a line whose end is this close to the track it shares goes on over it
@@ -41,7 +42,7 @@ export function placesFor(lines, names, tables = TABLES) {
     const busiest = g.on.reduce((a, b) => (levelOf(a.line) - levelOf(b.line) || b.size - a.size) > 0 ? b : a);
     const rank = tables.ranks[g.key]?.[1] ?? (g.on.some(o => o.line.type === 'hsr') || g.on.length >= LARGE ? 2 : 3);
     const own = g.records.find(s => s.names)?.names;
-    return [g.key, { at: busiest.spot, en: own?.en ?? englishOf(g), ja: cleanJapanese(g.name), zh: own?.zh ?? '', rank, lines: g.on.map(o => o.line.en) }];
+    return [g.key, { at: busiest.spot, en: own?.en ?? englishOf(g), ja: cleanJapanese(g.name), zh: own?.zh ?? toChinese(g.name), rank, lines: g.on.map(o => o.line.en) }];
   }).sort(([a, p], [b, q]) => p.rank - q.rank || q.lines.length - p.lines.length || (a < b ? -1 : 1));
   for (const [k, [ja]] of Object.entries(tables.ranks)) if (groups.get(k.slice(1))?.name !== ja) problems.push(`ranks: ${k} is not ${ja}`);
   const where = new Map(places.map(([k, p]) => [k, p.at]));
@@ -55,7 +56,9 @@ function withChanges(lines, { newStations, renamedStations }, problems) {
   const list = lines.map(l => ({ ...l, stations: l.stations.slice() })), lineOf = name => list.find(l => l.en === name);
   for (const { line, group, ja, en, zh, at } of newStations) {
     const stations = lineOf(line)?.stations;
-    if (stations) stations.push({ name: ja, group, at, names: { en, zh } }); else problems.push(`${line} is not a line, but ${ja} is new on it`);
+    if (list.some(l => l.stations.some(s => s.group === group))) problems.push(`${ja} has the code of another station, ${group}`);
+    else if (stations) stations.push({ name: ja, group, at, names: { en, zh } });
+    else problems.push(`${line} is not a line, but ${ja} is new on it`);
   }
   for (const { line, was, ja, en, zh, at } of renamedStations) {
     const stations = lineOf(line)?.stations ?? [], i = stations.findIndex(s => s.name === was);
@@ -68,7 +71,7 @@ function withChanges(lines, { newStations, renamedStations }, problems) {
 // The track that trains of a line use: its own, and the stretches of other lines between its stations there and its own track.
 function waysOf(line, stations, routes) {
   const ends = line.pieces.flatMap(p => [p[0], p.at(-1)]), ways = line.pieces.slice();
-  for (const name of new Set(stations.map(s => s.on).filter(Boolean))) {
+  for (const name of [...new Set(stations.map(s => s.on).filter(Boolean))].sort()) {
     const marksOf = piece => stations.filter(s => s.on === name && nearest(s.spot, piece).metres < 1).map(s => s.spot);
     const used = routes.get(name).filter(p => marksOf(p).length), has = (piece, p) => piece.some(q => key(q) === key(p));
     const joints = used.flatMap(p => [p[0], p.at(-1)].filter(q => used.some(o => o !== p && has(o, q))));
@@ -142,7 +145,7 @@ const sameName = name => name.normalize('NFKC').replace(/[(〈<].*/, '').replace
   .replace(/[\s・]/g, '').replace(/[ヶケ]/g, 'ケ').replace(/[驒祗曾]/g, c => ({ 驒: '騨', 祗: '祇', 曾: '曽' })[c]);
 
 // Plain words in a name. Elsewhere a hyphen joins the parts.
-const WORDS = /\b(Airport|Arcade|Beach|Beer|Bosch|Cable|Canal|Castle|Cathedral|Center|Chinatown|Circuit|City|Dam|Depot|Dome|English|Ferry|Flower|Fruit|Garden|Gateway|Golf|Hall|Hills|Hospital|House|Island|JA|Land|Marine|Museum|Office|Park|Port|Pref\.|School|Sch\.|Shrine|Sight|Site|Space|Sports|Square|Stadium|Teleport|Temple|Terminal|Town|Trade|Univ\.|University|YRP)(?![A-Za-z])/;
+const WORDS = /\b(Airport|Arcade|Beach|Beer|Bosch|Bridge|Cable|Canal|Castle|Cathedral|Center|Chinatown|Circuit|City|Dam|Depot|Dome|English|Ferry|Flower|Fruit|Garden|Gateway|Golf|Hall|Hills|Hospital|House|Island|JA|Land|Marine|Museum|Newtown|Office|Park|Port|Pref\.|School|Sch\.|Shrine|Sight|Site|Space|Sports|Square|Stadium|Teleport|Temple|Terminal|Town|Trade|Univ\.|University|YRP)(?![A-Za-z])/;
 const ENDINGS = 'mae|machi|cho|chome|dori|guchi|bashi|koen|eki|ekimae|no|jo|shita|iriguchi';
 // OpenStreetMap's English name in the map's style: plain letters, no "Station", no second name in brackets, and a capital after a hyphen except
 // in endings such as -mae. `ja`: "Station" stays if the Japanese name has it, as a tram stop in front of one does.
@@ -179,6 +182,15 @@ function englishNames(names, { english, englishAt }, problems) {
   };
 }
 
+const changed = new Map(characters.trim().split(/\s+/).map(pair => [...pair]));
+// The Chinese name for a Japanese one: from the table, or character by character, without a second name in brackets. Kana stays, for the checks to find.
+export function toChinese(ja) {
+  const name = cleanJapanese(ja);
+  if (Object.hasOwn(chinese, name)) return chinese[name];
+  const text = Object.entries(words).reduce((s, [a, b]) => s.replaceAll(a, b), name.replace(/（.*/, '')).replaceAll('・', '·').replace(/(.)々/g, '$1$1');
+  return [...text].map(c => changed.get(c) ?? c).join('');
+}
+
 // The names of the places in one language, as the page looks them up: by English name, and by key where a place with that English name
 // is called something else.
 export function textTables(places, language) {
@@ -188,4 +200,45 @@ export function textTables(places, language) {
     else if (tables.places[p.en] !== p[language]) tables.placeKeys[k] = p[language];
   }
   return tables;
+}
+
+const SAME_PLACE = 1000;                // two stations of one name this close should have one English name, unless englishAt says otherwise for both
+// What is wrong with the places and stops that placesFor gives for the lines.
+export function placeProblems(lines, { places, stops, problems }, tables = TABLES) {
+  const found = problems.slice(), routes = new Map(lines.map(l => [l.en, l.pieces])), byName = new Map(), off = (at, pieces) => closest(at, pieces).metres;
+  for (const [k, p] of Object.entries(places)) {
+    if (!p.ja) found.push(`${k} has no Japanese name`);
+    if (p.en && !/^[A-Za-z0-9][A-Za-z0-9 '\-/().&]*$/.test(p.en)) found.push(`${k} ${p.ja}: the English name ${p.en} is not plain`);
+    const wrong = wrongChinese(p.zh);
+    if (wrong) found.push(`${k} ${p.ja}: the Chinese name ${p.zh} ${wrong}`.replace('  ', ' '));
+    const others = byName.get(p.ja) ?? [];
+    for (const [q, o] of others) if (o.en !== p.en && metres(o.at, p.at) < SAME_PLACE && !(tables.englishAt[k] && tables.englishAt[q])) found.push(`${p.ja}: ${q} is ${o.en} and ${k}, close by, is ${p.en}`);
+    byName.set(p.ja, [...others, [k, p]]);
+  }
+  const offRoute = new Set(Object.keys(places));
+  lines.forEach((line, i) => {
+    const shared = new Map(line.stations.filter(s => s.on).map(s => ['s' + s.group, routes.get(s.on)])), keys = stops[i].map(s => Array.isArray(s) ? s[0] : s);
+    stops[i].forEach((stop, n) => {
+      const k = keys[n], at = Array.isArray(stop) ? stop.slice(1) : places[k].at, ways = [...line.pieces, ...(shared.get(k) ?? [])];
+      if (off(at, ways) > OWN) found.push(`${line.en}: ${places[k].ja} is ${Math.round(off(at, ways))} m from the line`);
+      if (off(places[k].at, ways) < 2) offRoute.delete(k);
+    });
+    const all = new Set([...line.stations.map(s => s.group), ...tables.newStations.filter(s => s.line === line.en).map(s => s.group)]);
+    if (new Set(keys).size !== keys.length || keys.length !== all.size) found.push(`${line.en}: ${keys.length} stops for ${all.size} stations`);
+  });
+  for (const k of offRoute) found.push(`${k} ${places[k].ja} lies on none of its lines`);
+  return found;
+}
+
+// The simplified characters of GB2312. The decoder takes more than the standard has, so only its two blocks of characters are read.
+const GB2312 = (() => {
+  const decoder = new TextDecoder('gb2312'), bytes = [];
+  for (let high = 0xb0; high <= 0xf7; high++) for (let low = 0xa1; low <= 0xfe; low++) bytes.push(high, low);
+  return new Set(decoder.decode(new Uint8Array(bytes)).replace(/[^\p{Script=Han}]/gu, ''));
+})();
+// What is wrong with a Chinese name, or ''.
+export function wrongChinese(zh) {
+  if (!zh) return 'is missing';
+  const odd = [...zh.replace(/[A-Za-z0-9 '\-·、（）]/g, '')].filter(c => !GB2312.has(c) && !rare.includes(c));
+  return odd.length ? `has ${odd.join('')}` : '';
 }

@@ -1,8 +1,14 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { metres } from '../tools/routes/geo.mjs';
-import { cleanEnglish, cleanJapanese, placesFor, textTables } from '../tools/japan/stations.mjs';
+import { assign } from '../tools/japan/assign.mjs';
+import { COUNTS } from '../tools/japan/counts.mjs';
+import { FOLDER, readOfficial } from '../tools/japan/official.mjs';
+import { cleanEnglish, cleanJapanese, placeProblems, placesFor, textTables, toChinese, wrongChinese } from '../tools/japan/stations.mjs';
+import { leftOut } from '../tools/japan/tables/left-out.mjs';
+import { lines as entries } from '../tools/japan/tables/lines.mjs';
 import { newStations, renamedStations } from '../tools/japan/tables/openings.mjs';
 import { english, englishAt, ranks } from '../tools/japan/tables/stations.mjs';
+import { characters, chinese, rare } from '../tools/japan/tables/zh.mjs';
 
 // A small made-up country. 0.01 degrees of latitude are 1112 m; of longitude, at 35 north, 911 m.
 const M = 1 / 111195, north = n => 35 + n * M, east = n => 139 + n * M / Math.cos(35 * Math.PI / 180);
@@ -96,6 +102,32 @@ test('English comes from OpenStreetMap by the Japanese name, close by, or from t
   assert.equal(en(run([...names, word('本町', 10, 0, 'Motomachi')], { englishAt: { [key('本町')]: ['本町', 'Honcho'] } })).本町, 'Honcho');
   assert.ok(run(names, { englishAt: { [key('本町')]: ['虹', 'Niji'] } }).problems.some(p => p.includes('englishAt')));
 });
+test('zh conversion', () => {
+  for (const [ja, zh] of [['横浜', '横滨'], ['渋谷', '涩谷'], ['桜木町', '樱木町'], ['安芸', '安艺'], ['豊橋', '丰桥'], ['広島', '广岛'], ['新大阪', '新大阪'], ['新潟', '新潟'], ['代々木', '代代木'], ['新千歳空港', '新千岁机场'],
+    ['逗子・葉山', '逗子·叶山'], ['広島港（宇品）', '广岛港'], ['長崎駅前', '长崎站前'], ['駅家', '驿家'], ['なんば', 'なんば'], ['みなとみらい', '港未来']]) assert.equal(toChinese(ja), zh);
+});
+test('a Chinese name with kana, traditional or Japanese characters is wrong', () => {
+  for (const zh of ['广岛', '辻堂', 'JR难波', '羽田机场第1·第2航站楼', '西铁福冈（天神）']) assert.equal(wrongChinese(zh), '', zh);
+  for (const zh of ['', '広岛', '廣岛', '一ノ关', '中·ノ', 'ｱ']) assert.notEqual(wrongChinese(zh), '', zh);
+});
+test('the checks find names and stops that are wrong', () => {
+  const track = [[[0, 0], [4000, 0]]], lines = [line('Main', 'cr', track, [stop('本町', 0), stop('虹', 2000), stop('空', 4000)]), line('Side', 'icr', [[[0, 300], [4000, 300]]], [stop('丘', 500, 300)])];
+  const good = () => placesFor(lines, [], { ...NONE, english: { 本町: 'Hommachi', 虹: 'Niji', 空: 'Sora', 丘: 'Oka' } });
+  assert.deepEqual(placeProblems(lines, good(), NONE), []);
+  const wrong = (change, text, tables = NONE) => { const r = good(); change(r); const p = placeProblems(lines, r, tables); assert.ok(p.some(x => x.includes(text)), `${text}: ${p.join('; ')}`); };
+  wrong(r => { r.places[key('虹')].en = 'Nijī'; }, 'not plain');
+  wrong(r => { r.places[key('虹')].zh = '橋'; }, 'has 橋');
+  wrong(r => { r.places[key('虹')].zh = ''; }, 'is missing');
+  wrong(r => { r.stops[0][1] = [key('虹'), ...at(2000, 60)]; }, '60 m from the line');
+  wrong(r => { r.places[key('丘')].at = at(500, 340); }, 'none of its lines');
+  wrong(r => { r.stops[0].pop(); }, '2 stops for 3');
+  const twins = r => { r.places[key('丘')].ja = '本町'; };
+  wrong(twins, 'close by');
+  const r = good(); twins(r);
+  assert.deepEqual(placeProblems(lines, r, { ...NONE, englishAt: { [key('丘')]: [], [key('本町')]: [] } }), []);
+  const taken = place(lines, { newStations: [{ line: 'Side', group: '本町'.padStart(6, '0'), ja: '新', en: 'New', zh: '新', at: at(900, 300) }] });
+  assert.ok(taken.problems.some(p => p.includes('code of another station')));
+});
 
 // The tables themselves.
 const rows = fs.readFileSync(new URL('../tools/japan/official.tsv', import.meta.url), 'utf8').trimEnd().split('\n').map(r => r.split('\t'));
@@ -112,4 +144,35 @@ test('English names by hand are plain, and fit stations of the official list', (
   const names = new Set([...official.values(), ...newStations.map(s => s.ja), ...renamedStations.map(s => s.ja)].map(cleanJapanese));
   for (const [ja, en] of Object.entries(english)) { assert.ok(names.has(ja), ja); assert.match(en, /^[A-Za-z0-9 '\-/().&]+$/); }
   for (const [k, [ja, en]] of Object.entries(englishAt)) { assert.equal(cleanJapanese(official.get(k)), ja, k); assert.match(en, /^[A-Z][a-z-]+$/); assert.ok(!Object.hasOwn(english, ja), ja); }
+});
+test('every station of the official list has a Chinese name', () => {
+  const names = new Set([...official.values()].map(cleanJapanese));
+  assert.deepEqual([...names].map(ja => [ja, wrongChinese(toChinese(ja))]).filter(x => x[1]), []);
+  for (const s of [...newStations, ...renamedStations]) assert.equal(wrongChinese(s.zh), '', s.ja);
+  for (const ja of Object.keys(chinese)) assert.ok(names.has(ja), ja);
+});
+test('the character table has each character once and gives simplified ones', () => {
+  const pairs = characters.trim().split(/\s+/).map(p => [...p]), all = [...official.values(), ...Object.values(chinese)].join('');
+  assert.equal(new Set(pairs.map(p => p[0])).size, pairs.length);
+  for (const [from, to, more] of pairs) { assert.ok(to && !more && from !== to, from); assert.equal(wrongChinese(to), '', from); }
+  for (const c of rare) assert.ok(all.includes(c) || pairs.some(p => p[1] === c), c);
+});
+
+// With the downloads: all stations on the routes that tools/japan/report.mjs wrote last.
+const downloads = new URL('../downloads/japan/', import.meta.url), routesFile = new URL('routes.json', downloads);
+const missing = [new URL(FOLDER, downloads), routesFile].some(f => !fs.existsSync(f)) && 'needs the downloads and node tools/japan/report.mjs';
+test('every station has a place and three names, and every stop is on its line', { skip: missing }, () => {
+  const routes = JSON.parse(fs.readFileSync(routesFile, 'utf8')), { lines: assigned } = assign(readOfficial(fileURLToPath(downloads)), entries, leftOut);
+  assert.deepEqual(routes.map(r => r.en), assigned.map(l => l.en), 'run node tools/japan/report.mjs');
+  const lines = assigned.map((l, i) => ({ ...l, pieces: routes[i].pieces })), names = JSON.parse(fs.readFileSync(new URL('station-names.json', downloads), 'utf8')).elements;
+  const found = placesFor(lines, names);
+  assert.deepEqual(placeProblems(lines, found), []);
+  // The same numbers of stations as in line-stations.tsv. A line made of several official lines counts the stations where they meet once.
+  const counts = Map.groupBy(fs.readFileSync(COUNTS, 'utf8').trimEnd().split('\n').map(r => r.split('\t')), r => r[0]);
+  lines.forEach((l, i) => {
+    const n = found.stops[i].length - newStations.filter(s => s.line === l.en).length, rows = counts.get(l.en).map(r => Number(r.at(-1)));
+    assert.ok(rows.length === 1 ? n === rows[0] : n >= Math.max(...rows) && n <= rows.reduce((a, b) => a + b), `${l.en}: ${n} stops, ${rows}`);
+  });
+  const { places, placeKeys } = textTables(found.places, 'zh');
+  for (const [k, p] of Object.entries(found.places)) assert.equal(placeKeys[k] ?? places[p.en], p.zh, k);
 });
