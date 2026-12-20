@@ -66,3 +66,7 @@ export const trackEnds = [
   { line: 'Meitetsu Inuyama Line', at: [136.86901, 35.19415], why: 'Joins the Meitetsu Nagoya Main Line south of Shimo-Otai.' },
   { line: 'Nankai Airport Line', at: [135.30472, 34.40714], why: 'Joins the Kansai Airport Line southeast of Rinku Town.' },
 ];
+
+// Stations more than 300 m outside the land as it is drawn.
+export const offLand = [
+];
