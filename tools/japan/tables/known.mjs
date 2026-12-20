@@ -67,6 +67,7 @@ export const trackEnds = [
   { line: 'Nankai Airport Line', at: [135.30472, 34.40714], why: 'Joins the Kansai Airport Line southeast of Rinku Town.' },
 ];
 
-// Stations more than 300 m outside the land as it is drawn.
+// Stations more than 300 m outside the land as it is drawn. station: the key of the place.
 export const offLand = [
+  { station: 's007203', ja: 'ポートターミナル', why: "On Kobe's Pier 4, which the ministry's outlines don't have." },
 ];
