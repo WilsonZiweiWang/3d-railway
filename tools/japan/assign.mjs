@@ -1,8 +1,11 @@
 // Gives every official section and station to a line of the map (tables/lines.mjs) or to the list of what is left out (tables/left-out.mjs),
 // and lists everything that doesn't fit, so that nothing disappears silently. Points are [lon, lat] in degrees.
 import { lengthOf, metres, nearest } from '../routes/geo.mjs';
+import { lineIndex } from '../routes/trace.mjs';
 
 const MAX_SHARED = 3000;      // metres of track that two lines may both draw on their way out of one junction station
+const SAME = 0.5;             // track of two lines this close is the same track, even if their sections are cut at other stations
+const SCRAP = 50;             // a shorter stretch on the same track is only where two tracks cross or part
 
 const pairOf = x => x.operator + '\t' + x.line;
 const at = pair => pair.replace('\t', ' ');
@@ -188,39 +191,84 @@ function joinCuts(pieces) {
   return [...halves].map(([section, parts]) => parts.length === 1 ? { ...section, points: parts[0].points } : section);
 }
 
+// Which parts of a section lie on other track, as [from, to] point numbers. onTrack(p): whether a spot does.
+function sharedRuns(points, onTrack) {
+  const spots = points.map(onTrack), runs = [];
+  for (let i = 1; i < points.length; i++) {
+    if (!spots[i - 1] || !spots[i]) continue;
+    const n = Math.ceil(metres(points[i - 1], points[i]) / 25);
+    let on = true;
+    for (let k = 1; k < n && on; k++) on = onTrack([0, 1].map(j => points[i - 1][j] + (points[i][j] - points[i - 1][j]) * k / n));
+    if (!on) continue;
+    if (runs.at(-1)?.[1] === i - 1) runs.at(-1)[1] = i; else runs.push([i - 1, i]);
+  }
+  return runs.filter(([from, to]) => from === 0 && to === points.length - 1 || lengthOf(points.slice(from, to + 1)) >= SCRAP);
+}
+
+// Whether a spot lies on one of the lists of points.
+function trackOf(lists) {
+  const list = lists.map(points => ({ index: lineIndex(points, 25), box: [0, 1].map(k => [Math.min(...points.map(p => p[k])) - 1e-5, Math.max(...points.map(p => p[k])) + 1e-5]) }));
+  return p => list.some(({ index, box }) => box.every(([from, to], k) => p[k] >= from && p[k] <= to) && index(p, true)?.metres <= SAME);
+}
+
 // Takes the track that an entry shares with the lines it names away from it, and marks the stations there.
 function leaveShared(out, found, takers, problems) {
   out.forEach((line, i) => {
     for (const name of line.shares ?? []) {
       const j = out.findIndex(o => o.en === name);
       if (j < 0) { problems.push(`${line.en}: shares track with ${name}, which is not a line`); continue; }
-      const drawn = new Set(found.get(takers[j]).pieces.map(p => shapeOf(p.section.points)));
-      const shared = found.get(takers[i]).pieces.filter(p => drawn.has(shapeOf(p.section.points)));
-      if (!shared.length) { problems.push(`${line.en}: shares no track with ${name}`); continue; }
-      const there = new Set(shared.flatMap(p => p.stations)), gone = new Set(shared), own = found.get(takers[i]);
-      own.pieces = own.pieces.filter(p => !gone.has(p));
+      const onTrack = trackOf(found.get(takers[j]).pieces.map(p => p.section.points)), own = found.get(takers[i]), there = new Set(), left = [];
+      for (const p of own.pieces) {
+        const whole = p.section.points, runs = sharedRuns(whole, onTrack);
+        if (!runs.length) { left.push(p); continue; }
+        for (const s of p.stations) if (runs.some(([from, to]) => nearest(s.at, whole.slice(from, to + 1)).metres <= SAME)) there.add(s);
+        if (runs[0][0] === 0 && runs[0][1] === whole.length - 1) continue;
+        // Only a part is shared: what is left of this piece stays.
+        const inner = sharedRuns(p.points, onTrack), ends = [0, ...inner.flat(), p.points.length - 1];
+        for (let k = 0; k < ends.length; k += 2) if (ends[k + 1] > ends[k]) {
+          const points = p.points.slice(ends[k], ends[k + 1] + 1);
+          left.push({ ...p, points, section: { ...p.section, points } });
+        }
+      }
+      if (left.length === own.pieces.length && left.every((p, k) => p === own.pieces[k])) { problems.push(`${line.en}: shares no track with ${name}`); continue; }
+      own.pieces = left;
       line.sections = joinCuts(own.pieces);
       line.stations = line.stations.map(s => there.has(s) ? { ...s, on: name } : s);
     }
   });
 }
 
-// Finds track that two lines draw both. Near one junction station that is how a branch reaches it. More than that needs `shares`.
-function findShared(out, problems) {
-  const users = new Map();
-  out.forEach((line, i) => { if (!line.overlap) for (const s of line.sections) addTo(users, shapeOf(s.points), { i, s }); });
-  const shared = new Map();     // 'i j' -> sections that both draw
-  for (const list of users.values()) for (const a of list) for (const b of list) if (a.i < b.i) addTo(shared, a.i + ' ' + b.i, a.s);
-  for (const [key, sections] of shared) {
-    const [a, b] = key.split(' ').map(i => out[i]), near = new Map(), seen = new Set();
-    for (const s of sections) { addTo(near, spot(s.points[0]), s); addTo(near, spot(s.points.at(-1)), s); }
-    for (const first of sections) {
+// The stretches of track that two of the lines draw both: {a, b, length, stations}, with the names of the stations there that both have.
+// Lines that may overlap are left out. Sections need not be the same: only where the track lies counts.
+export function sharedTrack(lines) {
+  const cells = new Map(), size = 0.002, cellOf = x => Math.floor(x / size), shared = new Map();
+  lines.forEach((line, i) => { if (!line.overlap) for (const s of line.sections) for (let k = 1; k < s.points.length; k++) {
+    const a = s.points[k - 1], b = s.points[k], [x, y] = [0, 1].map(j => [cellOf(Math.min(a[j], b[j]) - 1e-5), cellOf(Math.max(a[j], b[j]) + 1e-5)]);
+    for (let cx = x[0]; cx <= x[1]; cx++) for (let cy = y[0]; cy <= y[1]; cy++) addTo(cells, cx + ',' + cy, { i, a, b });
+  } });
+  const linesAt = p => new Set((cells.get(cellOf(p[0]) + ',' + cellOf(p[1])) ?? []).filter(({ a, b }) => nearest(p, [a, b]).metres <= SAME).map(x => x.i));
+  lines.forEach((line, i) => { if (!line.overlap) for (const s of line.sections) {
+    const at = new Map(), spotsOf = p => { const k = spot(p); if (!at.has(k)) at.set(k, linesAt(p)); return at.get(k); };
+    for (const j of new Set(s.points.flatMap(p => [...spotsOf(p)]))) if (j > i)
+      for (const [from, to] of sharedRuns(s.points, p => spotsOf(p).has(j))) addTo(shared, i + ' ' + j, s.points.slice(from, to + 1));
+  } });
+  return [...shared].flatMap(([pair, parts]) => {
+    const [a, b] = pair.split(' ').map(i => lines[i]), near = new Map(), seen = new Set(), found = [];
+    for (const p of parts) { addTo(near, spot(p[0]), p); addTo(near, spot(p.at(-1)), p); }
+    for (const first of parts) {
       if (seen.has(first)) continue;
       const run = [first]; seen.add(first);
-      for (const s of run) for (const p of [s.points[0], s.points.at(-1)]) for (const q of near.get(spot(p))) if (!seen.has(q)) { seen.add(q); run.push(q); }
-      const both = new Set(a.stations.filter(s => b.stations.some(q => q.group === s.group) && run.some(r => nearest(s.at, r.points).metres < 1)).map(s => s.name));
-      const length = run.reduce((sum, s) => sum + lengthOf(s.points), 0);
-      if (both.size > 1 || length > MAX_SHARED) problems.push(`${a.en} and ${b.en} both draw ${(length / 1000).toFixed(1)} km of the same track: ${some(both) || 'no station'}`);
+      for (const p of run) for (const end of [p[0], p.at(-1)]) for (const q of near.get(spot(end))) if (!seen.has(q)) { seen.add(q); run.push(q); }
+      const both = new Set(a.stations.filter(s => b.stations.some(q => q.group === s.group) && run.some(r => nearest(s.at, r).metres < 1)).map(s => s.name));
+      found.push({ a: a.en, b: b.en, length: run.reduce((sum, p) => sum + lengthOf(p), 0), stations: [...both] });
     }
-  }
+    return found;
+  });
+}
+
+// Near one junction station two lines may draw the same track: that is how a branch reaches it. More than that needs `shares`.
+export const isDoubled = ({ length, stations }) => stations.length > 1 || length > MAX_SHARED;
+export const doubledText = ({ a, b, length, stations }) => `${a} and ${b} both draw ${(length / 1000).toFixed(1)} km of the same track: ${some(stations) || 'no station'}`;
+function findShared(out, problems) {
+  problems.push(...sharedTrack(out).filter(isDoubled).map(doubledText));
 }

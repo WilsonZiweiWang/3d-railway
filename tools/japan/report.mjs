@@ -3,31 +3,50 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { encode, metres } from '../routes/geo.mjs';
+import { encode, metres, nearest } from '../routes/geo.mjs';
 import { readWays } from '../routes/overpass.mjs';
-import { assign } from './assign.mjs';
+import { trackStops } from '../routes/pieces.mjs';
+import { assign, doubledText, isDoubled, sharedTrack } from './assign.mjs';
 import { readOfficial } from './official.mjs';
 import { graphOf, routesFor } from './routes.mjs';
-import { breaks, spurs, trackEnds } from './tables/known.mjs';
+import { breaks, spurs, tips, trackEnds } from './tables/known.mjs';
 import { leftOut } from './tables/left-out.mjs';
 import { lines } from './tables/lines.mjs';
 
 const FAR_END = 400, SAME_END = 150;    // a track end this far from a station needs an entry in known.mjs, which may be this far from it
+const NEW_END = 100, BESIDE = 30;       // an end this far from any end in the official track is new; one this close to its line's own track should be joined to it
 const spot = p => `${p[0].toFixed(5)}, ${p[1].toFixed(5)}`, whole = x => String(Math.round(x));
 
 // The track ends of the routes that are far from a station of their line: {line, at, station, away, why}. why is missing if known.mjs doesn't have them.
 export function farEnds(entries, routes, known = trackEnds) {
   return routes.flatMap((r, i) => r.stats.looseEnds.map(at => {
-    const nearest = entries[i].stations.map(s => ({ station: s.name, away: metres(s.at, at) })).reduce((a, b) => b.away < a.away ? b : a, { station: '', away: Infinity });
-    return { line: r.en, at, ...nearest, why: known.find(k => k.line === r.en && metres(k.at, at) < SAME_END)?.why };
+    const closest = entries[i].stations.map(s => ({ station: s.name, away: metres(s.at, at) })).reduce((a, b) => b.away < a.away ? b : a, { station: '', away: Infinity });
+    return { line: r.en, at, ...closest, why: known.find(k => k.line === r.en && metres(k.at, at) < SAME_END)?.why };
   })).filter(e => e.away > FAR_END);
 }
 
-// What is wrong with the routes: ends that nobody looked at, entries that are not needed any more, and routes too far from their source.
-export function problemsOf(entries, routes, known = { breaks, spurs, trackEnds }) {
+// Loose ends that the official track doesn't have, or that stop beside other track of their own line.
+// At a station a platform may well lie beside another, and so may the tips of a switchback.
+function wrongEnds(entry, route, { spurs, tips }) {
+  const stops = [...trackStops(entry.sections.map(s => s.points)), ...spurs.filter(s => s.line === entry.en && s.to).map(s => s.to)];
+  return route.stats.looseEnds.flatMap(end => {
+    const text = `${entry.en}: the track ends at ${spot(end)}`;
+    if (!stops.some(p => metres(p, end) < NEW_END)) return [`${text}, where the official track goes on`];
+    if ([...entry.stations, ...tips.filter(t => t.line === entry.en)].some(s => metres(s.at, end) < SAME_END)) return [];
+    // Track that passes by, not a piece that starts or ends here.
+    const beside = route.pieces.filter(p => ![p[0], p.at(-1)].some(q => q.join() === end.join())).map(p => ({ p, ...nearest(end, p) })).filter(({ p, point, metres: gap }) => gap <= BESIDE && [p[0], p.at(-1)].every(q => metres(q, point) > 1));
+    return beside.length ? [`${text}, ${beside[0].metres.toFixed(1)} m beside other track of the line`] : [];
+  });
+}
+
+// What is wrong with the routes: ends that nobody looked at or that came apart, entries that are not needed any more, track drawn by two
+// lines, and routes too far from their source.
+export function problemsOf(entries, routes, known = { breaks, spurs, tips, trackEnds }) {
   const ends = farEnds(entries, routes, known.trackEnds), problems = ends.filter(e => !e.why).map(e => `${e.line}: the track ends at ${spot(e.at)}, ${whole(e.away)} m from ${e.station}`);
   for (const k of known.trackEnds) if (!ends.some(e => e.line === k.line && metres(e.at, k.at) < SAME_END)) problems.push(`known.mjs: ${k.line} has no far track end at ${spot(k.at)}`);
   for (const k of [...known.breaks, ...known.spurs]) if (!entries.some(l => l.en === k.line)) problems.push(`known.mjs: ${k.line} is not a line`);
+  entries.forEach((entry, i) => problems.push(...wrongEnds(entry, routes[i], known)));
+  problems.push(...sharedTrack(entries).filter(isDoubled).map(doubledText));
   for (const { en, stats: s } of routes) if (s.drift > s.limit) problems.push(`${en}: the route is ${whole(s.drift)} m from its source, more than ${s.limit} m`);
   return problems;
 }

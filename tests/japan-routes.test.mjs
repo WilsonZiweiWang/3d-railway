@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
-import { dropZigzags, looseEnds, partsOf, piecesFrom, simplifyPieces, trackAlong } from '../tools/routes/pieces.mjs';
+import { dropZigzags, looseEnds, meetLike, partsOf, piecesFrom, simplifyPieces, trackAlong, trackStops } from '../tools/routes/pieces.mjs';
 import { graphOf, isCity, routeFor, routesFor, wantFor } from '../tools/japan/routes.mjs';
 import { problemsOf, reportText } from '../tools/japan/report.mjs';
 import { breaks, spurs, tips, trackEnds } from '../tools/japan/tables/known.mjs';
@@ -205,7 +205,7 @@ test('the order and direction of the sections make no difference', () => {
 
 test('the report lists far track ends, and what is missing or stale in known.mjs', () => {
   const entry = line([straight], { stations: [stop('西', 100), stop('中央', 9000)] }), routes = routesFor([entry], graphOf([way(1, straight)]), none);
-  const known = { breaks: [], spurs: [], trackEnds: [] }, end = { line: 'Test Line', at: at(10000, 10), why: 'It goes on to the harbour.' };
+  const known = { breaks: [], spurs: [], tips: [], trackEnds: [] }, end = { line: 'Test Line', at: at(10000, 10), why: 'It goes on to the harbour.' };
   assert.match(problemsOf([entry], routes, known).join(), /Test Line: the track ends at 139\.\d+, 35\.\d+, 1000 m from 中央/);
   assert.deepEqual(problemsOf([entry], routes, { ...known, trackEnds: [end] }), []);
   assert.match(problemsOf([entry], routes, { ...known, trackEnds: [end, { ...end, at: at(0) }] }).join(), /no far track end/);
@@ -216,4 +216,53 @@ test('the report lists far track ends, and what is missing or stale in known.mjs
 test('known.mjs names lines of the map and gives a reason for everything', () => {
   for (const k of [...breaks, ...spurs, ...tips, ...trackEnds]) { assert.ok(lines.some(l => l.en === k.line), k.line); assert.match(k.why, /^[A-Z].*\.$/); }
   for (const l of lines) if (l.route || l.why) assert.ok(['official', 'osm'].includes(l.route) && l.why, l.en);
+});
+
+test('a loop that ends on its own line still does on another track', () => {
+  // The line runs 6 km, goes round a ring of 1 km radius and ends on itself.
+  const spots = [...Array.from({ length: 120 }, (_, i) => [i * 50 - 6000, 0]), ...Array.from({ length: 81 }, (_, i) => { const a = -Math.PI / 2 + i / 80 * 2 * Math.PI; return [1000 * Math.cos(a), 1000 + 1000 * Math.sin(a)]; })];
+  const piece = draw(spots), route = draw(spots.map(([x, y]) => [x, y + 10]));
+  piece[piece.length - 1] = piece[120].slice(); route[route.length - 1] = at(-5, 22);
+  assert.equal(looseEnds([piece]).length, 1);
+  for (const [r, p] of [[route, piece], [route.toReversed(), piece.toReversed()]]) {
+    const pieces = meetLike([r], [p]);
+    assert.equal(looseEnds(pieces).length, 1); about(km(pieces), 6 + 2 * Math.PI, 0.05);
+  }
+});
+test('a piece whose junction goes with a short link is put on the track beside it', () => {
+  // The second track of the main line starts with it and goes. The line from the west passes 34 m away and met that second track.
+  const main = track([450, 34], [1000, 25], [9000, 0]), second = track([450, 34], [1000, 0], [2000, -5], [3000, 18.75]), west = track([0, 0], [450, 0], [1000, 0]);
+  const pieces = piecesFrom([main, second, west]);
+  assert.equal(partsOf(pieces), 1); assert.deepEqual(looseEnds(pieces).map(String).sort(), [at(0), at(9000)].map(String).sort());
+});
+test('trackStops finds where track ends, also where two tracks begin side by side', () => {
+  const stops = trackStops([track([0, 0], [1000, 20], [2000, 0]), track([0, 0], [1000, -20], [2000, 0]), track([2000, 0], [5000, 0]), track([2000, 0], [3000, 900])]);
+  assert.deepEqual(stops.map(String).sort(), [at(0), at(5000), at(3000, 900)].map(String).sort());
+});
+test('an end on the open track is put on the line it joins, and an end at a station stays', () => {
+  const main = line([track([0, 0], [5000, 0]), track([5000, 0], [10000, 0])], { en: 'Main Line', route: 'osm', why: 'test' }), graph = graphOf([way(1, track([0, -20], [10000, -20]))]);
+  for (const [x, joins] of [[7000, true], [5050, false]]) {
+    const [m, b] = routesFor([main, line([branch], { en: 'Branch Line', stations: [stop('北', x, x === 7000 ? 1500 : 0)] })], graph, none);
+    assert.equal(nearest(b.pieces[0].find(p => metres(p, at(5000)) < 60), m.pieces[0]).metres < 1, joins);
+  }
+  const far = routesFor([main, line([branch], { en: 'Branch Line' })], graphOf([way(1, track([0, -45], [10000, -45]))]), none);
+  assert.ok(nearest(far[1].pieces[0][0], far[0].pieces[0]).metres > 40);
+});
+test('the distance from the source is measured again after an end moved', () => {
+  const osm = { route: 'osm', why: 'test' }, main = line([track([0, 0], [5000, 0]), track([5000, 0], [10000, 0])], { en: 'Main Line', ...osm }), own = line([branch], { en: 'Branch Line', shares: ['Main Line'] });
+  const [, b] = routesFor([main, own], graphOf([way(1, track([0, -50], [10000, -50]))]), none);
+  about(routeFor(own, graphOf([]), none).stats.drift, 0, 10); about(b.stats.drift, 30, 15);      // between the two lines
+});
+test('the report finds ends that came apart and track that two lines draw', () => {
+  const known = { breaks: [], spurs: [], tips: [], trackEnds: [] }, graph = graphOf([]);
+  const problems = (entries, change = () => {}) => { const routes = routesFor(entries, graph, none); change(routes); return problemsOf(entries, routes, known).join('\n'); };
+  const loop = line([track([0, 0], [10000, 0]), track([5000, 0], [5000, 2000])], { stations: [stop('西', 0), stop('東', 10000), stop('北', 5000, 2000)] });
+  assert.equal(problems([loop]), '');
+  const cut = r => { r[0].pieces = [track([0, 0], [10000, 0]), track([5020, 300], [5000, 2000])]; r[0].stats.looseEnds = looseEnds(r[0].pieces); };
+  assert.match(problems([loop], cut), /ends at .*, where the official track goes on/);
+  const pair = line([track([0, 0], [10000, 0]), track([2000, 20], [4000, 900])], { stations: [stop('西', 0), stop('東', 10000), stop('北', 4000, 900)] });
+  const beside = r => { r[0].pieces = [track([0, 0], [10000, 0]), track([2000, 20], [4000, 900])]; r[0].stats.looseEnds = looseEnds(r[0].pieces); };
+  assert.match(problems([pair], beside), /20\.0 m beside other track/);
+  const short = [track([0, 0], [1000, 0]), track([1000, 0], [4000, 0]), track([4000, 0], [10000, 0])], long = [track([0, 0], [10000, 0])];
+  assert.match(problems([line(short), line(long, { en: 'Other Line' })]), /Test Line and Other Line both draw 10\.0 km of the same track/);
 });

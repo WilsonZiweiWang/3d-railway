@@ -1,7 +1,7 @@
 // Turns a line from assign.mjs into its final route: from the ministry's track or from OpenStreetMap, cleaned and simplified.
 // Points are [lon, lat] in degrees; lengths are in metres.
 import { lengthOf, metres, nearest } from '../routes/geo.mjs';
-import { cutAtMeetings, looseEnds, meetLike, partsOf, piecesFrom, simplifyPieces, trackAlong } from '../routes/pieces.mjs';
+import { looseEnds, meetLike, partsOf, piecesFrom, simplifyPieces, trackAlong, trackStops } from '../routes/pieces.mjs';
 import { compare, lineIndex, trackGraph } from '../routes/trace.mjs';
 import { breaks, spurs, tips } from './tables/known.mjs';
 
@@ -9,7 +9,8 @@ const FAR_OFF = 500;                    // a long line uses OpenStreetMap if mor
 const LONGER = 0.05;                    // an OpenStreetMap route that differs more in length is not trusted
 const MISSING = 0.1;                    // up to this share of the route may be official, where the mapped track is broken
 const LOST = 100;                       // a route that stays farther than this from one of the line's stations took a wrong turn
-const DOOR = 100;                       // a line's end this close to the line it goes on over is put on it
+const DOOR = 100, TOUCH = 30;           // how far an end may move to the line it goes on over (`shares`), and to another line that it joins
+const OPEN = 400;                       // an end this far from its line's stations is a junction on the open track, not a terminus
 const TOLERANCE = { city: 3, long: 10 }, LIMIT = { city: 10, long: 30 };       // for simplifying, and how far the result may be from its source
 
 // The railway classes of the ministry (N02_001) that are ordinary railways. All others are metros, trams, monorails, cable cars and so on.
@@ -62,7 +63,10 @@ function drift(pieces, source) {
 
 // The route of one line: {pieces, source: 'official' | 'osm', why, stats}. `graph` is graphOf the ways of OpenStreetMap.
 // `known` holds the decisions of tables/known.mjs. An entry of the line with `route` and `why` wins over the rules.
-export function routeFor(entry, graph, known = { breaks, spurs, tips }) {
+export const routeFor = (entry, graph, known) => { const { from, ...route } = trace(entry, graph, known); return route; };
+
+// The same with `from`: the track that the route was made of. Official track is in it for an OpenStreetMap route only where it fills a gap.
+function trace(entry, graph, known = { breaks, spurs, tips }) {
   const city = isCity(entry), kind = city ? 'city' : 'long', mine = list => list.filter(x => x.line === entry.en);
   const serve = entry.stations.filter(s => !s.on).map(s => s.at), ends = mine(known.tips).map(t => t.at);
   let official = piecesFrom(entry.sections.map(s => s.points), { breaks: mine(known.breaks), spurs: mine(known.spurs), serve, tips: ends });
@@ -98,32 +102,38 @@ export function routeFor(entry, graph, known = { breaks, spurs, tips }) {
   if (source === 'osm' && missing > 30) why += `; ${(missing / 1000).toFixed(2)} km are official, where the mapped track is broken`;
 
   const full = source === 'osm' ? mapped : official, pieces = simplifyPieces(full, TOLERANCE[kind]);
-  const raw = [...official, ...(source === 'osm' ? found.map(f => f.points) : entry.sections.map(s => s.points))];
-  return { pieces, source, why, stats: {
+  const from = source === 'osm' ? used.map(i => found[i].points) : [...official, ...entry.sections.map(s => s.points)];
+  return { pieces, source, why, from, stats: {
     city, length: sum(pieces), officialLength: total, mappedLength: sum(mapped), missing, gaps: found.flatMap(f => f.gaps),
     median: checks[0].there.median, worst: worst.worst, worstAt: worst.worstAt, over30: over,
-    drift: drift(pieces, raw), limit: LIMIT[kind], parts: partsOf(pieces), looseEnds: looseEnds(pieces), points: pieces.reduce((n, p) => n + p.length, 0),
+    drift: drift(pieces, from), limit: LIMIT[kind], parts: partsOf(pieces), looseEnds: looseEnds(pieces), points: pieces.reduce((n, p) => n + p.length, 0),
   } };
 }
 
-// The routes of all lines, in the same order. Where a line goes on over track that another line draws (`shares`), its end is put on that line.
+// The routes of all lines, in the same order. Where a line goes on over track that another line draws (`shares`), its end is put on that
+// line. So is an end on the open track that touches another line in the official track. At a station the ends stay as they are.
 export function routesFor(lines, graph, known) {
-  const routes = lines.map(l => ({ en: l.en, ...routeFor(l, graph, known) })), steps = p => p.map(x => Math.round(x * 1e5) / 1e5);
+  const traced = lines.map(l => trace(l, graph, known)), steps = p => p.map(x => Math.round(x * 1e5) / 1e5);
+  const boxes = lines.map(l => l.sections.map(({ points }) => ({ points, box: [0, 1].map(k => [Math.min(...points.map(p => p[k])) - 1e-5, Math.max(...points.map(p => p[k])) + 1e-5]) })));
+  const touches = (p, i) => boxes[i].some(({ points, box }) => box.every(([from, to], k) => p[k] >= from && p[k] <= to) && nearest(p, points).metres < 1);
   lines.forEach((line, n) => {
-    const others = (line.shares ?? []).map(name => lines.findIndex(l => l.en === name)), { pieces, stats } = routes[n];
-    if (!others.length) return;
-    const drawn = others.flatMap(i => lines[i].sections.map(s => s.points)), own = line.sections.map(s => s.points);
-    const doors = looseEnds(cutAtMeetings(own)).filter(p => drawn.some(d => nearest(p, d).metres < 1));
+    const { pieces, stats, from } = traced[n], shared = (line.shares ?? []).map(name => lines.findIndex(l => l.en === name));
+    const doors = trackStops(line.sections.map(s => s.points)).map(at => ({ at, others: lines.map((l, i) => i).filter(i => i !== n && touches(at, i)) })).filter(d => d.others.length);
+    const joined = [];                   // the routes that ends were put on: the last stretch changes over to them
     for (const piece of pieces) for (const side of [0, -1]) {
-      const end = piece.at(side);
-      if (!stats.looseEnds.some(p => metres(p, end) < 1) || !doors.some(p => metres(p, end) < DOOR)) continue;
-      const { point, metres: gap } = others.flatMap(i => routes[i].pieces).map(p => nearest(end, p)).reduce((a, b) => b.metres < a.metres ? b : a), goal = steps(point);
-      if (gap > DOOR || goal.join() === end.join()) continue;
+      const end = piece.at(side), door = doors.filter(d => metres(d.at, end) < DOOR).sort((a, b) => metres(a.at, end) - metres(b.at, end))[0];
+      if (!door || !stats.looseEnds.some(p => metres(p, end) < 1)) continue;
+      const open = line.stations.every(s => metres(s.at, end) > OPEN), limit = i => shared.includes(i) ? DOOR : open ? TOUCH : 0;
+      const near = door.others.flatMap(i => traced[i].pieces.map(p => ({ ...nearest(end, p), route: p, limit: limit(i) }))).filter(s => s.metres <= s.limit);
+      if (!near.length) continue;
+      const { point, metres: gap, route } = near.reduce((a, b) => b.metres < a.metres ? b : a), goal = steps(point);
+      if (goal.join() === end.join()) continue;
       // The last point moves over if there is room for a gentle way there. Otherwise one more is added.
       const gentle = piece.length > 2 && metres(piece.at(side === 0 ? 1 : -2), end) > 3 * gap;
       if (side === 0) piece.splice(0, gentle ? 1 : 0, goal); else piece.splice(gentle ? piece.length - 1 : piece.length, gentle ? 1 : 0, goal);
+      joined.push(route);
     }
-    stats.looseEnds = looseEnds(pieces); stats.length = sum(pieces); stats.points = pieces.reduce((all, p) => all + p.length, 0);
+    if (joined.length) Object.assign(stats, { looseEnds: looseEnds(pieces), length: sum(pieces), points: pieces.reduce((all, p) => all + p.length, 0), drift: drift(pieces, [...from, ...joined]) });
   });
-  return routes;
+  return traced.map(({ from, ...route }, i) => ({ en: lines[i].en, ...route }));
 }

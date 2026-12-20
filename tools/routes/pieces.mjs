@@ -11,7 +11,9 @@ const NUDGE = 20;                       // a break up to this long is closed by 
 const STEP = 25;                        // distance between the spots that are measured
 const BESIDE = 30, MEET = 300;          // tracks this close run side by side; where they part, the branch may start up to MEET metres earlier
 const APART = 500, FAR = 100;           // tracks have parted if they stay more than BESIDE metres away for APART metres, or get FAR metres away
+const HOLD = 60;                        // an end that lost its junction is put on another track of its line up to this far away
 const GENTLE = 4;                       // a line moves over to a track beside it over this many times the distance
+const TIGHT = 2;                        // the same at the end of a loop, where the line is bent
 const CROSS = 200;                      // a shorter stretch side by side is only two tracks that cross or touch
 const WIDE = 600, SHORT = 5000;         // the corridor for a piece up to SHORT metres that has no track in the usual one
 const PATCH = 1500;                     // parts of a piece without track are narrowed down to about this length
@@ -78,6 +80,13 @@ export function looseEnds(pieces) {
   const uses = new Map();
   for (const p of pieces) for (const [i, q] of p.entries()) uses.set(key(q), (uses.get(key(q)) ?? 0) + (i === 0 || i === p.length - 1 ? 1 : 2));
   return pieces.flatMap(p => [p[0], p.at(-1)]).filter(q => uses.get(key(q)) === 1);
+}
+
+// The spots where track ends: loose ends, and spots from which all track leaves to the same side, as where two tracks of a line begin.
+export function trackStops(sections) {
+  const leaving = new Map(), list = cutAtMeetings(sections);
+  for (const s of list) for (const line of [s, s.toReversed()]) leaving.set(key(line[0]), [...(leaving.get(key(line[0])) ?? []), { at: line[0], ahead: lookFrom(line, 0, 1) }]);
+  return [...leaving.values()].filter(ways => ways.every((a, i) => ways.every((b, j) => i >= j || angle(a.at, a.ahead, b.ahead) < 90))).map(ways => ways[0].at);
 }
 
 // In how many parts that don't meet the pieces fall.
@@ -177,6 +186,7 @@ export function thin(pieces, serve = [], tips = []) {
     if (!there) insert(line, best.point);
     return there ?? best.point;
   };
+  const loose = new Set(looseEnds(pieces).map(key)), met = new Set(pieces.flatMap(p => [key(p[0]), key(p.at(-1))]).filter(k => !loose.has(k)));
   let others = pieces.map(p => p.map(q => q.slice())).sort((a, b) => lengthOf(b) - lengthOf(a));
   while (others.length) {
     const piece = others.shift();
@@ -217,7 +227,29 @@ export function thin(pieces, serve = [], tips = []) {
     parts.forEach(keep);
     others = moved;
   }
+  holdOn(kept, met);
   return joinSections(dropStubs(cutAtMeetings(kept), serve, tips));
+}
+
+// Ends in `met` had a junction. Where the track they met is gone, they are put on the other track beside them.
+// The other track has to pass by. At a tip where the line turns back it only starts there, so there is nothing to hold on to.
+function holdOn(kept, met) {
+  for (const end of looseEnds(kept)) {
+    if (!met.has(key(end))) continue;
+    const line = kept.find(p => same(p[0], end) || same(p.at(-1), end)), others = kept.filter(p => p !== line);
+    if (!others.length) continue;
+    const spots = others.map(p => ({ p, ...nearest(end, p) })), { p, point, metres: gap } = spots.reduce((a, b) => b.metres < a.metres ? b : a);
+    if (gap > HOLD || [p[0], p.at(-1)].some(q => metres(q, point) < STEP)) continue;
+    const goal = p.find(q => metres(q, point) < 1) ?? point;
+    insert(p, goal);
+    moveEnd(line, same(line[0], end) ? 0 : -1, goal);
+  }
+}
+
+// Moves one end of a line to a spot beside it, gently: over `times` the distance.
+function moveEnd(line, side, goal, times = GENTLE) {
+  const way = times * metres(goal, line.at(side)), moved = side === 0 ? [goal.slice(), ...shorten(line.toReversed(), way).reverse()] : [...shorten(line, way), goal.slice()];
+  line.splice(0, line.length, ...moved);
 }
 
 // The track that runs along a piece, as `follow` finds it. Where the mapped track is broken or doesn't connect, the piece is followed part by
@@ -315,16 +347,25 @@ export function meetLike(routes, pieces, serve = [], tips = []) {
       const line = lines[i], end = line.at(side);
       let goal = spots.get(key(spot));
       if (!goal) {
-        if (through >= 0) { const { point } = nearest(end, lines[through]); goal = lines[through].find(p => metres(p, point) < 1) ?? point; insert(lines[through], goal); }
-        else goal = end;
+        if (through >= 0) {
+          // A line that ends on its own track: the last stretch, up to half of the loop, is not where it ends.
+          const track = through === i ? shorten(side === 0 ? line.toReversed() : line, loopOf(piece, side) / 2) : lines[through], { point } = nearest(end, track);
+          goal = track.find(p => metres(p, point) < 1) ?? point;
+          insert(lines[through], goal);
+        } else goal = end;
         spots.set(key(spot), goal.slice());
       }
       if (same(goal, end)) continue;
-      const way = GENTLE * metres(goal, end);
-      lines[i] = side === 0 ? [goal.slice(), ...shorten(line.toReversed(), way).reverse()] : [...shorten(line, way), goal.slice()];
+      moveEnd(line, side, goal, through === i ? TIGHT : GENTLE);
     }
   });
   return thin(lines, serve, tips);
+}
+
+// How long the loop is that a piece makes from a spot of its own to its end.
+function loopOf(piece, side) {
+  const line = side === 0 ? piece.toReversed() : piece;
+  return lengthOf(line.slice(line.slice(0, -1).findLastIndex(p => same(p, line.at(-1)))));
 }
 
 // The spot on a line near p, as close to the line's end as there is one: a loop passes the same spot twice. `left` is the way from there to the end.

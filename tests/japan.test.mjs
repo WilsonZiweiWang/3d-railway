@@ -132,6 +132,27 @@ test('lines that share track: one draws it and both have the stations', () => {
   assert.deepEqual(lines[1].stations.map(s => s.on || '').sort(), ['', '', 'North', 'North', 'North']);
   has(assign(shared, [north, { ...one, shares: ['Other'] }], []).problems, 'Line 1', 'Other');
 });
+test('shared track is found by where it lies, not by how it is cut into sections', () => {
+  // The express has one section from A to D and goes on to E; the local line has a station in between.
+  const local = official('JR', 'North Line', ['A', 'B', 'C', 'D']), points = [...new Map(local.sections.flatMap(s => s.points).map(p => [p[0], p])).values()].sort((a, b) => a[0] - b[0]);
+  const e = station('Metro', 'Express', 'E', 139.05), ends = [{ ...station('Metro', 'Express', 'A', 139) }, { ...station('Metro', 'Express', 'D', 139.03) }, e];
+  const express = { stations: ends, sections: [points.slice(0, -1), [...points.slice(-2), e.points[0]], e.points].map(p => ({ operator: 'Metro', line: 'Express', points: p })) };
+  const north = entry('North', { operator: 'JR', line: 'North Line' }), one = entry('Express', { operator: 'Metro', line: 'Express' });
+  has(assign(both(local, express), [north, one], []).problems, 'North', 'Express', 'both draw');
+  const { lines, problems } = assign(both(local, express), [north, { ...one, shares: ['North'] }], []);
+  assert.deepEqual(problems, []);
+  // Only the way from D's platform to E is left, and it still starts on the local line.
+  const xs = lines[1].sections.flatMap(s => s.points.map(p => p[0]));
+  assert.equal(Math.min(...xs), 139.031); assert.equal(Math.max(...xs), 139.051);
+  assert.deepEqual(lines[1].stations.map(s => [s.name, s.on]), [['A', 'North'], ['D', 'North'], ['E', undefined]]);
+  assert.equal(lines[0].sections.length, local.sections.length);
+});
+test('two lines that cross or lie side by side share no track', () => {
+  const across = { stations: [station('Coast', 'Across', 'X', 139.015, 34.99), station('Coast', 'Across', 'Y', 139.015, 35.01)], sections: [{ operator: 'Coast', line: 'Across', points: [[139.015, 34.99], [139.015, 35.01]] }] };
+  const beside = official('Coast', 'Beside', ['P', 'Q', 'R', 'S'], 139, 35.0001);
+  const take = (en, line) => entry(en, { operator: 'Coast', line });
+  assert.deepEqual(assign(both(row, across, beside), [entry('North', { operator: 'JR', line: 'North Line' }), take('Across', 'Across'), take('Beside', 'Beside')], []).problems, []);
+});
 test('a line can share a stretch of the same official line, and pass stations', () => {
   const { lines, problems } = assign(row, [entry('West', { operator: 'JR', line: 'North Line', from: 'A', to: 'C' }),
     { ...entry('East', { operator: 'JR', line: 'North Line', from: 'B', to: 'D' }), shares: ['West'] }], []);
