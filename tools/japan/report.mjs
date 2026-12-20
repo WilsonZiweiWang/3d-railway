@@ -1,4 +1,4 @@
-// Traces every line and says how well the two sources agree: `node tools/japan/report.mjs [downloads folder]`.
+// Traces every line, places its stations, and says how well the two sources agree: `node tools/japan/report.mjs [downloads folder]`.
 // Writes report.md and, beside it, routes.json: [{en, pieces, source, why, stats}] as routesFor gives them, in the order of tables/lines.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { trackStops } from '../routes/pieces.mjs';
 import { assign, doubledText, isDoubled, sharedTrack } from './assign.mjs';
 import { readOfficial } from './official.mjs';
 import { graphOf, routesFor } from './routes.mjs';
+import { placeProblems, placesFor } from './stations.mjs';
 import { breaks, spurs, tips, trackEnds } from './tables/known.mjs';
 import { leftOut } from './tables/left-out.mjs';
 import { lines } from './tables/lines.mjs';
@@ -51,7 +52,8 @@ export function problemsOf(entries, routes, known = { breaks, spurs, tips, track
   return problems;
 }
 
-export function reportText(entries, routes, problems) {
+// found: what placesFor gives, for the part about stations.
+export function reportText(entries, routes, problems, found = { places: {}, stops: [] }) {
   const count = f => routes.filter(f).length, total = f => routes.reduce((all, r) => all + f(r), 0), ends = farEnds(entries, routes), km = m => (m / 1000).toFixed(1);
   const row = cells => `| ${cells.join(' | ')} |`, table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)];
   const kinds = [['City lines', true], ['Long lines', false]].flatMap(([name, city]) => ['osm', 'official'].map(source => [name, source, count(r => r.stats.city === city && r.source === source)]));
@@ -61,6 +63,7 @@ export function reportText(entries, routes, problems) {
     'The comparison shows where the two sources disagree. It cannot show which one is right.', '',
     '## Problems', '', ...(problems.length ? problems.map(p => `- ${p}`) : ['None.']), '',
     '## Sources', '', ...table(['Lines', 'Source', 'Number'], kinds), '',
+    ...stationText(found), '',
     '## Lines', '',
     'Median and worst: distance in metres between the two sources, measured both ways; the median is of the longest piece. Over 30: the longest stretch over 30 m away.',
     'Official km and OSM km: the length by each source. Filled: metres that OpenStreetMap does not have, taken from the official track. Gaps: jumps in the mapped track. Parts: how many stretches do not meet.', '',
@@ -72,13 +75,20 @@ export function reportText(entries, routes, problems) {
   ].join('\n');
 }
 
+function stationText({ places, stops }) {
+  const all = Object.values(places), own = stops.flatMap((list, i) => list.filter(Array.isArray).map(() => i)), count = r => all.filter(p => p.rank === r).length;
+  return ['## Stations', '', `${all.length} places: ${[0, 1, 2, 3].map(r => `${count(r)} of rank ${r}`).join(', ')}.`,
+    `${stops.reduce((n, list) => n + list.length, 0)} stops, ${own.length} of them away from their place, on ${new Set(own).size} lines.`];
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const folder = process.argv[2] ?? fileURLToPath(new URL('../../downloads/japan', import.meta.url));
   const { lines: entries, problems } = assign(readOfficial(folder), lines, leftOut);
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-  const routes = routesFor(entries, graphOf(readWays(path.join(folder, 'tracks')))), wrong = problemsOf(entries, routes);
+  const routes = routesFor(entries, graphOf(readWays(path.join(folder, 'tracks')))), traced = entries.map((e, i) => ({ ...e, pieces: routes[i].pieces }));
+  const found = placesFor(traced, JSON.parse(fs.readFileSync(path.join(folder, 'station-names.json'), 'utf8')).elements), wrong = [...problemsOf(entries, routes), ...placeProblems(traced, found)];
   fs.writeFileSync(path.join(folder, 'routes.json'), JSON.stringify(routes));
-  fs.writeFileSync(path.join(folder, 'report.md'), reportText(entries, routes, wrong));
+  fs.writeFileSync(path.join(folder, 'report.md'), reportText(entries, routes, wrong, found));
   console.log(`${routes.length} lines traced, see ${path.join(folder, 'report.md')}`);
   if (wrong.length) { console.error(wrong.join('\n')); process.exitCode = 1; }
 }
