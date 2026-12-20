@@ -128,6 +128,14 @@ bad('an empty list of pieces', c => c.lines[0] = { type: 'hsr', name: 'L', note:
 bad('a broken second piece', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: ['0,0,1,1', '0,0'] }, /path/);
 bad('a stop far from its line', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: ['b'] }, /stop "b" is .* from the line/);
 good('a far place with its own stop position', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['b', 0.005, 0]] });
+good('a stop on a shared route', c => {
+  c.places.b = [0.055, 0, 'B', 1];
+  c.lines = [
+    { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['b', 0.055, 0]], shares: ['Shared'] },
+    { type: 'hsr', name: 'Shared', note: '', path: '5500,0,1000,0', stops: [] },
+  ];
+});
+bad('a shared route that does not exist', c => c.lines[0].shares = ['Missing'], /shares unknown line/);
 bad('a stop position out of range', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['b', 200, 0]] }, /stop "b"/);
 bad('a stop position with an unknown place', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [['zz', 0.005, 0]] }, /unknown place "zz"/);
 bad('a stop that is not a key or a position', c => c.lines[0] = { type: 'hsr', name: 'L', note: '', path: '0,0,1000,0', stops: [5] }, /stops/);

@@ -1,6 +1,7 @@
-# 3D Railway Map
+# 3D Railway Maps
 
-An interactive 3D map of the rail networks of mainland China, Hong Kong, Macau and Taiwan.
+Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
+Taiwan and Japan. Choose a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
@@ -14,7 +15,7 @@ An interactive 3D map of the rail networks of mainland China, Hong Kong, Macau a
 
 ![High-speed, conventional and metro lines around Shanghai](screenshots/yangtze-delta.jpg)
 
-## What it shows
+## China
 
 - High-speed rail corridors
 - Intercity and suburban lines
@@ -23,6 +24,18 @@ An interactive 3D map of the rail networks of mainland China, Hong Kong, Macau a
 - Metro and tram lines in 50 cities
 
 Network as of December 2026.
+
+## Japan
+
+- Shinkansen, JR and private railways
+- Metro, tram and light-rail systems
+- Lines under construction
+
+The map compares routes from Japan's Ministry of Land, Infrastructure,
+Transport and Tourism with OpenStreetMap. Its Sources panel explains how each
+route was chosen and lists the data credits.
+
+![Japan's railway network, layers and key figures](screenshots/japan.png)
 
 ## Using the map
 
@@ -47,12 +60,19 @@ page loads [three.js](https://threejs.org/) and a web font from public CDNs.
 
 ## Accuracy
 
-This is a schematic, not a survey map. Station positions and routes are placed
-by hand and are approximate. Province and region boundaries are simplified from
-[Apache ECharts](https://echarts.apache.org/) map data and are not
-authoritative, especially along disputed borders.
+These are schematic maps, not survey maps. Station positions and routes are
+approximate. China's province and region boundaries are simplified from
+[Apache ECharts](https://echarts.apache.org/) map data and are not authoritative,
+especially along disputed borders. Japan's routes are compared with track data
+from the Ministry of Land, Infrastructure, Transport and Tourism and
+OpenStreetMap; when the sources disagree, the route-selection method cannot
+establish which one is right. Japan's administrative outlines are simplified,
+and disputed islands are not shown.
 
-The sources for the data are listed under **Sources** at the bottom of the map.
+The sources for each map are listed under **Sources** at the bottom of that
+map. Japan's OpenStreetMap data is available under the
+[Open Database Licence](https://www.openstreetmap.org/copyright); the Japan
+map's Sources panel includes the required credit.
 
 ## Contributing
 
@@ -60,5 +80,6 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## License
 
-[MIT](LICENSE). Third-party material, including three.js, the web font and the
-boundary data derived from Apache ECharts, keeps its own license.
+[MIT](LICENSE) for the code. Third-party material, including three.js, the web
+font and boundary data derived from Apache ECharts, keeps its own license.
+Japan's OpenStreetMap data is licensed separately under the ODbL.

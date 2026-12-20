@@ -4,7 +4,7 @@ import { metres, nearest, simplify } from '../routes/geo.mjs';
 import { offLand as accepted } from './tables/known.mjs';
 import { areas, leftOut } from './tables/outlines.mjs';
 
-const STEPS = 1000;                     // points are whole steps of 1/1000 degree
+const STEPS = 10000;                    // points are whole steps of 1/10000 degree
 const TOLERANCE = { coast: 250, inland: 500 };      // for simplifying. Borders between two prefectures are in the data three times and lie beside no shore, so they get fewer points
 const SMALL = 30;                       // a ring under this many square km needs a station
 const SHORE = 300;                      // a station may be this far outside the simplified coast
@@ -45,7 +45,7 @@ export function outlinesFor(geojson, stations, tables = {}) {
   const owners = ownersOf(rings), kept = new Set(rings.filter(r => r.served || sizeOf(r.source) >= SMALL));
   // A small part that borders on a ring that stays does too, or the land would have a hole.
   for (const ring of kept) for (const edge of edgesOf(ring.source)) for (const other of owners.get(edgeKey(...edge))) kept.add(other);
-  const list = rings.filter(r => kept.has(r)), shapes = simplified(list, tolerance);
+  const list = rings.filter(r => kept.has(r)), shapes = simpleShapes(list, tolerance);
   list.forEach((r, i) => { r.points = shapes[i]; if (r.points.length < 4) throw new Error(`${r.ja}: a ring at ${key(r.source[0])} is too small to draw`); });
 
   const found = [...new Set(list.map(r => r.ja))].map(ja => {
@@ -66,15 +66,49 @@ function ownersOf(rings) {
 }
 
 // The rings with fewer points, in steps. Each is cut where its neighbours change, and the parts that two rings share are simplified once.
-function simplified(rings, tolerance) {
-  const owners = ownersOf(rings), corners = new Set(), done = new Map();
+function simpleShapes(rings, tolerance) {
+  const owners = ownersOf(rings), edgeTolerance = new Map();
+  let crossed = [];
+  for (const factor of [0.5, 0.25, 0.1, 0.05]) {
+    const shapes = simplified(rings, tolerance, owners, edgeTolerance);
+    crossed = [];
+    shapes.forEach((shape, i) => { if (selfCrosses(shape)) crossed.push(i); });
+    if (!crossed.length) return shapes;
+    for (const i of crossed) for (const edge of edgesOf(rings[i].source)) {
+      const k = edgeKey(...edge), base = owners.get(k).length > 1 ? tolerance.inland : tolerance.coast;
+      edgeTolerance.set(k, base * factor);
+    }
+  }
+  const shapes = simplified(rings, tolerance, owners, edgeTolerance);
+  crossed = [];
+  shapes.forEach((shape, i) => { if (selfCrosses(shape)) crossed.push(i); });
+  if (!crossed.length) return shapes;
+  const names = [...new Set(crossed.map(i => rings[i].ja))];
+  throw new Error(`Simplified outlines still have self-intersections${names.length ? ': ' + names.join(', ') : ''}`);
+}
+
+function selfCrosses(ring) {
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n = ring.length - 1;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (i === 0 && j === n - 1) continue;
+    const a = cross(ring[i], ring[i + 1], ring[j]), b = cross(ring[i], ring[i + 1], ring[j + 1]);
+    const c = cross(ring[j], ring[j + 1], ring[i]), d = cross(ring[j], ring[j + 1], ring[i + 1]);
+    if (a * b < 0 && c * d < 0) return true;
+  }
+  return false;
+}
+
+function simplified(rings, tolerance, owners, edgeTolerance) {
+  const corners = new Set(), done = new Map();
   for (const { source } of rings) {
     const edges = edgesOf(source).map(e => owners.get(edgeKey(...e)));
     edges.forEach((own, i) => { const before = edges.at(i - 1); if (own.length !== before.length || own.some(r => !before.includes(r))) corners.add(key(source[i])); });
   }
   const shorter = part => {
-    const back = [key(part[0]), key(part[1])].join() > [key(part.at(-1)), key(part.at(-2))].join(), line = back ? part.toReversed() : part, name = [line[0], line[1], line.at(-1)].map(key).join(' ');
-    if (!done.has(name)) done.set(name, simplify(line, owners.get(edgeKey(line[0], line[1])).length > 1 ? tolerance.inland : tolerance.coast, Infinity).map(step));
+    const back = [key(part[0]), key(part[1])].join() > [key(part.at(-1)), key(part.at(-2))].join(), line = back ? part.toReversed() : part;
+    const edge = edgeKey(line[0], line[1]), threshold = edgeTolerance.get(edge) ?? (owners.get(edge).length > 1 ? tolerance.inland : tolerance.coast);
+    const name = [line[0], line[1], line.at(-1)].map(key).join(' ') + ' ' + threshold;
+    if (!done.has(name)) done.set(name, simplify(line, threshold, Infinity).map(step));
     return back ? done.get(name).toReversed() : done.get(name);
   };
   return rings.map(({ source }) => {

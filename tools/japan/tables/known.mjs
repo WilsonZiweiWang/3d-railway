@@ -68,6 +68,4 @@ export const trackEnds = [
 ];
 
 // Stations more than 300 m outside the land as it is drawn. station: the key of the place.
-export const offLand = [
-  { station: 's007203', ja: 'ポートターミナル', why: "On Kobe's Pier 4, which the ministry's outlines don't have." },
-];
+export const offLand = [];

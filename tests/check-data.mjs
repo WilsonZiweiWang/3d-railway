@@ -113,6 +113,13 @@ export function checkMap(country, id, texts) {
     }
 
     if (line.recent !== undefined && typeof line.recent !== 'boolean') err(label + ': recent is not true or false');
+    if (line.shares !== undefined) {
+      if (!Array.isArray(line.shares) || !line.shares.every(text)) err(label + ': shares is not a list of line names');
+      else for (const name of line.shares) {
+        if (name === line.name || !(country.lines || []).some(other => other && other.name === name))
+          err(label + ': shares unknown line "' + name + '"');
+      }
+    }
 
     const hasPoints = line.points !== undefined, hasPath = line.path !== undefined;
     if (hasPoints === hasPath) return err(label + ': needs exactly one of points and path');
@@ -145,11 +152,16 @@ export function checkMap(country, id, texts) {
     if (readable) for (const k of R.stopsOf(line)) if (!own(places, k)) err(label + ': unknown place "' + k + '"');
     if (readable && hasPath) {
       const pieces = R.piecesOf(line);
+      const shared = (Array.isArray(line.shares) ? line.shares : []).flatMap(name => {
+        const other = (country.lines || []).find(candidate => candidate && candidate.name === name);
+        return other && other.path !== undefined ? R.piecesOf(other) : [];
+      });
+      const routes = [...pieces, ...shared];
       if (pieces.every(piece => piece.every(p => lonLat(p[0], p[1])))) for (const stop of line.stops || []) {
         const k = Array.isArray(stop) ? stop[0] : stop, at = own(places, k) ? R.stopAt(stop, places) : null;
         if (!at) continue;
         if (!lonLat(at[0], at[1])) { err(label + ': stop "' + k + '" has a longitude or latitude out of range'); continue; }
-        const away = Math.min(...pieces.map(piece => nearest(at, piece).metres));
+        const away = Math.min(...routes.map(piece => nearest(at, piece).metres));
         if (away > STOP_METRES) err(label + ': stop "' + k + '" is ' + Math.round(away) + ' m from the line (the most is ' + STOP_METRES + ' m); give its own position as [key, lon, lat]');
       }
     }

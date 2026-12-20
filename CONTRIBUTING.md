@@ -16,10 +16,12 @@ that shows the correct information.
 | `data/<map>/map.js` | One map: its places, lines, figures and English text. |
 | `data/<map>/<language>.js` | The text of that map in one language, for example `data/china/zh.js`. |
 | `lang/<language>.js` | Text shared by all maps (buttons, layer names, map names) and number rules for one language. |
+| `tools/japan/` | Japan's source tables and generator. Japan's files in `data/japan/` are generated; edit the source tables instead. |
 | `tests/` | Checks for the files above. |
 
-You can change a map or a language by editing its own files. You do not need
-to touch `index.html` for that.
+China's map can be changed by editing its files. For Japan, edit the relevant
+source table in `tools/japan/tables/` and regenerate the map; do not edit its
+generated files. You do not need to touch `index.html` for a data correction.
 
 ## Changing a map
 
@@ -42,9 +44,10 @@ Open `data/<map>/map.js`. The file has one record. These are its fields:
 The comments in `data/china/map.js` explain each field, so it is a good example
 to copy.
 
-`land`, `borders` and the `outlines` of an area are strings of whole numbers, in
-steps of **0.01** degree: longitude, latitude, each from the point before.
-(`path`, below, uses smaller steps.)
+`land`, `borders` and the `outlines` of an area are strings of whole numbers,
+in steps of `1 / outlineUnit` degree: longitude, latitude, each from the point
+before. China uses the default `outlineUnit` of 100; Japan uses 1000. (`path`,
+below, uses 0.00001-degree steps.)
 
 ### Lines
 
@@ -109,9 +112,9 @@ If you do not, that text is shown in English until someone fixes it.
 no translation, and for shared text that one `lang/<language>.js` has and another
 does not. It does not read the text in `index.html`.
 
-The Japanese was written by Claude. No native speaker has checked it, so
-corrections are very welcome. Please open an issue or a pull request for
-`lang/ja.js` and `data/china/ja.js`.
+The Japanese map text was machine-generated and has not been checked by a
+native speaker. Corrections are very welcome; please open an issue or a pull
+request for `data/<map>/ja.js`.
 
 ## Adding a map
 
@@ -159,21 +162,22 @@ The checks need [Node](https://nodejs.org/). We use version 24; older versions a
 not tested. You do not need Node just to look at the map.
 
 ```sh
-node --test tests/maps.test.mjs
+node --test tests/*.test.mjs
 node tests/check-data.mjs
 ```
 
-The first tests the helpers in `js/maps.js` and the checker. It must show
-`fail 0`. The second reads every map and language file and reports missing or
-wrong values, broken lines, missing files and missing translations. It must end
-with `no errors`. Warnings are allowed.
+The first runs all tests and must show `fail 0`. The second reads every map and
+language file and reports missing or wrong values, broken lines, missing files
+and missing translations. It must end with `no errors`; warnings are allowed.
+To regenerate Japan after changing its source tables, run
+`node tools/japan/build.mjs [downloads folder]` and then rerun both checks.
 
 ## Pull requests
 
 1. Keep each pull request to one topic.
 2. Link a source for every new or changed line, date or figure.
-3. Run `node --test tests/maps.test.mjs` and `node tests/check-data.mjs`. Both must
-   pass, as described above. If there are warnings, list the missing translations
-   in the pull request.
+3. Run `node --test tests/*.test.mjs` and `node tests/check-data.mjs`. Both must
+   pass, as described above. If there are warnings, list the missing
+   translations in the pull request.
 4. Open `index.html` in a browser and check your change in each language that
    has text for the map.

@@ -65,6 +65,7 @@ RailMaps.addLanguage('ja', {
     'Map': '地図',
     'Press Enter to open this map.': 'Enter キーでこの地図を開きます。',
     'Mainland China, Hong Kong, Macau and Taiwan': '中国本土・香港・マカオ・台湾',
-    'Greater China': '中華圏'
+    'Greater China': '中華圏',
+    'Japan': '日本'
   }
 });

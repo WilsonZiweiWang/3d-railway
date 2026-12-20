@@ -40,7 +40,7 @@ export const joined = ['東京地下鉄', '東京都', '京王電鉄', '神戸�
 // every station called that. Operators that show translations themselves (Nagasaki, Kumamoto, Matsuyama, Naha, Utsunomiya) keep them.
 export const english = {
   // Hokkaido and Tohoku
-  羽後飯塚: 'Ugo-Iizuka', 荒谷前: 'Arayamae', 川前: 'Kawamae', 矢田前: 'Yadamae', 田んぼアート: 'Tambo Art', 万石浦: 'Mangoku-ura',
+  羽後飯塚: 'Ugo-Iizuka', 荒谷前: 'Arayamae', 川前: 'Kawamae', 矢田前: 'Yadamae', 田んぼアート: 'Tambo Art', 万石浦: 'Mangoku-ura', 小野新町: 'Ono-Niimachi',
   名寄高校: 'Nayoro-Koko', 渡島沼尻: 'Oshima-Numajiri', 藻琴: 'Mokoto', ゆだ錦秋湖: 'Yuda-Kinshuko', 鶯野: 'Uguisuno', 手ノ子: 'Tenoko', 天童南: 'Tendo-Minami',
   柴宿: 'Shibajuku', 林崎: 'Hayashizaki', 西米沢: 'Nishi-Yonezawa', 東北福祉大前: 'Tohoku-Fukushidai-mae', 陸中宇部: 'Rikuchu-Ube', 陸中野田: 'Rikuchu-Noda', 田老: 'Taro', 西明寺: 'Saimyoji',
   ウェスパ椿山: 'Wespa-Tsubakiyama', 弘前学院大前: 'Hirosaki-Gakuindai-mae', 青函トンネル記念館: 'Seikan Tunnel Museum', 体験坑道: 'Taiken-Kodo',
@@ -52,7 +52,8 @@ export const english = {
   // Kanto and Koshin'etsu
   飯倉: 'Iigura', 下神明: 'Shimo-Shimmei', 北真岡: 'Kita-Mooka', 広尾: 'Hiro-o', 田園調布: 'Den-en-chofu', 天矢場: 'Ten-yaba', 海浜幕張: 'Kaihin-Makuhari', 大前: 'Omae', 山前: 'Yamamae', 石神前: 'Ishigamimae',
   群馬藤岡: 'Gumma-Fujioka', 群馬八幡: 'Gumma-Yawata', 群馬原町: 'Gumma-Haramachi', 群馬大津: 'Gumma-Otsu',
-  自治医大: 'Jichi-Idai', 羽沢横浜国大: 'Hazawa-Yokohama-Kokudai', 空港第2ビル: 'Narita Airport Terminal 2/3', 幕張: 'Makuhari', 幕張本郷: 'Makuhari-Hongo', 船橋: 'Funabashi',
+  自治医大: 'Jichi-Idai',   羽沢横浜国大: 'Hazawa-Yokohama-Kokudai', 空港第2ビル: 'Narita Airport Terminal 2/3', 幕張: 'Makuhari', 幕張本郷: 'Makuhari-Hongo', 船橋: 'Funabashi',
+  長者ヶ浜潮騒はまなす公園前: 'Chojagahama-Shiosai-Hamanasu-koen-mae',
   新宿: 'Shinjuku', 浜松町: 'Hamamatsucho', 本八幡: 'Moto-Yawata', 成田: 'Narita', 上大岡: 'Kamiooka', 工機前: 'Koki-mae', 上熊谷: 'Kami-Kumagaya', ソシオ流通センター: 'Socio Ryutsu Center',
   武州日野: 'Bushu-Hino', 武州中川: 'Bushu-Nakagawa', とうきょうスカイツリー: 'Tokyo Skytree', 地区センター: 'Chiku Center', 産業振興センター: 'Sangyo-Shinko Center',
   'ベイサイド・ステーション': 'Bayside', '東京ディズニーシー・ステーション': 'Tokyo DisneySea', '東京ディズニーランド・ステーション': 'Tokyo Disneyland', 京王多摩センター: 'Keio Tama Center', 相武台前: 'Sobudai-mae', '逗子・葉山': 'Zushi-Hayama', '中央大学・明星大学': 'Chuo-Daigaku/Meisei-Daigaku',
@@ -72,7 +73,7 @@ export const english = {
   大羽根園: 'Obane-en', 中之郷: 'Nakanogo', 船津: 'Funatsu',
   // Kansai
   '茶山・京都芸術大学': 'Chayama/Kyoto-Geijutsu-Daigaku', 新大宮: 'Shin-Omiya', 汐ノ宮: 'Shionomiya', 林間田園都市: 'Rinkan-Denen-Toshi', 寺地町: 'Terajicho', 神明町: 'Shimmeicho', 寺前: 'Teramae', 宮前: 'Miyamae',
-  新今宮: 'Shin-Imamiya', 今宮戎: 'Imamiyaebisu', 松尾寺: 'Matsunoodera', 穴太: 'Ano', おごと温泉: 'Ogoto-Onsen',
+  新今宮: 'Shin-Imamiya', 今宮戎: 'Imamiyaebisu', 松尾寺: 'Matsunoodera', 穴太: 'Ano', おごと温泉: 'Ogoto-Onsen', ファミリー公園前: 'Family-koen-mae',
   大鳥羽: 'Otoba', 西院: 'Saiin', 太郎坊宮前: 'Tarobogu-mae', 五箇荘: 'Gokasho', 南森町: 'Minami-Morimachi', 天神橋筋六丁目: 'Tenjimbashisuji 6-chome', 恵美須町: 'Ebisucho', 南茨木: 'Minami-Ibaraki',
   箕面船場阪大前: 'Minoh-Semba-Handai-mae', 諏訪ノ森: 'Suwanomori', 浜寺公園: 'Hamadera-koen', 高石: 'Takaishi', 川西能勢口: 'Kawanishi-Noseguchi', 天王寺駅前: 'Tennoji-ekimae', 神戸三宮: 'Kobe-Sannomiya',
   虹: 'Niji', トロッコ亀岡: 'Torokko-Kameoka', トロッコ保津峡: 'Torokko-Hozukyo', ケーブル八幡宮口: 'Cable Hachimangu-guchi', ケーブル八幡宮山上: 'Cable Hachimangu-Sanjo', もたて山: 'Motateyama',

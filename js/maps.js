@@ -2,7 +2,8 @@
 // Classic script: defines the global RailMaps. No DOM access.
 const RailMaps = (() => {
   const maps = [
-    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', languages: ['zh', 'ja'] }
+    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', languages: ['zh', 'ja'] },
+    { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] }
   ];
   const languages = [
     { id: 'en', name: 'English' },

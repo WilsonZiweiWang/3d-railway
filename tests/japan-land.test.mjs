@@ -16,18 +16,18 @@ test('two squares that share a side give it once, with identical points', () => 
   const side = [[139.1, 35], [139.1001, 35.02], [139.12, 35.05], [139.1001, 35.08], [139.1, 35.1]];
   const { areas, borders } = draw([feature('A', [[139, 35], ...side, [139, 35.1], [139, 35]]), feature('B', [[139.2, 35], ...side, [139.2, 35.1], [139.2, 35]])]);
   const [a, b] = areas.map(x => x.rings[0]), both = a.slice(1).filter(p => b.some(q => q.join() === p.join()));
-  assert.deepEqual(both.map(p => p.join()).sort(), ['139.1,35', '139.1,35.02', '139.12,35.05', '139.1,35.08', '139.1,35.1'].sort());
+  assert.deepEqual(both.map(p => p.join()).sort(), ['139.1,35', '139.1001,35.02', '139.12,35.05', '139.1001,35.08', '139.1,35.1'].sort());
   const all = edges(borders);
   assert.equal(new Set(all).size, all.length, 'no edge twice');
   assert.deepEqual(new Set(all), new Set(edges([a, b])));
   assert.equal(borders.length, 1, 'all edges in one long line');
 });
-test('a shared border is simplified once, and a ring is closed and in steps of 0.001 degree', () => {
+test('a shared border is simplified once, and a ring is closed and in steps of 0.0001 degree', () => {
   const side = Array.from({ length: 101 }, (_, i) => [139.1 + (i % 2) * 0.0004, 35 + i / 1000]);
   const { areas } = draw([feature('A', [[139, 35], ...side, [139, 35.1], [139, 35]]), feature('B', [...side.toReversed(), [139.2, 35], [139.2, 35.1], [139.1, 35.1]])]);
   for (const { rings: [ring] } of areas) {
     assert.deepEqual(ring[0], ring.at(-1)); assert.equal(ring.length, 5);
-    assert.ok(ring.flat().every(x => x === Math.round(x * 1000) / 1000));
+    assert.ok(ring.flat().every(x => x === Math.round(x * 10000) / 10000));
   }
 });
 test('a coast keeps more detail than a border between two areas', () => {
@@ -98,4 +98,14 @@ test('the real outlines: 47 areas, and none of the disputed islands', { skip: !f
   assert.ok(points.every(([x, y]) => !(x > 131.5 && x < 132.2 && y > 37) && !(x > 123.3 && x < 124.7 && y > 25.5 && y < 26.1)), 'Takeshima and the Senkaku Islands');
   const all = edges(borders);
   assert.equal(new Set(all).size, all.length); assert.deepEqual(new Set(all), new Set(edges(areas.flatMap(a => a.rings))));
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  for (const { name, rings } of areas) for (let r = 0; r < rings.length; r++) {
+    const ring = rings[r], n = ring.length - 1;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const a = cross(ring[i], ring[i + 1], ring[j]), b = cross(ring[i], ring[i + 1], ring[j + 1]);
+      const c = cross(ring[j], ring[j + 1], ring[i]), d = cross(ring[j], ring[j + 1], ring[i + 1]);
+      assert.ok(!(a * b < 0 && c * d < 0), `${name.en} ring ${r + 1} crosses between segments ${i + 1} and ${j + 1}`);
+    }
+  }
 });
