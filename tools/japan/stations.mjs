@@ -4,7 +4,7 @@ import { lengthOf, metres, nearest } from '../routes/geo.mjs';
 import { cutAtMeetings } from '../routes/pieces.mjs';
 import { angle, lookFrom } from '../routes/trace.mjs';
 import { newStations, renamedStations } from './tables/openings.mjs';
-import { english, englishAt, joined, ranks } from './tables/stations.mjs';
+import { english, englishAt, joined, misread, plain, ranks } from './tables/stations.mjs';
 import { characters, chinese, rare, words } from './tables/zh.mjs';
 
 const OWN = 50;                         // a stop farther than this from its place has a position of its own
@@ -15,7 +15,7 @@ const LEVELS = ['hsr', 'cr', 'icr', 'metro', 'tram'], LARGE = 4;       // a stat
 
 const NAMED = 500;                      // a station of OpenStreetMap with the same Japanese name is the same station up to this far away
 
-const TABLES = { newStations, renamedStations, ranks, english, englishAt, joined };
+const TABLES = { newStations, renamedStations, ranks, english, englishAt, joined, misread };
 const key = p => p.join(','), round = p => p.map(x => Math.round(x * 1e5) / 1e5);
 const closest = (at, pieces) => pieces.map(p => nearest(at, p)).reduce((a, b) => b.metres < a.metres ? b : a);
 const levelOf = line => LEVELS.indexOf(['hsr', 'cr', 'icr'].includes(line.type) ? line.type : line.thin ? 'tram' : 'metro');
@@ -145,7 +145,7 @@ const sameName = name => name.normalize('NFKC').replace(/[(〈<].*/, '').replace
   .replace(/[\s・]/g, '').replace(/[ヶケ]/g, 'ケ').replace(/[驒祗曾]/g, c => ({ 驒: '騨', 祗: '祇', 曾: '曽' })[c]);
 
 // Plain words in a name. Elsewhere a hyphen joins the parts.
-const WORDS = /\b(Airport|Arcade|Beach|Beer|Bosch|Bridge|Cable|Canal|Castle|Cathedral|Center|Chinatown|Circuit|City|Dam|Depot|Dome|English|Ferry|Flower|Fruit|Garden|Gateway|Golf|Hall|Hills|Hospital|House|Island|JA|Land|Marine|Museum|Newtown|Office|Park|Port|Pref\.|School|Sch\.|Shrine|Sight|Site|Space|Sports|Square|Stadium|Teleport|Temple|Terminal|Town|Trade|Univ\.|University|YRP)(?![A-Za-z])/;
+const WORDS = new RegExp(`\\b(${plain.join('|')})(?![A-Za-z])`);
 const ENDINGS = 'mae|machi|cho|chome|dori|guchi|bashi|koen|eki|ekimae|no|jo|shita|iriguchi|shi|dai|yama|gaoka|sando|jaya';
 // OpenStreetMap's English name in the map's style: plain letters, no "Station", no second name in brackets, and a capital after a hyphen except
 // in endings such as -mae. `ja`: "Station" stays if the Japanese name has it, as a tram stop in front of one does.
@@ -160,28 +160,67 @@ export function cleanEnglish(text, ja = '', joinMae = false) {
   return s.replace(/(^|[- /])([a-z][a-z']*)/g, (all, before, w) => before === '-' && new RegExp(`^(${ENDINGS})$`).test(w) ? all : before + w[0].toUpperCase() + w.slice(1));
 }
 
-// Gives the function that finds a station's English name: from the tables, or from OpenStreetMap by its Japanese name.
-function englishNames(names, { english, englishAt, joined }, problems) {
+// Gives the function that finds the stations of OpenStreetMap with a Japanese name close to one of the spots: their tags.
+function byName(names) {
   const cells = new Map(), cellOf = ([lon, lat]) => [Math.floor(lon * 50), Math.floor(lat * 50)];
   for (const { lat, lon, center, tags } of names) {
-    const at = [lon ?? center.lon, lat ?? center.lat], [x, y] = cellOf(at), words = [tags.name, tags['name:ja'], tags.alt_name].flatMap(n => n?.split(';') ?? []).map(sameName);
-    if (!tags['name:en'] || !words.length) continue;
-    if (!cells.has(x + ',' + y)) cells.set(x + ',' + y, []);
-    cells.get(x + ',' + y).push({ at, words, en: tags['name:en'] });
+    const at = [lon ?? center.lon, lat ?? center.lat], cell = cellOf(at).join(), words = [tags.name, tags['name:ja'], tags.alt_name].flatMap(n => n?.split(';') ?? []).map(sameName);
+    if (!cells.has(cell)) cells.set(cell, []);
+    cells.get(cell).push({ at, words, tags });
   }
+  return (name, spots) => {
+    const word = sameName(name), found = new Set();
+    for (const at of spots) {
+      const [x, y] = cellOf(at);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of cells.get((x + i) + ',' + (y + j)) ?? []) if (n.words.includes(word) && metres(n.at, at) <= NAMED) found.add(n.tags);
+    }
+    return [...found];
+  };
+}
+
+// Gives the function that finds a station's English name: from the tables, or from OpenStreetMap.
+function englishNames(names, { english, englishAt, joined }, problems) {
+  const near = byName(names);
   return ({ key, name, records }) => {
     const ja = cleanJapanese(name), byHand = englishAt[key] ?? (Object.hasOwn(english, ja) ? [ja, english[ja]] : null);
     if (byHand) { if (byHand[0] !== ja) problems.push(`englishAt: ${key} is ${ja}, not ${byHand[0]}`); return byHand[1]; }
-    const found = new Set(), word = sameName(name), joinMae = records.some(s => joined.includes(s.operator));
-    for (const { at } of records) {
-      const [x, y] = cellOf(at);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of cells.get((x + i) + ',' + (y + j)) ?? [])
-        if (n.words.includes(word) && metres(n.at, at) <= NAMED) found.add(cleanEnglish(n.en, ja, joinMae));
-    }
-    if (found.size > 1) problems.push(`${key} ${ja} has several English names: ${[...found].sort().join(', ')}`);
-    if (!found.size) problems.push(`${key} ${ja} has no English name`);
-    return [...found].sort()[0] ?? '';
+    const joinMae = records.some(s => joined.includes(s.operator));
+    const found = [...new Set(near(name, records.map(s => s.at)).filter(t => t['name:en']).map(t => cleanEnglish(t['name:en'], ja, joinMae)))].sort();
+    if (found.length > 1) problems.push(`${key} ${ja} has several English names: ${found.join(', ')}`);
+    if (!found.length) problems.push(`${key} ${ja} has no English name`);
+    return found[0] ?? '';
   };
+}
+
+const KANA = Object.fromEntries(`あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo
+  やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo`.trim().split(/\s+/).map(x => [x[0], x.slice(1)]));
+// Kana in Hepburn romaji, with every vowel written out: おおさか is oosaka.
+const romaji = kana => kana.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・ー]/g, '')
+  .replace(/([きぎしじちぢにひびぴみり])([ゃゅょ])/g, (_, a, b) => KANA[a].slice(0, -1) + (/[しじちぢ]/.test(a) ? '' : 'y') + { ゃ: 'a', ゅ: 'u', ょ: 'o' }[b]).replace(/[ぁ-ゖ]/g, c => KANA[c] ?? c)
+  .replace(/っ(.)/g, (_, c) => (c === 'c' ? 't' : c) + c);
+// Whether an English name is the reading in kana. Long o and u may be written short, and n before b, m and p as m.
+export function sameReading(en, kana) {
+  const [a, b] = [en, romaji(kana)].map(s => s.toLowerCase().replace(/[^a-zぁ-ゖ]/g, '').replace(/m(?=[bmp])/g, 'n').replace(/o[ou]+/g, 'o').replace(/uu+/g, 'u'));
+  return a === b;
+}
+
+const SYLLABLE = "(?:(?:ky|gy|ny|hy|by|py|my|ry|sh|ch|ts|[kgsztdnhbpmyrwfj])?[aiueo]|n'(?=[aiueoy])|n(?![aiueoy'])|m(?=[bmp])|k(?=k)|s(?=s)|t(?=t|ch)|p(?=p))";
+const ROMAJI = new RegExp(`^(?:(?!si|ti|tu|hu|zi|di|du|yi|ye|wi|we|wu)${SYLLABLE})*$`);
+// Whether an English name is made of romaji, plain words, numbers and abbreviations in capitals.
+export const isRomaji = en => en.split(/[ /]/).every(part => ROMAJI.test(part.split('-').filter(w => !plain.includes(w.replace(/[^A-Za-z]/g, '')) && !/^[^a-z]{2,}$/.test(w)).join('').replace(/[^A-Za-z']/g, '').toLowerCase()));
+
+// English names that can't be right: spelt in no known way, or not what OpenStreetMap has in kana. `misread` holds the kana that is wrong itself.
+export function readingProblems(places, names, { misread } = TABLES) {
+  const near = byName(names), found = [], used = new Set();
+  for (const [k, { ja, en, at }] of Object.entries(places)) {
+    if (!isRomaji(en)) found.push(`${k} ${ja}: ${en} is not romaji`);
+    if (WORDS.test(en)) continue;
+    const kana = [...new Set(near(ja, [at]).map(t => (t['name:ja-Hira'] ?? '').replace(/[(（〈<].*/, '').replace(/(.)(駅|えき|ていりゅうじょう)$/, '$1').trim()))].filter(x => /^[ぁ-ゖァ-ヺー・\s]+$/.test(x));
+    if (!kana.length || kana.some(x => sameReading(en, x))) continue;
+    if (kana.includes(misread[ja])) used.add(ja); else found.push(`${k} ${ja}: ${en} is not ${kana.join(' or ')}`);
+  }
+  for (const ja of Object.keys(misread)) if (!used.has(ja)) found.push(`misread: ${ja} is not needed`);
+  return found;
 }
 
 const changed = new Map(characters.trim().split(/\s+/).map(pair => [...pair]));

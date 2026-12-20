@@ -9,7 +9,7 @@ import { trackStops } from '../routes/pieces.mjs';
 import { assign, doubledText, isDoubled, sharedTrack } from './assign.mjs';
 import { readOfficial } from './official.mjs';
 import { graphOf, routesFor } from './routes.mjs';
-import { placeProblems, placesFor } from './stations.mjs';
+import { placeProblems, placesFor, readingProblems } from './stations.mjs';
 import { breaks, spurs, tips, trackEnds } from './tables/known.mjs';
 import { leftOut } from './tables/left-out.mjs';
 import { lines } from './tables/lines.mjs';
@@ -86,7 +86,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { lines: entries, problems } = assign(readOfficial(folder), lines, leftOut);
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   const routes = routesFor(entries, graphOf(readWays(path.join(folder, 'tracks')))), traced = entries.map((e, i) => ({ ...e, pieces: routes[i].pieces }));
-  const found = placesFor(traced, JSON.parse(fs.readFileSync(path.join(folder, 'station-names.json'), 'utf8')).elements), wrong = [...problemsOf(entries, routes), ...placeProblems(traced, found)];
+  const names = JSON.parse(fs.readFileSync(path.join(folder, 'station-names.json'), 'utf8')).elements, found = placesFor(traced, names);
+  const wrong = [...problemsOf(entries, routes), ...placeProblems(traced, found), ...readingProblems(found.places, names)];
   fs.writeFileSync(path.join(folder, 'routes.json'), JSON.stringify(routes));
   fs.writeFileSync(path.join(folder, 'report.md'), reportText(entries, routes, wrong, found));
   console.log(`${routes.length} lines traced, see ${path.join(folder, 'report.md')}`);

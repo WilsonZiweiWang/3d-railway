@@ -3,7 +3,7 @@ import { metres } from '../tools/routes/geo.mjs';
 import { assign } from '../tools/japan/assign.mjs';
 import { COUNTS } from '../tools/japan/counts.mjs';
 import { FOLDER, readOfficial } from '../tools/japan/official.mjs';
-import { cleanEnglish, cleanJapanese, placeProblems, placesFor, textTables, toChinese, wrongChinese } from '../tools/japan/stations.mjs';
+import { cleanEnglish, cleanJapanese, isRomaji, placeProblems, placesFor, readingProblems, sameReading, textTables, toChinese, wrongChinese } from '../tools/japan/stations.mjs';
 import { leftOut } from '../tools/japan/tables/left-out.mjs';
 import { lines as entries } from '../tools/japan/tables/lines.mjs';
 import { newStations, renamedStations } from '../tools/japan/tables/openings.mjs';
@@ -117,6 +117,27 @@ test('a Chinese name with kana, traditional or Japanese characters is wrong', ()
   for (const zh of ['广岛', '辻堂', 'JR难波', '羽田机场第1·第2航站楼', '西铁福冈（天神）']) assert.equal(wrongChinese(zh), '', zh);
   for (const zh of ['', '広岛', '廣岛', '一ノ关', '中·ノ', 'ｱ']) assert.notEqual(wrongChinese(zh), '', zh);
 });
+test('an English name is compared with its kana: long o and u may be short, but ii counts', () => {
+  for (const [en, kana] of [['Osaka', 'おおさか'], ['Kyoto', 'きょうと'], ['Shimbashi', 'しんばし'], ['Iigura', 'いいぐら'], ['Hatchobori', 'はっちょうぼり'], ["Shin'ei", 'しんえい'], ['Nishi-Tomii', 'にしとみい'], ['Inoue', 'いのうえ'], ['Tokyo', 'トウキョウ'], ['Uozu', 'うおづ'], ['Nikko', 'にっこう']])
+    assert.ok(sameReading(en, kana), en);
+  for (const [en, kana] of [['Igura', 'いいぐら'], ['Ugo-Izuka', 'うごいいづか'], ['Hibari', 'ひらばり'], ['Hijiki', 'ひきじ'], ['Wakita', 'わきだ'], ['Niko', 'にっこう']])
+    assert.ok(!sameReading(en, kana), en);
+});
+test('words that are not romaji are found, unless they are on the list of plain words', () => {
+  for (const en of ['Shimo-Shimmei', 'Shim-Misato', "Shin'ei", 'Hatchobori', 'Tanimachi 4-chome', 'Kappa', 'Kansai Airport', 'JR-Namba', 'YRP Nobi', 'Ehime Pref. Office', 'Hiro-o']) assert.ok(isRomaji(en), en);
+  for (const en of ['Shimo-Simmei', 'Sionomiya', 'Inoysuki', 'Tamati', 'Honjyo', 'Hunatsu', 'Konzozi-x', 'Kansai Airprt', "Gan'nosu", 'Kaihim-Makuhari-Eki-l']) assert.ok(!isRomaji(en), en);
+});
+test('names whose reading is wrong are problems, except where the kana is known to be wrong', () => {
+  const lines = [line('Main', 'cr', [[[0, 0], [9000, 0]]], [stop('平針', 0), stop('空', 3000), stop('虹', 6000), stop('丘', 9000)])];
+  const names = [word('平針', 0, 0, 'Hibari', { 'name:ja-Hira': 'ひらばりえき' }), word('空', 3000, 0, 'Sora', { 'name:ja-Hira': 'そら' }), word('虹', 6000, 0, 'Nizi'), word('丘', 9000, 0, 'Oka', { 'name:ja-Hira': 'おがわ' })];
+  const { places } = placesFor(lines, names, NONE), run = misread => readingProblems(places, names, { misread });
+  const all = run({});
+  assert.equal(all.length, 3, all.join('; '));
+  for (const text of ['平針', '虹', '丘']) assert.ok(all.some(p => p.includes(text)), text);
+  assert.equal(run({ 丘: 'おがわ' }).length, 2);
+  assert.ok(run({ 丘: 'おかわ' }).some(p => p.includes('丘')), 'only this one reading is an exception');
+  assert.ok(run({ 丘: 'おがわ', 空: 'から' }).some(p => p.includes('misread') && p.includes('空')), 'an exception that is not needed');
+});
 test('the checks find names and stops that are wrong', () => {
   const track = [[[0, 0], [4000, 0]]], lines = [line('Main', 'cr', track, [stop('本町', 0), stop('虹', 2000), stop('空', 4000)]), line('Side', 'icr', [[[0, 300], [4000, 300]]], [stop('丘', 500, 300)])];
   const good = () => placesFor(lines, [], { ...NONE, english: { 本町: 'Hommachi', 虹: 'Niji', 空: 'Sora', 丘: 'Oka' } });
@@ -173,7 +194,7 @@ test('every station has a place and three names, and every stop is on its line',
   assert.deepEqual(routes.map(r => r.en), assigned.map(l => l.en), 'run node tools/japan/report.mjs');
   const lines = assigned.map((l, i) => ({ ...l, pieces: routes[i].pieces })), names = JSON.parse(fs.readFileSync(new URL('station-names.json', downloads), 'utf8')).elements;
   const found = placesFor(lines, names);
-  assert.deepEqual(placeProblems(lines, found), []);
+  assert.deepEqual([...placeProblems(lines, found), ...readingProblems(found.places, names)], []);
   // The same numbers of stations as in line-stations.tsv. A line made of several official lines counts the stations where they meet once.
   const counts = Map.groupBy(fs.readFileSync(COUNTS, 'utf8').trimEnd().split('\n').map(r => r.split('\t')), r => r[0]);
   lines.forEach((l, i) => {
