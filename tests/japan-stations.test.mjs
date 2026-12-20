@@ -16,7 +16,7 @@ const at = (x, y = 0) => [east(x), north(y)];
 const stop = (name, x, y = 0, more) => ({ operator: 'JR', line: 'L', name, group: name.padStart(6, '0'), at: at(x, y), ...more });
 const line = (en, type, pieces, stations, more) => ({ en, type, take: [], pieces: pieces.map(p => p.map(([x, y]) => at(x, y))), stations, ...more });
 const word = (name, x, y, en, more) => ({ lon: east(x), lat: north(y), tags: { name, ...(en && { 'name:en': en }), ...more } });
-const NONE = { newStations: [], renamedStations: [], ranks: {}, english: {}, englishAt: {} };
+const NONE = { newStations: [], renamedStations: [], ranks: {}, english: {}, englishAt: {}, joined: [] };
 const place = (lines, tables) => placesFor(lines, [], { ...NONE, ...tables });
 const key = name => 's' + name.padStart(6, '0');
 const order = (l, others = []) => place([l, ...others]).stops[0].map(s => (Array.isArray(s) ? s[0] : s).replace(/^s0*/, ''));
@@ -84,8 +84,15 @@ test('English names get one style', () => {
   for (const [from, to, ja] of [['Shin-Ōsaka', 'Shin-Osaka'], ['Higashi-Gyōda Station', 'Higashi-Gyoda'], ['Mukaijima Sta.', 'Mukaijima'], ['Shin-kiba', 'Shin-Kiba'], ['Sendagaya  ', 'Sendagaya'],
     ['Takeo Onsen', 'Takeo-Onsen'], ['Yoyogi-Kōen', 'Yoyogi-koen'], ['Higashi kuyakusho mae', 'Higashi-Kuyakusho-mae'], ['Okayama Ekimae', 'Okayama-ekimae'], ['Minami-Kagoshima Eki-mae', 'Minami-Kagoshima-ekimae'],
     ['Tanimachi 4-chome', 'Tanimachi 4-chome'], ['Kansai Airport', 'Kansai Airport'], ['Ehime Pref. Office', 'Ehime Pref. Office'], ['Peace Park (Matsuyama-machi)', 'Peace Park'], ["Meiji-jingumae 'Harajuku'", 'Meiji-Jingumae'],
-    ['Dokkyodaigakumae〈Soka-Matsubara〉', 'Dokkyodaigakumae'], ["Shizen'en‐mae", "Shizen'en-mae"], ['Nagasaki Station', 'Nagasaki Station', '長崎駅前'], ['JR Matsuyama Station-mae', 'JR Matsuyama Station', 'JR松山駅前']])
-    assert.equal(cleanEnglish(from, ja), to);
+    ['Dokkyodaigakumae〈Soka-Matsubara〉', 'Dokkyodaigakumae'], ["Shizen'en‐mae", "Shizen'en-mae"], ['Nagasaki Station', 'Nagasaki Station', '長崎駅前'], ['JR Matsuyama Station-mae', 'JR Matsuyama Station', 'JR松山駅前'],
+    ['Daikan-Yama', 'Daikan-yama'], ['Ibaraki-Shi', 'Ibaraki-shi'], ['Ishikawa-dai', 'Ishikawa-dai'], ['Mikuni Gaoka', 'Mikuni-gaoka'], ['Omote-sandō', 'Omote-sando'],
+    ['Abikomae', 'Abiko-mae', '我孫子前'], ['Gakuemmae', 'Gakuen-mae', '学園前'], ['Dokkyodaigakumae', 'Dokkyodaigaku-mae', '獨協大学前（草加松原）'], ['Omae', 'Omae', '大舞']])
+    assert.equal(cleanEnglish(from, ja), to, from);
+});
+test('-mae is joined at the operators that write it so, and has a hyphen elsewhere', () => {
+  const at0 = (operator, x) => ({ ...stop('明大前', x), group: String(x).padStart(6, '0'), operator }), names = [0, 9000].map(x => word('明大前', x, 0, 'Meidaimae'));
+  const { places } = placesFor([line('Main', 'cr', [[[0, 0], [9000, 0]]], [at0('京王電鉄', 0), at0('JR', 9000)])], names, { ...NONE, joined: ['京王電鉄'] });
+  assert.deepEqual([places.s000000.en, places.s009000.en], ['Meidaimae', 'Meidai-mae']);
 });
 test('Japanese names keep their characters, but not full-width digits and letters', () => {
   assert.equal(cleanJapanese('ＪＲ難波２'), 'JR難波2'); assert.equal(cleanJapanese('ベイサイド･ステーション'), 'ベイサイド・ステーション'); assert.equal(cleanJapanese('茅ヶ崎（南）'), '茅ヶ崎（南）');
@@ -103,7 +110,7 @@ test('English comes from OpenStreetMap by the Japanese name, close by, or from t
   assert.ok(run(names, { englishAt: { [key('本町')]: ['虹', 'Niji'] } }).problems.some(p => p.includes('englishAt')));
 });
 test('zh conversion', () => {
-  for (const [ja, zh] of [['横浜', '横滨'], ['渋谷', '涩谷'], ['桜木町', '樱木町'], ['安芸', '安艺'], ['豊橋', '丰桥'], ['広島', '广岛'], ['新大阪', '新大阪'], ['新潟', '新潟'], ['代々木', '代代木'], ['新千歳空港', '新千岁机场'],
+  for (const [ja, zh] of [['横浜', '横滨'], ['渋谷', '涩谷'], ['桜木町', '樱木町'], ['安芸', '安艺'], ['豊橋', '丰桥'], ['広島', '广岛'], ['新大阪', '新大阪'], ['新潟', '新潟'], ['栃木', '栃木'], ['代々木', '代代木'], ['新千歳空港', '新千岁机场'],
     ['逗子・葉山', '逗子·叶山'], ['広島港（宇品）', '广岛港'], ['長崎駅前', '长崎站前'], ['駅家', '驿家'], ['なんば', 'なんば'], ['みなとみらい', '港未来']]) assert.equal(toChinese(ja), zh);
 });
 test('a Chinese name with kana, traditional or Japanese characters is wrong', () => {

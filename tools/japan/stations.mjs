@@ -4,7 +4,7 @@ import { lengthOf, metres, nearest } from '../routes/geo.mjs';
 import { cutAtMeetings } from '../routes/pieces.mjs';
 import { angle, lookFrom } from '../routes/trace.mjs';
 import { newStations, renamedStations } from './tables/openings.mjs';
-import { english, englishAt, ranks } from './tables/stations.mjs';
+import { english, englishAt, joined, ranks } from './tables/stations.mjs';
 import { characters, chinese, rare, words } from './tables/zh.mjs';
 
 const OWN = 50;                         // a stop farther than this from its place has a position of its own
@@ -15,7 +15,7 @@ const LEVELS = ['hsr', 'cr', 'icr', 'metro', 'tram'], LARGE = 4;       // a stat
 
 const NAMED = 500;                      // a station of OpenStreetMap with the same Japanese name is the same station up to this far away
 
-const TABLES = { newStations, renamedStations, ranks, english, englishAt };
+const TABLES = { newStations, renamedStations, ranks, english, englishAt, joined };
 const key = p => p.join(','), round = p => p.map(x => Math.round(x * 1e5) / 1e5);
 const closest = (at, pieces) => pieces.map(p => nearest(at, p)).reduce((a, b) => b.metres < a.metres ? b : a);
 const levelOf = line => LEVELS.indexOf(['hsr', 'cr', 'icr'].includes(line.type) ? line.type : line.thin ? 'tram' : 'metro');
@@ -146,20 +146,22 @@ const sameName = name => name.normalize('NFKC').replace(/[(〈<].*/, '').replace
 
 // Plain words in a name. Elsewhere a hyphen joins the parts.
 const WORDS = /\b(Airport|Arcade|Beach|Beer|Bosch|Bridge|Cable|Canal|Castle|Cathedral|Center|Chinatown|Circuit|City|Dam|Depot|Dome|English|Ferry|Flower|Fruit|Garden|Gateway|Golf|Hall|Hills|Hospital|House|Island|JA|Land|Marine|Museum|Newtown|Office|Park|Port|Pref\.|School|Sch\.|Shrine|Sight|Site|Space|Sports|Square|Stadium|Teleport|Temple|Terminal|Town|Trade|Univ\.|University|YRP)(?![A-Za-z])/;
-const ENDINGS = 'mae|machi|cho|chome|dori|guchi|bashi|koen|eki|ekimae|no|jo|shita|iriguchi';
+const ENDINGS = 'mae|machi|cho|chome|dori|guchi|bashi|koen|eki|ekimae|no|jo|shita|iriguchi|shi|dai|yama|gaoka|sando|jaya';
 // OpenStreetMap's English name in the map's style: plain letters, no "Station", no second name in brackets, and a capital after a hyphen except
 // in endings such as -mae. `ja`: "Station" stays if the Japanese name has it, as a tram stop in front of one does.
-export function cleanEnglish(text, ja = '') {
+// joinMae: 前 at the end is written -mae, unless the operator joins it.
+export function cleanEnglish(text, ja = '', joinMae = false) {
   let s = text.normalize('NFD').replace(/[\u0300-\u036f\u200b]/g, '').replace(/[’‘ʼ`´]/g, "'").replace(/[‐‑–—−]/g, '-').replace(/ ?[・･·/] ?/g, '/')
     .replace(/\s*([(〈<]|'[A-Z][a-z]+'$).*$/, '').replace(/\s+/g, ' ').trim();
   if (ja.includes('駅')) s = s.replace(/ (Station|Sta\.?)-mae$/, ' Station'); else s = s.replace(/ (Station|Sta\.?|Stop)$/i, '');
   if (!WORDS.test(s) && !/ Station\b/.test(s)) s = s.replace(/ (?!\d)/g, '-');
   s = s.replace(new RegExp(`[ -](${ENDINGS})(?![A-Za-z])`, 'gi'), (_, w) => '-' + w.toLowerCase()).replace(/-eki-mae\b/, '-ekimae').replace(/([a-z])(?<!-)ekimae$/, '$1-ekimae');
+  if (/前(（.*)?$/.test(ja) && !joinMae) s = s.replace(/([a-z])mae$/, (all, before) => /eki$/.test(s.slice(0, -3)) ? all : (before === 'm' ? 'n' : before) + '-mae');
   return s.replace(/(^|[- /])([a-z][a-z']*)/g, (all, before, w) => before === '-' && new RegExp(`^(${ENDINGS})$`).test(w) ? all : before + w[0].toUpperCase() + w.slice(1));
 }
 
 // Gives the function that finds a station's English name: from the tables, or from OpenStreetMap by its Japanese name.
-function englishNames(names, { english, englishAt }, problems) {
+function englishNames(names, { english, englishAt, joined }, problems) {
   const cells = new Map(), cellOf = ([lon, lat]) => [Math.floor(lon * 50), Math.floor(lat * 50)];
   for (const { lat, lon, center, tags } of names) {
     const at = [lon ?? center.lon, lat ?? center.lat], [x, y] = cellOf(at), words = [tags.name, tags['name:ja'], tags.alt_name].flatMap(n => n?.split(';') ?? []).map(sameName);
@@ -170,11 +172,11 @@ function englishNames(names, { english, englishAt }, problems) {
   return ({ key, name, records }) => {
     const ja = cleanJapanese(name), byHand = englishAt[key] ?? (Object.hasOwn(english, ja) ? [ja, english[ja]] : null);
     if (byHand) { if (byHand[0] !== ja) problems.push(`englishAt: ${key} is ${ja}, not ${byHand[0]}`); return byHand[1]; }
-    const found = new Set(), word = sameName(name);
+    const found = new Set(), word = sameName(name), joinMae = records.some(s => joined.includes(s.operator));
     for (const { at } of records) {
       const [x, y] = cellOf(at);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of cells.get((x + i) + ',' + (y + j)) ?? [])
-        if (n.words.includes(word) && metres(n.at, at) <= NAMED) found.add(cleanEnglish(n.en, ja));
+        if (n.words.includes(word) && metres(n.at, at) <= NAMED) found.add(cleanEnglish(n.en, ja, joinMae));
     }
     if (found.size > 1) problems.push(`${key} ${ja} has several English names: ${[...found].sort().join(', ')}`);
     if (!found.size) problems.push(`${key} ${ja} has no English name`);

@@ -16,10 +16,14 @@ export const ranks = Object.fromEntries([
     豊橋:s006786 新大阪:s006911 姫路:s006509 倉敷:s007598 福山:s007862 下関:s008630 小倉:s008684 佐世保:s009556`),
 ]);
 
+// Operators that write -mae without a hyphen: Tokyo Metro, Toei, Keio and the Kobe subway.
+export const joined = ['東京地下鉄', '東京都', '京王電鉄', '神戸市'];
+
 // English names by hand: where OpenStreetMap has none, a misspelt one, or a translation that isn't the station's name. By Japanese name, for
 // every station called that. Operators that show translations themselves (Nagasaki, Kumamoto, Matsuyama, Naha, Utsunomiya) keep them.
 export const english = {
   // Hokkaido and Tohoku
+  羽後飯塚: 'Ugo-Iizuka', 荒谷前: 'Arayamae', 川前: 'Kawamae', 矢田前: 'Yadamae', 田んぼアート: 'Tambo Art', 万石浦: 'Mangoku-ura',
   名寄高校: 'Nayoro-Koko', 渡島沼尻: 'Oshima-Numajiri', 藻琴: 'Mokoto', ゆだ錦秋湖: 'Yuda-Kinshuko', 鶯野: 'Uguisuno', 手ノ子: 'Tenoko', 天童南: 'Tendo-Minami',
   柴宿: 'Shibajuku', 林崎: 'Hayashizaki', 西米沢: 'Nishi-Yonezawa', 東北福祉大前: 'Tohoku-Fukushidai-mae', 陸中宇部: 'Rikuchu-Ube', 田老: 'Taro', 西明寺: 'Saimyoji',
   ウェスパ椿山: 'Wespa-Tsubakiyama', 弘前学院大前: 'Hirosaki-Gakuindai-mae', 青函トンネル記念館: 'Seikan Tunnel Museum', 体験坑道: 'Taiken-Kodo',
@@ -29,6 +33,8 @@ export const english = {
   南郷7丁目: 'Nango-Nanachome', 南郷13丁目: 'Nango-Jusanchome', 南郷18丁目: 'Nango-Juhatchome', 新道東: 'Shindo-Higashi', 環状通東: 'Kanjodori-Higashi',
   東区役所前: 'Higashi-Kuyakusho-mae', 中央区役所前: 'Chuo-Kuyakusho-mae', 豊平公園: 'Toyohira-koen', 中央病院前: 'Chuo-Byoin-mae', 函館どつく前: 'Hakodate-Dock-mae',
   // Kanto and Koshin'etsu
+  飯倉: 'Iigura', 下神明: 'Shimo-Shimmei', 北真岡: 'Kita-Mooka', 広尾: 'Hiro-o', 田園調布: 'Den-en-chofu', 天矢場: 'Ten-yaba', 海浜幕張: 'Kaihin-Makuhari', 大前: 'Omae', 山前: 'Yamamae', 石神前: 'Ishigamimae',
+  群馬藤岡: 'Gumma-Fujioka', 群馬八幡: 'Gumma-Yawata', 群馬原町: 'Gumma-Haramachi', 群馬大津: 'Gumma-Otsu',
   自治医大: 'Jichi-Idai', 羽沢横浜国大: 'Hazawa-Yokohama-Kokudai', 空港第2ビル: 'Narita Airport Terminal 2/3', 幕張: 'Makuhari', 幕張本郷: 'Makuhari-Hongo', 船橋: 'Funabashi',
   新宿: 'Shinjuku', 浜松町: 'Hamamatsucho', 本八幡: 'Moto-Yawata', 成田: 'Narita', 上大岡: 'Kamiooka', 工機前: 'Koki-mae', 上熊谷: 'Kami-Kumagaya', ソシオ流通センター: 'Socio Ryutsu Center',
   武州日野: 'Bushu-Hino', 武州中川: 'Bushu-Nakagawa', とうきょうスカイツリー: 'Tokyo Skytree', 地区センター: 'Chiku Center', 産業振興センター: 'Sangyo-Shinko Center',
@@ -36,7 +42,7 @@ export const english = {
   '大塚・帝京大学': 'Otsuka/Teikyo-Daigaku', 御岳山: 'Mitakesan', 阿夫利神社: 'Afuri-Jinja', 大山ケーブル: 'Oyama Cable', 富士山: 'Mt. Fuji', 三つ峠: 'Mitsutoge', 清里: 'Kiyosato',
   勝沼ぶどう郷: 'Katsunuma-Budokyo', テクノさかき: 'Tekuno-Sakaki', 東光寺: 'Tokoji', 東三条: 'Higashi-Sanjo', 魚沼中条: 'Uonuma-Nakajo', 洗足池: 'Senzoku-ike', '北新・松本大学前': 'Kitanii/Matsumoto Univ.',
   // Chubu
-  地鉄ビル前: 'Chitetsu-Biru-mae', 電気ビル前: 'Denki-Biru-mae', 上本町: 'Kamihonmachi', 西町: 'Nishicho', 荒町: 'Aramachi', 諏訪川原: 'Suwanokawara', 堀川小泉: 'Horikawa-Koizumi',
+  地鉄ビル前: 'Chitetsu-Biru-mae', 電気ビル前: 'Denki-Biru-mae', 上本町: 'Kamihommachi', 西町: 'Nishicho', 荒町: 'Aramachi', 諏訪川原: 'Suwanokawara', 堀川小泉: 'Horikawa-Koizumi',
   西中野: 'Nishi-Nakano', 広貫堂前: 'Kokando-mae', 南富山駅前: 'Minami-Toyama-ekimae', '中町（西町北）': 'Nakamachi', 大手モール: 'Ote Mall', グランドプラザ前: 'Grand Plaza-mae', 富山: 'Toyama', 富山駅: 'Toyama Station', 高岡駅: 'Takaoka Station',
   オークスカナルパークホテル富山前: 'Oaks Canal Park Hotel Toyama-mae', '龍谷富山高校前（永楽町）': 'Ryukoku-Toyama-Koko-mae', '電鉄富山駅・エスタ前': 'Dentetsu-Toyama-eki/Esta-mae',
   国際会議場前: 'Kokusai-Kaigijo-mae', 六渡寺: 'Rokudoji', 米島口: 'Yonejimaguchi', 志貴野中学校前: 'Shikino-Chugakko-mae', 急患医療センター前: 'Kyukan-Iryo Center-mae', 新吉久: 'Shin-Yoshihisa',
@@ -44,14 +50,18 @@ export const english = {
   新町口: 'Shinmachiguchi', 第一イン新湊クロスベイ前: 'Daiichi Inn Shinminato Cross Bay-mae', 東新湊: 'Higashi-Shinminato', 海王丸: 'Kaiomaru', 中新湊: 'Naka-Shinminato', 庄川口: 'Shogawaguchi',
   福井駅: 'Fukui Station', 大池: 'Oike', 向ヶ丘: 'Mukogaoka', スポーツ公園: 'Sports Koen', 清明: 'Seimei', 本荘: 'Honjo', 福井城址大名町: 'Fukuijoshi-Daimyomachi', 道法寺: 'Dohoji', 合格: 'Gokaku', 天竜二俣: 'Tenryu-Futamata', 浜北: 'Hamakita', 東八町: 'Higashi-Hatcho',
   十国峠山麓: 'Jukkokutoge-Sanroku', 十国峠山頂: 'Jukkokutoge-Sancho', 西尾口: 'Nishioguchi', 吉良吉田: 'Kira-Yoshida', 知立: 'Chiryu', 福地: 'Fukuchi', 上挙母: 'Uwagoromo', 定光寺: 'Jokoji', 野跡: 'Noseki',
+  平針: 'Hirabari', ささしまライブ: 'Sasashima-Live', 神明: 'Shimmei', 豊田本町: 'Toyoda-Hommachi', アスモ前: 'Asmo-mae', 第一通り: 'Dai-ichi-dori',
   白沢渓谷: 'Shirasawa-Keikoku', 小幡緑地: 'Obata-Ryokuchi', 川宮: 'Kawamiya', 金屋: 'Kanaya', 月ヶ瀬口: 'Tsukigaseguchi', 新正: 'Shinsho', 南日永: 'Minami-Hinaga', 青山町: 'Aoyamacho', 伊賀上津: 'Iga-Kozu',
   大羽根園: 'Obane-en', 中之郷: 'Nakanogo', 船津: 'Funatsu',
   // Kansai
+  新大宮: 'Shin-Omiya', 汐ノ宮: 'Shionomiya', 林間田園都市: 'Rinkan-Denen-Toshi', 寺地町: 'Terajicho', 神明町: 'Shimmeicho', 寺前: 'Teramae', 宮前: 'Miyamae',
   新今宮: 'Shin-Imamiya', 今宮戎: 'Imamiyaebisu', 三ヶ山口: 'Mikayamaguchi', 松尾寺: 'Matsunoodera', 穴太: 'Ano', おごと温泉: 'Ogoto-Onsen',
   大鳥羽: 'Otoba', 西院: 'Saiin', 太郎坊宮前: 'Tarobogu-mae', 五箇荘: 'Gokasho', 南森町: 'Minami-Morimachi', 天神橋筋六丁目: 'Tenjimbashisuji 6-chome', 恵美須町: 'Ebisucho', 南茨木: 'Minami-Ibaraki',
   箕面船場阪大前: 'Minoh-Semba-Handai-mae', 諏訪ノ森: 'Suwanomori', 浜寺公園: 'Hamadera-koen', 高石: 'Takaishi', 川西能勢口: 'Kawanishi-Noseguchi', 天王寺駅前: 'Tennoji-ekimae', 神戸三宮: 'Kobe-Sannomiya',
   虹: 'Niji', トロッコ亀岡: 'Torokko-Kameoka', トロッコ保津峡: 'Torokko-Hozukyo', ケーブル八幡宮口: 'Cable Hachimangu-guchi', ケーブル八幡宮山上: 'Cable Hachimangu-Sanjo', もたて山: 'Motateyama',
   // Chugoku and Shikoku
+  新南陽: 'Shin-Nanyo', 西富井: 'Nishi-Tomii', 牛渕団地前: 'Ushibuchi-Danchi-mae', 西観音町: 'Nishi-Kan-on-machi', 舟入本町: 'Funairi-Hommachi', 新市: 'Shin-ichi',
+  デンテツターミナルビル前: 'Dentetsu-Terminal-Biru-mae',
   宮本武蔵: 'Miyamoto-Musashi', 平福: 'Hirafuku', 新山口: 'Shin-Yamaguchi', 子守唄の里高屋: 'Komoriutanosato-Takaya', 守内かさ神: 'Shuchi-Kasagami', 県庁通り: 'Kencho-dori', 西川緑道公園: 'Nishigawa-Ryokudo-koen',
   '西大寺町・岡山芸術創造劇場ハレノワ前': 'Saidaijicho/Harenowa-mae', '東山・おかでんミュージアム': 'Higashiyama/Okaden Museum', 元宇品口: 'Moto-Ujina-guchi', 広大附属学校前: 'Hirodai-Fuzoku-Gakko-mae',
   修大協創中高前: 'Shudai-Kyoso-Chuko-mae', 山陽女学園前: 'Sanyo-Jogakuen-mae', '廿日市市役所前（平良）': 'Hatsukaichi-Shiyakusho-mae', 宮島ボートレース場: 'Miyajima Boat Race-jo', JA広島病院前: 'JA Hiroshima-Byoin-mae',
@@ -59,6 +69,8 @@ export const english = {
   田辺島通: 'Tabeshima-dori', あき総合病院前: 'Aki-Sogo-Byoin-mae', 甲浦: 'Kannoura', 後免町: 'Gomenmachi', 木太東口: 'Kita-Higashiguchi', 池戸: 'Ikenobe', 平木: 'Hiragi', 西前田: 'Nishi-Maeda', 学園通り: 'Gakuen-dori',
   農学部前: 'Nogakubu-mae', 林道: 'Hayashimichi', 井戸: 'Ido', 八栗登山口: 'Yakuri-Tozanguchi', 八栗山上: 'Yakuri-Sanjo', 新西大寺町筋: 'Shin-Saidaijicho-suji', 金蔵寺: 'Konzoji',
   // Kyushu and Okinawa
+  引治: 'Hikiji', 道ノ尾: 'Michinoo', 糒: 'Hoshii', いのつき: 'Inotsuki', 慶徳校前: 'Keitokuko-mae', 脇田: 'Wakida', 西鉄柳川: 'Nishitetsu-Yanagawa', 西鉄五条: 'Nishitetsu-Gojo', 仙巌園: 'Sengan-en',
+  雁ノ巣: 'Gannosu', 箱崎宮前: 'Hakozaki-Miyamae', 香椎宮前: 'Kashii-Miyamae', 湯前: 'Yunomae',
   新玉名: 'Shin-Tamana', 田原坂: 'Tabaruzaka', 新大牟田: 'Shin-Omuta', 博多南: 'Hakata-Minami', 福岡空港: 'Fukuoka Airport', 香椎神宮: 'Kashii-Jingu', 須恵中央: 'Sue-Chuo', 大村車両基地: 'Omura-Sharyokichi', 鹿家: 'Shikaka', 下ノ江: 'Shitanoe',
   大塔: 'Daito', 虹ノ松原: 'Nijinomatsubara', 豊後国分: 'Bungo-Kokubu', 日向庄内: 'Hyuga-Shonai', いこいの村: 'Ikoinomura', 上熊本: 'Kami-Kumamoto', 宝珠山: 'Hoshuyama', 大鶴: 'Otsuru', 大行司: 'Daigyoji', 彦山: 'Hikosan',
   筑前岩屋: 'Chikuzen-Iwaya', 豊前桝田: 'Buzen-Masuda', 今山: 'Imayama', 歓遊舎ひこさん: "Kan'yusha-Hikosan", 希望が丘高校前: 'Kibogaoka-Koko-mae', 田川市立病院: 'Tagawa-Shiritsu-Byoin', ふれあい生力: 'Fureai-Shoriki',
@@ -77,5 +89,6 @@ export const englishAt = {
   s010036: ['市役所前', 'Shiyakusho-mae'], s001948: ['県庁前', 'Kencho-mae'], s001953: ['丸の内', 'Marunouchi'], s001985: ['大町', 'Omachi'], s001978: ['小泉町', 'Koizumicho'], s001864: ['片原町', 'Kataharamachi'],
   s009502: ['大町', 'Omachi'], s001851: ['広小路', 'Hirokoji'], s001834: ['旭ヶ丘', 'Asahigaoka'], s001866: ['末広町', 'Suehirocho'], s005738: ['石井', 'Ishii'], s008307: ['白山', 'Shirayama'], s008204: ['花園', 'Hanazono'], s001936: ['新富町', 'Shintomicho'],
   s001950: ['桜橋', 'Sakurabashi'], s007505: ['平野', 'Hirano'], s005314: ['川村', 'Kawamura'], s005360: ['守山', 'Moriyama'], s004743: ['大山寺', 'Oyama-dera'],
+  s008041: ['観音町', 'Kan-on-machi'],
   s006254: ['木幡', 'Kohata'], s006247: ['木幡', 'Kowata'],      // JR and Keihan read the name differently
 };
