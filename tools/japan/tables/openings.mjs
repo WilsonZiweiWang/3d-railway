@@ -5,9 +5,10 @@
 export const openings = [];
 
 // New stations on track that was already there. line: the English name in lines.mjs. between: its neighbours. at: from OpenStreetMap.
+// group: a made-up code for the place. The codes in the official list start with 0 or 1, so these start with 9.
 export const newStations = [
-  { line: 'Sanyo Main Line', between: ['姫路', '英賀保'], ja: '手柄山平和公園', en: 'Tegarayama-Heiwakoen', zh: '手柄山和平公园', at: [134.67172, 34.82339], opened: '2026-03-14', source: 'https://tetsudo-ch.com/13018664.html' },
-  { line: 'Hapi-Line Fukui Line', between: ['王子保', '武生'], ja: 'しきぶ', en: 'Shikibu', zh: '式部', at: [136.16616, 35.88773], opened: '2026-03-14', source: 'https://www.hapi-line.co.jp/files/uploads/2026ダイヤ改正プレス.pdf' },
+  { line: 'Sanyo Main Line', between: ['姫路', '英賀保'], group: '900001', ja: '手柄山平和公園', en: 'Tegarayama-Heiwakoen', zh: '手柄山和平公园', at: [134.67172, 34.82339], opened: '2026-03-14', source: 'https://tetsudo-ch.com/13018664.html' },
+  { line: 'Hapi-Line Fukui Line', between: ['王子保', '武生'], group: '900002', ja: 'しきぶ', en: 'Shikibu', zh: '式部', at: [136.16616, 35.88773], opened: '2026-03-14', source: 'https://www.hapi-line.co.jp/files/uploads/2026ダイヤ改正プレス.pdf' },
 ];
 
 // Stations with a new name. was: the name in the official list. at: the new place, for a station that also moved.
