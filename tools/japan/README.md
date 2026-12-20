@@ -21,6 +21,10 @@ The files in `data/japan/` are generated. Correct the source tables in
    the data and writes the generated map, Japanese and Chinese text, and report.
    It does not write the generated files when validation fails.
 
+After changing `tables/lines.mjs` or `tables/left-out.mjs`, run
+`node tools/japan/counts.mjs [downloads folder]` before building to update
+`line-stations.tsv`.
+
 ## Where to make corrections
 
 | Correction | Source table |

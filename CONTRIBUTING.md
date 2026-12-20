@@ -46,7 +46,7 @@ to copy.
 
 `land`, `borders` and the `outlines` of an area are strings of whole numbers,
 in steps of `1 / outlineUnit` degree: longitude, latitude, each from the point
-before. China uses the default `outlineUnit` of 100; Japan uses 1000. (`path`,
+before. China uses the default `outlineUnit` of 100; Japan uses 10000. (`path`,
 below, uses 0.00001-degree steps.)
 
 ### Lines
@@ -72,11 +72,12 @@ A line is one object in `lines`. This is a line that uses `points`:
   from the point before. For example, a path that starts at 139.7671, 35.6812
   starts with `13976710,3568120`. `stops` is the list of place keys of the
   stations where the line stops. The current China lines all use `points`.
-- `loop: true` joins the last point to the first. `thin: true` draws a thinner
+- `loop: true` joins the last point to the first for a single-piece line; it
+  is ignored for a line with multiple path pieces. `thin: true` draws a thinner
   line. Leave them out if you do not need them.
 - A line with `type: 'uc'` needs `building: { color, kind, short, becomes }`:
   a colour such as `'#22d3ee'`, what is being built, the short name on the map,
-  and the type it will have when it opens (`hsr`, `icr` or `cr`).
+  and the type it will have when it opens (`hsr`, `icr`, `cr` or `met`).
 - A note that mentions 2025 or 2026 gives the line a "new" tag in the list.
   The English text is what is checked.
 
@@ -114,7 +115,7 @@ does not. It does not read the text in `index.html`.
 
 The Japanese map text was machine-generated and has not been checked by a
 native speaker. Corrections are very welcome; please open an issue or a pull
-request for `data/<map>/ja.js`.
+request. For Japan, correct its source tables rather than `data/japan/ja.js`.
 
 ## Adding a map
 
@@ -171,6 +172,9 @@ language file and reports missing or wrong values, broken lines, missing files
 and missing translations. It must end with `no errors`; warnings are allowed.
 To regenerate Japan after changing its source tables, run
 `node tools/japan/build.mjs [downloads folder]` and then rerun both checks.
+After changing `tools/japan/tables/lines.mjs` or `left-out.mjs`, first run
+`node tools/japan/counts.mjs [downloads folder]` to update station counts.
+See [tools/japan/README.md](tools/japan/README.md) for the required downloads.
 
 ## Pull requests
 

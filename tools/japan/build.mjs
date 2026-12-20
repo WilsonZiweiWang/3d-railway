@@ -172,6 +172,7 @@ function build(folder) {
     view: {
       origin: [138, 36.5], scale: [162, 200], grid: [0, 0], detail: 0.4,
       near: { r1: 2900, r2: 600, r3: 90, dots: 260 },
+      stationDotScale: 1,
       whole: { at: [137.2, 37.6], distance: 3900, tilt: 0.5 },
       start: { height: 3500, back: 1800 },
     },

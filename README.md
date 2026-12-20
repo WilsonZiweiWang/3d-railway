@@ -33,7 +33,8 @@ Network as of December 2026.
 
 The map compares routes from Japan's Ministry of Land, Infrastructure,
 Transport and Tourism with OpenStreetMap. Its Sources panel explains how each
-route was chosen and lists the data credits.
+route was chosen and lists the data credits. The map shows 559 operating or
+suspended lines and 9,041 stations, as of 19 December 2026.
 
 ![Japan's railway network, layers and key figures](screenshots/japan.png)
 
@@ -67,7 +68,10 @@ especially along disputed borders. Japan's routes are compared with track data
 from the Ministry of Land, Infrastructure, Transport and Tourism and
 OpenStreetMap; when the sources disagree, the route-selection method cannot
 establish which one is right. Japan's administrative outlines are simplified,
-and disputed islands are not shown.
+and disputed islands are not shown. Japan's displayed route lengths are
+measured from the drawn geometry, not official operating distances; shared
+track is generally drawn once. Japanese and Chinese text has not been
+reviewed by native speakers.
 
 The sources for each map are listed under **Sources** at the bottom of that
 map. Japan's OpenStreetMap data is available under the
