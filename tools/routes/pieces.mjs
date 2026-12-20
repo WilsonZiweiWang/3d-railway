@@ -113,9 +113,13 @@ export function piecesFrom(sections, { breaks = [], spurs = [], serve = [], tips
     const section = list.find(s => metres(s[0], from) < 2 || metres(s.at(-1), from) < 2);
     if (!section) throw new Error(`no section ends at ${from}`);
     const end = metres(section[0], from) < 2 ? 0 : section.length - 1, others = list.filter(s => s !== section);
-    const spot = others.map(s => nearest(to, s)).reduce((a, b) => b.metres < a.metres ? b : a, { metres: Infinity });
-    if (spot.metres > 2) throw new Error(`no track at ${to}`);
-    const goal = others.flatMap(s => [s[0], s.at(-1)]).find(p => metres(p, spot.point) < 2) ?? spot.point;
+    // It may go on at the other end of the same section, which closes a ring.
+    let goal = [section[section.length - 1 - end], ...others.flatMap(s => [s[0], s.at(-1)])].find(p => metres(p, to) < 2);
+    if (!goal) {
+      const spot = others.map(s => nearest(to, s)).reduce((a, b) => b.metres < a.metres ? b : a, { metres: Infinity });
+      if (spot.metres > 2) throw new Error(`no track at ${to}`);
+      goal = spot.point;
+    }
     if (metres(section[end], goal) <= NUDGE) section[end] = goal.slice(); else list.push([section[end], goal.slice()]);
     list = cutAtTouches(list);
   }

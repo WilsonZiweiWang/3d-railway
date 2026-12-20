@@ -107,6 +107,9 @@ test('a break in the official track is joined where known.mjs says so', () => {
     if (gap > 30) assert.equal(partsOf(piecesFrom(list)), 2);
   }
   assert.throws(() => piecesFrom([straight], { breaks: [{ from: at(5000), to: at(0) }] }), /no section ends at/);
+  assert.throws(() => piecesFrom([straight], { breaks: [{ from: at(0), to: at(0, 500) }] }), /no track at/);
+  const open = circle(2000).slice(1), [ring] = piecesFrom([open], { breaks: [{ from: open[0], to: open.at(-1) }] });
+  assert.deepEqual(ring[0], ring.at(-1));
 });
 
 // Up to a tip, back over a second leg to another tip, and on. The legs are close to each other near the tips.
@@ -117,6 +120,18 @@ for (const source of ['official', 'osm']) test(`a switchback keeps all its legs 
   assert.equal(partsOf(r.pieces), 1);
   for (const p of [at(1500), at(2300, 80), at(3100), at(1500, 170), at(4600, 700)]) assert.ok(isOn(r.pieces, p, 15), `${source}: ${p}`);
   about(km(r.pieces), 3.1 + 1.51 + 3.05, 0.2);
+});
+test('a middle leg that is near one track or the other all the way still joins them', () => {
+  const up = track([-2000, 0], [1000, 0]), middle = track([1000, 0], [600, 45]), on = track([600, 45], [3000, 245]);
+  const pieces = piecesFrom([up, middle, on]);
+  assert.equal(partsOf(pieces), 1); assert.equal(pieces.length, 3);
+});
+test('a long branch is put on a shorter main line, and not the other way round', () => {
+  // The two mapped tracks run side by side but don't connect.
+  const main = [track([0, 0], [3000, 0]), track([3000, 0], [6000, 0])], long = track([3000, 0], [3600, 150], [15000, 9000]);
+  const ways = [way(1, track([0, 0], [6000, 0])), way(2, track([2500, 6], [3000, 6], [3600, 156], [15000, 9006]))];
+  const r = routeFor(line([...main, long], { route: 'osm', why: 'test' }), graphOf(ways), none);
+  assert.equal(partsOf(r.pieces), 1); assert.equal(r.pieces.length, 2); assert.equal(looseEnds(r.pieces).length, 3);
 });
 test('two tracks side by side become one, and stay two where they part', () => {
   const side = (off, from = 3000, to = 6000) => [track([from, 0], [from + 100, off], [to - 100, off], [to, 0])];
@@ -149,6 +164,8 @@ test('a short dead end stays where trains turn back', () => {
 test('small zigzags go and a switchback stays', () => {
   const p = dropZigzags(draw([[0, 0], [500, 0], [490, 1], [1000, 0]]));
   about(lengthOf(p), 1000, 0.5);
+  const slip = draw([[0, 0], [500, 0], [490, 1], [1000, 0]]);
+  assert.deepEqual(piecesFrom([slip]), [dropZigzags(slip)]);
   assert.equal(dropZigzags(legs[0].concat(legs[1])).length, legs[0].length + legs[1].length);
 });
 test('a section\'s end that touches the middle of another section is a junction', () => {
