@@ -4,7 +4,7 @@ import { lengthOf, metres, nearest } from '../routes/geo.mjs';
 import { cutAtMeetings } from '../routes/pieces.mjs';
 import { angle, lookFrom } from '../routes/trace.mjs';
 import { newStations, renamedStations } from './tables/openings.mjs';
-import { ranks } from './tables/stations.mjs';
+import { english, englishAt, ranks } from './tables/stations.mjs';
 
 const OWN = 50;                         // a stop farther than this from its place has a position of its own
 const JOIN = 300;                       // a line whose end is this close to the track it shares goes on over it
@@ -12,7 +12,9 @@ const STUB = 1200, SHARP = 90;          // trains turn round, with a bend sharpe
 const ASIDE = 600;                      // a station on a dead end this short is one on the way, not a branch
 const LEVELS = ['hsr', 'cr', 'icr', 'metro', 'tram'], LARGE = 4;       // a station with this many lines has rank 2
 
-const TABLES = { newStations, renamedStations, ranks };
+const NAMED = 500;                      // a station of OpenStreetMap with the same Japanese name is the same station up to this far away
+
+const TABLES = { newStations, renamedStations, ranks, english, englishAt };
 const key = p => p.join(','), round = p => p.map(x => Math.round(x * 1e5) / 1e5);
 const closest = (at, pieces) => pieces.map(p => nearest(at, p)).reduce((a, b) => b.metres < a.metres ? b : a);
 const levelOf = line => LEVELS.indexOf(['hsr', 'cr', 'icr'].includes(line.type) ? line.type : line.thin ? 'tram' : 'metro');
@@ -21,7 +23,7 @@ const levelOf = line => LEVELS.indexOf(['hsr', 'cr', 'icr'].includes(line.type) 
 // places: {key: {at, en, ja, zh, rank, lines}}, the largest first. stops: for each line its list of keys, or [key, lon, lat] where the line's
 // platforms are away from the place. problems: names that are missing or in doubt, and entries of the tables that fit nothing.
 export function placesFor(lines, names, tables = TABLES) {
-  const problems = [], list = withChanges(lines, tables, problems), routes = new Map(list.map(l => [l.en, l.pieces])), groups = new Map();
+  const problems = [], list = withChanges(lines, tables, problems), routes = new Map(list.map(l => [l.en, l.pieces])), groups = new Map(), englishOf = englishNames(names, tables, problems);
   // One stop for each station, at the platform that is closest to the track.
   const stationsOf = list.map(line => {
     const own = new Map();
@@ -38,7 +40,8 @@ export function placesFor(lines, names, tables = TABLES) {
   const places = [...groups.values()].map(g => {
     const busiest = g.on.reduce((a, b) => (levelOf(a.line) - levelOf(b.line) || b.size - a.size) > 0 ? b : a);
     const rank = tables.ranks[g.key]?.[1] ?? (g.on.some(o => o.line.type === 'hsr') || g.on.length >= LARGE ? 2 : 3);
-    return [g.key, { at: busiest.spot, en: '', ja: g.name, zh: '', ...g.records.find(s => s.names)?.names, rank, lines: g.on.map(o => o.line.en) }];
+    const own = g.records.find(s => s.names)?.names;
+    return [g.key, { at: busiest.spot, en: own?.en ?? englishOf(g), ja: cleanJapanese(g.name), zh: own?.zh ?? '', rank, lines: g.on.map(o => o.line.en) }];
   }).sort(([a, p], [b, q]) => p.rank - q.rank || q.lines.length - p.lines.length || (a < b ? -1 : 1));
   for (const [k, [ja]] of Object.entries(tables.ranks)) if (groups.get(k.slice(1))?.name !== ja) problems.push(`ranks: ${k} is not ${ja}`);
   const where = new Map(places.map(([k, p]) => [k, p.at]));
@@ -129,6 +132,51 @@ function inOrder(stations, ways, from) {
     take(!out.length && i >= names.length / 2 ? best.way.toReversed().map(w => ({ s: w.s, way: -w.way })) : best.way);
   }
   return out;
+}
+
+// Full-width letters and digits become plain ones; the rest of an official name stays.
+export const cleanJapanese = name => name.normalize('NFKC').replaceAll('(', '（').replaceAll(')', '）');
+
+// The same name in another spelling: kana, old forms of characters, digits, and a second name in brackets.
+const sameName = name => name.normalize('NFKC').replace(/[(〈<].*/, '').replace(/(.)駅$/, '$1').replace(/(\d)丁目/, (_, n) => '〇一二三四五六七八九'[n] + '丁目')
+  .replace(/[\s・]/g, '').replace(/[ヶケ]/g, 'ケ').replace(/[驒祗曾]/g, c => ({ 驒: '騨', 祗: '祇', 曾: '曽' })[c]);
+
+// Plain words in a name. Elsewhere a hyphen joins the parts.
+const WORDS = /\b(Airport|Arcade|Beach|Beer|Bosch|Cable|Canal|Castle|Cathedral|Center|Chinatown|Circuit|City|Dam|Depot|Dome|English|Ferry|Flower|Fruit|Garden|Gateway|Golf|Hall|Hills|Hospital|House|Island|JA|Land|Marine|Museum|Office|Park|Port|Pref\.|School|Sch\.|Shrine|Sight|Site|Space|Sports|Square|Stadium|Teleport|Temple|Terminal|Town|Trade|Univ\.|University|YRP)(?![A-Za-z])/;
+const ENDINGS = 'mae|machi|cho|chome|dori|guchi|bashi|koen|eki|ekimae|no|jo|shita|iriguchi';
+// OpenStreetMap's English name in the map's style: plain letters, no "Station", no second name in brackets, and a capital after a hyphen except
+// in endings such as -mae. `ja`: "Station" stays if the Japanese name has it, as a tram stop in front of one does.
+export function cleanEnglish(text, ja = '') {
+  let s = text.normalize('NFD').replace(/[\u0300-\u036f\u200b]/g, '').replace(/[’‘ʼ`´]/g, "'").replace(/[‐‑–—−]/g, '-').replace(/ ?[・･·/] ?/g, '/')
+    .replace(/\s*([(〈<]|'[A-Z][a-z]+'$).*$/, '').replace(/\s+/g, ' ').trim();
+  if (ja.includes('駅')) s = s.replace(/ (Station|Sta\.?)-mae$/, ' Station'); else s = s.replace(/ (Station|Sta\.?|Stop)$/i, '');
+  if (!WORDS.test(s) && !/ Station\b/.test(s)) s = s.replace(/ (?!\d)/g, '-');
+  s = s.replace(new RegExp(`[ -](${ENDINGS})(?![A-Za-z])`, 'gi'), (_, w) => '-' + w.toLowerCase()).replace(/-eki-mae\b/, '-ekimae').replace(/([a-z])(?<!-)ekimae$/, '$1-ekimae');
+  return s.replace(/(^|[- /])([a-z][a-z']*)/g, (all, before, w) => before === '-' && new RegExp(`^(${ENDINGS})$`).test(w) ? all : before + w[0].toUpperCase() + w.slice(1));
+}
+
+// Gives the function that finds a station's English name: from the tables, or from OpenStreetMap by its Japanese name.
+function englishNames(names, { english, englishAt }, problems) {
+  const cells = new Map(), cellOf = ([lon, lat]) => [Math.floor(lon * 50), Math.floor(lat * 50)];
+  for (const { lat, lon, center, tags } of names) {
+    const at = [lon ?? center.lon, lat ?? center.lat], [x, y] = cellOf(at), words = [tags.name, tags['name:ja'], tags.alt_name].flatMap(n => n?.split(';') ?? []).map(sameName);
+    if (!tags['name:en'] || !words.length) continue;
+    if (!cells.has(x + ',' + y)) cells.set(x + ',' + y, []);
+    cells.get(x + ',' + y).push({ at, words, en: tags['name:en'] });
+  }
+  return ({ key, name, records }) => {
+    const ja = cleanJapanese(name), byHand = englishAt[key] ?? (Object.hasOwn(english, ja) ? [ja, english[ja]] : null);
+    if (byHand) { if (byHand[0] !== ja) problems.push(`englishAt: ${key} is ${ja}, not ${byHand[0]}`); return byHand[1]; }
+    const found = new Set(), word = sameName(name);
+    for (const { at } of records) {
+      const [x, y] = cellOf(at);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of cells.get((x + i) + ',' + (y + j)) ?? [])
+        if (n.words.includes(word) && metres(n.at, at) <= NAMED) found.add(cleanEnglish(n.en, ja));
+    }
+    if (found.size > 1) problems.push(`${key} ${ja} has several English names: ${[...found].sort().join(', ')}`);
+    if (!found.size) problems.push(`${key} ${ja} has no English name`);
+    return [...found].sort()[0] ?? '';
+  };
 }
 
 // The names of the places in one language, as the page looks them up: by English name, and by key where a place with that English name
