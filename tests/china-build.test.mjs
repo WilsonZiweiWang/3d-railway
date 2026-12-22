@@ -46,7 +46,7 @@ test('boxesFor covers every cell a long segment crosses, in both directions and 
   assert.deepEqual(one([3, 3], [-1, -1]), diagonal);
   // A shallow segment that climbs one row midway takes a cell above its start.
   assert.deepEqual(one([-3.5, 0.5], [3.5, 3]), [[-4, 0, -2, 2], [-2, 0, 0, 2], [0, 0, 2, 2], [0, 2, 2, 4], [2, 2, 4, 4]]);
-  // A segment that runs along a grid line, 
+  // A segment with endpoints on grid boundaries covers each crossed cell.
   assert.deepEqual(one([2, 1], [6, 1]), [[2, 0, 4, 2], [4, 0, 6, 2], [6, 0, 8, 2]]);
 });
 
