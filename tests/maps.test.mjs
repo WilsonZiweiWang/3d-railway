@@ -50,6 +50,18 @@ test('piecesOf', () => {
   assert.equal(R.piecesOf({ path: '0,0,1,1' }).length, 1);
   assert.equal(R.piecesOf({ path: ['0,0,1,1', '5,5,1,1'] }).length, 2);
 });
+test('piecesOf resolves shared tracks', () => {
+  const m = { tracks: ['0,0,1000,0', '1000,0,1000,0'] };
+  assert.equal(R.piecesOf({ path: [0, '5000,0,1,1', 1] }, m).length, 3);
+  assert.deepEqual(plain(R.piecesOf({ path: [1] }, m)), [[[0.01, 0], [0.02, 0]]]);
+  assert.deepEqual(plain(R.trackIndexes({ path: [0, 'x', 1] })), [0, 1]);
+  assert.deepEqual(plain(R.trackIndexes({ path: '0,0,1,1' })), []);
+  assert.deepEqual(plain(R.trackIndexes({ points: ['a'] })), []);
+});
+test('linesOnTrack keeps to one type', () => {
+  const m = { tracks: ['0,0,1,1'], lines: [{ type: 'hsr', path: [0] }, { type: 'cr', path: [0] }, { type: 'cr', path: [0] }] };
+  assert.deepEqual(plain(R.linesOnTrack(m, 'cr', 0)), [1, 2]);
+});
 test('stops can carry their own position', () => {
   const l = { path: '0,0,1,1', stops: ['a', ['b', 3, 4]] }, places = { a: [1, 2, 'A', 3], b: [9, 9, 'B', 3] };
   assert.deepEqual(plain(R.stopsOf(l)), ['a', 'b']);
@@ -227,6 +239,39 @@ good('figures in pink, sky and a system colour', c => { c.systems.m = system(); 
 for (const [name, value] of [['an unknown colour', [['1', 'green', 'x']]], ['an inherited name as colour', [['1', 'constructor', 'x']]], ['a row without a text', [['1', 'pink']]],
   ['a row that is not a list', ['1 km']], ['a single row instead of a list of rows', ['1', 'pink', 'x']], ['a number as value', [[1, 'pink', 'x']]], ['null', null]])
   bad('figures with ' + name, c => c.figures.all = value, /figures "all"/);
+
+// Shared tracks, insets and English station names.
+good('shared tracks, insets and English station names', c => {
+  c.tracks = ['0,0,1000,0'];
+  c.lines[0] = { type: 'cr', sub: 'f', name: 'L', note: '', path: [0], stops: ['a'] };
+  c.insets = [{ name: 'Alaska', box: [-120, 12, -105, 29] }];
+  c.stationNames = 'en';
+});
+const onTrack = path => ({ type: 'hsr', name: 'L', note: '', path });
+good('a stop on a shared track of its line', c => { c.tracks = ['5500,0,1000,0']; c.lines[0] = { ...onTrack(['0,0,1000,0', 0]), stops: [['b', 0.06, 0]] }; });
+bad('a stop far from a shared track', c => { c.tracks = ['0,0,1000,0']; c.lines[0] = { ...onTrack([0]), stops: ['b'] }; }, /stop "b" is .* from the line/);
+good('a stop on a shared track of a shared route', c => {
+  c.tracks = ['5500,0,1000,0'];
+  c.lines = [{ ...onTrack('0,0,1000,0'), stops: [['b', 0.06, 0]], shares: ['M'] }, { ...onTrack([0]), name: 'M' }];
+});
+bad('a track index past the end', c => { c.tracks = ['0,0,1,1']; c.lines[0] = onTrack([3]); }, /track 3/);
+bad('a track index that is not whole', c => { c.tracks = ['0,0,1,1']; c.lines[0] = onTrack([0, 0.5]); }, /track 0\.5/);
+bad('a track number without tracks, in a shared route', c => { c.lines = [{ ...onTrack('0,0,1,1'), shares: ['M'] }, { ...onTrack([2]), name: 'M' }]; }, /track 2/);
+bad('a track nobody uses', c => c.tracks = ['0,0,1,1'], /track 0 is not used/);
+bad('the same track twice in one line', c => { c.tracks = ['0,0,1,1']; c.lines[0] = onTrack([0, 0]); }, /twice/);
+bad('tracks that are not a list', c => c.tracks = '0,0,1,1', /tracks is not a list/);
+bad('a broken track', c => { c.tracks = ['0,0']; c.lines[0] = onTrack([0]); }, /track 0 needs/);
+bad('a track that is not text', c => { c.tracks = [5]; c.lines[0] = { ...onTrack([0]), stops: ['a'] }; }, /track 0 is not text/);
+bad('an inset box the wrong way round', c => c.insets = [{ name: 'A', box: [10, 0, 0, 5] }], /insets/);
+bad('an inset without a name', c => c.insets = [{ box: [0, 0, 1, 1] }], /insets 1: name/);
+bad('insets that are not a list', c => c.insets = {}, /insets/);
+bad('a null inset', c => c.insets = [null], /insets 1/);
+bad('stationNames other than en', c => c.stationNames = 'zh', /stationNames/);
+test('English station names need no translation, and everything else still does', () => {
+  const c = ok(); c.stationNames = 'en'; c.insets = [{ name: 'Alaska', box: [0, 0, 1, 1] }];
+  assert.deepEqual(checkMap(c, 't', { zh: { ui: { T: 't', S: 's', A: 'a' } } }).warnings,
+    ['zh: no translation of inset name "Alaska"', 'zh: no translation of line "L"']);
+});
 
 // ---- check-data: checkLanguages ----
 const record = ui => ({ html: 'zh-Hans', locale: 'zh-Hans-CN', value: t => t, lineCount: n => n + '', systemCount: n => n + '', ui });

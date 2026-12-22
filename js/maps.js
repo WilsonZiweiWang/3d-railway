@@ -88,7 +88,12 @@ const RailMaps = (() => {
   };
 
   // The pieces of a path as lists of [lon, lat]. null for a line given by points.
-  const piecesOf = line => line.path === undefined ? null : (Array.isArray(line.path) ? line.path : [line.path]).map(decodePath);
+  // A whole number in a path list is an index into map.tracks, so a line with numbers needs its map.
+  const piecesOf = (line, map) => line.path === undefined ? null : (Array.isArray(line.path) ? line.path : [line.path]).map(p => decodePath(typeof p === 'number' ? map.tracks[p] : p));
+
+  // The shared tracks a line uses, and the indexes in map.lines of the lines of one type that use a track.
+  const trackIndexes = line => Array.isArray(line.path) ? line.path.filter(p => typeof p === 'number') : [];
+  const linesOnTrack = (map, type, index) => map.lines.flatMap((l, i) => l.type === type && trackIndexes(l).includes(index) ? [i] : []);
 
   // The place keys a line serves. A stop is a key, or [key, lon, lat].
   const stopsOf = line => line.path !== undefined ? (line.stops || []).map(s => Array.isArray(s) ? s[0] : s) : line.points.filter(p => typeof p === 'string');
@@ -102,5 +107,5 @@ const RailMaps = (() => {
   // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
   const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
 
-  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, stopsOf, stopAt, isRecent, boxesTouch };
+  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, trackIndexes, linesOnTrack, stopsOf, stopAt, isRecent, boxesTouch };
 })();

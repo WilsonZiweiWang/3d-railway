@@ -96,6 +96,29 @@ export function checkMap(country, id, texts) {
   (country.land || []).forEach((s, i) => encoded('land ' + (i + 1), s));
   (country.borders || []).forEach((s, i) => encoded('border ' + (i + 1), s));
 
+  // One encoded path: whole numbers that decode to at least two different points in range.
+  const route = (at, piece) => {
+    const parts = piece.split(',');
+    if (!parts.every(s => /^-?\d+$/.test(s))) return err(at + ' must be whole numbers separated by commas');
+    if (parts.length % 2) return err(at + ' has an odd count of numbers (' + parts.length + ')');
+    const pts = R.decodePath(piece);
+    if (new Set(pts.map(p => p.join(','))).size < 2) err(at + ' needs at least two different points');
+    else if (!pts.every(p => lonLat(p[0], p[1]))) err(at + ' has a point out of range');
+  };
+  if (country.tracks !== undefined && !Array.isArray(country.tracks)) err('tracks is not a list');
+  const tracks = Array.isArray(country.tracks) ? country.tracks : [], used = new Set();
+  tracks.forEach((s, i) => { if (typeof s !== 'string') err('track ' + i + ' is not text'); else route('track ' + i, s); });
+
+  if (country.insets !== undefined && !Array.isArray(country.insets)) err('insets is not a list');
+  const insets = objects('insets', (Array.isArray(country.insets) ? country.insets : []).map((x, i) => [i + 1, x])).map(([n, x]) => {
+    const b = x.box;
+    named('insets ' + n + ': name', x.name);
+    if (!Array.isArray(b) || b.length !== 4 || !lonLat(b[0], b[1]) || !lonLat(b[2], b[3]) || !(b[0] < b[2] && b[1] < b[3]))
+      err('insets ' + n + ': box: expected [west, south, east, north]');
+    return x;
+  });
+  if (country.stationNames !== undefined && country.stationNames !== 'en') err('stationNames is not "en"');
+
   const names = new Set();
   if (!(country.lines || []).length) err('there are no lines');
   lines.forEach(([n, line]) => {
@@ -130,19 +153,19 @@ export function checkMap(country, id, texts) {
       line.points.forEach(p => { if (typeof p !== 'string') coord(label + ' point', p); });
     } else {
       const raw = line.path, pieces = typeof raw === 'string' ? [raw] : raw;
-      if (!Array.isArray(pieces) || !pieces.length) { err(label + ': path is not text or a list of text'); readable = false; }
-      else pieces.forEach((piece, i) => {
-        const at = label + (pieces.length > 1 ? ' path piece ' + (i + 1) : ' path');
-        if (typeof piece !== 'string') { readable = false; return err(at + ' is not text'); }
-        const parts = piece.split(',');
-        if (!parts.every(s => /^-?\d+$/.test(s))) err(at + ' must be whole numbers separated by commas');
-        else if (parts.length % 2) err(at + ' has an odd count of numbers (' + parts.length + ')');
-        else {
-          const pts = R.decodePath(piece);
-          if (new Set(pts.map(p => p.join(','))).size < 2) err(at + ' needs at least two different points');
-          else if (!pts.every(p => lonLat(p[0], p[1]))) err(at + ' has a point out of range');
-        }
-      });
+      if (!Array.isArray(pieces) || !pieces.length) { err(label + ': path is not text or a list of text and track numbers'); readable = false; }
+      else {
+        const mine = new Set();    // the shared tracks this line has used so far
+        pieces.forEach((piece, i) => {
+          const at = label + (pieces.length > 1 ? ' path piece ' + (i + 1) : ' path');
+          if (typeof piece === 'string') return route(at, piece);
+          if (typeof piece !== 'number') { readable = false; return err(at + ' is not text or a track number'); }
+          if (!Number.isInteger(piece) || piece < 0 || piece >= tracks.length) { readable = false; return err(at + ': there is no track ' + piece); }
+          if (mine.has(piece)) err(at + ': uses track ' + piece + ' twice');
+          mine.add(piece); used.add(piece);
+          if (typeof tracks[piece] !== 'string') readable = false;    // already reported with the track
+        });
+      }
       if (line.stops !== undefined && !Array.isArray(line.stops)) { err(label + ': stops is not a list'); readable = false; }
       else for (const s of line.stops || []) {
         const ok = typeof s === 'string' || (Array.isArray(s) && s.length === 3 && typeof s[0] === 'string');
@@ -151,10 +174,12 @@ export function checkMap(country, id, texts) {
     }
     if (readable) for (const k of R.stopsOf(line)) if (!own(places, k)) err(label + ': unknown place "' + k + '"');
     if (readable && hasPath) {
-      const pieces = R.piecesOf(line);
+      const pieces = R.piecesOf(line, country);
       const shared = (Array.isArray(line.shares) ? line.shares : []).flatMap(name => {
         const other = (country.lines || []).find(candidate => candidate && candidate.name === name);
-        return other && other.path !== undefined ? R.piecesOf(other) : [];
+        if (!other || other.path === undefined) return [];
+        // The other line's own errors are reported with it. Here its unreadable entries are left out.
+        return R.piecesOf({ path: [other.path].flat().filter(p => typeof p === 'string' || typeof tracks[p] === 'string') }, country);
       });
       const routes = [...pieces, ...shared];
       if (pieces.every(piece => piece.every(p => lonLat(p[0], p[1])))) for (const stop of line.stops || []) {
@@ -167,6 +192,8 @@ export function checkMap(country, id, texts) {
     }
   });
 
+  tracks.forEach((_, i) => { if (!used.has(i)) err('track ' + i + ' is not used by any line'); });
+
   const areaNames = areaList.map(a => a.name), regionIds = regions.map(r => r.id);
   for (const [key, rows] of Object.entries(country.figures || {})) {
     const ok = key === 'all' || regionIds.includes(key) || (key.startsWith('p-') && areaNames.includes(key.slice(2))) || (key.startsWith('c-') && own(systems, key.slice(2)));
@@ -178,8 +205,11 @@ export function checkMap(country, id, texts) {
   // Text that needs a translation in every language the map lists. Each entry: [table, English text, what it is].
   const needs = [];
   const need = (table, t, what) => { if (text(t)) needs.push([table, t, what]); };
-  for (const p of Object.values(places)) need('places', p && p[2], 'place');
-  for (const [, s] of systemList) { need('systems', s.name, 'system'); need('places', s.city, 'place'); }
+  // A map with English station names asks for nothing from the places table.
+  const needPlace = t => { if (country.stationNames !== 'en') need('places', t, 'place'); };
+  for (const p of Object.values(places)) needPlace(p && p[2]);
+  for (const [, s] of systemList) { need('systems', s.name, 'system'); needPlace(s.city); }
+  for (const x of insets) need('ui', x.name, 'inset name');
   for (const [, l] of lines) {
     need('lines', l.name, 'line'); need('notes', l.note, 'note');
     if (l.building) { need('ui', l.building.kind, 'kind'); need('short', l.building.short, 'short label'); }
