@@ -1,0 +1,90 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { boxesFor, TRACKS } from '../tools/china/fetch.mjs';
+import { readChinaMap } from '../tools/china/routes.mjs';
+import { build, routesSource, reportText, withOverrides } from '../tools/china/build.mjs';
+
+// Made-up tracks on a flat sheet near 30 degrees north: at(x, y) is x metres east and y metres north of one spot.
+const at = (x, y = 0) => [110 + x / (111195 * Math.cos(30 * Math.PI / 180)), 30 + y / 111195];
+const track = (...spots) => spots.flatMap(([x, y], i) => {
+  if (!i) return [at(x, y)];
+  const [a, b] = spots[i - 1], n = Math.max(1, Math.round(Math.hypot(x - a, y - b) / 50));
+  return Array.from({ length: n }, (_, k) => at(a + (x - a) * (k + 1) / n, b + (y - b) * (k + 1) / n));
+});
+const record = () => ({
+  id: 'china', title: 'T', view: readChinaMap().view,
+  places: { a: [...at(0), 'A', 0], b: [...at(10000), 'B', 0], c: [...at(0, 20000), 'C', 0], d: [...at(10000, 20000), 'D', 0] },
+  lines: [
+    { type: 'hsr', name: 'Found Line', note: 'n', points: ['a', 'b'] },
+    { type: 'hsr', name: 'Missing Line', note: 'n', points: ['c', 'd'] },
+  ],
+});
+const scratch = () => { const base = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'downloads'); fs.mkdirSync(base, { recursive: true }); return fs.mkdtempSync(path.join(base, 'china-test-')); };
+const tile = ways => JSON.stringify({ elements: ways.map(([id, pts]) => ({ type: 'way', id, tags: { railway: 'rail' }, geometry: pts.map(([lon, lat]) => ({ lon, lat })) })) });
+const folderWith = () => {
+  const dir = scratch();
+  fs.writeFileSync(path.join(dir, 'tile-110_30_112_32.json'), tile([[1, track([0, 5], [5000, 5], [10000, 5])]]));
+  return dir;
+};
+
+test('boxesFor gives sorted, unique two-degree cells, including negative coordinates', () => {
+  const r = { places: { a: [-0.5, -0.5, 'A'], b: { at: [3.9, 5.1], name: 'B' }, c: [3.1, 5.9, 'C'], d: [0.5, 0.5, 'D'] }, lines: [{ name: 'L', points: ['a', 'b', 'c', 'd', [-3, 1]] }] };
+  assert.deepEqual(boxesFor(r), [[-4, 0, -2, 2], [-2, -2, 0, 0], [0, 0, 2, 2], [2, 4, 4, 6]]);
+  assert.equal(boxesFor(r, 1).length, 4);
+});
+
+test('the track query takes the rail kinds and leaves out service ways', () => {
+  assert.match(TRACKS, /railway.*rail\|subway\|light_rail\|tram\|monorail\|narrow_gauge\|funicular\|construction/);
+  assert.match(TRACKS, /\[!"service"\]/);
+  assert.match(TRACKS, /\{\{box\}\}/);
+});
+
+test('routesSource registers deterministic overrides', () => {
+  const text = routesSource({ 'A Line': { path: '1,2,3,4', stops: ['a', 'b'] } });
+  let seen;
+  vm.runInNewContext(text, { RailMaps: { addRoutes: (id, o) => { seen = [id, o]; } } });
+  assert.equal(JSON.stringify(seen), JSON.stringify(['china', { 'A Line': { path: '1,2,3,4', stops: ['a', 'b'] } }]));
+  assert.equal(routesSource({ 'A Line': { path: '1,2,3,4', stops: ['a', 'b'] } }), text);
+});
+
+test('build keeps the fallback line out of the overrides and reports each line', () => {
+  const dir = folderWith(), map = record(), before = JSON.stringify(map);
+  try {
+    const result = build(dir, map);
+    assert.equal(JSON.stringify(map), before);
+    assert.deepEqual(result.problems, []);
+    assert.deepEqual(Object.keys(result.overrides), ['Found Line']);
+    assert.match(result.report, /osm\s+Found Line/);
+    assert.match(result.report, /fallback\s+Missing Line.*no OSM track/);
+    const merged = withOverrides(map, result.overrides);
+    assert.equal(merged.lines[0].points, undefined);
+    assert.equal(typeof merged.lines[0].path, 'string');
+    assert.deepEqual(merged.lines[1].points, ['c', 'd']);
+  } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+test('build is byte-stable across repeated runs', () => {
+  const dir = folderWith();
+  try { assert.equal(build(dir, record()).source, build(dir, record()).source); } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+test('build with no tracks falls back for every line', () => {
+  const dir = scratch();
+  try {
+    const result = build(dir, record());
+    assert.deepEqual(result.overrides, {});
+    assert.equal((result.report.match(/^fallback/gm) || []).length, 2);
+  } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+test('build reports a map that fails the checks, instead of passing it', () => {
+  const dir = folderWith(), map = record();
+  map.lines[0].points = ['a', 'nowhere'];
+  try { assert.throws(() => build(dir, map), /nowhere/); } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+test('reportText counts lines by source', () => {
+  const text = reportText([{ name: 'X', source: 'osm', reason: 'OSM track', km: 1 }, { name: 'Y', source: 'fallback', reason: 'fallback: nope' }]);
+  assert.match(text, /1 OSM, 1 fallback/);
+});
