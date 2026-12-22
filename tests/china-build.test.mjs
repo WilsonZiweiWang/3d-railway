@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { boxesFor, TRACKS } from '../tools/china/fetch.mjs';
+import { boxesFor, fetchAll, TRACKS } from '../tools/china/fetch.mjs';
 import { readChinaMap } from '../tools/china/routes.mjs';
 import { build, routesSource, reportText, withOverrides } from '../tools/china/build.mjs';
 
@@ -103,4 +103,34 @@ test('build reports a map that fails the checks, instead of passing it', () => {
 test('reportText counts lines by source', () => {
   const text = reportText([{ name: 'X', source: 'osm', reason: 'OSM track', km: 1 }, { name: 'Y', source: 'fallback', reason: 'fallback: nope' }]);
   assert.match(text, /1 OSM, 1 fallback/);
+});
+
+// A server that is busy for every box wider than `limit` degrees; no network is used.
+const busyAbove = limit => {
+  const asked = [];
+  const get = async (url, { body }) => {
+    const [s, w, n, e] = /\((-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)\)/.exec(decodeURIComponent(body))[1].split(',').map(Number);
+    asked.push([w, s, e, n]);
+    if (e - w > limit) return { status: 502, text: async () => '' };
+    return { status: 200, text: async () => JSON.stringify({ elements: [] }) };
+  };
+  return { get, asked };
+};
+const fakeClock = () => { let t = 0; return { lastEnd: null, now: () => t++, sleep: async () => {} }; };
+
+test('fetchAll splits a box whose quarters keep failing, down to boxes the server answers', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(0.5);
+  try {
+    const result = await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
+    assert.equal(result.files.length, 16);
+    assert.ok(result.files.includes('tile-0_0_0.5_0.5.json') && result.files.includes('tile-1.5_1.5_2_2.json'));
+    assert.ok(asked.length > 16);
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+test('fetchAll stops with the failing box named when even the smallest box fails', async () => {
+  const folder = scratch(), { get } = busyAbove(0);
+  try {
+    await assert.rejects(fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1, minSize: 0.5 }), /keeps failing.*down to 0.5/);
+  } finally { fs.rmSync(folder, { recursive: true }); }
 });

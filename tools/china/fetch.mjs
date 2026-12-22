@@ -45,13 +45,38 @@ export function boxesFor(map, size = 2) {
   return [...cells.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
+const quartersOf = ([w, s, e, n]) => {
+  const x = (w + e) / 2, y = (s + n) / 2;
+  return [[w, s, x, y], [x, s, e, y], [w, y, x, n], [x, y, e, n]];
+};
+const same = (a, b) => a.every((v, i) => v === b[i]);
+
+// fetchTiles splits a failing box in four once. When one of those quarters keeps failing, this swaps the box for its quarters, with the
+// failing one in four again, and carries on; finished tiles are kept. A box narrower than `minSize` degrees stops the run, as do `maxRounds` such splits.
+export async function fetchAll({ boxes, folder, minSize = 0.25, maxRounds = 40, ...options }) {
+  let todo = boxes;
+  for (let round = 0; ; round++) {
+    try {
+      return await fetchTiles({ query: TRACKS, boxes: todo, folder, ...options });
+    } catch (err) {
+      const m = /^quarter (\S+) of box (\S+) keeps failing/.exec(err.message);
+      if (!m || round >= maxRounds) throw err;
+      const [failed, parent] = [m[1], m[2]].map(t => t.split(',').map(Number));
+      if (failed[2] - failed[0] <= minSize) throw new Error(`${err.message}; the box is already down to ${minSize} degrees`);
+      options.log?.(`quarter ${failed.join(',')} keeps failing, fetching it in smaller boxes`);
+      const parts = quartersOf(parent).flatMap(q => same(q, failed) ? quartersOf(q) : [q]);
+      todo = todo.flatMap(b => same(b, parent) ? parts : [b]);
+      if (!todo.some(b => parts.some(p => same(p, b)))) todo = [...todo, ...parts];
+    }
+  }
+}
+
 async function main(folder) {
   const boxes = boxesFor(readChinaMap());
   console.log(`fetching tracks in ${boxes.length} boxes`);
-  const { files, MB } = await fetchTiles({ query: TRACKS, boxes, folder, limitMB: LIMIT_MB, log: t => console.log(t) });
+  const { files, MB } = await fetchAll({ boxes, folder, limitMB: LIMIT_MB, log: t => console.log(t) });
   console.log(`tracks: ${files.length} files, ${MB.toFixed(1)} MB`);
 }
-
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv[2] ? path.resolve(process.argv[2]) : TRACKS_FOLDER).catch(err => { console.error(err.message); process.exitCode = 1; });
 }
