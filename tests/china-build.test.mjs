@@ -137,11 +137,28 @@ test('fetchAll stops at the floor and never asks for a narrower box', async () =
   } finally { fs.rmSync(folder, { recursive: true }); }
 });
 
+test('fetchAll checks both dimensions before requesting an initial box or splitting a failed one', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(0);
+  const options = { folder, get, clock: fakeClock(), pause: 0, minSize: 0.5 };
+  try {
+    await assert.rejects(fetchAll({ ...options, boxes: [[0, 0, 0.25, 1]] }), /minSize/);
+    assert.deepEqual(asked, []);
+    await assert.rejects(fetchAll({ ...options, boxes: [[0, 0, 2, 0.75]] }), /keeps failing/);
+    assert.ok(asked.length > 0);
+    assert.ok(asked.every(([w, s, e, n]) => e - w >= 0.5 && n - s >= 0.5), JSON.stringify(asked));
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+function cacheGrandchildren(folder) {
+  for (let x = 0; x < 2; x += 0.5) for (let y = 0; y < 2; y += 0.5) {
+    fs.writeFileSync(path.join(folder, `tile-${x}_${y}_${x + 0.5}_${y + 0.5}.json`), tile([]));
+  }
+}
+
 test('a restarted fetchAll asks nothing for a box that grandchildren already fill, and only the rest of a partly filled one', async () => {
   const folder = scratch(), { get, asked } = busyAbove(0.5);
-  const put = box => { fs.writeFileSync(path.join(folder, `tile-${box.join('_')}.json`), JSON.stringify({ elements: [] })) };
   try {
-    for (let x = 0; x < 2; x += 0.5) for (let y = 0; y < 2; y += 0.5) put([x, y, x + 0.5, y + 0.5]);
+    cacheGrandchildren(folder);
     const result = await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
     assert.deepEqual(asked, []);
     assert.equal(result.files.length, 16);
@@ -149,5 +166,53 @@ test('a restarted fetchAll asks nothing for a box that grandchildren already fil
     const again = await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
     assert.equal(again.files.length, 16);
     assert.deepEqual(asked, [[1.5, 1.5, 2, 2]]);
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+test('raising minSize preserves finer cached descendants and requests only a missing quarter', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(2);
+  const options = { boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, minSize: 1 };
+  try {
+    cacheGrandchildren(folder);
+    assert.equal((await fetchAll(options)).files.length, 16);
+    assert.deepEqual(asked, []);
+    for (const x of [1, 1.5]) for (const y of [1, 1.5]) {
+      fs.rmSync(path.join(folder, `tile-${x}_${y}_${x + 0.5}_${y + 0.5}.json`));
+    }
+    const result = await fetchAll(options);
+    assert.deepEqual(asked, [[1, 1, 2, 2]]);
+    assert.equal(result.files.length, 13);
+    assert.deepEqual(result.files, fs.readdirSync(folder).sort());
+    fs.rmSync(path.join(folder, 'tile-0_0_0.5_0.5.json'));
+    await assert.rejects(fetchAll(options), /minSize/);
+    assert.deepEqual(asked, [[1, 1, 2, 2]]);
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+test('fetchAll checks the cached size at startup and counts other files before saving', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(2);
+  const cached = 'tile-0_0_2_2.json', other = path.join(folder, 'names.json');
+  const options = { boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0 };
+  const mb = Buffer.byteLength(tile([])) / 1e6;
+  try {
+    fs.writeFileSync(path.join(folder, cached), tile([]));
+    await assert.rejects(fetchAll({ ...options, limitMB: mb / 2 }), /stopped:.*limit/);
+    fs.writeFileSync(other, tile([]));
+    await assert.rejects(fetchAll({ ...options, limitMB: mb * 1.5, others: [other] }), /stopped:.*limit/);
+    assert.deepEqual(asked, []);
+    await assert.rejects(fetchAll({ ...options, boxes: [[2, 0, 4, 2]], limitMB: mb * 2.5, others: [other] }), /stopped:.*limit/);
+    assert.deepEqual(asked, [[2, 0, 4, 2]]);
+    assert.deepEqual(fs.readdirSync(folder).sort(), ['names.json', cached]);
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+test('fetchAll propagates a local write error without subdividing or blaming the server', async t => {
+  const folder = scratch(), { get, asked } = busyAbove(2), logs = [];
+  const error = new Error('disk full');
+  t.mock.method(fs, 'writeFileSync', () => { throw error; });
+  try {
+    await assert.rejects(fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), log: msg => logs.push(msg) }), err => err === error);
+    assert.deepEqual(asked, [[0, 0, 2, 2]]);
+    assert.deepEqual(logs, []);
   } finally { fs.rmSync(folder, { recursive: true }); }
 });

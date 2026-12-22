@@ -52,38 +52,51 @@ const quartersOf = ([w, s, e, n]) => {
 };
 const tileName = ([w, s, e, n]) => `tile-${w}_${s}_${e}_${n}.json`;
 const TILE = /^tile-(-?[\d.]+)_(-?[\d.]+)_(-?[\d.]+)_(-?[\d.]+)\.json$/;
+const contains = ([w, s, e, n], [a, b, c, d]) => a >= w && b >= s && c <= e && d <= n;
+const overlaps = ([w, s, e, n], [a, b, c, d]) => a < e && b < n && c > w && d > s;
+const sizeMB = files => files.reduce((sum, f) => sum + fs.statSync(f).size, 0) / 1e6;
 
 // One file per box in `folder`, asked with the shared helpers. A box that fails all its tries is split in four, and so on down to
 // `minSize` degrees: no request is ever narrower, and a box at that size that fails stops the run. The subdivision is rebuilt from the
 // tiles on disk, so a restarted run asks nothing for a box that is a tile, or that tiles of any depth already fill, and carries on in the rest.
 // Returns {files: names of the tiles that cover the boxes, MB: size of all tiles in the folder}.
-export async function fetchAll({ boxes, folder, minSize = 0.25, limitMB = LIMIT_MB, pause = 10, get = fetch, clock = realClock, log = () => {} }) {
+export async function fetchAll({ boxes, folder, minSize = 0.25, limitMB = LIMIT_MB, others = [], pause = 10, get = fetch, clock = realClock, log = () => {} }) {
+  if (!Number.isFinite(minSize) || minSize <= 0) throw new RangeError('minSize must be positive and finite');
+  const fits = ([w, s, e, n]) => e - w >= minSize && n - s >= minSize;
   fs.mkdirSync(folder, { recursive: true });
   for (const f of fs.readdirSync(folder)) if (f.endsWith('.tmp')) fs.rmSync(path.join(folder, f));
-  for (const f of tileFiles(folder)) if (compactFile(f)) log(`${path.basename(f)} rewritten as compact JSON`);
+  const counted = () => [...tileFiles(folder), ...others.filter(f => fs.existsSync(f))];
+  for (const f of counted()) if (compactFile(f)) log(`${path.basename(f)} rewritten as compact JSON`);
+  const kept = sizeMB(counted());
+  if (kept > limitMB) throw new Error(`stopped: ${kept.toFixed(1)} MB are kept, which is past the limit of ${limitMB} MB`);
   const tiles = tileFiles(folder).map(f => TILE.exec(path.basename(f)).slice(1).map(Number));
-  const inside = ([w, s, e, n], [a, b, c, d]) => a >= w && b >= s && c <= e && d <= n;
-  const files = [], todo = [...boxes];
-  const sizeMB = () => tileFiles(folder).reduce((sum, f) => sum + fs.statSync(f).size, 0) / 1e6;
+  const files = new Set(), todo = [...boxes];
   while (todo.length) {
-    const box = todo.shift(), file = tileName(box), full = path.join(folder, file);
-    if (fs.existsSync(full)) { files.push(file); continue; }
-    if ((box[2] - box[0]) / 2 >= minSize && tiles.some(t => inside(box, t))) { todo.unshift(...quartersOf(box)); continue; }
+    const box = todo.shift(), file = tileName(box);
+    // Follow the old subdivision even below today's request floor. Only uncovered boxes need to fit.
+    const cached = tiles.find(t => contains(t, box));
+    if (cached) { files.add(tileName(cached)); continue; }
+    if (tiles.some(t => contains(box, t))) { todo.unshift(...quartersOf(box)); continue; }
+    if (tiles.some(t => overlaps(box, t))) throw new Error(`box ${box} overlaps a cached tile on a different grid`);
+    if (!fits(box)) throw new RangeError(`uncovered box ${box} is smaller than minSize ${minSize}; lower minSize to fetch it`);
     const [w, s, e, n] = box;
+    let text;
     try {
-      const text = await ask(TRACKS.replaceAll('{{box}}', `${s},${w},${n},${e}`), { pause, get, clock });
-      keepWithin(full, text, { limitMB, counted: tileFiles(folder), missing: [box, ...todo] });
-      tiles.push(box);
-      files.push(file);
-      log(`${file} saved, ${sizeMB().toFixed(1)} MB in all, ${todo.length} boxes to go`);
+      text = await ask(TRACKS.replaceAll('{{box}}', `${s},${w},${n},${e}`), { pause, get, clock });
     } catch (err) {
-      if (err.fatal || /^stopped:/.test(err.message)) throw err;
-      if ((e - w) / 2 < minSize) throw new Error(`box ${box.join(',')} keeps failing: ${err.message}; the box is already down to ${minSize} degrees`);
+      if (err.fatal) throw err;
+      const parts = quartersOf(box);
+      if (!parts.every(fits)) throw new Error(`box ${box.join(',')} keeps failing: ${err.message}; the box is already down to ${minSize} degrees`);
       log(`box ${box.join(',')} failed (${err.message}), splitting it in four`);
-      todo.unshift(...quartersOf(box));
+      todo.unshift(...parts);
+      continue;
     }
+    keepWithin(path.join(folder, file), text, { limitMB, counted: counted(), missing: [box, ...todo] });
+    tiles.push(box);
+    files.add(file);
+    log(`${file} saved, ${sizeMB(counted()).toFixed(1)} MB in all, ${todo.length} boxes to go`);
   }
-  return { files: files.sort(), MB: sizeMB() };
+  return { files: [...files].sort(), MB: sizeMB(tileFiles(folder)) };
 }
 async function main(folder) {
   const boxes = boxesFor(readChinaMap());
