@@ -272,6 +272,13 @@ test('English station names need no translation, and everything else still does'
   assert.deepEqual(checkMap(c, 't', { zh: { ui: { T: 't', S: 's', A: 'a' } } }).warnings,
     ['zh: no translation of inset name "Alaska"', 'zh: no translation of line "L"']);
 });
+test('English station names still need a translation of each system city', () => {
+  const c = ok(); c.stationNames = 'en'; c.systems.m = { city: 'C', name: 'M', color: '#fff', at: [0, 0], distance: 50 };
+  const zh = { ui: { T: 't', S: 's', A: 'a' }, lines: { L: 'l' }, systems: { M: 'm' } };
+  assert.deepEqual(checkMap(c, 't', { zh }), { errors: [], warnings: ['zh: no translation of place "C"'] });
+  zh.places = { C: 'c' };
+  assert.deepEqual(checkMap(c, 't', { zh }), { errors: [], warnings: [] });
+});
 
 // ---- check-data: checkLanguages ----
 const record = ui => ({ html: 'zh-Hans', locale: 'zh-Hans-CN', value: t => t, lineCount: n => n + '', systemCount: n => n + '', ui });

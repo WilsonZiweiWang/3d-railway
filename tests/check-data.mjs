@@ -205,10 +205,10 @@ export function checkMap(country, id, texts) {
   // Text that needs a translation in every language the map lists. Each entry: [table, English text, what it is].
   const needs = [];
   const need = (table, t, what) => { if (text(t)) needs.push([table, t, what]); };
-  // A map with English station names asks for nothing from the places table.
+  // A map with English station names asks for no station names. City names are still translated.
   const needPlace = t => { if (country.stationNames !== 'en') need('places', t, 'place'); };
   for (const p of Object.values(places)) needPlace(p && p[2]);
-  for (const [, s] of systemList) { need('systems', s.name, 'system'); needPlace(s.city); }
+  for (const [, s] of systemList) { need('systems', s.name, 'system'); need('places', s.city, 'place'); }
   for (const x of insets) need('ui', x.name, 'inset name');
   for (const [, l] of lines) {
     need('lines', l.name, 'line'); need('notes', l.note, 'note');
