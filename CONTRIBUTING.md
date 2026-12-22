@@ -16,12 +16,19 @@ that shows the correct information.
 | `data/<map>/map.js` | One map: its places, lines, figures and English text. |
 | `data/<map>/<language>.js` | The text of that map in one language, for example `data/china/zh.js`. |
 | `lang/<language>.js` | Text shared by all maps (buttons, layer names, map names) and number rules for one language. |
+| `tools/china/` | [Offline tools](tools/china/README.md) that generate `data/china/routes.js` from the China map and OpenStreetMap track data. |
 | `tools/japan/` | Japan's source tables and generator. Japan's files in `data/japan/` are generated; edit the source tables instead. |
 | `tests/` | Checks for the files above. |
 
-China's map can be changed by editing its files. For Japan, edit the relevant
-source table in `tools/japan/tables/` and regenerate the map; do not edit its
-generated files. You do not need to touch `index.html` for a data correction.
+For China, edit `data/china/map.js` and its translations, not `routes.js`.
+After changing a line name, guide points or station positions, rebuild the
+routes with `node tools/china/build.mjs` using the downloaded tracks. Review
+`downloads/china/report.txt` for matches and fallback reasons. Keep the
+OpenStreetMap contributor credit and ODbL link in all three Sources panels.
+
+For Japan, edit the relevant source table in `tools/japan/tables/` and
+regenerate the map; do not edit its generated files. You do not need to touch
+`index.html` for a data correction.
 
 ## Changing a map
 
@@ -71,7 +78,10 @@ A line is one object in `lines`. This is a line that uses `points`:
   degree. The first pair is the starting point. Each later pair is the change
   from the point before. For example, a path that starts at 139.7671, 35.6812
   starts with `13976710,3568120`. `stops` is the list of place keys of the
-  stations where the line stops. The current China lines all use `points`.
+  stations where the line stops. China's hand-drawn `points` guide the offline
+  match and remain the fallback. The map's `routeFile` runs after `map.js`
+  and calls `RailMaps.addRoutes('china', overrides)` to replace `points` with
+  `path` and `stops` by line name, keeping the same place keys in order.
 - `loop: true` joins the last point to the first for a single-piece line; it
   is ignored for a line with multiple path pieces. `thin: true` draws a thinner
   line. Leave them out if you do not need them.
