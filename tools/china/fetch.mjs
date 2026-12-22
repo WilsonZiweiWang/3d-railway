@@ -14,14 +14,32 @@ export const LIMIT_MB = 400;
 export const TRACKS = `[out:json][timeout:180];(
  way["railway"~"^(rail|subway|light_rail|tram|monorail|narrow_gauge|funicular|construction)$"][!"service"]({{box}}););out tags geom;`;
 
-// Boxes of `size` degrees on a fixed grid, one for each that holds a point of a line's guide, sorted west to east, then south to north.
+// The grid cells [cx, cy] that the straight segment a-b passes through, ends included.
+function cellsOnSegment([ax, ay], [bx, by], size) {
+  const cuts = [0, 1];
+  for (const [from, to] of [[ax, bx], [ay, by]]) {
+    if (from === to) continue;
+    const lo = Math.min(from, to), hi = Math.max(from, to);
+    for (let k = Math.floor(lo / size) + 1; k * size < hi; k++) cuts.push((k * size - from) / (to - from));
+  }
+  cuts.sort((p, q) => p - q);
+  const cell = t => [Math.floor((ax + (bx - ax) * t) / size), Math.floor((ay + (by - ay) * t) / size)];
+  const cells = [cell(0), cell(1)];
+  for (let i = 1; i < cuts.length; i++) if (cuts[i] > cuts[i - 1]) cells.push(cell((cuts[i - 1] + cuts[i]) / 2));
+  return cells;
+}
+
+// Boxes of `size` degrees on a fixed grid, one for each that a segment of a line's guide passes through (or has a point in),
+// sorted west to east, then south to north.
 export function boxesFor(map, size = 2) {
   const cells = new Map();
   for (const line of map.lines) {
     if (line.points === undefined) continue;
-    for (const [x, y] of guidePoints(line, map.places)) {
-      const cx = Math.floor(x / size), cy = Math.floor(y / size);
-      cells.set(`${cx},${cy}`, [cx * size, cy * size, cx * size + size, cy * size + size]);
+    const guide = guidePoints(line, map.places);
+    for (let i = 0; i < guide.length; i++) {
+      for (const [cx, cy] of i ? cellsOnSegment(guide[i - 1], guide[i], size) : cellsOnSegment(guide[0], guide[0], size)) {
+        cells.set(`${cx},${cy}`, [cx * size, cy * size, cx * size + size, cy * size + size]);
+      }
     }
   }
   return [...cells.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);

@@ -30,8 +30,24 @@ const folderWith = () => {
 
 test('boxesFor gives sorted, unique two-degree cells, including negative coordinates', () => {
   const r = { places: { a: [-0.5, -0.5, 'A'], b: { at: [3.9, 5.1], name: 'B' }, c: [3.1, 5.9, 'C'], d: [0.5, 0.5, 'D'] }, lines: [{ name: 'L', points: ['a', 'b', 'c', 'd', [-3, 1]] }] };
-  assert.deepEqual(boxesFor(r), [[-4, 0, -2, 2], [-2, -2, 0, 0], [0, 0, 2, 2], [2, 4, 4, 6]]);
-  assert.equal(boxesFor(r, 1).length, 4);
+  assert.deepEqual(boxesFor(r), [[-4, 0, -2, 2], [-2, -2, 0, 0], [-2, 0, 0, 2], [0, 0, 2, 2], [0, 2, 2, 4], [2, 2, 4, 4], [2, 4, 4, 6]]);
+  const fine = boxesFor(r, 1).map(String);
+  for (const box of [[-1, -1, 0, 0], [3, 5, 4, 6], [0, 0, 1, 1], [-3, 1, -2, 2]]) assert.ok(fine.includes(String(box)), String(box));
+  assert.ok(fine.length > 4);
+});
+
+test('boxesFor covers every cell a long segment crosses, in both directions and across zero', () => {
+  const one = (a, b) => boxesFor({ places: { a: [...a, 'A'], b: [...b, 'B'] }, lines: [{ name: 'L', points: ['a', 'b'] }] });
+  // West to east along one row: the cells between the end cells are included.
+  assert.deepEqual(one([0.5, 0.5], [6.5, 0.5]), [[0, 0, 2, 2], [2, 0, 4, 2], [4, 0, 6, 2], [6, 0, 8, 2]]);
+  // Across zero, diagonally, drawn from either end, gives the same cells.
+  const diagonal = one([-1, -1], [3, 3]);
+  assert.deepEqual(diagonal, [[-2, -2, 0, 0], [0, 0, 2, 2], [2, 2, 4, 4]]);
+  assert.deepEqual(one([3, 3], [-1, -1]), diagonal);
+  // A shallow segment that climbs one row midway takes a cell above its start.
+  assert.deepEqual(one([-3.5, 0.5], [3.5, 3]), [[-4, 0, -2, 2], [-2, 0, 0, 2], [0, 0, 2, 2], [0, 2, 2, 4], [2, 2, 4, 4]]);
+  // A segment that runs along a grid line, 
+  assert.deepEqual(one([2, 1], [6, 1]), [[2, 0, 4, 2], [4, 0, 6, 2], [6, 0, 8, 2]]);
 });
 
 test('the track query takes the rail kinds and leaves out service ways', () => {
