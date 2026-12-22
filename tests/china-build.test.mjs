@@ -118,6 +118,19 @@ const busyAbove = limit => {
 };
 const fakeClock = () => { let t = 0; return { lastEnd: null, now: () => t++, sleep: async () => {} }; };
 
+test('fetchAll removes stale tile temp files without deleting unrelated temp files', async () => {
+  const folder = scratch(), { get } = busyAbove(2);
+  const unrelated = path.join(folder, 'notes.tmp');
+  const staleTile = path.join(folder, 'tile-0_0_2_2.json.tmp');
+  fs.writeFileSync(unrelated, 'keep');
+  fs.writeFileSync(staleTile, 'partial tile');
+  try {
+    await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
+    assert.equal(fs.readFileSync(unrelated, 'utf8'), 'keep');
+    assert.equal(fs.existsSync(staleTile), false);
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
 test('fetchAll splits a box whose quarters keep failing, down to boxes the server answers', async () => {
   const folder = scratch(), { get, asked } = busyAbove(0.5);
   try {

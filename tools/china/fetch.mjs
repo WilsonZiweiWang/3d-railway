@@ -64,7 +64,7 @@ export async function fetchAll({ boxes, folder, minSize = 0.25, limitMB = LIMIT_
   if (!Number.isFinite(minSize) || minSize <= 0) throw new RangeError('minSize must be positive and finite');
   const fits = ([w, s, e, n]) => e - w >= minSize && n - s >= minSize;
   fs.mkdirSync(folder, { recursive: true });
-  for (const f of fs.readdirSync(folder)) if (f.endsWith('.tmp')) fs.rmSync(path.join(folder, f));
+  for (const f of fs.readdirSync(folder)) if (f.endsWith('.tmp') && TILE.test(f.slice(0, -4))) fs.rmSync(path.join(folder, f));
   const counted = () => [...tileFiles(folder), ...others.filter(f => fs.existsSync(f))];
   for (const f of counted()) if (compactFile(f)) log(`${path.basename(f)} rewritten as compact JSON`);
   const kept = sizeMB(counted());
