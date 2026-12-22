@@ -82,12 +82,17 @@ header p b{color:var(--ink);font-weight:500}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font-size:13px;color:#fff;text-shadow:0 0 4px #07203a,0 0 8px #07203a;pointer-events:none;will-change:transform}
 .lb.r0{font-weight:600;font-size:14px}
-.lb.pv{color:rgba(143,211,255,.75);font-size:13px;letter-spacing:.04em;font-weight:500}
+.lb.pv,.lb.in{color:rgba(143,211,255,.75);font-size:13px;letter-spacing:.04em;font-weight:500}
 .lb.r1{font-weight:600;font-size:14px}
 .lb.r3{font-size:12px;color:var(--mut)}
 #tip{position:absolute;pointer-events:none;background:rgba(7,32,58,.94);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:280px;display:none;z-index:5}
 #tip b{display:block;font-weight:600;font-size:14px;margin-bottom:2px}
 #tip span{color:var(--mut)}
+#tip .more{display:block;margin-bottom:2px}
+#tip.menu{pointer-events:auto;max-height:calc(100% - 24px);overflow-y:auto}
+#tip button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(143,211,255,.08);color:#fff;padding:6px 2px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;line-height:1.3}
+#tip button:first-child{border-top:0}
+#tip button:hover,#tip button:focus-visible{color:var(--sky)}
 #panel{position:absolute;top:12px;left:12px;background:rgba(7,32,58,.88);border:1px solid var(--line);border-radius:10px;padding:0;width:290px;z-index:4;font-size:14px;max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden}
 .pbody{overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;min-height:0;flex:1 1 auto}
 #panel h2{font-size:13px;font-weight:500;color:var(--mut);margin:0 0 6px}
@@ -325,7 +330,7 @@ loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(Ra
 
 // Everything that needs a map. M is the record registered by the map's map.js, which may leave out the parts it has nothing for.
 function startMap(record){
-const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems:{},layers:{},land:[],borders:[],figures:{},about:'',sources:'',...record};
+const M={subtitle:'',asOf:'',regions:[],areas:{label:'',aria:'',list:[]},systems:{},layers:{},land:[],borders:[],insets:[],figures:{},about:'',sources:'',...record};
 const wide=ch=>ch.charCodeAt(0)>0x2e7f,lw=(t,n,c)=>[...t].reduce((a,ch)=>a+(wide(ch)?c:n),0);
 const COL={hsr:'#ff5c8a',icr:'#8fd3ff',cr:'#d6b97a',uc:'#9aa8b8'};
 // The two middle layers, icr and cr, are split by sub unless the map names the layer itself.
@@ -404,6 +409,8 @@ function addLand(rings,y){if(!rings.length)return;const g=new THREE.ShapeGeometr
 addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
 M.borders.map(outline).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
+// Each inset's frame is drawn with the land's outlines.
+M.insets.forEach(({box:[w,s,e,n]})=>{const c=[[w,s],[e,s],[e,n],[w,n]];c.forEach((a,i)=>{const b=c[(i+1)%4];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))})});
 const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
 const bl=new THREE.LineSegments(bGeo,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.6}));bl.position.y=.05;scene.add(bl);
 const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(M.view.grid[0],-.2,M.view.grid[1]);grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
@@ -422,8 +429,11 @@ const picks=[],trains=[],trMat=new THREE.MeshBasicMaterial({color:'#ffffff'});
 const cityLayer={};
 const ball=new THREE.SphereGeometry(1,12,10),stations=new Map(),stMat=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.3});
 // A line's route in map units, as a list of tracks, one per piece. Points are joined by a smooth curve. A path keeps its own points, so its corners stay exact.
-function tracksOf(l,closed){const pieces=RailMaps.piecesOf(l);
-  if(pieces)return pieces.map(p=>RailMaps.makeTrack(p.map(([lo,la])=>[X(lo),Z(la)]),closed));
+// A shared track (a number in the path) is made once, and its lines get the same object.
+const sharedTracks=new Map();
+function tracksOf(l,closed){const pieces=RailMaps.piecesOf(l,M),path=[].concat(l.path);
+  if(pieces)return pieces.map((p,j)=>{const make=()=>RailMaps.makeTrack(p.map(([lo,la])=>[X(lo),Z(la)]),closed);if(typeof path[j]!=='number')return make();
+    const k=path[j]+(closed?'c':'');if(!sharedTracks.has(k))sharedTracks.set(k,make());return sharedTracks.get(k)});
   const cur=new THREE.CatmullRomCurve3(l.points.map(p=>V(p,0)),closed,'centripetal');
   return [RailMaps.makeTrack(cur.getSpacedPoints(Math.min(500,Math.max(24,Math.round(cur.getLength()*1.2)))).map(v=>[v.x,v.z]),closed)]}
 // Cuts a track into n parts of equal length. Each part is a list of positions that keeps the track's own points in between.
@@ -463,26 +473,38 @@ function drawLines(list){const {cat,col,px,grp}=list[0],uc=cat==='uc',tracks=lis
   let n=0;for(const ud of list){const t=tubesOf(ud),a=n;for(const g of t)n+=g.index.count;tubes.push(...t);cuts.set(ud,[a,n])}
   const tube=new THREE.Mesh(mergeTubes(tubes),mat);grp.add(fl,tube);return {mat,fm,fl,tube,cuts}}
 const emptyBox=()=>[Infinity,Infinity,-Infinity,-Infinity],grow=(box,x,z)=>{box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],z);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],z)};
+// What is drawn and pointed at: each line's own pieces, and each shared track once per type, in the style of the first line of that type on it.
+// owners: the indexes in M.lines of the lines on it. A line's units are what it is drawn in; its own tracks list all its pieces, for lighting it up.
+const units=[],sharedUnits=new Map(),count=track=>Math.min(160,Math.max(8,Math.round(track.length/4)));
+function addUnit(ud,tracks,owners){const box=emptyBox();for(const {points} of tracks)for(const [x,z] of points)grow(box,x,z);
+  const u={owners,cat:ud.cat,col:ud.col,px:ud.px,grp:ud.grp,l:ud.l,sub:ud.sub,tracks,closed:ud.closed,box,hidden:0};u.units=[u];
+  // For pointing: positions along each piece.
+  u.samps=tracks.map(track=>ud.l.path!==undefined?partsOf(track,count(track)).flatMap((p,j)=>j?p.slice(1):p):track.even(count(track)));
+  units.push(u);return u}
 M.lines.forEach((l,i)=>{
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';const sub=subOf(l),col=cat==='uc'?l.building.color:cat==='cr'&&sub==='f'?'#ffcf5c':cat==='icr'&&sub==='s'?'#b4a7f5':cat==='met'?M.systems[l.type].color:COL[cat];const PG=cat==='met'?MG[l.type]:cat==='uc'?UG[l.building.becomes]:cat==='cr'&&sub?CG[sub]:cat==='icr'&&sub?IG[sub]:G[cat];
   // Only a line in one piece can be a loop: closing a piece of several would join its two ends.
   const closed=!!l.loop&&!(Array.isArray(l.path)&&l.path.length>1),tracks=tracksOf(l,closed),longest=tracks.reduce((a,b)=>b.length>a.length?b:a),box=emptyBox();
   for(const {points} of tracks)for(const [x,z] of points)grow(box,x,z);
-  const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,tracks,closed,box};
-  // Trains, on each piece that isn't much shorter than the longest.
-  if(cat!=='uc')for(const track of tracks){const len=track.length;if(len<longest.length/10)continue;const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
-    for(let q=0;q<nt;q++)trains.push({track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(sub==='f'?30:24):9,closed,grp:PG,layer:G[cat]})}
-  // For pointing: positions along each piece. mid: where the label of an unfinished line sits.
-  const count=track=>Math.min(160,Math.max(8,Math.round(track.length/4))),m=count(longest);
-  ud.samps=tracks.map(track=>l.path!==undefined?partsOf(track,count(track)).flatMap((p,j)=>j?p.slice(1):p):track.even(count(track)));ud.mid=longest.at(Math.floor((m+1)/2)/m);picks.push(ud);
+  const ud={i,l,name:l.name,cat,col,note:l.note,px:PX[cat]*(l.thin?.7:1),grp:PG,sub,tracks,closed,box,longest:longest.length,units:[]};
+  // mid: where the label of an unfinished line sits.
+  const m=count(longest);ud.mid=longest.at(Math.floor((m+1)/2)/m);picks.push(ud);
+  const path=[].concat(l.path),own=tracks.filter((t,j)=>typeof path[j]!=='number');
+  if(own.length)ud.units.push(addUnit(ud,own,[i]));
+  path.forEach((k,j)=>{if(typeof k!=='number')return;const key=l.type+'\n'+k;
+    if(!sharedUnits.has(key))sharedUnits.set(key,addUnit(ud,[tracks[j]],RailMaps.linesOnTrack(M,l.type,k)));ud.units.push(sharedUnits.get(key))});
   (l.path!==undefined?l.stops||[]:RailMaps.stopsOf(l)).forEach(stop=>{const p=Array.isArray(stop)?stop[0]:stop;cityLayer[p]=Math.max(cityLayer[p]??-1,lay[cat].k);
     if(!M.places[p][2]||M.places[p][3]>3)return;if(!stations.has(PG))stations.set(PG,{r:R0[cat]*(M.view.stationDotScale??1.7),at:[],small:[]});stations.get(PG)[M.places[p][3]===3&&near.dots<Infinity?'small':'at'].push(V(RailMaps.stopAt(stop,M.places),0))});
 });
-// Lines that share a switch group, colour and width are drawn together, in the order of the list. Where lines overlap, the later one must stay on top,
+// Trains, once on each drawn piece that isn't much shorter than the longest piece of any of its lines.
+units.forEach(({owners,cat,sub,tracks,closed,grp})=>{if(cat==='uc')return;const longest=Math.max(...owners.map(i=>picks[i].longest));
+  for(const track of tracks){const len=track.length;if(len<longest/10)continue;const tr0=Math.max(R0[cat],R0.icr)*1.9,nt=cat==='met'?1:Math.min(4,Math.max(1,Math.round(len/450))),t0=Math.random();
+    for(let q=0;q<nt;q++)trains.push({track,len,r:tr0,t:(t0+2*q/nt)%2,v:cat==='hsr'?40:cat==='icr'||cat==='cr'?(sub==='f'?30:24):9,closed,grp,layer:G[cat]})}});
+// Units that share a switch group, colour and width are drawn together, in the order of the list. Where lines overlap, the later one must stay on top,
 // so a line can't join its batch if one drawn after that batch may touch it. It then starts another batch. Finished and unfinished lines are drawn separately anyway.
 // The 40 map units allow for the width of fat lines seen from far away.
 const batches=[],touch=(a,b)=>(a.cat==='uc')===(b.cat==='uc')&&RailMaps.boxesTouch(a.box,b.box,40);
-picks.forEach(ud=>{let b=batches.length-1;const mine=([o])=>o.grp===ud.grp&&o.col===ud.col&&o.px===ud.px;
+units.forEach(ud=>{let b=batches.length-1;const mine=([o])=>o.grp===ud.grp&&o.col===ud.col&&o.px===ud.px;
   while(b>=0&&!mine(batches[b]))b=batches[b].some(o=>touch(o,ud))?-1:b-1;
   if(b<0)batches.push([ud]);else batches[b].push(ud)});
 batches.forEach(list=>{const d=drawLines(list);list.forEach(ud=>{ud.batch=d})});
@@ -514,10 +536,12 @@ for(const k in M.places){const p=M.places[k];if(!p[2])continue;const r=p[3];
 areas.forEach(p=>{LBL.push({k:null,t:p.name,r:'pv',pr:1,p:p.mid,on:false})});
 picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building;
   LBL.push({k:null,t:b.short,r:'uc',c:u.col,g:UG[b.becomes],pr:2,p:[u.mid[0]/perLon+lon0,lat0-u.mid[1]/perLat],on:false})});
+// Each inset's name, inside its frame's top-left corner.
+M.insets.forEach(x=>{LBL.push({k:null,t:x.name,r:'in',pr:.5,p:[x.box[0],x.box[3]],on:false})});
 LBL.forEach((o,i)=>{o.nth=i});LBL.sort((a,b)=>a.pr-b.pr);
-// Sets a label's text in the language on screen, and the width kept free for it.
-function setName(o){const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):byKey!==o.k?byKey:tr('places',o.t);o.name=t;if(o.d)o.d.textContent=t;
-  o.w=r==='pv'?lw(t,8,14)+8:r==='uc'?lw(t,6.6,12.5)+6:lw(t,r<=1?8:7,r<=1?14.5:13.5)+6}
+// Sets a label's text in the language on screen, and the width kept free for it. A map can say that its station names stay as they are.
+function setName(o){const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):r==='in'?tr('ui',o.t):M.stationNames==='en'?o.t:byKey!==o.k?byKey:tr('places',o.t);o.name=t;if(o.d)o.d.textContent=t;
+  o.w=r==='pv'||r==='in'?lw(t,8,14)+8:r==='uc'?lw(t,6.6,12.5)+6:lw(t,r<=1?8:7,r<=1?14.5:13.5)+6}
 // A label's element, made the first time it shows. Elements stay in the map's order, which decides what is on top.
 function addLabel(o){const d=document.createElement('div'),all=lab.children;d.className='lb '+(typeof o.r==='number'?'r'+o.r:o.r);if(o.c)d.style.setProperty('--c',o.c);d.textContent=o.name;d.nth=o.nth;
   let a=0,b=all.length;while(a<b){const m=(a+b)>>1;if(all[m].nth<o.nth)a=m+1;else b=m}
@@ -564,17 +588,20 @@ function paint(ud,on,white){
   if(!on&&!white){if(ud.lit){const {mat,fm,fl,tube}=ud.lit;ud.grp.remove(fl,tube);[mat,fm,fl.geometry,tube.geometry].forEach(o=>o.dispose());ud.lit=null;if(ud.cat==='uc')showDashes(ud,true)}return}
   if(!ud.lit){ud.lit=drawLines([ud]);ud.lit.fl.renderOrder=ud.lit.tube.renderOrder=1;ud.lit.fm.linewidth=ud.px*1.9;if(ud.cat==='uc')showDashes(ud,false)}
   const {mat,fm}=ud.lit,c=white?'#ffffff':ud.col;mat.emissive.set(c);mat.emissiveIntensity=white?1.6:1.1;fm.color.set(c)}
-function showDashes(ud,on){const ix=ud.batch.tube.geometry.index,[a,b]=ud.batch.cuts.get(ud);
-  if(on)ix.array.set(ud.dashes,a);else{ud.dashes=ix.array.slice(a,b);ix.array.fill(0,a,b)}ix.needsUpdate=true}
+// A line, or a shared track, lights up the units it is drawn in. A unit's dashes stay hidden while anything on it is lit.
+function showDashes(ud,on){for(const u of ud.units){const ix=u.batch.tube.geometry.index,[a,b]=u.batch.cuts.get(u);
+  if(on){if(--u.hidden)continue;ix.array.set(u.dashes,a)}else{if(u.hidden++)continue;u.dashes=ix.array.slice(a,b);ix.array.fill(0,a,b)}ix.needsUpdate=true}}
 function endBlink(){paint(blink.ud,hl===blink.ud,false);blink=null}
 function setHL(ud){if(hl&&hl!==ud)paint(hl,false,false);hl=ud;if(ud)paint(ud,true,false)}
-cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=M.lines[+b.dataset.i],ud=picks[+b.dataset.i];
+// Picks line i, from the list or from the choice on a shared track: shows its layer, flies to it, and lights it up.
+function pickLine(i){const l=M.lines[i],ud=picks[i];
   const [x0,z0,x1,z1]=ud.box;
   const cat=['hsr','icr','cr','uc'].includes(l.type)?l.type:'met';G[cat].visible=true;document.getElementById('L-'+cat).checked=true;if(cat==='met'){MG[l.type].visible=true;document.getElementById('M-'+l.type).checked=true}const sub=subOf(l);if(cat==='icr'&&sub){IG[sub].visible=true;document.getElementById('I-'+sub).checked=true}if(cat==='cr'&&sub){CG[sub].visible=true;document.getElementById('R-'+sub).checked=true}if(cat==='uc'){UG[l.building.becomes].visible=true;document.getElementById('U-'+l.building.becomes).checked=true}
   flyTo((x0+x1)/2,(z0+z1)/2,Math.max(60*detail,Math.max(x1-x0,z1-z0)*1.5),.8);
   if(blink)endBlink();setHL(ud);clearTimeout(hlTimer);hlTimer=setTimeout(()=>setHL(null),5200);
   if(!reduceMotion)blink={ud,t0:performance.now()+(fly?fly.dur*.7:650),dur:2600};
-  const sr=stage.getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  const sr=stage.getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'nearest'})}
+cols.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickLine(+b.dataset.i)});
 
 const tip=window.__tip=document.getElementById('tip'),ray=new THREE.Raycaster(),mv=new THREE.Vector2(),pv=new THREE.Vector3();
 function scr(x,y,z,w,h){pv.set(x,y,z).project(cam);return pv.z>1?null:[(pv.x+1)/2*w,(1-pv.y)/2*h]}
@@ -584,9 +611,9 @@ function spotAt(mx,my,y,w,h){const box=emptyBox();level.constant=-y;
   for(const [dx,dy] of [[-12,-12],[12,-12],[-12,12],[12,12]]){mv.set((mx+dx)/w*2-1,1-(my+dy)/h*2);ray.setFromCamera(mv,cam);
     if(!ray.ray.intersectPlane(level,hitPt))return null;grow(box,hitPt.x,hitPt.z)}
   return box}
-// The line within 10 px of the pointer. Lines and segments that don't come near the pointer's spot are skipped, as projecting them all is slow.
+// The unit within 10 px of the pointer. Units and segments that don't come near the pointer's spot are skipped, as projecting them all is slow.
 function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight,spots=new Map();let best=null,bd=10;
-  for(const ud of picks){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);
+  for(const ud of units){if(!vis(ud.grp))continue;const y=ud.grp.position.y+(ud.grp.parent&&ud.grp.parent!==scene?ud.grp.parent.position.y:0);
     if(!spots.has(y))spots.set(y,spotAt(mx,my,y,w,h));const spot=spots.get(y);if(spot&&!RailMaps.boxesTouch(ud.box,spot))continue;
     for(const samp of ud.samps){let prev;for(let i=1;i<samp.length;i++){const a=samp[i-1],b=samp[i];
       if(spot&&!RailMaps.boxesTouch([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])],spot)){prev=undefined;continue}
@@ -594,19 +621,37 @@ function nearest(mx,my){const w=stage.clientWidth,h=stage.clientHeight,spots=new
       const d=Math.hypot(mx-(prev[0]+t*dx),my-(prev[1]+t*dy));if(d<bd){bd=d;best={ud}}}prev=q}}}
   return best}
 let pend=null;
-function probe(e){const r=R.domElement.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=nearest(x,y);
-  if(hit){let t,s;{setHL(hit.ud);const l0=M.lines[hit.ud.i];t=tr('lines',l0.name);s=(hit.ud.cat==='met'?tr('systems',M.systems[l0.type].name):hit.ud.cat==='uc'?tr('ui','Under construction · future ')+tr('ui',l0.building.kind):tr('ui',kindOf(l0)))+(hit.ud.note?' · '+tr('notes',hit.ud.note):'')}
-    tip.innerHTML=`<b>${hit.ud.cat==='uc'?`<span class="sw d1" style="--c:${hit.ud.col}"></span>`:''}${esc(t)}</b><span>${esc(s)}</span>`;tip.style.display='block';
-    tip.style.left=Math.min(x+14,r.width-290)+'px';tip.style.top=Math.min(y+14,r.height-90)+'px';R.domElement.style.cursor='pointer'}
+// What a line is: its system, or its kind.
+const kindText=ud=>{const l0=M.lines[ud.i];return ud.cat==='met'?tr('systems',M.systems[l0.type].name):ud.cat==='uc'?tr('ui','Under construction · future ')+tr('ui',l0.building.kind):tr('ui',kindOf(l0))};
+// The tooltip names the line under the pointer. On a shared track it names up to six of its lines; a click on one turns it into a choice of all of them.
+const menuOpen=()=>tip.classList.contains('menu')&&tip.style.display==='block';
+function closeMenu(){if(!menuOpen())return;tip.classList.remove('menu');tip.style.display='none';R.domElement.style.cursor='';if(!blink)setHL(null)}
+function probe(e,click){if(menuOpen())return;const r=R.domElement.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=nearest(x,y);
+  if(hit){const owners=hit.ud.owners,menu=!!click&&owners.length>1;
+    if(owners.length===1){const ud=picks[owners[0]];setHL(ud);
+      tip.innerHTML=`<b>${ud.cat==='uc'?`<span class="sw d1" style="--c:${ud.col}"></span>`:''}${esc(tr('lines',ud.name))}</b><span>${esc(kindText(ud)+(ud.note?' · '+tr('notes',ud.note):''))}</span>`}
+    else{setHL(hit.ud);const C=coll(),names=owners.map(i=>[tr('lines',M.lines[i].name),i]).sort((a,b)=>C.compare(a[0],b[0])),kind=`<span>${esc(kindText(picks[owners[0]]))}</span>`;
+      tip.innerHTML=menu?names.map(([t,i])=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('')+kind
+        :names.slice(0,6).map(([t])=>`<b>${esc(t)}</b>`).join('')+(names.length>6?`<span class="more">${esc(tr('ui','and {n} more').replace('{n}',names.length-6))}</span>`:'')+kind}
+    tip.classList.toggle('menu',menu);tip.style.display='block';
+    tip.style.left=Math.min(x+14,r.width-290)+'px';tip.style.top=(owners.length>1?Math.max(0,Math.min(y+14,r.height-tip.offsetHeight-8)):Math.min(y+14,r.height-90))+'px';R.domElement.style.cursor='pointer';
+    if(menu)tip.querySelector('button').focus({preventScroll:true})}
   else{if(!blink)setHL(null);tip.style.display='none';R.domElement.style.cursor=''}}
 R.domElement.addEventListener('pointermove',e=>{if(e.buttons!==0)return;if(!pend){pend=e;requestAnimationFrame(()=>{const p=pend;pend=null;probe(p)})}else pend=e});
-R.domElement.addEventListener('click',probe);
+// A click that ends a drag still names a line, but doesn't open the choice.
+let downAt=null;
+R.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+R.domElement.addEventListener('click',e=>{const still=!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5;downAt=null;probe(e,still)});
+tip.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeMenu();pickLine(+b.dataset.i)});
+document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))closeMenu()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+R.domElement.addEventListener('wheel',closeMenu,{passive:true});
 R.domElement.addEventListener('dblclick',e=>{const r=R.domElement.getBoundingClientRect();
   mv.x=(e.clientX-r.left)/r.width*2-1;mv.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mv,cam);
   level.constant=0;if(!ray.ray.intersectPlane(level,hitPt))return;
   const off=cam.position.clone().sub(ctl.target),d=off.length(),pol=Math.acos(Math.min(1,Math.max(-1,off.y/d))),az=Math.atan2(off.x,off.z);
   flyTo(hitPt.x,hitPt.z,d>200*detail?Math.max(120*detail,d*.45):d,pol,az,700);choose(null,'',null);showFigs(null)});
-R.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+R.domElement.addEventListener('pointerleave',()=>{if(!menuOpen())tip.style.display='none'});
 
 const panel=document.getElementById('panel'),show=document.getElementById('show');
 document.getElementById('hide').onclick=()=>{panel.style.display='none';show.style.display='block'};
@@ -638,12 +683,13 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
     trainAt.needsUpdate=true}
   R.render(scene,cam);
   const dist=cam.position.distanceTo(ctl.target),w=stage.clientWidth,h=stage.clientHeight,s=gap();boxes.length=0;
-  for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0?true:dist<(r===1?near.r1:r===2?near.r2:near.r3);
+  for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0||r==='in'?true:dist<(r===1?near.r1:r===2?near.r2:near.r3);
     let show=false;
     if(ok){const y=r==='uc'?lh(2,s)+1.5*detail:o.k?lh(Math.max(cityLayer[o.k]??0,0),s)+1.5*detail:0;const q=scr(X(o.p[0]),y,Z(o.p[1]),w,h);
-      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){if(!o.w)setName(o);const bx=q[0]-o.w/2,by=q[1]-(r==='pv'?8:26);let clash=false;
+      // An inset's name hangs down and to the right from its corner; other labels are centred above their place, or on it.
+      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){if(!o.w)setName(o);const bx=r==='in'?q[0]+4:q[0]-o.w/2,by=q[1]-(r==='pv'?8:r==='in'?-4:26);let clash=false;
         for(const b of boxes){if(bx<b[2]&&bx+o.w>b[0]&&by<b[3]&&by+18>b[1]){clash=true;break}}
-        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;if(!o.d)o.d=addLabel(o);o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r==='pv'?'-50%':'-130%'})`}}}
+        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;if(!o.d)o.d=addLabel(o);o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) ${r==='in'?'translate(4px,4px)':`translate(-50%,${r==='pv'?'-50%':'-130%'})`}`}}}
     if(show!==o.on){o.on=show;o.d.style.display=show?'block':'none'}}}
 // In a new language, labels that have an element are renamed at once, the others when next needed.
 labelHook=()=>{LBL.forEach(o=>{if(o.d)setName(o);else o.w=0});if(curFig)showFigs(curFig);tip.style.display='none'};
