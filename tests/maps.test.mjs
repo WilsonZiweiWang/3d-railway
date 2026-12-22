@@ -91,6 +91,7 @@ const ok = () => ({ id: 't', title: 'T', subtitle: 'S', asOf: 'A', view: { origi
 const route = { path: '0,0,50000,40000,50000,60000', stops: ['a', 'b'] };
 test('addRoutes replaces only the matched line geometry and registers against this map', () => {
   const c = ok();
+  c.lines[0].points = ['a', [0.5, 0.5], 'b'];
   c.lines.push({ type: 'hsr', name: 'Other', note: 'Original', points: ['b', 'a'] });
   R.add(c);
   assert.equal(R.hasRoutes('t'), false);
@@ -108,6 +109,14 @@ test('addRoutes requires a registered map and rejects unknown lines without part
   R.add(ok());
   assert.throws(() => R.addRoutes('t', { L: route, Other: route }), /Other/);
   assert.deepEqual(R.get('t'), ok());
+  assert.equal(R.hasRoutes('t'), false);
+});
+test('addRoutes rejects invalid guide coordinates even when the override stops match', () => {
+  const c = ok();
+  c.lines[0].points = ['a', [999, 0], 'b'];
+  R.add(c);
+  assert.throws(() => R.addRoutes('t', { L: route }), /"L".*point/i);
+  assert.deepEqual(c.lines[0].points, ['a', [999, 0], 'b']);
   assert.equal(R.hasRoutes('t'), false);
 });
 test('addRoutes rejects malformed paths and missing or changed stops', () => {

@@ -87,7 +87,13 @@ const RailMaps = (() => {
     for (const [name, route] of Object.entries(overrides)) {
       const line = lines.get(name), label = mapId + ' route "' + name + '": ';
       if (!line) throw new Error(label + 'unknown line');
-      if (!Array.isArray(line.points)) throw new Error(label + 'no points to replace');
+      if (line.path !== undefined || !Array.isArray(line.points) || line.points.length < 2)
+        throw new Error(label + 'expected a guide with at least two points and no path');
+      for (const p of line.points) {
+        if (typeof p === 'string') continue;
+        if (!Array.isArray(p) || p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[0]) > 180 || Math.abs(p[1]) > 90)
+          throw new Error(label + 'invalid guide point ' + JSON.stringify(p));
+      }
       const { path, stops } = route || {};
       const pieces = Array.isArray(path) ? path : [path];
       if (!pieces.length) throw new Error(label + 'empty path');
