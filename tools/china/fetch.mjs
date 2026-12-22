@@ -1,9 +1,10 @@
 // Downloads the OpenStreetMap track around the China map's lines: `node tools/china/fetch.mjs [folder]`.
 // Tiles go to the folder, by default downloads/china/tracks/ (git-ignored). Tiles already there are not asked for again,
 // so a run that stops can be started again and carries on. ODbL, credit: OpenStreetMap contributors.
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchTiles } from '../routes/overpass.mjs';
+import { ask, compactFile, keepWithin, realClock, tileFiles } from '../routes/overpass.mjs';
 import { guidePoints, readChinaMap } from './routes.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -49,28 +50,41 @@ const quartersOf = ([w, s, e, n]) => {
   const x = (w + e) / 2, y = (s + n) / 2;
   return [[w, s, x, y], [x, s, e, y], [w, y, x, n], [x, y, e, n]];
 };
-const same = (a, b) => a.every((v, i) => v === b[i]);
+const tileName = ([w, s, e, n]) => `tile-${w}_${s}_${e}_${n}.json`;
+const TILE = /^tile-(-?[\d.]+)_(-?[\d.]+)_(-?[\d.]+)_(-?[\d.]+)\.json$/;
 
-// fetchTiles splits a failing box in four once. When one of those quarters keeps failing, this swaps the box for its quarters, with the
-// failing one in four again, and carries on; finished tiles are kept. A box narrower than `minSize` degrees stops the run, as do `maxRounds` such splits.
-export async function fetchAll({ boxes, folder, minSize = 0.25, maxRounds = 40, ...options }) {
-  let todo = boxes;
-  for (let round = 0; ; round++) {
+// One file per box in `folder`, asked with the shared helpers. A box that fails all its tries is split in four, and so on down to
+// `minSize` degrees: no request is ever narrower, and a box at that size that fails stops the run. The subdivision is rebuilt from the
+// tiles on disk, so a restarted run asks nothing for a box that is a tile, or that tiles of any depth already fill, and carries on in the rest.
+// Returns {files: names of the tiles that cover the boxes, MB: size of all tiles in the folder}.
+export async function fetchAll({ boxes, folder, minSize = 0.25, limitMB = LIMIT_MB, pause = 10, get = fetch, clock = realClock, log = () => {} }) {
+  fs.mkdirSync(folder, { recursive: true });
+  for (const f of fs.readdirSync(folder)) if (f.endsWith('.tmp')) fs.rmSync(path.join(folder, f));
+  for (const f of tileFiles(folder)) if (compactFile(f)) log(`${path.basename(f)} rewritten as compact JSON`);
+  const tiles = tileFiles(folder).map(f => TILE.exec(path.basename(f)).slice(1).map(Number));
+  const inside = ([w, s, e, n], [a, b, c, d]) => a >= w && b >= s && c <= e && d <= n;
+  const files = [], todo = [...boxes];
+  const sizeMB = () => tileFiles(folder).reduce((sum, f) => sum + fs.statSync(f).size, 0) / 1e6;
+  while (todo.length) {
+    const box = todo.shift(), file = tileName(box), full = path.join(folder, file);
+    if (fs.existsSync(full)) { files.push(file); continue; }
+    if ((box[2] - box[0]) / 2 >= minSize && tiles.some(t => inside(box, t))) { todo.unshift(...quartersOf(box)); continue; }
+    const [w, s, e, n] = box;
     try {
-      return await fetchTiles({ query: TRACKS, boxes: todo, folder, ...options });
+      const text = await ask(TRACKS.replaceAll('{{box}}', `${s},${w},${n},${e}`), { pause, get, clock });
+      keepWithin(full, text, { limitMB, counted: tileFiles(folder), missing: [box, ...todo] });
+      tiles.push(box);
+      files.push(file);
+      log(`${file} saved, ${sizeMB().toFixed(1)} MB in all, ${todo.length} boxes to go`);
     } catch (err) {
-      const m = /^quarter (\S+) of box (\S+) keeps failing/.exec(err.message);
-      if (!m || round >= maxRounds) throw err;
-      const [failed, parent] = [m[1], m[2]].map(t => t.split(',').map(Number));
-      if (failed[2] - failed[0] <= minSize) throw new Error(`${err.message}; the box is already down to ${minSize} degrees`);
-      options.log?.(`quarter ${failed.join(',')} keeps failing, fetching it in smaller boxes`);
-      const parts = quartersOf(parent).flatMap(q => same(q, failed) ? quartersOf(q) : [q]);
-      todo = todo.flatMap(b => same(b, parent) ? parts : [b]);
-      if (!todo.some(b => parts.some(p => same(p, b)))) todo = [...todo, ...parts];
+      if (err.fatal || /^stopped:/.test(err.message)) throw err;
+      if ((e - w) / 2 < minSize) throw new Error(`box ${box.join(',')} keeps failing: ${err.message}; the box is already down to ${minSize} degrees`);
+      log(`box ${box.join(',')} failed (${err.message}), splitting it in four`);
+      todo.unshift(...quartersOf(box));
     }
   }
+  return { files: files.sort(), MB: sizeMB() };
 }
-
 async function main(folder) {
   const boxes = boxesFor(readChinaMap());
   console.log(`fetching tracks in ${boxes.length} boxes`);

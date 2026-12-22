@@ -128,9 +128,26 @@ test('fetchAll splits a box whose quarters keep failing, down to boxes the serve
   } finally { fs.rmSync(folder, { recursive: true }); }
 });
 
-test('fetchAll stops with the failing box named when even the smallest box fails', async () => {
-  const folder = scratch(), { get } = busyAbove(0);
+test('fetchAll stops at the floor and never asks for a narrower box', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(0);
   try {
     await assert.rejects(fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1, minSize: 0.5 }), /keeps failing.*down to 0.5/);
+    assert.ok(asked.length > 1);
+    assert.ok(asked.every(([w, , e]) => e - w >= 0.5), JSON.stringify(asked));
+  } finally { fs.rmSync(folder, { recursive: true }); }
+});
+
+test('a restarted fetchAll asks nothing for a box that grandchildren already fill, and only the rest of a partly filled one', async () => {
+  const folder = scratch(), { get, asked } = busyAbove(0.5);
+  const put = box => { fs.writeFileSync(path.join(folder, `tile-${box.join('_')}.json`), JSON.stringify({ elements: [] })) };
+  try {
+    for (let x = 0; x < 2; x += 0.5) for (let y = 0; y < 2; y += 0.5) put([x, y, x + 0.5, y + 0.5]);
+    const result = await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
+    assert.deepEqual(asked, []);
+    assert.equal(result.files.length, 16);
+    fs.rmSync(path.join(folder, 'tile-1.5_1.5_2_2.json'));
+    const again = await fetchAll({ boxes: [[0, 0, 2, 2]], folder, get, clock: fakeClock(), pause: 0, limitMB: 1 });
+    assert.equal(again.files.length, 16);
+    assert.deepEqual(asked, [[1.5, 1.5, 2, 2]]);
   } finally { fs.rmSync(folder, { recursive: true }); }
 });
