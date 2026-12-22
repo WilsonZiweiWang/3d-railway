@@ -1,0 +1,165 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { metres, lengthOf, nearest } from '../tools/routes/geo.mjs';
+import { trackGraph } from '../tools/routes/trace.mjs';
+import { servicesOnTrack, stretchesOf, chooseSource, assemble } from '../tools/routes/network.mjs';
+
+// A flat sheet near 40 degrees north: at(x, y) is x metres east and y metres north of one spot.
+const at = (x, y = 0) => [-75 + x / (111195 * Math.cos(40 * Math.PI / 180)), 40 + y / 111195];
+const draw = list => list.map(([x, y]) => at(x, y));
+// A straight track along y with a point every 50 m.
+const straight = (from, to, y = 0) => Array.from({ length: Math.round(Math.abs(to - from) / 50) + 1 }, (_, i) => [from + Math.sign(to - from) * i * 50, y]);
+const way = (id, list) => ({ id, tags: {}, points: draw(list) });
+const service = (id, ...pieces) => ({ id, pieces: pieces.map(draw) });
+const layerOf = id => id.split(':')[0];
+const lengthOn = s => Math.round(lengthOf(s.points));
+const about = (value, want, slack) => assert.ok(Math.abs(value - want) <= slack, `${value} is not ${want} \u00b1 ${slack}`);
+const touch = (a, b) => [a[0], a.at(-1)].some(p => [b[0], b.at(-1)].some(q => metres(p, q) < 0.01));
+
+function network(ways, services, options) {
+  const { routes, problems } = servicesOnTrack(services, trackGraph(ways), {});
+  assert.deepEqual(problems, []);
+  return { routes, stretches: stretchesOf(routes, layerOf, options) };
+}
+
+test('servicesOnTrack puts each service on the track along its official shape', () => {
+  const { routes, problems } = servicesOnTrack([service('cr:a', [[0, 5], [2000, 5]])], trackGraph([way(1, straight(0, 3000))]), {});
+  assert.deepEqual(problems, []);
+  assert.equal(routes.get('cr:a').ways.length, 40);
+  assert.deepEqual(routes.get('cr:a').gaps, []);
+});
+test('servicesOnTrack names a service it cannot put on track', () => {
+  const { routes, problems } = servicesOnTrack([service('cr:a', [[0, 5000], [2000, 5000]])], trackGraph([way(1, straight(0, 3000))]), {});
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /cr:a/);
+  assert.equal(routes.has('cr:a'), false);
+});
+
+test('two services that share the middle third make three stretches', () => {
+  const { stretches } = network([way(1, straight(0, 3000))], [service('cr:a', [[0, 0], [2000, 0]]), service('cr:b', [[3000, 0], [1000, 0]])]);
+  assert.equal(stretches.length, 3);
+  const sorted = stretches.toSorted((s, t) => s.points[0][0] + s.points.at(-1)[0] - t.points[0][0] - t.points.at(-1)[0]);
+  assert.deepEqual(sorted.map(s => s.services), [['cr:a'], ['cr:a', 'cr:b'], ['cr:b']]);
+  sorted.forEach(s => about(lengthOn(s), 1000, 1));
+  assert.ok(sorted.every(s => s.layer === 'cr'));
+  assert.equal(new Set(stretches.map(s => s.id)).size, 3);
+});
+test('services of two layers on one track each get a stretch with the same points', () => {
+  const { stretches } = network([way(1, straight(0, 3000))], [service('hsr:a', [[0, 0], [3000, 0]]), service('cr:b', [[0, 0], [3000, 0]])]);
+  assert.equal(stretches.length, 2);
+  assert.deepEqual(stretches.map(s => s.layer).sort(), ['cr', 'hsr']);
+  assert.deepEqual(stretches[0].points, stretches[1].points);
+  assert.notEqual(stretches[0].id, stretches[1].id);
+});
+test('tracks 10 m apart for 2 km make one stretch along their middle', () => {
+  const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 10))],
+    [service('cr:a', [[0, 0], [2000, 0]]), service('cr:b', [[0, 10], [2000, 10]])]);
+  assert.equal(stretches.length, 1);
+  assert.deepEqual(stretches[0].services, ['cr:a', 'cr:b']);
+  for (const p of stretches[0].points) about(nearest(p, draw([[0, 0], [2000, 0]])).metres, 5, 0.5);
+});
+test('tracks 60 m apart stay two stretches', () => {
+  const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 60))],
+    [service('cr:a', [[0, 0], [2000, 0]]), service('cr:b', [[0, 60], [2000, 60]])]);
+  assert.equal(stretches.length, 2);
+});
+test('where tracks side by side part, the branch starts on the shared stretch', () => {
+  const branch = [...straight(0, 2000, 10), [2100, 60], [2200, 200], [2300, 400]];
+  const { stretches } = network([way(1, straight(0, 3000)), way(2, branch)],
+    [service('cr:a', [[0, 0], [3000, 0]]), service('cr:b', [[0, 10], [2000, 10], [2300, 400]])]);
+  const shared = stretches.filter(s => s.services.length === 2);
+  assert.equal(shared.length, 1);
+  about(lengthOn(shared[0]), 2000, 60);
+  const own = stretches.filter(s => s.services.length === 1);
+  assert.deepEqual(own.map(s => s.services[0]).sort(), ['cr:a', 'cr:b']);
+  for (const s of own) assert.ok(touch(s.points, shared[0].points), s.services[0]);
+});
+test('a four-track corridor whose services change tracks at crossovers draws once', () => {
+  const ys = [0, 5, 10, 15], ways = ys.map((y, i) => way('t' + i, straight(0, 12000, y)));
+  for (let x = 2000; x < 12000; x += 2000) for (let i = 0; i < 3; i++) ways.push(way(`x${x}-${i}`, [[x, ys[i]], [x + 100, ys[i + 1]]]));
+  // Each service keeps to one track for 3 km, then moves over to the next, up to the last.
+  const services = [0, 1, 2, 3].map(s => service('cr:' + s, Array.from({ length: 13 }, (_, k) => [k * 1000, ys[Math.min(3, s + Math.floor(k / 3))]])));
+  const { routes, stretches } = network(ways, services);
+  const tracks = id => new Set(routes.get(id).ways.map(e => e.split('|')[0].split(',')[1])).size;
+  assert.deepEqual(services.map(({ id }) => tracks(id)), [4, 3, 2, 1]);
+  assert.equal(stretches.length, 1);
+  assert.deepEqual(stretches[0].services, ['cr:0', 'cr:1', 'cr:2', 'cr:3']);
+  about(lengthOn(stretches[0]), 12000, 50);
+  for (const { id } of services) assert.deepEqual(assemble(id, routes, stretches), [[stretches[0].id]]);
+});
+test('parallel tracks of different layers are not merged', () => {
+  const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 10))],
+    [service('hsr:a', [[0, 0], [2000, 0]]), service('cr:b', [[0, 10], [2000, 10]])]);
+  assert.equal(stretches.length, 2);
+});
+
+// An official network: a straight track, except for `off` metres that run 50 m to the side.
+const officialWith = (off, from = 1000) => trackGraph([way('o', [...straight(0, from), ...straight(from + 10, from + off - 10, 50), ...straight(from + off, 3000)])]);
+const stretchOf = (points, id = 0) => ({ id, layer: 'cr', services: ['cr:a'], points: draw(points) });
+
+test('an official stretch 50 m off for 600 m loses to OpenStreetMap', () => {
+  const choice = chooseSource(stretchOf(straight(0, 3000)), officialWith(600), {});
+  assert.equal(choice.source, 'osm');
+  assert.ok(choice.stats.longestOver30 > 500);
+  assert.equal(typeof choice.why, 'string');
+});
+test('an official stretch 50 m off for 300 m is kept', () => {
+  const choice = chooseSource(stretchOf(straight(0, 3000)), officialWith(300), {});
+  assert.equal(choice.source, 'official');
+  assert.ok(choice.points.some(p => nearest(p, draw([[0, 0], [3000, 0]])).metres > 40));
+});
+test('a city stretch takes OpenStreetMap', () => {
+  const stretch = stretchOf(straight(0, 3000));
+  const choice = chooseSource(stretch, officialWith(0), { city: true });
+  assert.equal(choice.source, 'osm');
+  assert.deepEqual(choice.points, stretch.points);
+});
+test('a forced source wins, with its reason', () => {
+  assert.equal(chooseSource(stretchOf(straight(0, 3000)), officialWith(0), { force: { use: 'osm', why: 'official is out of date' } }).source, 'osm');
+  const forced = chooseSource(stretchOf(straight(0, 3000)), officialWith(600), { force: { use: 'official', why: 'OpenStreetMap misses a new curve' } });
+  assert.equal(forced.source, 'official');
+  assert.match(forced.why, /new curve/);
+  assert.equal(chooseSource(stretchOf(straight(0, 3000)), officialWith(600), { force: 'official' }).source, 'official');
+});
+test('a stretch without official track takes OpenStreetMap', () => {
+  const choice = chooseSource(stretchOf(straight(0, 3000, 5000)), officialWith(0), {});
+  assert.equal(choice.source, 'osm');
+  assert.equal(choice.stats, null);
+});
+test('neighbouring stretches still meet after each takes the official route', () => {
+  const official = trackGraph([way('o', straight(-20, 3020, 7))]);
+  const left = chooseSource(stretchOf(straight(0, 1500), 0), official, {}), right = chooseSource(stretchOf(straight(1500, 3000), 1), official, {});
+  assert.equal(left.source, 'official'); assert.equal(right.source, 'official');
+  assert.deepEqual(left.points.at(-1), right.points[0]);
+  assert.deepEqual(left.points[0], at(0, 0));
+  assert.deepEqual(right.points.at(-1), at(3000, 0));
+});
+
+test('assemble lists a service\'s stretches in order', () => {
+  const { routes, stretches } = network([way(1, straight(0, 3000))], [service('cr:a', [[0, 0], [3000, 0]]), service('cr:b', [[1000, 0], [2000, 0]])]);
+  const pieces = assemble('cr:a', routes, stretches);
+  assert.equal(pieces.length, 1);
+  const byId = new Map(stretches.map(s => [s.id, s]));
+  assert.deepEqual(pieces[0].map(id => byId.get(id).services.length), [1, 2, 1]);
+  about(byId.get(pieces[0][0]).points.map(p => p[0]).reduce((a, b) => Math.min(a, b)), at(0)[0], 1e-9);
+  assert.deepEqual(assemble('cr:b', routes, stretches), [[pieces[0][1]]]);
+});
+test('assemble of a service with a 2 km break gives two pieces', () => {
+  const { routes, stretches } = network([way(1, straight(0, 6000))], [service('cr:a', [[0, 0], [2000, 0]], [[4000, 0], [6000, 0]])]);
+  const pieces = assemble('cr:a', routes, stretches);
+  assert.equal(pieces.length, 2);
+  assert.deepEqual(pieces.map(p => p.length), [1, 1]);
+});
+test('assemble keeps a service together over a short jump in the track', () => {
+  const { routes, stretches } = network([way(1, straight(0, 1500)), way(2, straight(1600, 3000))], [service('cr:a', [[0, 0], [3000, 0]])]);
+  assert.equal(routes.get('cr:a').gaps.length, 1);
+  assert.equal(assemble('cr:a', routes, stretches).length, 1);
+});
+test('assemble follows a service onto the track beside it', () => {
+  const branch = [...straight(0, 2000, 10), [2100, 60], [2200, 200], [2300, 400]];
+  const { routes, stretches } = network([way(1, straight(0, 3000)), way(2, branch)],
+    [service('cr:a', [[0, 0], [3000, 0]]), service('cr:b', [[0, 10], [2000, 10], [2300, 400]])]);
+  const byId = new Map(stretches.map(s => [s.id, s]));
+  const pieces = assemble('cr:b', routes, stretches);
+  assert.equal(pieces.length, 1);
+  assert.deepEqual(pieces[0].map(id => byId.get(id).services.length), [2, 1]);
+});
