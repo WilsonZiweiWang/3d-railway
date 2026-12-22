@@ -2,7 +2,7 @@
 // Classic script: defines the global RailMaps. No DOM access.
 const RailMaps = (() => {
   const maps = [
-    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', languages: ['zh', 'ja'] },
+    { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
     { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] }
   ];
   const languages = [
@@ -13,8 +13,10 @@ const RailMaps = (() => {
 
   // Registries are Maps so that names like "constructor" or "__proto__" are never found by accident.
   const countries = new Map(), records = new Map(), texts = new Map();
-  const add = country => { countries.set(country.id, country); };
+  const routed = new Set();
+  const add = country => { countries.set(country.id, country); routed.delete(country.id); };
   const get = id => countries.get(id);
+  const hasRoutes = id => routed.has(id);
   const addLanguage = (id, record) => { records.set(id, record); };
   const language = id => records.get(id);
   const addText = (mapId, languageId, tables) => { texts.set(mapId + '\n' + languageId, tables); };
@@ -45,7 +47,7 @@ const RailMaps = (() => {
     return best ? best.listed : list[0].id;
   };
 
-  // Scripts needed beyond lang/en.js and the map file itself.
+  // Language scripts needed beyond lang/en.js.
   const filesFor = (map, languageId) => {
     if (languageId === 'en') return [];
     const files = ['lang/' + languageId + '.js'];
@@ -62,6 +64,49 @@ const RailMaps = (() => {
   };
   const decodeBorder = (s, unit = 100) => decode(s, unit);
   const decodePath = s => decode(s, 1e5);
+
+  // Check one encoded path piece before decoding it for drawing.
+  const pathError = piece => {
+    if (typeof piece !== 'string') return 'is not text';
+    const parts = piece.split(',');
+    if (!parts.every(s => /^-?\d+$/.test(s))) return 'must be whole numbers separated by commas';
+    if (parts.length % 2) return 'has an odd count of numbers (' + parts.length + ')';
+    const pts = decodePath(piece);
+    if (!pts.some(([x, y]) => x !== pts[0][0] || y !== pts[0][1])) return 'needs at least two different points';
+    if (!pts.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90)) return 'has a point out of range';
+    return null;
+  };
+
+  // Validate the entire file before replacing any of the hand-drawn guides.
+  const addRoutes = (mapId, overrides) => {
+    const country = get(mapId);
+    if (!country) throw new Error('Routes for unknown map "' + mapId + '"');
+    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) throw new Error(mapId + ': expected route overrides by line name');
+    const lines = new Map(country.lines.map(line => [line.name, line]));
+    const changes = [];
+    for (const [name, route] of Object.entries(overrides)) {
+      const line = lines.get(name), label = mapId + ' route "' + name + '": ';
+      if (!line) throw new Error(label + 'unknown line');
+      if (!Array.isArray(line.points)) throw new Error(label + 'no points to replace');
+      const { path, stops } = route || {};
+      const pieces = Array.isArray(path) ? path : [path];
+      if (!pieces.length) throw new Error(label + 'empty path');
+      for (const piece of pieces) {
+        const error = pathError(piece);
+        if (error) throw new Error(label + 'path ' + error);
+      }
+      const keys = stopsOf(line);
+      if (!Array.isArray(stops) || stops.length !== keys.length || keys.some((key, i) => stops[i] !== key))
+        throw new Error(label + 'stops must match the place keys in points');
+      changes.push({ line, path, stops });
+    }
+    for (const { line, path, stops } of changes) {
+      delete line.points;
+      line.path = path;
+      line.stops = stops;
+    }
+    routed.add(mapId);
+  };
 
   // A polyline measured by length. lengths: the running length at each point. at(u): position at fraction u (0-1) of the length. even(n): n + 1 evenly spaced positions.
   const makeTrack = (points, closed = false) => {
@@ -102,5 +147,5 @@ const RailMaps = (() => {
   // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
   const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
 
-  return { maps, languages, add, get, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, makeTrack, piecesOf, stopsOf, stopAt, isRecent, boxesTouch };
+  return { maps, languages, add, get, addRoutes, hasRoutes, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, pathError, makeTrack, piecesOf, stopsOf, stopAt, isRecent, boxesTouch };
 })();

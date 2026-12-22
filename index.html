@@ -318,7 +318,9 @@ const listed=id=>RailMaps.languages.some(l=>l.id===id),inLink=RailMaps.languageI
 if(!listed(saved)&&listed(inLink))chosen=inLink;
 const firstLang=chooseLang(RailMaps.chooseLanguage(listed(saved)?saved:inLink,navigator.language));
 // The English record is needed whatever the language: missing text falls back to it.
-loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(RailMaps.languages[0].id)).then(()=>firstLang.then(()=>startMap(RailMaps.get(map.id))),
+loadRecord([map.folder+'/map.js'],()=>RailMaps.get(map.id)&&RailMaps.language(RailMaps.languages[0].id))
+  .then(()=>{if(map.routeFile)return loadRecord([map.routeFile],()=>RailMaps.hasRoutes(map.id))})
+  .then(()=>firstLang.then(()=>startMap(RailMaps.get(map.id))),
   ()=>{__mapErr('This map could not load. Check your connection and reload the page.',true);
     // Without a map, a language needs only its shared text. Ask again for the last one, which may have failed for lack of the map's text.
     textMap={...map,languages:[]};chooseLang(asked)}).catch(__mapHit);

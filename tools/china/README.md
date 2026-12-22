@@ -1,10 +1,14 @@
 # China route tools
 
-Offline pipeline that gives the China map's lines routes traced along OpenStreetMap track.
-The browser never asks OpenStreetMap; it only loads the generated `data/china/routes.js`.
+This Node 24 pipeline traces routes along OpenStreetMap track for all layers of the China map.
+Edit the lines, stations and hand-drawn guides in `data/china/map.js`, not the generated `data/china/routes.js`.
+The browser loads the map first, then `routes.js` registers the accepted `path` and `stops` overrides by
+line name with `RailMaps.addRoutes`. It never asks OpenStreetMap for data.
 
-1. `node tools/china/fetch.mjs [folder]` downloads the track around every line's guide points from the Overpass server,
-   in 2-degree boxes, to `downloads/china/tracks/` (git-ignored). Boxes already there are kept, so a stopped run can be started again.
+1. `node tools/china/fetch.mjs [folder]` downloads track from Overpass to `downloads/china/tracks/` (git-ignored)
+   by default. It starts with 2-degree grid boxes crossed by the guide segments, including their endpoints.
+   After repeated non-fatal failures it splits a box into quarters and retries, down to 0.25 degrees by default.
+   Rerun the command to resume from cached tiles, including partially completed subdivisions.
 2. `node tools/china/build.mjs [folder]` traces each line (`routes.mjs`), writes `data/china/routes.js`
    and a report, `downloads/china/report.txt`, that lists every line as `osm` or `fallback` with the reason.
    It also runs the map checks on the map with the overrides applied and refuses to write `routes.js` if they fail.
@@ -13,7 +17,11 @@ The browser never asks OpenStreetMap; it only loads the generated `data/china/ro
 even when `minSize` is raised. If an uncovered gap is smaller than `minSize` (default 0.25 degrees), the run stops;
 resume with a smaller `minSize` rather than downloading overlapping tiles.
 
-A line whose OSM route has no track, has too much missing track, or misses a stop by over 50 m is left out of `routes.js`
-and keeps the hand-drawn `points` of `data/china/map.js`. The output is deterministic: the same tracks give the same file.
+A line with no reliable match, more than 10% of the guide length filled by gaps or end connections,
+or a named stop over 50 m from the matched track is left out of `routes.js` and keeps the hand-drawn
+`points` of `data/china/map.js`. The build simplifies accepted paths with a 10 m tolerance and preserves
+the original stop keys. A partial track download can produce more fallbacks; rebuild after resuming the fetch.
+The output is deterministic: the same guides and tracks give the same file.
+Run `node tests/check-data.mjs` to check the registered routes and translations.
 
 Map data (c) OpenStreetMap contributors, available under the [ODbL](https://opendatacommons.org/licenses/odbl/).
