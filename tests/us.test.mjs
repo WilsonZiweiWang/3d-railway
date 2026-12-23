@@ -5,7 +5,7 @@ import { readOfficial, readRelations, readStates, officialRows, slimRelations } 
 import { distinctShapes, queryLayer, fetchLabels, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
 import { fetchTiles, SERVER } from '../tools/routes/overpass.mjs';
 import { assign, endStation } from '../tools/us/assign.mjs';
-import { lines } from '../tools/us/tables/lines.mjs';
+import { lines, WIKIDATA } from '../tools/us/tables/lines.mjs';
 import { systems } from '../tools/us/tables/systems.mjs';
 import { leftOut } from '../tools/us/tables/left-out.mjs';
 import { changes } from '../tools/us/tables/changes.mjs';
@@ -254,6 +254,8 @@ test('line names are unique within a type, and every type is a layer or a system
     if (l.wikidata) assert.match(l.wikidata, /^Q\d+$/, l.en);
   }
   assert.equal(new Set(lines.map(l => l.type + '\t' + l.en)).size, lines.length);
+  assert.equal(lines.filter(l => l.wikidata).length, Object.keys(WIKIDATA).length, 'a Wikidata key names no line');
+  assert.equal(new Set(Object.values(WIKIDATA)).size, Object.keys(WIKIDATA).length, 'two lines share a Wikidata item');
   assert.deepEqual(lines.filter(l => l.type === 'hsr').map(l => l.en), ['Acela']);
   assert.deepEqual(lines.filter(l => l.end).map(l => [l.en, l.end]), [['Adirondack', 'Rouses Point'], ['Amtrak Cascades', 'Bellingham'], ['Maple Leaf', 'Niagara Falls']]);
 });
