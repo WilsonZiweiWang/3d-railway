@@ -107,6 +107,21 @@ test('an official stretch 50 m off for 300 m is kept', () => {
   assert.equal(choice.source, 'official');
   assert.ok(choice.points.some(p => nearest(p, draw([[0, 0], [3000, 0]])).metres > 40));
 });
+test('the measures are of the official route as drawn, so a chord where it stops short counts', () => {
+  // A quarter circle of 600 m radius; the official track along it stops 380 m short, and the drawn route closes that with a straight chord.
+  const arc = to => Array.from({ length: 61 }, (_, i) => { const a = i / 60 * to; return [600 * Math.cos(a), 600 * Math.sin(a)]; });
+  const stretch = stretchOf(arc(Math.PI / 2)), choice = chooseSource(stretch, trackGraph([way('o', arc(Math.PI / 2 - 380 / 600))]), {});
+  assert.equal(choice.source, 'official');
+  assert.deepEqual(choice.points.at(-1), stretch.points.at(-1));
+  about(choice.stats.worst, 31, 3);
+  assert.ok(choice.stats.longestOver30 >= 50, String(choice.stats.longestOver30));
+});
+test('an official route over 100 m off on a short stretch is plainly wrong', () => {
+  const choice = chooseSource(stretchOf(straight(0, 300)), trackGraph([way('o', straight(0, 300, 150))]), {});
+  assert.equal(choice.source, 'osm');
+  about(choice.stats.worst, 150, 2);
+  assert.match(choice.why, /150 m/);
+});
 test('a city stretch takes OpenStreetMap', () => {
   const stretch = stretchOf(straight(0, 3000));
   const choice = chooseSource(stretch, officialWith(0), { city: true });

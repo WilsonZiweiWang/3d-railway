@@ -12,6 +12,7 @@ const SNAP = 5;                         // a spot put on a line this close to on
 const CELL = 50;                        // size of the squares that a line's index sorts its segments into
 const CORRIDOR = 300;                   // official track this far from a stretch may be followed
 const OFF = 500;                        // the official route loses if it stays more than 30 m away for longer than this
+const WRONG = 100;                      // or if it is ever farther away than this
 
 const rad = d => d * Math.PI / 180;
 const key = p => p[0] + ',' + p[1];
@@ -319,22 +320,31 @@ function cutUp(chains) {
 }
 
 // Chooses the points to draw a stretch with. `force` ('osm' or 'official', or {use, why}) wins. City stretches take OpenStreetMap.
-// Others take the official route that runs along them, unless there is none or it stays more than 30 m away for over 500 m.
-// The official route's ends are set to the stretch's own, so stretches still meet. `stats` is compare(official route, stretch), or
-// null when there is no official route.
+// Others take the official route that runs along them, unless there is none, it stays more than 30 m away for over 500 m, or it is
+// plainly wrong: over 100 m away somewhere. The official route's ends are set to the stretch's own, so stretches still meet.
+// `stats` measures the official route as it would be drawn against the stretch, both ways, so that a part either leaves out counts:
+// compare(route, stretch), with longestOver30, worst and worstAt taken from whichever way is worse. It is null when there is no official route.
 export function chooseSource(stretch, officialGraph, { city = false, force } = {}) {
   const own = stretch.points, use = typeof force === 'string' ? force : force?.use, reason = typeof force === 'string' ? 'forced' : force?.why;
   if (force && use !== 'osm' && use !== 'official') throw new Error(`stretch ${stretch.id}: cannot force the source "${use}"`);
   const route = officialGraph ? follow(officialGraph, own, { corridor: CORRIDOR }) : null;
-  const stats = route ? compare(route.points, own) : null;
+  const drawn = route && [own[0].slice(), ...route.points.slice(1, -1).map(p => p.slice()), own.at(-1).slice()];
+  const stats = route && bothWays(drawn, own);
   const osm = why => ({ points: own.map(p => p.slice()), source: 'osm', why, stats });
-  const official = why => ({ points: [own[0].slice(), ...route.points.slice(1, -1).map(p => p.slice()), own.at(-1).slice()], source: 'official', why, stats });
+  const official = why => ({ points: drawn, source: 'official', why, stats });
   if (use === 'osm') return osm(reason);
   if (use === 'official') return route ? official(reason) : osm(`forced to official (${reason}), but there is no official track along it`);
   if (city) return osm('city line');
   if (!route) return osm('no official track along it');
-  const away = `${Math.round(stats.longestOver30)} m at most over 30 m from OpenStreetMap`;
-  return stats.longestOver30 > OFF ? osm(away) : official(away);
+  const worst = `up to ${Math.round(stats.worst)} m from OpenStreetMap`, over = `${Math.round(stats.longestOver30)} m at most over 30 m from OpenStreetMap`;
+  if (stats.worst > WRONG) return osm(`official route plainly wrong: ${worst}`);
+  return stats.longestOver30 > OFF ? osm(over) : official(`${over}, ${worst}`);
+}
+
+// compare(a, b), and the worse of the two ways for the longest stretch over 30 m and the worst distance.
+function bothWays(a, b) {
+  const there = compare(a, b), back = compare(b, a), worse = back.worst > there.worst ? back : there;
+  return { ...there, longestOver30: Math.max(there.longestOver30, back.longestOver30), worst: worse.worst, worstAt: worse.worstAt };
 }
 
 // The stretches a service runs over, in order, one list per piece: a new piece starts where its route breaks, but not over one of its gaps.
