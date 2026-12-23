@@ -61,6 +61,15 @@ test('stops keep their parent station', () => {
   const north = official.stops.find(s => s.id === '20008_6/A27N');
   assert.deepEqual(north, { id: '20008_6/A27N', agency: 'MTA New York City Transit', ntd: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574] });
 });
+test('entrances and other parts of a station that no train stops at are marked', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-stops-'));
+  fs.cpSync(fixtures, folder, { recursive: true });
+  const file = path.join(folder, 'ntm-stops.geojson'), data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  ['0', '1', '2', '3'].forEach((type, i) => { data.features[i].properties.location_type = type; });
+  fs.writeFileSync(file, JSON.stringify(data));
+  assert.deepEqual(readOfficial(folder).stops.map(s => [s.id, s.entrance]), [['00008_1/7777', true], ['20008_6/A27', undefined], ['20008_6/A27N', undefined], ['20008_6/A27S', true]]);
+  fs.rmSync(folder, { recursive: true });
+});
 
 test('Amtrak stations are the train stations only', () => {
   assert.deepEqual(official.amtrakStations, [{ code: 'CHI', name: 'Union Station', city: 'Chicago', state: 'IL', at: [-87.641015, 41.878992] }]);
@@ -85,7 +94,7 @@ test('readRelations gives each route relation once, with its stops in order and 
   assert.deepEqual(relations.map(r => r.id), [100, 101]);
   assert.deepEqual(relations[0], {
     id: 100, route: 'train', ref: 'BNSF', name: 'Metra BNSF: Aurora => Chicago', operator: 'Metra', network: 'Metra',
-    stops: [{ name: 'Aurora', at: [-88.32, 41.76] }, { name: 'Chicago Union Station', at: [-87.64, 41.88] }, { name: '', at: [-87.63, 41.87] }],
+    stops: [{ id: 1, name: 'Aurora', at: [-88.32, 41.76] }, { id: 3, name: 'Chicago Union Station', at: [-87.64, 41.88] }, { id: 4, name: '', at: [-87.63, 41.87] }],
   });
   assert.deepEqual(relations[1].stops.map(s => s.name), ['First', 'Second'], 'platforms stand in when no stop is marked');
   assert.equal(relations[1].ref, '');
@@ -173,7 +182,7 @@ test('relation tiles keep only the stop and platform nodes, and a relation in tw
     assert.equal(JSON.parse(text).elements.some(e => e.id === 3 && e.type === 'node'), false);
   }
   assert.deepEqual(readRelations(folder), [{ id: 7, route: 'train', ref: 'X', name: 'Express', operator: '', network: '',
-    stops: [{ name: 'West', at: [-75, 40] }, { name: 'East', at: [-73, 40] }] }]);
+    stops: [{ id: 1, name: 'West', at: [-75, 40] }, { id: 2, name: 'East', at: [-73, 40] }] }]);
   fs.rmSync(folder, { recursive: true });
 });
 
