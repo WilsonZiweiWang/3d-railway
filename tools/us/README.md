@@ -29,8 +29,34 @@ Read on 22 December 2026. "Terms" quotes each source's own statement.
 | NTAD Amtrak Stations (as of 8 October 2026) | [data.gov record](https://catalog.data.gov/dataset/amtrak-stations), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Amtrak_Stations/FeatureServer/0) | Train stations (`StnType` TRAIN) | As the routes; credit: "Acknowledgment of the National Railroad Passenger Corporation (Amtrak), and the Bureau of Transportation Statistics (BTS)". |
 | FRA North American Rail Network Lines (updated 19 October 2026) | [data.gov record](https://catalog.data.gov/dataset/north-american-rail-network-lines), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_North_American_Rail_Network_Lines/FeatureServer/0), [data dictionary](https://doi.org/10.21949/1528950) | `PASSNGR` A, B, C, D, E, I or R (not T tourist, nor the Canadian O and V), and `NET` not A, F, R, T or X (abandoned, ferry, removed, trail, out of service) | Public domain, as the Amtrak layers; credit: "Acknowledgment of the Federal Railroad Administration (FRA) and the Bureau of Transportation Statistics (BTS)". |
 | Census Bureau cartographic boundary file, states, 1:500,000, 2024 | [cb_2024_us_state_500k.zip](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_500k.zip) | `.shp`, `.dbf`, `.prj` | Use constraints in the file's metadata: "free to use in a product or publication, however acknowledgement must be given to the U.S. Census Bureau as the source"; also "should not be displayed at scales larger than 1:500,000". |
-| OpenStreetMap tracks and route relations | [Overpass API](https://overpass-api.de/) | Tracks as for Japan; route relations of trains, subways, light rail, trams, monorails and funiculars, with their member nodes | [ODbL](https://www.openstreetmap.org/copyright); credit: "© OpenStreetMap contributors". |
+| OpenStreetMap tracks and route relations | Overpass API (server below) | Tracks as for Japan; route relations of trains, subways, light rail, trams, monorails and funiculars, with their stop and platform nodes | [ODbL](https://www.openstreetmap.org/copyright); credit: "© OpenStreetMap contributors". |
 | Wikidata labels | [wbgetentities](https://www.wikidata.org/w/api.php) | English, Chinese and Japanese labels of listed ids | [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). |
+
+## Which Overpass server
+
+The US fetch is about 560 requests. On 22 December 2026 (US time) the public
+servers on the
+[OpenStreetMap wiki's list](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances)
+that need no account were read for their usage policy:
+
+- `overpass-api.de` (FOSSGIS, used for Japan): its
+  [terms of use](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/)
+  say "Mass downloading of data is prohibited". It was also at capacity.
+- `overpass.private.coffee`: its [terms](https://overpass.private.coffee/)
+  allow use "in any project", ask users to "limit simultaneous requests", and
+  ask for notice only of large operations ("sending over ten requests per
+  second, or running more than ten requests at a time"). It answered every
+  query with a server error, and its
+  [status page](https://status.private.coffee/) showed an open incident
+  ("Due to excessive load, our Overpass service can be slow to respond").
+- VK Maps, `https://maps.vk.com/osm/tools/overpass/api/interpreter`: the
+  policy it states on the wiki's list reads "Feel free to use our services in
+  any project. There are currently no requests limitations"; its own page has
+  no other terms. This one was used, one request at a time with pauses:
+
+```sh
+node tools/us/fetch.mjs --server https://maps.vk.com/osm/tools/overpass/api/interpreter
+```
 
 ## Credits
 
