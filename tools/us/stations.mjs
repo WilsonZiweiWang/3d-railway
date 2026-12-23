@@ -7,7 +7,7 @@ import { isCity, relationsFor } from './routes.mjs';
 import * as TABLES from './tables/stations.mjs';
 
 const OWN = 50;                         // a stop farther than this from its place has a position of its own
-const BESIDE = 50;                      // without a relation, a line stops at the stations of its agency this close to it
+const BESIDE = 50;                      // without a relation, a service stops at the stations of its agency this close to it
 const SAME = 300;                       // stations with one name, and an Amtrak and a commuter station, are one place up to this distance
 const ON = 150;                         // a stop of a relation this close to a line is on it, and an official station this close to the stop is that stop
 const AMTRAK = 1000;                    // the same for Amtrak stations, whose positions are those of the buildings, as in assign.mjs
@@ -121,21 +121,23 @@ function ofAgency({ operator, network }, agency) {
   return initials.length > 2 && said.includes(` ${initials} `) || parts.map(w => w.toLowerCase()).some(w => w.length > 3 && !COMMON.includes(w) && said.includes(` ${w} `));
 }
 
-// The route relations of a line's official services: those with its ref, else those with its name, else those with the timetable's name
-// for it; and only if at least half of their stops are on the line. If some of these name the line's agency, the others go.
-function relationsOf(entry, relations, onLine) {
-  const services = entry.services ?? [];
-  if (!services.length) return [];
-  const refs = new Set([entry.en, ...services.flatMap(s => [s.short, s.route])].map(t => refKey(t ?? '')).filter(Boolean));
-  const has = texts => { const wanted = texts.map(t => words(t ?? '')).filter(w => w.trim().length > 3); return r => wanted.some(w => words(r.name).includes(w)); };
-  for (const fits of [r => refs.has(refKey(r.ref)), has([entry.en]), has(services.flatMap(s => [s.long, s.route]))]) {
+// The route relations of one official service of a line: those with its ref, else those with the line's ref, else those with the line's
+// name, else those with the timetable's name for the service; and only if at least half of their stops are on it. If some of these name
+// its agency, the others go. What only has the line's ref or name must also reach the service's ends: it may be another service of the line.
+// onService: whether a point is on the service. ends: the ends of its runs.
+function relationsOf(entry, service, relations, onService, ends) {
+  const ref = texts => { const refs = texts.map(t => refKey(t ?? '')).filter(Boolean); return r => refs.includes(refKey(r.ref)); };
+  const name = texts => { const wanted = texts.map(t => words(t ?? '')).filter(w => w.trim().length > 3); return r => wanted.some(w => words(r.name).includes(w)); };
+  const reaches = found => ends.every(p => found.some(r => r.stops.some(s => metres(s.at, p) <= FAR_END)));
+  for (const [fits, shared] of [[ref([service.short, service.route])], [ref([entry.en]), true], [name([entry.en]), true], [name([service.long, service.route])]]) {
     const found = relations.filter(r => {
       if (!fits(r)) return false;
-      const on = r.stops.filter(s => onLine(s.at)).length;
+      const on = r.stops.filter(s => onService(s.at)).length;
       return on > 1 && on * 2 >= r.stops.length;
     });
-    const own = found.filter(r => services.some(s => ofAgency(r, s.agency)));
-    if (found.length) return own.length ? own : found;
+    const own = found.filter(r => ofAgency(r, service.agency));
+    const best = own.length ? own : found;
+    if (best.length && (!shared || reaches(best))) return best;
   }
   return [];
 }
@@ -207,7 +209,8 @@ function mergeIntoAmtrak(stations, lines) {
 // official: what readOfficial gives. relations: what readRelations gives. tables: as tables/stations.mjs.
 // places: {key: {at, en, rank, lines}}, the largest first; lines holds the numbers of the entries, since names such as Red Line are not
 // unique. stops: for each entry its keys in the order of the route, or [key, lon, lat] where the line is away from the place.
-// Also, for the report: matched, for each entry the ids of the relations its stops come from, none if they come from the distance alone;
+// Also, for the report: matched, for each entry the ids of the relations its stops come from; byDistance, for each entry the
+// services without a relation, whose stops are the stations beside them;
 // unlisted, stops that only OpenStreetMap has on lines that the official data has {key, name, at, line}; and unserved, official stations
 // of the lines' agencies where no line stops {key, name, agency, at}.
 export function placesFor(lines, official, relations, tables = TABLES) {
@@ -237,22 +240,36 @@ export function placesFor(lines, official, relations, tables = TABLES) {
     return fromOsm.get(key);
   };
 
-  const matched = lines.map((entry, i) => {
+  // Has a line stop at the stations of an agency beside it, if `fits` accepts their spots. Returns how many there are.
+  const serveBeside = (i, agency, fits) => {
+    const amtrak = agency === 'Amtrak' ? new Set(stationsOn({ shape: lines[i].pieces }, official.amtrakStations).map(s => s.code)) : null;
+    let count = 0;
+    for (const s of byAgency.get(agency) ?? []) {
+      const best = s.spots.reduce((a, p) => { const d = away(i, p); return d < a.d ? { d, p } : a; }, { d: Infinity });
+      if (!(s.code ? amtrak.has(s.code) : best.d <= BESIDE) || !best.p || !fits(best.p)) continue;
+      serve(i, s, best.p); count++;
+    }
+    return count;
+  };
+
+  const byDistance = lines.map(() => []), matched = lines.map((entry, i) => {
     if (!entry.pieces.length) { problems.push(`${nameOf(entry)}: no route, so no stops`); return []; }
     const agencies = agenciesOf(entry), onLine = p => away(i, p) <= ON;
     const take = (list, from, any) => {
       for (const r of list) for (const stop of r.stops) if (onLine(stop.at)) { const s = stationAt(stop, entry, i, from, any); if (s) serve(i, s, stop.at); }
     };
-    const own = relationsOf(entry, relations, onLine), taken = (entry.osm ?? []).flatMap(t => relationsFor(t, relations));
-    take(own, agencies, false); take(taken, [...agencies, ...lone], true);
-    if (agencies.length && !own.length) {
-      const amtrak = agencies.includes('Amtrak') ? new Set(stationsOn({ shape: entry.pieces }, official.amtrakStations).map(s => s.code)) : new Set();
-      for (const s of agencies.flatMap(a => byAgency.get(a) ?? [])) {
-        if (s.code) { if (amtrak.has(s.code)) serve(i, s, s.at); continue; }
-        const best = s.spots.reduce((a, p) => { const d = away(i, p); return d < a.d ? { d, p } : a; }, { d: Infinity });
-        if (best.d <= BESIDE) serve(i, s, best.p);
-      }
+    // Of several services folded into the line, each has its own part of the route: where its timetable shape runs.
+    const services = entry.services ?? [], own = new Set(), taken = (entry.osm ?? []).flatMap(t => relationsFor(t, relations));
+    for (const service of services) {
+      const runs = services.length > 1 && service.shape ? service.shape.filter(l => l.length > 1) : null, shape = runs?.map(l => lineIndex(l, ON));
+      const onService = p => onLine(p) && (!shape || shape.some(index => index(p, true)));
+      const found = relationsOf(entry, service, relations, onService, (runs ?? []).flatMap(l => [l[0], l.at(-1)]).filter(onLine));
+      for (const r of found) own.add(r);
+      if (found.length) continue;
+      byDistance[i].push(service.route);
+      if (!serveBeside(i, service.agency, p => !shape || onService(foot(i, p).point))) problems.push(`${nameOf(entry)}: no stops found for its service ${service.route}`);
     }
+    take(own, agencies, false); take(taken, [...agencies, ...lone], true);
     return [...new Set([...own, ...taken].map(r => r.id))];
   });
 
@@ -264,8 +281,8 @@ export function placesFor(lines, official, relations, tables = TABLES) {
     if (!c.why) problems.push(`stops: the correction of ${c.entry} has no reason`);
     if (i < 0) { problems.push(`stops: ${c.entry} is not a line`); continue; }
     for (const key of c.add ?? []) {
-      const s = before.get(key), near = s?.spots.filter(p => away(i, p) <= SAME).sort((p, q) => away(i, p) - away(i, q))[0];
-      if (near) serve(i, s, near); else problems.push(`stops: ${key}, added to ${c.entry}, is ${s ? `more than ${SAME} m from it` : 'not a station'}`);
+      const s = before.get(key), reach = s?.code ? AMTRAK : SAME, near = s?.spots.filter(p => away(i, p) <= reach).sort((p, q) => away(i, p) - away(i, q))[0];
+      if (near) serve(i, s, near); else problems.push(`stops: ${key}, added to ${c.entry}, is ${s ? `more than ${reach} m from it` : 'not a station'}`);
     }
   }
   const merged = mergeIntoAmtrak(mergeNamesakes(every.filter(s => s.on.size)), lines), after = called(merged);
@@ -309,6 +326,6 @@ export function placesFor(lines, official, relations, tables = TABLES) {
 
   const agencies = new Set([...lines.flatMap(agenciesOf), ...lone]), placed = new Set(served.flatMap(s => s.ids)), around = finder(served);
   const unserved = stations.filter(s => agencies.has(s.agency) && !placed.has(s.key) && !around(s.at, SAME).some(({ item }) => item.names.some(k => s.names.includes(k))));
-  return { places: Object.fromEntries(places), stops: stops.map(list => list.map(s => s.stop)), problems, matched, unlisted: [...unlisted.values()].filter(s => after.get(s.key)?.key === s.key),
+  return { places: Object.fromEntries(places), stops: stops.map(list => list.map(s => s.stop)), problems, matched, byDistance, unlisted: [...unlisted.values()].filter(s => after.get(s.key)?.key === s.key),
     unserved: unserved.map(({ key, name, agency, at }) => ({ key, name, agency, at })) };
 }

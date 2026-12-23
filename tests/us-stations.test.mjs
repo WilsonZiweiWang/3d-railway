@@ -122,6 +122,29 @@ test('a line whose name is only part of another word or line is not taken for it
   const r = place([tram('B train')], official(five), [relation('D', 'D train via Broadway', [row[0], row[4]])]);
   assert.equal(r.stops[0].length, 5);
 });
+// A line of two folded services: B1 along the straight track, B3 along its first half and then up a spur. The fourth station is on B1 only.
+const spur = draw([[5000, 0], [5000, 2000], [5000, 4000]]), spurStops = [stop('f/7', 'Spur Middle', 5000, 2000), stop('f/8', 'Spur End', 5000, 4000)];
+const service = (route, shape, more = {}) => ({ agency: 'City', route, short: route, long: '', mode: 'tram', shape, ...more });
+const folded = (...services) => tram('B', [straight, spur], { services });
+const b1 = service('B1', [straight]), b3 = service('B3', [[...draw([[0, 0], [2500, 0]]), ...spur]]), whole = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Spur Middle', 'Spur End'];
+test('a folded service without a relation takes the stops along its own part of the route', () => {
+  const b1Only = relation('B1', 'Line B1', [row[0], row[2], row[4]]), r = place([folded(b1, b3)], official([...five, ...spurStops]), [b1Only]);
+  assert.deepEqual(namesOf(r, 0), ['First', 'Second', 'Third', 'Fifth', 'Spur Middle', 'Spur End'], 'Second is beside B3, Fourth only beside B1, which passes it');
+  assert.deepEqual(r.problems, []); assert.deepEqual(r.matched, [[b1Only.id]]); assert.deepEqual(r.byDistance, [['B3']]);
+});
+test('the relations of all folded services count, each found on its own', () => {
+  const relations = [relation('B1', 'Line B1', [row[0], row[1], row[2], row[3], row[4]]), relation('', 'Spur Line', [row[2], ['Spur Middle', 5000, 2000], ['Spur End', 5000, 4000]])];
+  const r = place([folded(b1, { ...b3, long: 'Spur Line' })], official([...five, ...spurStops]), relations);
+  assert.deepEqual(namesOf(r, 0), whole); assert.deepEqual(r.matched, [relations.map(x => x.id)]); assert.deepEqual(r.byDistance, [[]]);
+});
+test('a relation with the name of the line counts only for the folded services that it runs along', () => {
+  const r = place([folded(b1, b3)], official([...five, ...spurStops]), [relation('B', 'Line B', row)]);
+  assert.deepEqual(namesOf(r, 0), whole); assert.deepEqual(r.byDistance, [['B3']]);
+});
+test('a folded service for which no stops are found is a problem', () => {
+  const r = place([folded(b1, service('B9', [draw([[0, 9000], [5000, 9000]])]))], official([...five, ...spurStops]), [relation('B1', 'Line B1', row)]);
+  problem(r, 'B (testtram)', 'B9');
+});
 test('a track end far from the last stop is a problem', () => {
   const r = place([tram('One')], official(five), [relation('One', 'One: short turn', [row[0], row[2]])]);
   problem(r, 'One (testtram)', 'ends');
@@ -217,6 +240,12 @@ test('corrections change names and stop lists', () => {
   assert.deepEqual(r.problems, []);
   assert.deepEqual(namesOf(r, 0), ['The First', 'Close By', 'Third', 'Fourth', 'Fifth']);
   assert.deepEqual(namesOf(r, 1), ['The First', 'Second', 'Third', 'Fourth', 'Fifth']);
+});
+test('an added Amtrak station may be as far from the line as other Amtrak stations, another station only 300 m', () => {
+  const data = official([...five, stop('f/x', 'Too Far', 4000, 600)], [amtrak('POR', 'Portland', 6000, 600), amtrak('OFF', 'Offside', 6000, 1100)]);
+  const r = place([tram('One')], data, [], { stops: [{ entry: 'One (testtram)', add: ['sPOR', 'sOFF', 'sf/x'], why: 'w' }] });
+  assert.ok(namesOf(r, 0).includes('Portland')); assert.equal(r.stops[0].length, 6);
+  problem(r, 'sOFF', '1000 m'); problem(r, 'sf/x', '300 m'); assert.equal(r.problems.length, 2);
 });
 test('a station that every line drops is no place', () => {
   const r = place([tram('One')], official(five), [], { stops: [{ entry: 'One (testtram)', drop: ['sf/1'], why: 'w' }] });
