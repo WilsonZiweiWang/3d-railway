@@ -212,7 +212,7 @@ function alongside(chains, parallel) {
       if (!alive.has(other) || !boxesMeet(main.box, other.box, 2 * parallel)) continue;
       const beside = besideOf(near, other);
       if (!beside) continue;
-      const taken = absorb(main, other, beside);
+      const taken = absorb(main, other, beside, parallel);
       parts.push(taken);
       alive.delete(other);
       const left = [cutChain(other, 0, beside.from), cutChain(other, beside.to, Infinity)];
@@ -222,24 +222,54 @@ function alongside(chains, parallel) {
         alive.add(chain); queue.push(chain);
       }
       moveEnds(alive, taken.moved);
+      for (const c of taken.past) alive.add({ ...c, length: lengthOf(c.points), box: boxOf(c.points) });
     }
     if (parts.length) moveEnds(alive, toMiddle(main, parts, parallel));
   }
 }
 
-// Makes the part of `other` from `beside.from` to `beside.to` part of main: main takes its services and edges there.
-// Returns the part, the points of main where it starts and ends, and where each of its points went.
-function absorb(main, other, beside) {
-  const part = cutChain(other, beside.from, beside.to);
-  const on = putOn(main, part.points);
-  const index = new Map(main.points.map((p, i) => [p, i])), at = on.map(p => index.get(p));
+// Makes the part of `other` from `beside.from` to `beside.to` part of main: main takes its services and edges there, but not where main
+// goes farther than `parallel` from it, as round a loop that `other` runs straight past.
+// Returns the part, the points of main where it starts and ends, where each of its points went, and `past`: chains of the part's own track
+// from where main leaves it to where main comes back.
+function absorb(main, other, beside, parallel) {
+  const part = cutChain(other, beside.from, beside.to), on = putOn(main, part.points);
+  const index = new Map(main.points.map((p, i) => [p, i])), at = on.map(p => index.get(p)), find = lineIndex(part.points, parallel + 1);
+  const first = Math.min(at[0], at.at(-1)), last = Math.max(at[0], at.at(-1)), away = new Map(), past = [];
+  const isAway = k => {
+    if (!away.has(k)) away.set(k, spotsOf([main.points[k], main.points[k + 1]]).some(spot => !near(spot.point)));
+    return away.get(k);
+  };
+  function near(p) { const spot = find(p, true); return spot && spot.metres <= parallel + 1; }
   part.segs.forEach((seg, j) => {
     for (let k = Math.min(at[j], at[j + 1]); k < Math.max(at[j], at[j + 1]); k++) {
+      if (isAway(k)) continue;
       for (const s of seg.services) main.segs[k].services.add(s);
       for (const e of seg.edges) main.segs[k].edges.add(e);
     }
   });
-  return { part: part.points, start: on[0], end: on.at(-1), moved: new Map(part.points.map((p, j) => [key(p), on[j]])) };
+  for (let k = first; k < last; k++) {
+    if (!isAway(k)) continue;
+    const leaves = main.points[k];
+    while (k + 1 < last && isAway(k + 1)) k++;
+    const returns = main.points[k + 1];
+    if (!same(leaves, returns)) past.push(ownWay(part, leaves, returns));
+  }
+  return { part: part.points, start: on[0], end: on.at(-1), moved: new Map(part.points.map((p, j) => [key(p), on[j]])), past };
+}
+
+// The track of a chain between the spots nearest to two points beside it, as a chain from the one point to the other.
+function ownWay(chain, from, to) {
+  const [a, b] = [from, to].map(p => nearest(p, chain.points).along), way = cutChain(chain, Math.min(a, b), Math.max(a, b));
+  if (!way.segs.length) {
+    // The two are beside the same spot: a straight step, on the segment of the chain there.
+    let run = 0, i = 1;
+    while (i < chain.points.length - 1 && (run += metres(chain.points[i - 1], chain.points[i])) < a) i++;
+    return { points: [from, to], segs: [copySeg(chain.segs[i - 1])] };
+  }
+  const points = way.points.slice(), ends = a <= b ? [from, to] : [to, from];
+  points[0] = ends[0]; points[points.length - 1] = ends[1];
+  return { points, segs: way.segs };
 }
 
 // Moves main to the middle of its own track and the parts beside it: each point to the mean of itself and the nearest spot of each part
@@ -280,10 +310,11 @@ function sameEnds(chains, parallel) {
     const near = lineIndex(keeper.points.slice(), parallel), parts = [];
     for (const other of others) {
       if (!spotsOf(other.points).every(spot => near(spot.point, true))) continue;
-      const taken = absorb(keeper, other, { from: 0, to: Infinity });
+      const taken = absorb(keeper, other, { from: 0, to: Infinity }, parallel);
       parts.push(taken);
       alive.delete(other);
       moveEnds(alive, taken.moved);
+      for (const c of taken.past) alive.add(c);
     }
     if (parts.length) moveEnds(alive, toMiddle(keeper, parts, parallel));
   }

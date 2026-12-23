@@ -228,6 +228,26 @@ function besideShapes(points, indexes) {
   return { median: sorted[sorted.length >> 1], worst, worstAt: spots[away.indexOf(worst)], against: 'timetable shape' };
 }
 
+// How far the stretches of a line are from its own mapped track, `route` as onTrack gives it, looking both ways: {worst, worstAt}.
+export function offTrack(route, stretches) {
+  const lines = [], point = text => text.split(',').map(Number);
+  let on = null;
+  route.ways.forEach((edge, i) => {
+    const ends = edge.split('|');
+    if (!ends.includes(on)) {
+      // A new line. It starts at the end that the next edge doesn't go on from.
+      on = route.ways[i + 1]?.split('|').includes(ends[0]) ? ends[1] : ends[0];
+      lines.push([point(on)]);
+    }
+    on = ends[0] === on ? ends[1] : ends[0];
+    lines.at(-1).push(point(on));
+  });
+  const drawn = stretches.map(s => s.points), index = list => list.map(points => lineIndex(points, CORRIDOR)), [own, there] = [lines, drawn].map(index);
+  const all = [...drawn.map(p => besideShapes(p, own)), ...lines.map(p => besideShapes(p, there))].filter(Boolean);
+  const { worst, worstAt } = all.reduce((a, b) => b.worst > a.worst ? b : a, { worst: 0, worstAt: null });
+  return { worst, worstAt };
+}
+
 // For each known source, the stretches it names: of each layer the nearest one, if it is within NAMED metres. Map: stretch -> known entry.
 function forcedSources(stretches, sources, problems) {
   const forced = new Map();
@@ -296,6 +316,12 @@ export function routesFor(lines, official, ways, { breaks = [], spurs = [], stra
     for (const s of stretchesOf(some, layerOf, { parallel: PARALLEL[kind] })) raw.push({ ...s, id: raw.length, kind });
   }
 
+  // Merging tracks side by side must not put a line on track it does not run on, or leave some of its own out.
+  for (const [i, route] of routes) {
+    const kind = isCity(layerOf(i)) ? 'city' : 'long', { worst, worstAt } = offTrack(route, raw.filter(s => s.services.includes(i)));
+    if (worst > LIMIT[kind]) problems.push(`${nameOf(lines[i])}: its stretches are up to ${worst.toFixed(1)} m from its own mapped track, at ${spot(worstAt)}, more than ${LIMIT[kind]} m`);
+  }
+
   const federal = official.network.length ? trackGraph(official.network) : null, forced = forcedSources(raw, sources, problems);
   const timetable = shapes.map(s => s.timetable ? s.pieces : []), indexes = timetable.map(pieces => pieces.map(p => lineIndex(p, CORRIDOR)));
   const stretches = [], numbers = new Map();
@@ -304,6 +330,7 @@ export function routesFor(lines, official, ways, { breaks = [], spurs = [], stra
     // For a city line the comparison with the federal network would say nothing: that has no metros or trams.
     const shape = () => trackGraph(s.services.flatMap(i => timetable[i]).map((points, id) => ({ id, points })));
     const choice = chooseSource(s, city ? force?.use === 'official' ? shape() : null : federal, { city, force });
+    if (force && choice.source !== force.use) problems.push(`known.mjs: the source ${force.use} is not used at ${spot(s.points[s.points.length >> 1])} for ${s.services.map(i => nameOf(lines[i])).join(', ')}: ${choice.why}`);
     const [points] = simplifyPieces([choice.points], TOLERANCE[s.kind]);
     if (points.length < 2) continue;           // shorter than the steps
     const drift = Math.max(compare(points, choice.points).worst, compare(choice.points, points).worst);

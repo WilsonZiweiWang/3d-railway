@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
-import { entriesFor, joinShapes, relationsFor, routesFor, wantFor } from '../tools/us/routes.mjs';
+import { entriesFor, joinShapes, offTrack, relationsFor, routesFor, wantFor } from '../tools/us/routes.mjs';
 import { reportText } from '../tools/us/report.mjs';
 import * as realKnown from '../tools/us/tables/known.mjs';
 
@@ -97,6 +97,19 @@ test('a known source that names no stretch, or gives no reason, is a problem', (
   const go = source => routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, straight)], { sources: [source] }).problems;
   problem(go({ near: at(5000, 900), use: 'osm', why: 'Old.' }), 'known.mjs', 'no stretch');
   problem(go({ near: at(5000), use: 'osm' }), 'known.mjs', 'reason');
+});
+
+test('a known source that cannot be used is a problem', () => {
+  const r = routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, straight)], { sources: [{ near: at(5000), use: 'official', why: 'The mapped track moved.' }] });
+  assert.equal(r.stretches[0].source, 'osm');
+  problem(r.problems, 'known.mjs', 'Main', 'official', 'not used');
+});
+test('offTrack measures how far the stretches of a line are from its own mapped track, both ways', () => {
+  const edges = points => points.slice(1).map((p, i) => [points[i], p].map(String).sort().join('|')), route = { ways: edges(straight) };
+  about(offTrack(route, [{ points: beside(7) }]).worst, 7, 0.1);
+  const loop = offTrack(route, [{ points: track([[0, 0], [5000, 0], [5000, 280], [5000, 0], [10000, 0]]) }]);
+  about(loop.worst, 280, 1); assert.ok(metres(loop.worstAt, at(5000, 280)) < 30);
+  about(offTrack(route, [{ points: track([[0, 0], [4000, 0]]) }, { points: track([[4500, 0], [10000, 0]]) }]).worst, 250, 26);
 });
 
 test('a track end far from a station is a problem, unless it is known', () => {

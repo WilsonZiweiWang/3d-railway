@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { metres, lengthOf, nearest } from '../tools/routes/geo.mjs';
-import { trackGraph } from '../tools/routes/trace.mjs';
+import { compare, trackGraph } from '../tools/routes/trace.mjs';
 import { servicesOnTrack, stretchesOf, chooseSource, assemble } from '../tools/routes/network.mjs';
 
 // A flat sheet near 40 degrees north: at(x, y) is x metres east and y metres north of one spot.
@@ -97,11 +97,22 @@ test('tracks side by side that meet at a terminus make one stretch, also with a 
   assert.deepEqual(stretches.filter(s => lengthOn(s) > 60).map(s => s.services.join()).sort(), ['cr:a,cr:b', 'cr:a,cr:b', 'cr:a,cr:b,cr:c']);
   for (const id of ['cr:a', 'cr:b']) assert.equal(assemble(id, routes, stretches).length, 1);
 });
-test('a track that takes a short way does not pull in the loop beside it', () => {
-  // The long track leaves the short one for a loop of 800 m and comes back 5 m farther on.
-  const loop = [...straight(0, 1000), [1100, 150], [1150, 300], [1000, 350], [850, 300], [900, 150], [1005, 10], ...straight(1050, 2500)];
-  const { stretches } = network([way(1, loop), way(2, straight(0, 2500, 10))], [service('cr:a', loop), service('cr:b', [[0, 10], [2500, 10]])]);
-  assert.ok(stretches.some(s => s.points.some(p => metres(p, at(1000, 350)) < 1)), 'the top of the loop stays');
+for (const [height, name] of [[200, 'under'], [700, 'over']]) test(`a service that runs straight past a loop of ${name} 1 km is not drawn round it`, () => {
+  // cr:a leaves the straight track for a loop and comes back 5 m farther on; cr:b runs straight on, 10 m beside it.
+  const top = height + 50, loop = [...straight(0, 1000), [1100, height / 2], [1150, height], [1000, top], [850, height], [900, height / 2], [1005, 10], ...straight(1050, 2500)];
+  const around = lengthOf(draw(loop.slice(20, 28))), own = draw(straight(0, 2500, 10));
+  assert.equal(around > 1000, name === 'over', String(around));
+  const { routes, stretches } = network([way(1, loop), way(2, straight(0, 2500, 10))], [service('cr:a', loop), service('cr:b', [[0, 10], [2500, 10]])]);
+  const byId = new Map(stretches.map(s => [s.id, s])), [piece, ...more] = assemble('cr:b', routes, stretches);
+  assert.equal(more.length, 0);
+  const mine = piece.map(id => byId.get(id));
+  about(mine.reduce((sum, s) => sum + lengthOf(s.points), 0), 2500, 70);
+  for (const s of mine) assert.ok(compare(s.points, own).worst <= 31, `${compare(s.points, own).worst} m off`);
+  mine.forEach((s, i) => assert.ok(i === 0 || touch(s.points, mine[i - 1].points), `a hole before stretch ${i} of ${mine.length}`));
+  assert.ok(mine.some(s => s.services.length === 2), 'the rest is shared');
+  const other = assemble('cr:a', routes, stretches);
+  assert.equal(other.length, 1);
+  assert.ok(other[0].some(id => byId.get(id).points.some(p => metres(p, at(1000, top)) < 1)), 'the loop itself stays');
 });
 test('parallel tracks of different layers are not merged', () => {
   const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 10))],
