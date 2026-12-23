@@ -23,11 +23,6 @@ export const sentences = [
     ja: 'ワシントンとボストンを結びます。新型車両NextGen Acelaの最初の5編成は2025年8月28日に営業運転を始めました。',
   }),
 
-  say('opened', 'icr', 'MBTA Fall River/New Bedford Line', '2025-03-24', wiki('Fall_River/New_Bedford_Line'), {
-    en: 'Took its present name on 24 March 2025, when the Middleborough/Lakeville Line was extended to Fall River and New Bedford.',
-    zh: '2025年3月24日，Middleborough/Lakeville Line延伸至Fall River和New Bedford，并改为现名。',
-    ja: '2025年3月24日にMiddleborough/Lakeville LineがFall RiverとNew Bedfordまで延伸され、現在の名称になりました。',
-  }),
   say('opened', 'cr', 'Mardi Gras Service', '2025-08-18', wiki('Mardi_Gras_Service'), {
     en: 'Began on 18 August 2025, with two trains a day each way between New Orleans and Mobile.',
     zh: '2025年8月18日开行，往返于新奥尔良与莫比尔之间，每日双向各两班。',
@@ -39,11 +34,16 @@ export const sentences = [
     ja: '2025年10月25日にDFW Airport Terminal BとShiloh Roadの間で開業しました。',
   }),
   say('opened', 'phoenix', 'B Line', '2025-06-07', wiki('B_Line_(Valley_Metro_Rail)'), {
-    en: 'Opened on 7 June 2025 between Metro Parkway and Baseline/Central Avenue.',
-    zh: '2025年6月7日开通，连接Metro Parkway与Baseline/Central Avenue。',
-    ja: '2025年6月7日にMetro ParkwayとBaseline/Central Avenueの間で開業しました。',
+    en: 'Began on 7 June 2025, when the track along Central Avenue south of downtown Phoenix opened as far as Baseline/Central Avenue; the part north of downtown to Metro Parkway is mostly older.',
+    zh: '2025年6月7日开始运行，当天菲尼克斯市中心以南沿Central Avenue至Baseline/Central Avenue的新线路开通；市中心以北至Metro Parkway的路段大部分早已建成。',
+    ja: '2025年6月7日、フェニックス中心部から南へCentral Avenue沿いにBaseline/Central Avenueまでの新しい区間が開業し、運行を始めました。中心部から北のMetro Parkwayまでは大部分が以前からある区間です。',
   }),
 
+  say('extended', 'icr', 'MBTA Fall River/New Bedford Line', '2025-03-24', wiki('Fall_River/New_Bedford_Line'), {
+    en: 'Took its present name on 24 March 2025, when the Middleborough/Lakeville Line was extended to Fall River and New Bedford.',
+    zh: '2025年3月24日，Middleborough/Lakeville Line延伸至Fall River和New Bedford，并改为现名。',
+    ja: '2025年3月24日にMiddleborough/Lakeville LineがFall RiverとNew Bedfordまで延伸され、現在の名称になりました。',
+  }),
   say('extended', 'seattle', '2 Line', '2026-03-28', wiki('2_Line_(Sound_Transit)'), {
     en: 'Extended to Downtown Redmond on 10 May 2025 and across Lake Washington, joining Seattle and Bellevue, on 28 March 2026.',
     zh: '2025年5月10日延伸至Downtown Redmond，2026年3月28日跨越华盛顿湖，将西雅图与贝尔维尤连接起来。',

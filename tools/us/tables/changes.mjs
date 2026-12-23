@@ -11,7 +11,7 @@ export const changes = [
   },
   {
     en: 'Skyway', type: 'jacksonville', kind: 'suspended', date: '2026-10-30', source: 'https://www.actionnewsjax.com/news/local/jta-shuts-down-skyway-earlier-than-planned-over-staffing-issues-no-reopening-date-announced/3JKR5AEACZCT5BOOYU3L6RO6OY/',
-    what: { en: 'No trains since the morning of 30 October 2026, when the Skyway stopped for lack of staff hours before a planned pause over budget problems; no date to reopen is set.', zh: '原定因预算问题暂停运营，但在此前数小时，即2026年10月30日上午，已因人手不足提前停运；恢复日期未定。', ja: '予算の問題による運休の予定より数時間早く、2026年10月30日の朝に人員不足で運行を止めました。再開日は決まっていません。' },
+    what: { en: 'No trains since the morning of 30 October 2026, when a staff shortage stopped the Skyway a few hours before a pause already planned over budget problems; no date to reopen is set.', zh: '原定因预算问题暂停运营，但在此前数小时，即2026年10月30日上午，已因人手不足提前停运；恢复日期未定。', ja: '予算の問題による運休の予定より数時間早く、2026年10月30日の朝に人員不足で運行を止めました。再開日は決まっていません。' },
   },
   {
     en: 'Capitol Limited', type: 'cr', kind: 'suspended', date: '2024-11-10', source: 'https://media.amtrak.com/2024/09/amtrak-launching-the-floridian-with-daily-service-between-chicago-and-miami/',

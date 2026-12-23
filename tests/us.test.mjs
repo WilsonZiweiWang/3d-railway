@@ -440,12 +440,12 @@ test('every sentence is about a line of the map, in three languages, with a date
   assert.ok(noteFor(line, { length: 4000, stations: 8 }, [], english).en.endsWith(changes.find(c => c.type === 'jacksonville').what.en));
 });
 test('only lines that opened in 2025 or 2026 are new, not those that grew', () => {
-  assert.deepEqual(lines.filter(isRecent).map(l => l.en).sort(), ['B Line', 'DART Silver Line', 'MBTA Fall River/New Bedford Line', 'Mardi Gras Service']);
-  assert.equal(isRecent(lines.find(l => l.en === '2 Line')), false);
+  assert.deepEqual(lines.filter(isRecent).map(l => l.en).sort(), ['B Line', 'DART Silver Line', 'Mardi Gras Service']);
+  for (const en of ['2 Line', 'MBTA Fall River/New Bedford Line']) assert.equal(isRecent(lines.find(l => l.en === en)), false, en);
   assert.equal(isRecent(lines.find(l => l.en === 'B Line' && l.type === 'lametro')), false);
 });
 test('every line has an operator, or is known to have none in the note', () => {
-  const none = lines.filter(l => / ?^[\d.]+ km/.test(noteFor(l, { length: 5000, stations: 2 }, [], english).en)).map(l => l.en);
+  const none = lines.filter(l => /^[\d.]+ km/.test(noteFor(l, { length: 5000, stations: 2 }, [], english).en)).map(l => l.en);
   assert.deepEqual(none, ['Angels Flight']);
   const used = new Set(lines.flatMap(l => l.take.flatMap(t => t.agency ?? [t.osm.network, t.osm.operator, t.osm.name])));
   for (const name of Object.keys(operators)) assert.ok(used.has(name), name);

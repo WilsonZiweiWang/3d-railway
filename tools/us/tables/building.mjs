@@ -80,7 +80,7 @@ export const buildings = [
     en: 'Red Line Extension', wikidata: 'Q138659802', short: 'Red Line Extension', color: '#fb7185', kind: 'Metro', becomes: 'met',
     ways: [{ within: [-87.66, 41.63, -87.57, 41.73] }],
     note: {
-      en: "Extends Chicago's Red Line from 95th Street to 130th Street with four new stations; ground was broken in April 2026, and the city hopes to finish by 2030.",
+      en: "Extends Chicago's Red Line from 95th Street to 130th Street with four new stations; ground was broken in April 2026, and the hope is to finish by 2030.",
       zh: '芝加哥红线从95th Street延伸至130th Street，新设4站，2026年4月动工，力争2030年前完工。',
       ja: 'シカゴのレッドラインを95th Streetから130th Streetまで延ばし、4駅を新設します。2026年4月に着工し、2030年までの完成を目指しています。',
     },
@@ -140,9 +140,9 @@ export const buildings = [
     en: 'TEXRail extension', short: 'TEXRail extension', color: '#2dd4bf', kind: 'Commuter rail', becomes: 'icr',
     ways: [{ within: [-97.35, 32.71, -97.31, 32.76] }],
     note: {
-      en: 'Extends TEXRail 2.1 miles south from Fort Worth T&P Station to a new Near Southside Station; ground was broken in October 2026.',
-      zh: 'TEXRail从Fort Worth T&P Station向南延伸约3.4公里至新建的Near Southside Station，2026年10月动工。',
-      ja: 'TEXRailをFort Worth T&P Stationから南へ約3.4 km、新設のNear Southside Stationまで延ばします。2026年10月に着工しました。',
+      en: 'Extends TEXRail 2.1 miles south from Fort Worth T&P Station to a new Near Southside Station; ground has been broken.',
+      zh: 'TEXRail从Fort Worth T&P Station向南延伸约3.4公里至新建的Near Southside Station，现已动工。',
+      ja: 'TEXRailをFort Worth T&P Stationから南へ約3.4 km、新設のNear Southside Stationまで延ばします。すでに着工しています。',
     },
     source: 'https://www.masstransitmag.com/bus/infrastructure/news/55415554/trinity-metro-fort-worth-transportation-authority-trinity-metro-breaks-ground-on-texrail-extension-project-into-fort-worth-medical-district',
   },
@@ -161,7 +161,7 @@ export const buildings = [
 // Looked at and not on the map: {en, why, source}. The first three have no way in the OpenStreetMap tracks downloaded by 23 December 2026
 // where they are being built (Brightline West: at Rancho Cucamonga and Victor Valley; the Las Vegas end was not downloaded yet).
 export const withoutRoute = [
-  { en: 'Brightline West', why: 'Construction has begun, but no route is in the OpenStreetMap download; in October 2026 the company was still finalizing its funding and aimed to open in 2029.', source: 'https://www.fox5vegas.com/2026/10/27/brightline-west-still-waiting-federal-funding-las-vegas-high-speed-rail-project/?outputType=amp' },
+  { en: 'Brightline West', why: 'Construction began on 22 April 2024, but as of October 2026 the full-scale work waits for funding; no route is in the OpenStreetMap download.', source: 'https://en.wikipedia.org/wiki/Brightline_West' },
   { en: 'East San Fernando Valley Light Rail', why: 'Construction has begun, but no route is in the OpenStreetMap download.', source: 'https://www.metro.net/projects/east-sfv/' },
   { en: 'BART Silicon Valley Phase II', why: 'Construction has begun, but no route is in the OpenStreetMap download.', source: 'https://www.vta.org/blog/vta-enters-2026-momentum-bart-silicon-valley-phase-ii' },
   { en: 'SMART extension to Healdsburg', why: 'The sources disagree on whether construction has started.', source: 'https://en.wikipedia.org/wiki/Sonoma%E2%80%93Marin_Area_Rail_Transit' },
