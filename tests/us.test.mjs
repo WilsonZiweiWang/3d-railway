@@ -66,7 +66,7 @@ test('stops keep their parent station', () => {
     ['00008_1/7777', null], ['20008_6/A27', null], ['20008_6/A27N', '20008_6/A27'], ['20008_6/A27S', '20008_6/A27'],
   ]);
   const north = official.stops.find(s => s.id === '20008_6/A27N');
-  assert.deepEqual(north, { id: '20008_6/A27N', agency: 'MTA New York City Transit', ntd: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574] });
+  assert.deepEqual(north, { id: '20008_6/A27N', agency: 'MTA New York City Transit', ntd: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574], modes: ['subway'] });
 });
 test('entrances and other parts of a station that no train stops at are marked', () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-stops-'));

@@ -23,6 +23,9 @@ const NO_STOP = ['2', '3'];
 // OpenStreetMap stops: members with these roles, else platforms, in the relation's order.
 const STOP_ROLE = /^stop(_entry_only|_exit_only)?$/, PLATFORM_ROLE = /^platform(_entry_only|_exit_only)?$/;
 
+// The access tags of a stop that is not for passengers.
+const CLOSED = ['employees', 'no', 'private'];
+
 const readFeatures = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')).features;
 const linesOf = geometry => !geometry ? [] : geometry.type === 'LineString' ? [geometry.coordinates] : geometry.type === 'MultiLineString' ? geometry.coordinates : [];
 const text = value => value == null ? '' : String(value).trim();
@@ -77,7 +80,8 @@ const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 // `folder` holds the files that fetch.mjs saves.
 // services: {id, agency, ntd, route, short, long, mode, shape: lines}; agency is the agency's name, ntd its National Transit Database id.
-// stops: {id, agency, ntd, name, parent, at}; ids are feed/stop_id, and parent is the parent station's id or null. Entrances and other
+// stops: {id, agency, ntd, name, parent, at, modes}; ids are feed/stop_id, parent is the parent station's id or null, and modes are those
+// of the trains that stop there. Entrances and other
 // parts of a station where no train stops also have entrance: true.
 // amtrakStations: {code, name, city, state, at}, train stations only. network: {id, owner, points}, passenger lines in use.
 export function readOfficial(folder) {
@@ -86,6 +90,7 @@ export function readOfficial(folder) {
   const stops = readFeatures(path.join(folder, FILES.ntmStops)).filter(f => f.geometry).map(({ properties: p, geometry }) => ({
     id: `${p.feed_id}/${p.stop_id}`, agency: nameOf(text(p.ntd_id)), ntd: text(p.ntd_id), name: text(p.stop_name),
     parent: text(p.parent_station) ? `${p.feed_id}/${text(p.parent_station)}` : null, at: geometry.coordinates.slice(0, 2),
+    modes: text(p.stop_type).split(';').map(type => MODES[type.trim()]).filter(Boolean),
     ...(NO_STOP.includes(text(p.location_type)) ? { entrance: true } : {}),
   })).sort(byId);
   const amtrakStations = readFeatures(path.join(folder, FILES.amtrakStations)).filter(f => f.properties.StnType === 'TRAIN' && f.geometry).map(({ properties: p, geometry }) => ({
@@ -99,7 +104,7 @@ export function readOfficial(folder) {
 }
 
 // OpenStreetMap route relations from the tiles in `folder`, each once, sorted by id: {id, route, ref, name, operator, network, stops}.
-// stops: [{id, name, at}], id being the node's, in the relation's order: its stop nodes, or its platform nodes if it marks no stops. A node that no tile has is left out.
+// stops: [{id, name, at}], and closed: true where only staff may get on, id being the node's, in the relation's order: its stop nodes, or its platform nodes if it marks no stops. A node that no tile has is left out.
 export function readRelations(folder) {
   const relations = new Map(), nodes = new Map();
   for (const f of fs.readdirSync(folder).filter(f => /^tile-.*\.json$/.test(f)).sort()) {
@@ -111,7 +116,7 @@ export function readRelations(folder) {
   return [...relations.values()].sort((a, b) => a.id - b.id).map(({ id, tags = {}, members = [] }) => {
     const pick = role => members.filter(m => m.type === 'node' && role.test(m.role) && nodes.has(m.ref));
     const marked = pick(STOP_ROLE).length ? pick(STOP_ROLE) : pick(PLATFORM_ROLE);
-    const stops = marked.map(m => nodes.get(m.ref)).map(n => ({ id: n.id, name: text(n.tags?.name), at: [n.lon, n.lat] }));
+    const stops = marked.map(m => nodes.get(m.ref)).map(n => ({ id: n.id, name: text(n.tags?.name), at: [n.lon, n.lat], ...(CLOSED.includes(n.tags?.access) ? { closed: true } : {}) }));
     return { id, route: text(tags.route), ref: text(tags.ref), name: text(tags.name), operator: text(tags.operator), network: text(tags.network), stops };
   });
 }

@@ -20,7 +20,7 @@ let relationId = 0;
 const relation = (ref, name, stops, more = {}) => ({ id: ++relationId, route: 'tram', ref, name, operator: 'City', network: '',
   stops: stops.map(([n, x, y = 0]) => ({ id: 1000 + x + y, name: n, at: at(x, y) })), ...more });
 const official = (stops, amtrakStations = [], services = ['City', 'Commuter', 'Amtrak']) => ({ services: services.map(agency => ({ agency, route: 'x' })), stops, amtrakStations, network: [] });
-const none = { rank0: [], rank1: [], names: [], stops: [] };
+const none = { rank0: [], rank1: [], names: [], stops: [], apart: [], same: [], notStops: [], extra: [], breaks: [] };
 const place = (lines, data, relations = [], tables = {}) => placesFor(lines, data, relations, { ...none, ...tables });
 const keysOf = stops => stops.map(s => Array.isArray(s) ? s[0] : s);
 const namesOf = (r, i) => keysOf(r.stops[i]).map(k => r.places[k].en);
@@ -40,7 +40,8 @@ test('all-capitals names get capitals where English has them', () => {
 test('the platform and the direction of travel are no part of a name', () => {
   for (const [a, b] of [['Peoria Station Track 1', 'Peoria Station'], ['Clarendon St (Tracks 1 and 3)', 'Clarendon St'], ['Adelaide St - Northbound', 'Adelaide St'], ['Congress St- Southbound', 'Congress St'],
     ['Falls Road (Southbound)', 'Falls Road'], ['Tiber Station (WB)', 'Tiber Station'], ['Canal at Lopez (In)', 'Canal at Lopez'], ['UPTON STATION (METRO) sb', 'Upton Station (Metro)'],
-    ['Metro Montgomery Station/Outbound', 'Metro Montgomery Station'], ['  Two   spaces ', 'Two spaces']]) assert.equal(cleanName(a), b);
+    ['Metro Montgomery Station/Outbound', 'Metro Montgomery Station'], ['  Two   spaces ', 'Two spaces'],
+    ['GOVERNMENT CTR.STAT.RAIL', 'Government Ctr.'], ['PALMETTO STATION RAIL', 'Palmetto'], ['Bell Stn SB', 'Bell Stn'], ['Laurel MARC', 'Laurel'], ['Girard Av & 34th St - MBFS', 'Girard Av & 34th St'], ['Metro Powell Station/Downtown', 'Metro Powell Station']]) assert.equal(cleanName(a), b);
 });
 test('the same name in two spellings', () => {
   assert.equal(sameNameKey('34 St-Penn Station'), sameNameKey('34th Street–Penn Station'));
@@ -95,7 +96,7 @@ test('an express passes the local stations, which keep one place', () => {
   assert.deepEqual(r.matched, [[], [relationId]]);
 });
 test('the relations of both directions and all branches count together, in the order of the route', () => {
-  const r = place([tram('B')], official(five), [relation('B', 'B', [row[4], row[2]]), relation('b', 'B', [row[0], row[2]])]);
+  const r = place([tram('B'), tram('Local')], official(five), [relation('B', 'B', [row[4], row[2]]), relation('b', 'B', [row[0], row[2]])]);
   assert.deepEqual(namesOf(r, 0), ['First', 'Third', 'Fifth']);
 });
 test('stops come in the order of the route, piece by piece', () => {
@@ -109,12 +110,13 @@ test('a relation with the same ref that runs elsewhere is not the line\'s', () =
 });
 test('of relations with one ref over the same track, the one of the line\'s agency counts', () => {
   const lines = [tram('A', [straight], { services: [{ agency: 'Springfield Transit Authority', route: 'A', short: 'A', long: '', mode: 'tram' }] })];
+  lines.push({ ...lines[0], en: 'Local', services: [{ ...lines[0].services[0], route: 'Local', short: 'Local' }] });
   const data = official(five.map(s => ({ ...s, agency: 'Springfield Transit Authority' })));
   const r = place(lines, data, [relation('A', 'A', [row[0], row[1], row[4]], { operator: 'Shelbyville Transit' }), relation('A', 'A', [row[0], row[2], row[4]], { operator: 'Springfield Transit' })]);
   assert.deepEqual(namesOf(r, 0), ['First', 'Third', 'Fifth']);
 });
 test('a relation without a fitting ref is found by the name of the line', () => {
-  const r = place([rail('Hudson Line')], official(five.map(s => ({ ...s, agency: 'Commuter' }))), [relation('', 'Commuter Hudson Line: North => South', [row[0], row[4]], { route: 'train' }),
+  const r = place([rail('Hudson Line'), rail('Local')], official(five.map(s => ({ ...s, agency: 'Commuter' }))), [relation('', 'Commuter Hudson Line: North => South', [row[0], row[4]], { route: 'train' }),
     relation('', 'Harlem Line', [row[0], row[1], row[4]], { route: 'train' })]);
   assert.deepEqual(namesOf(r, 0), ['First', 'Fifth']);
 });
@@ -128,9 +130,9 @@ const service = (route, shape, more = {}) => ({ agency: 'City', route, short: ro
 const folded = (...services) => tram('B', [straight, spur], { services });
 const b1 = service('B1', [straight]), b3 = service('B3', [[...draw([[0, 0], [2500, 0]]), ...spur]]), whole = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Spur Middle', 'Spur End'];
 test('a folded service without a relation takes the stops along its own part of the route', () => {
-  const b1Only = relation('B1', 'Line B1', [row[0], row[2], row[4]]), r = place([folded(b1, b3)], official([...five, ...spurStops]), [b1Only]);
+  const b1Only = relation('B1', 'Line B1', [row[0], row[2], row[4]]), r = place([folded(b1, b3), tram('Local')], official([...five, ...spurStops]), [b1Only]);
   assert.deepEqual(namesOf(r, 0), ['First', 'Second', 'Third', 'Fifth', 'Spur Middle', 'Spur End'], 'Second is beside B3, Fourth only beside B1, which passes it');
-  assert.deepEqual(r.problems, []); assert.deepEqual(r.matched, [[b1Only.id]]); assert.deepEqual(r.byDistance, [['B3']]);
+  assert.deepEqual(r.problems, []); assert.deepEqual(r.matched, [[b1Only.id], []]); assert.deepEqual(r.byDistance, [['B3'], ['Local']]);
 });
 test('the relations of all folded services count, each found on its own', () => {
   const relations = [relation('B1', 'Line B1', [row[0], row[1], row[2], row[3], row[4]]), relation('', 'Spur Line', [row[2], ['Spur Middle', 5000, 2000], ['Spur End', 5000, 4000]])];
@@ -145,8 +147,53 @@ test('a folded service for which no stops are found is a problem', () => {
   const r = place([folded(b1, service('B9', [draw([[0, 9000], [5000, 9000]])]))], official([...five, ...spurStops]), [relation('B1', 'Line B1', row)]);
   problem(r, 'B (testtram)', 'B9');
 });
+test('a station that no line would serve belongs to the lines whose relations pass it; a commuter line then stops at every station', () => {
+  const some = more => relation('One', 'One', [row[0], row[2], row[4]], more), lines = make => [make('One'), make('Two')];
+  const two = relation('Two', 'Two', [row[0], row[1], row[4]]), city = place(lines(tram), official(five), [some(), two]);
+  assert.deepEqual(namesOf(city, 0), ['First', 'Third', 'Fourth', 'Fifth']); assert.deepEqual(namesOf(city, 1), ['First', 'Second', 'Fourth', 'Fifth']);
+  const commuter = five.map(s => ({ ...s, agency: 'Commuter' })), r = place(lines(rail), official(commuter), [some(), two]);
+  assert.deepEqual(namesOf(r, 0), row.map(([n]) => n)); assert.deepEqual(namesOf(r, 1), row.map(([n]) => n));
+});
+test('a line stops at the station where its track ends, up to 1000 m from it, a city line up to 300 m', () => {
+  const at = (x, make, agency) => place([make('One')], official([...five.slice(0, 4), stop('f/z', 'Terminal', x)].map(s => ({ ...s, agency }))));
+  assert.ok(namesOf(at(10900, rail, 'Commuter'), 0).includes('Terminal')); assert.ok(!namesOf(at(11100, rail, 'Commuter'), 0).includes('Terminal'));
+  assert.ok(namesOf(at(10250, tram, 'City'), 0).includes('Terminal')); assert.ok(!namesOf(at(10400, tram, 'City'), 0).includes('Terminal'));
+});
+test('a known break in the track is not an end of the line', () => {
+  const lines = [rail('One', [draw([[0, 0], [5000, 0]]), draw([[5100, 0], [10000, 0]])])], data = official([stop('f/a', 'First', 0), stop('f/z', 'Last', 10000), stop('f/m', 'Passed', 5000, 200)].map(s => ({ ...s, agency: 'Commuter' })));
+  assert.deepEqual(namesOf(place(lines, data), 0), ['First', 'Passed', 'Last']);
+  const r = place(lines, data, [], { breaks: [{ entry: 'One (icr)', at: at(5050), why: 'w' }] });
+  assert.deepEqual(namesOf(r, 0), ['First', 'Last']); assert.deepEqual(r.problems, []);
+  problem(place(lines, data, [], { breaks: [{ entry: 'One (icr)', at: at(3000), why: 'w' }] }), 'breaks', 'One');
+});
+test('a line stops only at stations of its own kind', () => {
+  const kinds = [stop('f/a', 'Metro', 1000, 5, { modes: ['subway'] }), stop('f/b', 'Tram', 3000, 5, { modes: ['tram'] }), stop('f/c', 'Both', 5000, 5, { modes: ['subway', 'tram'] }), stop('f/d', 'Unknown', 9900, 5, { modes: [] })];
+  assert.deepEqual(namesOf(place([tram('One')], official(kinds)), 0), ['Tram', 'Both', 'Unknown']);
+});
+test('a stop is the station it lies in, not a namesake a few streets away, and never one that the official list lacks near by', () => {
+  const r = place([tram('One')], official([stop('f/a', '23 St-College', 3000), stop('f/b', '23 St', 3250), stop('f/c', 'Pulaski (Blue)', 6000)]), [relation('One', 'One', [['23 St', 3010], ['Pulaski', 6200]])]);
+  assert.deepEqual(keysOf(r.stops[0]), ['sf/a', 'sf/b', 'sf/c']); assert.deepEqual(r.unlisted, []);
+});
+test('a stop for staff only is left out', () => {
+  const r = place([tram('One')], official(five), [{ ...relation('One', 'One', row), stops: [...relation('One', 'One', row).stops, { id: 9, name: '', at: at(4000), closed: true }] }]);
+  assert.deepEqual(r.problems, []); assert.equal(r.stops[0].length, 5);
+});
+test('stations kept apart, joined, taken out and added by hand', () => {
+  const near = [stop('f/a', 'Wall St', 2000), stop('f/b', 'Wall St', 2200), stop('f/c', 'Upper', 5000), stop('f/d', 'Lower', 5010), stop('f/e', 'Yard', 8000)];
+  assert.equal(place([tram('One')], official(near)).stops[0].length, 4);
+  const r = place([tram('One'), tram('Two', [draw([[0, 5000], [900, 5000]])])], official(near), [], { apart: [{ keys: ['sf/a', 'sf/b'], why: 'w' }], same: [{ keys: ['sf/d', 'sf/c'], why: 'w' }], notStops: [{ key: 'sf/e', why: 'w' }],
+    extra: [{ key: 'xtwo', name: 'Top', entry: 'Two (testtram)', at: at(900, 5000), why: 'w' }] });
+  assert.deepEqual(keysOf(r.stops[0]), ['sf/a', 'sf/b', 'sf/d']); assert.deepEqual(namesOf(r, 1), ['Top']); assert.deepEqual(r.unserved, []);
+  const bad = place([tram('One')], official(near), [], { apart: [{ keys: ['sNO', 'sf/b'], why: 'w' }], same: [{ keys: ['sf/d', 'sNIX'], why: 'w' }], notStops: [{ key: 'sNIL' }], extra: [{ key: 'xoff', name: 'Off', entry: 'One (testtram)', at: at(0, 900), why: 'w' }] });
+  for (const word of ['sNO', 'sNIX', 'sNIL', 'xoff']) problem(bad, word);
+});
+test('an Amtrak station has the name of its city, with its own name where the city has several', () => {
+  const r = place([train('One')], official([], [amtrak('A', 'Rochester', 0, 0, { name: 'Slaughter Station' }), amtrak('B', 'Boston', 4000, 0, { name: 'South Station' }), amtrak('C', 'Boston', 8000, 0, { name: 'Back Bay Station' }),
+    amtrak('D', 'Chicago', 10000, 0, { name: 'Union Station' })]));
+  assert.deepEqual(namesOf(r, 0), ['Rochester', 'Boston South Station', 'Boston Back Bay Station', 'Chicago Union Station']);
+});
 test('a track end far from the last stop is a problem', () => {
-  const r = place([tram('One')], official(five), [relation('One', 'One: short turn', [row[0], row[2]])]);
+  const r = place([tram('One')], official(five.slice(0, 3)), [relation('One', 'One: short turn', [row[0], row[2]])]);
   problem(r, 'One (testtram)', 'ends');
 });
 
@@ -285,7 +332,7 @@ test('the tables name every station once and give a reason for each correction',
   const keys = [...realTables.rank0, ...realTables.rank1].map(r => r.key);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(realTables.rank0.length >= 10 && realTables.rank0.length <= 14);
-  for (const x of [...realTables.names, ...realTables.stops]) assert.ok(x.why);
+  for (const x of [...realTables.names, ...realTables.stops, ...realTables.apart, ...realTables.same, ...realTables.notStops, ...realTables.extra, ...realTables.breaks]) assert.ok(x.why);
 });
 test('the ranked and renamed stations are in the official data, in the city the table says', { skip: !fs.existsSync(path.join(DOWNLOADS, FILES.ntmStops)) }, () => {
   const data = readOfficial(DOWNLOADS), known = new Map([...data.stops.map(s => ['s' + s.id, null]), ...data.amtrakStations.map(s => ['s' + s.code, s.city])]);

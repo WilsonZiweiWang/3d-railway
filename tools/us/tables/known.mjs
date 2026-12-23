@@ -45,6 +45,7 @@ export const runs = [
 
 // Lines whose official shape is wrong as a whole: {type, en, take, why}. They follow the route relations that `take` means, as in lines.mjs.
 export const shapes = [
+  { type: 'cr', en: 'Pennsylvanian', take: { name: 'Pennsylvanian' }, why: 'Amtrak\'s shape passes Philadelphia 2.3 km from 30th Street Station (PHL in the NTAD Amtrak Stations), where its trains stop (https://www.amtrak.com/pennsylvanian-train); its route relations (OSM relations 4044002 and 11913832) go into the station.' },
   { type: 'septa', en: 'T2', take: { name: 'SEPTA T2', ref: 'T2' }, why: 'Its timetable shapes also run for 9 km over tracks of the T4 and T5 more than 0.35 km from every stop of its route relations (OSM relations 2717636 and 10703187), and jump 1 km where there is no track.' },
 ];
 
