@@ -1,0 +1,363 @@
+00001	First Hill Streetcar	
+00001	South Lake Union Streetcar	
+00008	MAX Blue Line	
+00008	MAX Green Line	
+00008	MAX Orange Line	
+00008	MAX Red Line	
+00008	MAX Yellow Line	
+00008	WES Commuter Rail	
+00023	Monorail	
+00040	1 Line	
+00040	2 Line	
+00040	N Line	
+00040	S Line	
+00040	T Line	
+00058	A	
+00058	B	
+00058	NS	
+10003	B	
+10003	Blue Line	
+10003	C	
+10003	CapeFLYER	
+10003	D	
+10003	E	
+10003	Fairmount Line	
+10003	Fall River/New Bedford Line	
+10003	Fitchburg Line	
+10003	Foxboro Event Service	
+10003	Framingham/Worcester Line	
+10003	Franklin/Foxboro Line	
+10003	Greenbush Line	
+10003	Haverhill Line	
+10003	Kingston Line	
+10003	Lowell Line	
+10003	Mattapan Line	
+10003	Needham Line	
+10003	Newburyport/Rockport Line	
+10003	Orange Line	
+10003	Providence/Stoughton Line	
+10003	Red Line	
+10115	Downeaster	
+20004	Metro Rail	
+20008	1	
+20008	2	
+20008	3	
+20008	4	
+20008	5	
+20008	6	
+20008	6X	
+20008	7	
+20008	7X	
+20008	A	
+20008	B	
+20008	C	
+20008	D	
+20008	E	
+20008	F	
+20008	FX	
+20008	G	
+20008	J	
+20008	L	
+20008	M	
+20008	N	
+20008	Q	
+20008	R	
+20008	S (FS)	
+20008	S (GS)	
+20008	S (H)	
+20008	W	
+20008	Z	
+20075	PATCO	
+20078	Danbury	
+20078	Harlem	
+20078	Hudson	
+20078	New Canaan	
+20078	New Haven	
+20078	Waterbury	
+20080	ATLC	
+20080	BNTN	
+20080	BNTNM	
+20080	HBLR	
+20080	MNBN	
+20080	MNBNP	
+20080	MNE	
+20080	MNEG	
+20080	MRL	
+20080	NEC	
+20080	NJCL	
+20080	NJCLL	
+20080	NLR	
+20080	PASC	
+20080	PRIN	
+20080	RARV	
+20080	RVLN	
+20098	ATW	
+20098	BLU	
+20098	GRE	
+20098	RED	
+20098	YEL	
+20099	SIR	
+20100	Babylon Branch	
+20100	City Terminal Zone	
+20100	Far Rockaway Branch	
+20100	Greenport Service	
+20100	Hempstead Branch	
+20100	Long Beach Branch	
+20100	Montauk Branch	
+20100	Oyster Bay Branch	
+20100	Port Jefferson Branch	
+20100	Port Washington Branch	
+20100	Ronkonkoma Branch	
+20100	West Hempstead Branch	
+30012	Inclined Plane	
+30019	AIR	
+30019	B1	
+30019	B2	
+30019	B3	
+30019	CHE	
+30019	CHW	
+30019	CYN	
+30019	D1	
+30019	D2	
+30019	FOX	
+30019	G1	
+30019	L1	
+30019	LAN	
+30019	M1	
+30019	MED	
+30019	NOR	
+30019	PAO	
+30019	T1	
+30019	T2	
+30019	T3	
+30019	T4	
+30019	T5	
+30019	TRE	
+30019	WAR	
+30019	WIL	
+30019	WTR	
+30022	BLUE	
+30022	RED	
+30022	SLVR	
+30030	B	
+30030	G	
+30030	O	
+30030	R	
+30030	S	
+30030	Y	
+30034	LIGHT RAILLINK	
+30034	MARC (11704)	
+30034	MARC (11705)	
+30034	MARC (11706)	
+30034	METRO SUBWAYLINK	
+30057	Keystone Service	
+30073	Fredericksburg Line	
+30073	Manassas Line	
+30083	800	
+40008	501	
+40008	510	
+40022	ATLSC	
+40022	BLUE	
+40022	GOLD	
+40022	GREEN	
+40022	RED	
+40034	2600	
+40034	MIA	
+40034	MMI	
+40034	MMO	
+40040	Sky	
+40041	800	
+40041	Sky	
+40077	TRDML	
+40077	TRIRAIL	
+40086;40094	TU	
+40159	90	
+40232	SunRail	
+50003	SC	
+50015	BL	
+50015	GL	
+50015	RL	
+50015	WL	
+50027	METRO Blue Line	
+50027	METRO Green Line	
+50066	Blue Line	
+50066	Brown Line	
+50066	Green Line	
+50066	Orange Line	
+50066	Pink Line	
+50066	Purple Line	
+50066	Red Line	
+50066	Yellow Line	
+50104	Lakeshore	
+50104	Monon	
+50118	BNSF	
+50118	HC	
+50118	MD-N	
+50118	MD-W	
+50118	ME	
+50118	NCS	
+50118	RI	
+50118	SWS	
+50118	UP-N	
+50118	UP-NW	
+50118	UP-W	
+50141	DPM	
+50213	QLINE	
+50571	ML	
+55311	100	
+60007	TEXRail	
+60008	700	
+60008	800	
+60008	900	
+60015	Rail	
+60017	BL	
+60017	DL	
+60017	TSL	
+60032	12	
+60032	46	
+60032	47	
+60032	48	
+60032	49	
+60033	BL-Blue Line	
+60048	550	
+60056	620	
+60056	BLUE	
+60056	GREEN	
+60056	ORANGE	
+60056	RED	
+60056	SILVER	
+60056	TRE	
+60101	A-train	
+60111	Rail Runner	
+60133	M-Line (IB)	
+60133	M-Line (OB)	
+70006	MLB (19731B)	
+70006	MLB (19734B)	
+70006	MLB (19807B)	
+70006	MLR (19731R)	
+70006	MLR (19734R)	
+70006	MLR (19807R)	
+70057	3603	
+70271	STCR	
+80001	701	
+80001	703	
+80001	704	
+80001	720	
+80001	750	
+80006	A	
+80006	B	
+80006	C	
+80006	D	
+80006	E	
+80006	G	
+80006	N	
+80006	R	
+80006	T	
+80006	W	
+90002	SKYLINE	
+90003	Blue-N	
+90003	Blue-S	
+90003	Green-N	
+90003	Green-S	
+90003	Grey-N	
+90003	Grey-S	
+90003	Orange-N	
+90003	Orange-S	
+90003	Red-N	
+90003	Red-S	
+90003	Yellow-N	
+90003	Yellow-S	
+90013	Blue Line	
+90013	Event-Blue	
+90013	Event-Green	
+90013	Event-Orange	
+90013	Event-Special	
+90013	Green Line	
+90013	Orange Line	
+90015	CA	
+90015	F	
+90015	J	
+90015	K	
+90015	L	
+90015	M	
+90015	N	
+90015	PH	
+90015	PM	
+90015	T	
+90019	Blue	
+90019	Gold	
+90026	Blue	
+90026	Copper	
+90026	Green	
+90026	MTG Event Line	
+90026	Orange	
+90026	Silver	
+90030	COASTER	
+90030	SPRINTER	
+90032;90034;90131;90136;90209	A	
+90032;90034;90131;90136;90209	B	
+90032;90034;90131;90136;90209	S	
+90032;90034;90131;90136;90209	SKYT	
+90033	700	
+90134	Express	
+90134	Limited	
+90134	Local Weekday	
+90134	Local Weekend	
+90134	South County	
+90154	Metro A Line	
+90154	Metro B Line	
+90154	Metro C Line	
+90154	Metro D Line	
+90154	Metro E Line	
+90154	Metro K Line	
+90182	ACE	
+90299	SMART	
+Amtrak	Acela	
+Amtrak	Adirondack	
+Amtrak	Amtrak Cascades	
+Amtrak	Amtrak Hartford Line	
+Amtrak	Amtrak Mardi Gras Service	
+Amtrak	Auto Train	
+Amtrak	Blue Water	
+Amtrak	Borealis	
+Amtrak	California Zephyr	
+Amtrak	Capitol Corridor	
+Amtrak	Capitol Limited	
+Amtrak	Cardinal	
+Amtrak	Carl Sandburg	
+Amtrak	Carolinian	
+Amtrak	City Of New Orleans	
+Amtrak	Coast Starlight	
+Amtrak	Crescent	
+Amtrak	Downeaster	
+Amtrak	Empire Builder	
+Amtrak	Empire Service	
+Amtrak	Ethan Allen Express	
+Amtrak	Floridian	
+Amtrak	Gold Runner	
+Amtrak	Heartland Flyer	
+Amtrak	Hiawatha Service	
+Amtrak	Illini	
+Amtrak	Illinois Zephyr	
+Amtrak	Keystone Service	
+Amtrak	Lake Shore Limited	
+Amtrak	Lincol Service Missouri River Runner	
+Amtrak	Lincoln Service	
+Amtrak	Maple Leaf	
+Amtrak	Missouri River Runner	
+Amtrak	Northeast Regional	
+Amtrak	Pacific Surfliner	
+Amtrak	Palmetto	
+Amtrak	Pennsylvanian	
+Amtrak	Pere Marquette	
+Amtrak	Piedmont	
+Amtrak	Saluki	
+Amtrak	Silver Meteor	
+Amtrak	Silver Star	
+Amtrak	Southwest Chief	
+Amtrak	Sunset Limited	
+Amtrak	Texas Eagle	
+Amtrak	Valley Flyer	
+Amtrak	Vermonter	
+Amtrak	Winter Park Express	
+Amtrak	Wolverine	

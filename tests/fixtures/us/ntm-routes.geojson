@@ -1,0 +1,285 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -122.68,
+      45.52
+     ],
+     [
+      -122.67,
+      45.53
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 1,
+    "ntd_id": "00008",
+    "feed_id": "00008_1",
+    "shape_id": "a",
+    "route_id": "190",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "MAX Yellow Line",
+    "route_type": "0"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -122.67,
+      45.53
+     ],
+     [
+      -122.68,
+      45.52
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 2,
+    "ntd_id": "00008",
+    "feed_id": "00008_1",
+    "shape_id": "b",
+    "route_id": "190",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "MAX Yellow Line",
+    "route_type": "0"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -122.67,
+      45.53
+     ],
+     [
+      -122.66,
+      45.54
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 3,
+    "ntd_id": "00008",
+    "feed_id": "00008_1",
+    "shape_id": "c",
+    "route_id": "190",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "MAX Yellow Line",
+    "route_type": "0"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 4,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -73.99,
+      40.75
+     ],
+     [
+      -73.98,
+      40.76
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 4,
+    "ntd_id": "20008",
+    "feed_id": "20008_6",
+    "shape_id": "A..N",
+    "route_id": "A",
+    "agency_id": "1",
+    "route_short_name": "A",
+    "route_long_name": "8 Avenue Express",
+    "route_type": "1"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 5,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -73.6,
+      40.7
+     ],
+     [
+      -73.3,
+      40.7
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 5,
+    "ntd_id": "20100",
+    "feed_id": "20100_1",
+    "shape_id": "b1",
+    "route_id": "1",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "Babylon Branch",
+    "route_type": "2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 6,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -73.6,
+      40.71
+     ],
+     [
+      -73.4,
+      40.71
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 6,
+    "ntd_id": "20100",
+    "feed_id": "20100_1",
+    "shape_id": "b2",
+    "route_id": "2",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "Babylon Branch",
+    "route_type": "2"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 7,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -122.41,
+      37.78
+     ],
+     [
+      -122.42,
+      37.8
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 7,
+    "ntd_id": "90015",
+    "feed_id": "90015_1",
+    "shape_id": "ph",
+    "route_id": "PH",
+    "agency_id": "1",
+    "route_short_name": "PH",
+    "route_long_name": "Powell-Hyde",
+    "route_type": "5"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 8,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -80.01,
+      40.43
+     ],
+     [
+      -80.01,
+      40.44
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 8,
+    "ntd_id": "30019",
+    "feed_id": "30019_1",
+    "shape_id": "inc",
+    "route_id": "INC",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "Monongahela Incline",
+    "route_type": "7"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 9,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -115.17,
+      36.1
+     ],
+     [
+      -115.16,
+      36.13
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 9,
+    "ntd_id": "90299",
+    "feed_id": "90299_1",
+    "shape_id": "mono",
+    "route_id": "MONO",
+    "agency_id": "1",
+    "route_short_name": "",
+    "route_long_name": "Las Vegas Monorail",
+    "route_type": "12"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 10,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -122.6,
+      45.5
+     ],
+     [
+      -122.5,
+      45.5
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 10,
+    "ntd_id": "00008",
+    "feed_id": "00008_1",
+    "shape_id": "bus",
+    "route_id": "4",
+    "agency_id": "1",
+    "route_short_name": "4",
+    "route_long_name": "Division/Fessenden",
+    "route_type": "3"
+   }
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9897,
+     40.7573
+    ]
+   },
+   "properties": {
+    "OBJECTID": 1,
+    "ntd_id": "20008",
+    "feed_id": "20008_6",
+    "stop_id": "A27",
+    "stop_name": "42 St-Port Authority Bus Terminal",
+    "location_type": "1",
+    "parent_station": "",
+    "stop_type": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9898,
+     40.7574
+    ]
+   },
+   "properties": {
+    "OBJECTID": 2,
+    "ntd_id": "20008",
+    "feed_id": "20008_6",
+    "stop_id": "A27N",
+    "stop_name": "42 St-Port Authority Bus Terminal",
+    "location_type": "0",
+    "parent_station": "A27",
+    "stop_type": "1"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9896,
+     40.7572
+    ]
+   },
+   "properties": {
+    "OBJECTID": 3,
+    "ntd_id": "20008",
+    "feed_id": "20008_6",
+    "stop_id": "A27S",
+    "stop_name": "42 St-Port Authority Bus Terminal",
+    "location_type": "0",
+    "parent_station": "A27",
+    "stop_type": "1"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 4,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.6781,
+     45.5185
+    ]
+   },
+   "properties": {
+    "OBJECTID": 4,
+    "ntd_id": "00008",
+    "feed_id": "00008_1",
+    "stop_id": "7777",
+    "stop_name": "Pioneer Square South",
+    "location_type": "0",
+    "parent_station": "",
+    "stop_type": "0;3"
+   }
+  }
+ ]
+}

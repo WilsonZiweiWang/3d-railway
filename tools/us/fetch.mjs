@@ -1,0 +1,223 @@
+// Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder]`. Everything goes to the folder, by default downloads/us/ (git-ignored).
+// What is already there is not downloaded again. A run that stops can be started again and carries on.
+// All files kept in the folder together stay within 300 MB; an answer that would pass that is not kept, and the run stops.
+// Sources (terms in tools/us/README.md):
+//   BTS National Transit Map routes and stops, rail route types only; credit: USDOT/BTS (CC BY 3.0 US)
+//   NTAD Amtrak Routes and Amtrak Stations; credit: Amtrak, FRA and BTS
+//   FRA North American Rail Network lines, passenger lines in use only; credit: FRA and BTS
+//   Census Bureau cartographic boundary file of the states, 1:500,000, 2024
+//   OpenStreetMap tracks and route relations through the Overpass server, ODbL, credit: OpenStreetMap contributors
+//   Wikidata labels (fetchLabels, run by the build once the ids are listed), CC0
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { fetchTiles, keepWithin, tileFiles } from '../routes/overpass.mjs';
+import { TRACKS, boxesFor } from '../japan/fetch.mjs';
+import { readOfficial, writeOfficialList, FILES, STATES, MODES, PASSENGER, NOT_IN_USE } from './official.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const DOWNLOADS = path.join(here, '..', '..', 'downloads', 'us');
+export const LIMIT_MB = 300;
+export const downloadsFolder = args => args[0] ? path.resolve(args[0]) : DOWNLOADS;
+const AGENT = 'rail-map-trial/0.1';
+
+const NTAD = 'https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services';
+export const LAYERS = {
+  ntmRoutes: `${NTAD}/NTAD_National_Transit_Map_Routes/FeatureServer/0`,
+  ntmStops: `${NTAD}/NTAD_National_Transit_Map_Stops/FeatureServer/0`,
+  amtrakRoutes: `${NTAD}/NTAD_Amtrak_Routes/FeatureServer/0`,
+  amtrakStations: `${NTAD}/NTAD_Amtrak_Stations/FeatureServer/0`,
+  network: `${NTAD}/NTAD_North_American_Rail_Network_Lines/FeatureServer/0`,
+};
+export const CENSUS = `https://www2.census.gov/geo/tiger/GENZ2024/shp/${STATES}.zip`;
+export const LABELS_URL = 'https://www.wikidata.org/w/api.php';
+
+// Route relations in one box, with their tags and members (`out body`), and the nodes they have as members, for the stops' names and
+// positions. The plan wrote `out tags members`; the one answer the server gave to that was status 400, and `out body` is Overpass QL's
+// usual way of asking for tags with members.
+export const RELATIONS = `[out:json][timeout:240];relation["type"="route"]["route"~"^(train|subway|light_rail|tram|monorail|funicular)$"]({{box}});out body;node(r);out body;`;
+// The side of the boxes asked from the Overpass server, in degrees. Tracks come in smaller boxes, so that less freight track away from
+// the passenger lines is kept; a sample of 2-degree boxes had 12% fewer ways in the 1-degree boxes that hold passenger lines.
+export const BOX = { relations: 2, tracks: 1 };
+
+const quote = value => `'${String(value).replaceAll("'", "''")}'`;
+const RAIL = Object.keys(MODES);
+// A stop's stop_type lists the route types that serve it, such as "1;3".
+const servedBy = type => `(stop_type = '${type}' OR stop_type LIKE '${type};%' OR stop_type LIKE '%;${type}' OR stop_type LIKE '%;${type};%')`;
+export const WHERE = {
+  ntmRoutes: `route_type IN (${RAIL.map(quote).join(',')})`,
+  ntmStops: `(${RAIL.map(servedBy).join(' OR ')})`,
+  amtrakRoutes: '1=1',
+  amtrakStations: "StnType = 'TRAIN'",
+  network: `PASSNGR IN (${PASSENGER.map(quote).join(',')}) AND (NET IS NULL OR NET NOT IN (${NOT_IN_USE.map(quote).join(',')}))`,
+};
+const FIELDS = {
+  ntmRoutes: 'OBJECTID,ntd_id,feed_id,route_id,shape_id,route_short_name,route_long_name,route_type',
+  ntmStops: 'OBJECTID,ntd_id,feed_id,stop_id,stop_name,location_type,parent_station,stop_type',
+  amtrakRoutes: 'OBJECTID,name',
+  amtrakStations: 'OBJECTID,StnType,Code,Name,StationName,City,State',
+  network: 'OBJECTID,FRAARCID,RROWNER1,PASSNGR,NET,STATEAB',
+};
+
+// One clock for the ArcGIS server and one for Wikidata, as in overpass.mjs: a request starts at least a second after the last one ended.
+const clockOf = () => ({ lastEnd: null, now: () => Date.now(), sleep: seconds => new Promise(done => setTimeout(done, seconds * 1000)) });
+const arcgisClock = clockOf(), wikidataClock = clockOf();
+async function spaced(clock, seconds, ask) {
+  if (clock.lastEnd !== null) {
+    const wait = (clock.lastEnd + seconds * 1000 - clock.now()) / 1000;
+    if (wait > 0) await clock.sleep(wait);
+  }
+  try { return await ask(); } finally { clock.lastEnd = clock.now(); }
+}
+
+// Asks an ArcGIS server once, with up to 3 tries a few seconds apart. Returns the parsed answer.
+async function askArcgis(url, params, { get, clock }) {
+  let last;
+  for (let t = 0; t < 3; t++) {
+    try {
+      return await spaced(clock, t ? 5 * t : 1, async () => {
+        const res = await get(url, { method: 'POST', headers: { 'User-Agent': AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params).toString() });
+        if (res.status !== 200) throw new Error(`${url}: status ${res.status}`);
+        const data = JSON.parse(await res.text());
+        if (data.error) throw new Error(`${url}: ${JSON.stringify(data.error).slice(0, 200)}`);
+        return data;
+      });
+    } catch (err) { last = err; }
+  }
+  throw last;
+}
+
+// All features of a layer that `params` ask for, as GeoJSON, page after page. Coordinates are rounded to 6 decimals (about 0.1 m).
+export async function queryLayer(layer, params, { get = fetch, clock = arcgisClock, page = 1000 } = {}) {
+  const features = [];
+  for (;;) {
+    const data = await askArcgis(`${layer}/query`, {
+      returnGeometry: 'true', geometryPrecision: '6', outSR: '4326', orderByFields: 'OBJECTID', ...params,
+      resultOffset: String(features.length), resultRecordCount: String(page), f: 'geojson',
+    }, { get, clock });
+    features.push(...data.features);
+    if (!(data.properties?.exceededTransferLimit || data.exceededTransferLimit) || !data.features.length) return features;
+  }
+}
+
+// The National Transit Map has a row for each shape of a route, and many are the same line again (each trip pattern, each direction).
+// Keeps the first row of each length (to 1e-6 degree, about 0.1 m) per route. Returns their OBJECTIDs.
+export function distinctShapes(rows) {
+  const seen = new Set(), ids = [];
+  for (const r of rows) {
+    const key = `${r.feed_id}\t${r.route_id}\t${r.Shape__Length.toFixed(6)}`;
+    if (!seen.has(key)) { seen.add(key); ids.push(r.OBJECTID); }
+  }
+  return ids;
+}
+
+const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
+
+// The National Transit Map's rail routes, one row per distinct shape.
+async function transitRoutes(say) {
+  const rows = (await queryLayer(LAYERS.ntmRoutes, { where: WHERE.ntmRoutes, outFields: 'OBJECTID,feed_id,route_id,Shape__Length', returnGeometry: 'false' }, { page: 2000 })).map(f => f.properties);
+  const ids = distinctShapes(rows);
+  say(`  ${rows.length} rail shapes, ${ids.length} distinct`);
+  const features = [];
+  for (const batch of chunks(ids, 50)) features.push(...await queryLayer(LAYERS.ntmRoutes, { objectIds: batch.join(','), outFields: FIELDS.ntmRoutes }));
+  return features;
+}
+
+// The stops that rail routes serve, and their parent stations, which the routes don't serve themselves.
+async function transitStops(say) {
+  const features = await queryLayer(LAYERS.ntmStops, { where: WHERE.ntmStops, outFields: FIELDS.ntmStops }, { page: 2000 });
+  const have = new Set(features.map(f => `${f.properties.feed_id}\t${f.properties.stop_id}`)), missing = new Map();
+  for (const { properties: p } of features) {
+    if (!p.parent_station || have.has(`${p.feed_id}\t${p.parent_station}`)) continue;
+    if (!missing.has(p.feed_id)) missing.set(p.feed_id, new Set());
+    missing.get(p.feed_id).add(p.parent_station);
+  }
+  say(`  ${features.length} rail stops; asking for ${[...missing.values()].reduce((n, s) => n + s.size, 0)} parent stations`);
+  for (const [feed, ids] of missing) for (const batch of chunks([...ids], 100))
+    features.push(...await queryLayer(LAYERS.ntmStops, { where: `feed_id = ${quote(feed)} AND stop_id IN (${batch.map(quote).join(',')})`, outFields: FIELDS.ntmStops }));
+  return features;
+}
+
+// Every file kept in the folder and below it.
+const keptFiles = folder => !fs.existsSync(folder) ? [] : fs.readdirSync(folder, { withFileTypes: true }).flatMap(e => {
+  const full = path.join(folder, e.name);
+  return e.isDirectory() ? keptFiles(full) : e.name.endsWith('.tmp') ? [] : [full];
+});
+const sizeMB = files => files.reduce((sum, f) => sum + fs.statSync(f).size, 0) / 1e6;
+
+// Labels in English, Chinese and Japanese for Wikidata ids, kept in `file` as {id: {language: label}}. Asks only for ids not yet
+// in the file, 50 at a time, at most once a second; the file is saved after each answer. An id Wikidata does not know gets {}.
+export async function fetchLabels(ids, file, { get = fetch, clock = wikidataClock, limitMB = LIMIT_MB, log = () => {} } = {}) {
+  const labels = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const todo = [...new Set(ids)].filter(id => !Object.hasOwn(labels, id));
+  for (const batch of chunks(todo, 50)) {
+    const url = `${LABELS_URL}?${new URLSearchParams({ action: 'wbgetentities', props: 'labels', languages: 'en|zh-hans|zh|ja', ids: batch.join('|'), format: 'json' })}`;
+    const data = await spaced(clock, 1, async () => {
+      const res = await get(url, { headers: { 'User-Agent': AGENT } });
+      if (res.status !== 200) throw new Error(`Wikidata: status ${res.status}`);
+      return JSON.parse(await res.text());
+    });
+    if (data.error) throw new Error(`Wikidata: ${data.error.info ?? JSON.stringify(data.error)}`);
+    const entities = Object.values(data.entities ?? {});
+    for (const id of batch) {
+      const entity = data.entities?.[id] ?? entities.find(e => e.redirects?.from === id);
+      labels[id] = Object.fromEntries(Object.entries(entity?.labels ?? {}).map(([language, { value }]) => [language, value]));
+    }
+    keepWithin(file, JSON.stringify(labels), { limitMB, counted: keptFiles(path.dirname(file)).filter(f => path.resolve(f) !== path.resolve(file)), missing: ['Wikidata labels'] });
+    log(`${Object.keys(labels).length} labels kept`);
+  }
+  return labels;
+}
+
+// bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
+const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
+
+async function main(folder) {
+  fs.mkdirSync(folder, { recursive: true });
+  const say = text => console.log(text);
+  const keep = (file, data, what) => keepWithin(file, data, { limitMB: LIMIT_MB, counted: keptFiles(folder), missing: [what] });
+  const used = () => `${sizeMB(keptFiles(folder)).toFixed(1)} MB in all`;
+
+  const layers = { ntmRoutes: transitRoutes, ntmStops: transitStops };
+  for (const key of ['amtrakRoutes', 'amtrakStations', 'network', 'ntmRoutes', 'ntmStops']) {
+    const file = path.join(folder, FILES[key]);
+    if (fs.existsSync(file)) continue;
+    say(`asking for ${FILES[key]}`);
+    const features = layers[key] ? await layers[key](say) : await queryLayer(LAYERS[key], { where: WHERE[key], outFields: FIELDS[key] });
+    keep(file, JSON.stringify({ type: 'FeatureCollection', features }), FILES[key]);
+    say(`${FILES[key]}: ${features.length} features, ${sizeMB([file]).toFixed(1)} MB; ${used()}`);
+  }
+
+  const shapes = ['.shp', '.dbf'].map(ext => STATES + ext);
+  if (!shapes.every(f => fs.existsSync(path.join(folder, f)))) {
+    const zip = path.join(folder, STATES + '.zip');
+    if (!fs.existsSync(zip)) {
+      say('downloading the state outlines');
+      const res = await fetch(CENSUS, { headers: { 'User-Agent': AGENT } });
+      if (res.status !== 200) throw new Error(`${CENSUS}: status ${res.status}`);
+      keep(zip, Buffer.from(await res.arrayBuffer()), 'the state outlines');
+    }
+    execFileSync(tar, ['-xf', zip, ...shapes, STATES + '.prj'], { cwd: folder });
+    say(`state outlines unpacked; ${used()}`);
+  }
+
+  const official = readOfficial(folder);
+  writeOfficialList(official.services, path.join(here, 'official.tsv'));
+  say(`official list: ${official.services.length} services, ${official.stops.length} stops, ${official.amtrakStations.length} Amtrak stations, ${official.network.length} network ways`);
+
+  const lines = [...official.services.flatMap(s => s.shape.map(points => ({ points }))), ...official.network];
+  for (const [name, query, size] of [[FILES.relations, RELATIONS, BOX.relations], [FILES.tracks, TRACKS, BOX.tracks]]) {
+    const boxes = boxesFor(lines, size);
+    // fetchTiles reads the other files it counts as JSON, so the rest (the state outlines) are taken off the limit instead.
+    const tiles = path.join(folder, name), others = keptFiles(folder).filter(f => !tileFiles(tiles).includes(f));
+    const json = others.filter(f => /\.(geo)?json$/.test(f)), binary = others.filter(f => !json.includes(f));
+    say(`fetching ${name} in ${boxes.length} boxes`);
+    const { files, MB } = await fetchTiles({ query, boxes, folder: tiles, limitMB: LIMIT_MB - sizeMB(binary), others: json, log: say });
+    say(`${name}: ${files.length} files, ${MB.toFixed(1)} MB; ${used()}`);
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(downloadsFolder(process.argv.slice(2))).catch(err => { console.error(err.message); process.exitCode = 1; });
+}

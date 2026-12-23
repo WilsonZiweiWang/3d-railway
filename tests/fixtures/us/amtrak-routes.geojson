@@ -1,0 +1,83 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -87.64,
+      41.88
+     ],
+     [
+      -122.33,
+      47.6
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 1,
+    "name": "Empire Builder",
+    "ROUTE_URL": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -117.4,
+      47.66
+     ],
+     [
+      -122.68,
+      45.53
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 2,
+    "name": "Empire Builder",
+    "ROUTE_URL": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       -77.01,
+       38.9
+      ],
+      [
+       -74,
+       40.75
+      ]
+     ],
+     [
+      [
+       -74,
+       40.75
+      ],
+      [
+       -71.06,
+       42.35
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "OBJECTID": 3,
+    "name": "Acela",
+    "ROUTE_URL": ""
+   }
+  }
+ ]
+}

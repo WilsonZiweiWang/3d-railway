@@ -1,0 +1,140 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readOfficial, readRelations, readStates, officialRows } from '../tools/us/official.mjs';
+import { distinctShapes, queryLayer, fetchLabels, LABELS_URL } from '../tools/us/fetch.mjs';
+
+const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'us');
+const official = readOfficial(fixtures);
+const service = id => official.services.find(s => s.id === id);
+
+test('readOfficial keeps the rail route types and maps them to modes', () => {
+  const modes = Object.fromEntries(official.services.filter(s => s.mode !== 'amtrak').map(s => [s.id, s.mode]));
+  assert.deepEqual(modes, {
+    '00008_1/190': 'tram', '20008_6/A': 'subway', '20100_1/1': 'rail', '20100_1/2': 'rail',
+    '90015_1/PH': 'cable', '30019_1/INC': 'funicular', '90299_1/MONO': 'monorail',
+  });
+  assert.equal(official.services.some(s => s.route === 'Division/Fessenden'), false, 'a bus route is left out');
+});
+
+test('a service has its names and every distinct shape once', () => {
+  const max = service('00008_1/190');
+  assert.equal(max.ntd, '00008');
+  assert.equal(max.long, 'MAX Yellow Line');
+  assert.equal(max.route, 'MAX Yellow Line');
+  assert.equal(max.shape.length, 2, 'the same shape run the other way is kept once');
+  assert.equal(service('20008_6/A').route, 'A');
+  assert.equal(service('20008_6/A').short, 'A');
+});
+
+test('two services of one agency with the same name are told apart by their route ids', () => {
+  assert.deepEqual([service('20100_1/1').route, service('20100_1/2').route], ['Babylon Branch (1)', 'Babylon Branch (2)']);
+});
+
+test('an Amtrak route split into parts keeps all parts', () => {
+  const builder = service('amtrak/Empire Builder'), acela = service('amtrak/Acela');
+  assert.equal(builder.agency, 'Amtrak');
+  assert.equal(builder.mode, 'amtrak');
+  assert.equal(builder.shape.length, 2);
+  assert.deepEqual(builder.shape[1], [[-117.4, 47.66], [-122.68, 45.53]]);
+  assert.equal(acela.shape.length, 2);
+  assert.equal(official.services.filter(s => s.mode === 'amtrak').length, 2);
+});
+
+test('stops keep their parent station', () => {
+  assert.deepEqual(official.stops.map(s => [s.id, s.parent]), [
+    ['00008_1/7777', null], ['20008_6/A27', null], ['20008_6/A27N', '20008_6/A27'], ['20008_6/A27S', '20008_6/A27'],
+  ]);
+  const north = official.stops.find(s => s.id === '20008_6/A27N');
+  assert.deepEqual(north, { id: '20008_6/A27N', agency: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574] });
+});
+
+test('Amtrak stations are the train stations only', () => {
+  assert.deepEqual(official.amtrakStations, [{ code: 'CHI', name: 'Union Station', city: 'Chicago', state: 'IL', at: [-87.641015, 41.878992] }]);
+});
+
+test('freight-only, tourist, Canadian-only and out-of-service network ways are dropped', () => {
+  assert.deepEqual(official.network.map(w => [w.id, w.owner]), [[11, 'BNSF'], [12, 'METX'], [16, 'NYCT']]);
+  assert.deepEqual(official.network[0].points, [[-100, 40], [-100.1, 40.1]]);
+});
+
+test('official.tsv has one row per service with an empty stop name, sorted', () => {
+  assert.deepEqual(officialRows(official.services), [
+    '00008\tMAX Yellow Line\t', '20008\tA\t', '20100\tBabylon Branch (1)\t', '20100\tBabylon Branch (2)\t',
+    '30019\tMonongahela Incline\t', '90015\tPH\t', '90299\tLas Vegas Monorail\t', 'Amtrak\tAcela\t', 'Amtrak\tEmpire Builder\t',
+  ]);
+});
+
+test('readRelations gives each route relation once, with its stops in order and their positions', () => {
+  const relations = readRelations(path.join(fixtures, 'relations'));
+  assert.deepEqual(relations.map(r => r.id), [100, 101]);
+  assert.deepEqual(relations[0], {
+    id: 100, route: 'train', ref: 'BNSF', name: 'Metra BNSF: Aurora => Chicago', operator: 'Metra', network: 'Metra',
+    stops: [{ name: 'Aurora', at: [-88.32, 41.76] }, { name: 'Chicago Union Station', at: [-87.64, 41.88] }, { name: '', at: [-87.63, 41.87] }],
+  });
+  assert.deepEqual(relations[1].stops.map(s => s.name), ['First', 'Second'], 'platforms stand in when no stop is marked');
+  assert.equal(relations[1].ref, '');
+});
+
+test('readStates reads polygons and their names from a shapefile', () => {
+  const states = readStates(fixtures, 'states');
+  assert.deepEqual(states.map(s => [s.fips, s.code, s.name, s.rings.length]), [['91', 'TL', 'Testland', 1], ['92', 'IS', 'Isle São Tomé', 2]]);
+  assert.deepEqual(states[1].rings[1], [[-78, 30], [-78, 30.5], [-77.5, 30.5], [-78, 30]]);
+});
+
+test('distinctShapes keeps one shape of each length per route', () => {
+  const rows = [
+    { OBJECTID: 1, feed_id: 'f', route_id: 'r', Shape__Length: 0.1234567 },
+    { OBJECTID: 2, feed_id: 'f', route_id: 'r', Shape__Length: 0.12345671 },
+    { OBJECTID: 3, feed_id: 'f', route_id: 'r', Shape__Length: 0.2 },
+    { OBJECTID: 4, feed_id: 'f', route_id: 's', Shape__Length: 0.1234567 },
+  ];
+  assert.deepEqual(distinctShapes(rows), [1, 3, 4]);
+});
+
+// A fake server for the tests: answers from a list, and records what was asked.
+function fakeGet(answers) {
+  const asked = [];
+  const get = async (url, options = {}) => {
+    asked.push({ url: String(url), body: options.body ? String(options.body) : '' });
+    const answer = answers.shift();
+    return { status: 200, text: async () => JSON.stringify(typeof answer === 'function' ? answer(String(url)) : answer) };
+  };
+  return { get, asked };
+}
+const quickClock = () => { const clock = { lastEnd: null, t: 0, waited: [], now: () => clock.t, sleep: async s => { clock.waited.push(s); clock.t += s * 1000; } }; return clock; };
+
+test('queryLayer asks page after page until the server has no more', async () => {
+  const page = (ids, more) => ({ type: 'FeatureCollection', features: ids.map(id => ({ type: 'Feature', id, properties: { OBJECTID: id }, geometry: null })), properties: more ? { exceededTransferLimit: true } : {} });
+  const { get, asked } = fakeGet([page([1, 2], true), page([3], false)]);
+  const features = await queryLayer('https://example.test/FeatureServer/0', { where: "route_type IN ('0')", outFields: 'OBJECTID' }, { get, clock: quickClock(), page: 2 });
+  assert.deepEqual(features.map(f => f.id), [1, 2, 3]);
+  assert.equal(asked.length, 2);
+  assert.match(asked[0].url, /\/FeatureServer\/0\/query$/);
+  assert.match(asked[1].body, /resultOffset=2/);
+  assert.match(asked[1].body, /f=geojson/);
+});
+
+test('fetchLabels asks for 50 ids at a time, at most once a second, and keeps what it has', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-labels-')), file = path.join(folder, 'wikidata.json');
+  const ids = Array.from({ length: 120 }, (_, i) => 'Q' + (i + 1));
+  const answer = url => {
+    const asked = new URL(url).searchParams.get('ids').split('|');
+    return { entities: Object.fromEntries(asked.map(id => [id, id === 'Q7' ? { id, missing: '' } : { id, labels: { en: { language: 'en', value: 'E' + id }, ja: { language: 'ja', value: 'J' + id } } }])) };
+  };
+  const { get, asked } = fakeGet([answer, answer, answer]);
+  const clock = quickClock();
+  const labels = await fetchLabels(ids, file, { get, clock });
+  assert.equal(asked.length, 3);
+  assert.deepEqual(asked.map(a => new URL(a.url).searchParams.get('ids').split('|').length), [50, 50, 20]);
+  assert.ok(asked[0].url.startsWith(LABELS_URL));
+  assert.equal(new URL(asked[0].url).searchParams.get('languages'), 'en|zh-hans|zh|ja');
+  assert.deepEqual(clock.waited, [1, 1]);
+  assert.deepEqual(labels.Q1, { en: 'EQ1', ja: 'JQ1' });
+  assert.deepEqual(labels.Q7, {});
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), labels);
+  const again = fakeGet([]);
+  await fetchLabels([...ids, 'Q1'], file, { get: again.get, clock });
+  assert.equal(again.asked.length, 0, 'labels already kept are not asked again');
+  fs.rmSync(folder, { recursive: true });
+});
