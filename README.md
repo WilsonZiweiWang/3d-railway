@@ -23,7 +23,11 @@ Taiwan and Japan. Choose a map from the selector.
 - Lines under construction
 - Metro and tram lines in 50 cities
 
-Network as of December 2026.
+Network as of December 2026. Stations are positioned by hand. Across all
+layers, lines that reliably match OpenStreetMap track use simplified routes
+generated [offline](tools/china/README.md). The browser loads these from
+`data/china/routes.js` after `data/china/map.js`. Other lines keep their
+approximate, hand-drawn routes.
 
 ## Japan
 
@@ -74,9 +78,8 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The sources for each map are listed under **Sources** at the bottom of that
-map. Japan's OpenStreetMap data is available under the
-[Open Database Licence](https://www.openstreetmap.org/copyright); the Japan
-map's Sources panel includes the required credit.
+map. Both maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under the [Open Database Licence (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Contributing
 
@@ -86,4 +89,4 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 
 [MIT](LICENSE) for the code. Third-party material, including three.js, the web
 font and boundary data derived from Apache ECharts, keeps its own license.
-Japan's OpenStreetMap data is licensed separately under the ODbL.
+OpenStreetMap data for both maps is licensed separately under the ODbL.

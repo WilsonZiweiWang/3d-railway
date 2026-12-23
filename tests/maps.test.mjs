@@ -95,11 +95,57 @@ test('mapLink and languageIn', () => {
 });
 
 // ---- check-data: checkMap ----
-import { checkMap, checkLanguages } from './check-data.mjs';
+import { checkMap, checkLanguages, loadMap } from './check-data.mjs';
 const words = () => ({ places: { A: '甲', B: '乙' }, lines: { L: '線' }, ui: { T: '題', S: '副', A: '現在' } });
 const ok = () => ({ id: 't', title: 'T', subtitle: 'S', asOf: 'A', view: { origin: [0, 0], scale: [100, 100], grid: [0, 0], whole: { at: [0, 0], distance: 500, tilt: .5 }, start: { height: 500, back: 300 } },
   regions: [], areas: { label: '', aria: '', list: [] }, land: [], borders: [], places: { a: [0, 0, 'A', 0], b: [1, 1, 'B', 1] }, systems: {},
   lines: [{ type: 'hsr', name: 'L', note: '', points: ['a', 'b'] }], figures: {}, about: '', sources: '' });
+const route = { path: '0,0,50000,40000,50000,60000', stops: ['a', 'b'] };
+test('addRoutes replaces only the matched line geometry and registers against this map', () => {
+  const c = ok();
+  c.lines[0].points = ['a', [0.5, 0.5], 'b'];
+  c.lines.push({ type: 'hsr', name: 'Other', note: 'Original', points: ['b', 'a'] });
+  R.add(c);
+  assert.equal(R.hasRoutes('t'), false);
+  R.addRoutes('t', { L: route });
+  assert.equal(R.hasRoutes('t'), true);
+  assert.deepEqual(R.get('t').lines, [
+    { type: 'hsr', name: 'L', note: '', ...route },
+    { type: 'hsr', name: 'Other', note: 'Original', points: ['b', 'a'] }
+  ]);
+  R.add(ok());
+  assert.equal(R.hasRoutes('t'), false);
+});
+test('addRoutes requires a registered map and rejects unknown lines without partial changes', () => {
+  assert.throws(() => R.addRoutes('missing', { L: route }), /missing/);
+  R.add(ok());
+  assert.throws(() => R.addRoutes('t', { L: route, Other: route }), /Other/);
+  assert.deepEqual(R.get('t'), ok());
+  assert.equal(R.hasRoutes('t'), false);
+});
+test('addRoutes rejects invalid guide coordinates even when the override stops match', () => {
+  const c = ok();
+  c.lines[0].points = ['a', [999, 0], 'b'];
+  R.add(c);
+  assert.throws(() => R.addRoutes('t', { L: route }), /"L".*point/i);
+  assert.deepEqual(c.lines[0].points, ['a', [999, 0], 'b']);
+  assert.equal(R.hasRoutes('t'), false);
+});
+test('addRoutes rejects malformed paths and missing or changed stops', () => {
+  R.add(ok());
+  for (const bad of [null, [], { L: null }, { L: { path: route.path } }, { L: { stops: [] } },
+    ...['', '0,0,1', '0,0,x,1', '0,0,0,0', '18000000,0,1,1', [], [route.path, '0,0']].map(path => ({ L: { ...route, path } })),
+    ...['a', ['a', 'z'], ['a'], ['b', 'a']].map(stops => ({ L: { ...route, stops } }))])
+    assert.throws(() => R.addRoutes('t', bad), /route|path|stop/i);
+  assert.equal(R.hasRoutes('t'), false);
+  assert.deepEqual(R.get('t'), ok());
+});
+test('check-data loads China routes after the map and detects a script that did not register routes', () => {
+  const map = R.choose('?map=china');
+  assert.equal(map.routeFile, 'data/china/routes.js');
+  assert.equal(loadMap(map), null);
+  assert.match(loadMap({ ...map, routeFile: 'data/china/zh.js' }), /zh\.js: .*did not register/);
+});
 test('a valid country has no messages', () => assert.deepEqual(checkMap(ok(), 't', { zh: words(), ja: words() }), { errors: [], warnings: [] }));
 // message: what one of the errors must say.
 const bad = (name, change, message = /./) => test('rejects ' + name, () => { const c = ok(); change(c); assert.match(checkMap(c, 't', {}).errors.join('\n'), message); });

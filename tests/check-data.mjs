@@ -98,12 +98,8 @@ export function checkMap(country, id, texts) {
 
   // One encoded path: whole numbers that decode to at least two different points in range.
   const route = (at, piece) => {
-    const parts = piece.split(',');
-    if (!parts.every(s => /^-?\d+$/.test(s))) return err(at + ' must be whole numbers separated by commas');
-    if (parts.length % 2) return err(at + ' has an odd count of numbers (' + parts.length + ')');
-    const pts = R.decodePath(piece);
-    if (new Set(pts.map(p => p.join(','))).size < 2) err(at + ' needs at least two different points');
-    else if (!pts.every(p => lonLat(p[0], p[1]))) err(at + ' has a point out of range');
+    const error = R.pathError(piece);
+    if (error) err(at + ' ' + error);
   };
   if (country.tracks !== undefined && !Array.isArray(country.tracks)) err('tracks is not a list');
   const tracks = Array.isArray(country.tracks) ? country.tracks : [], used = new Set();
@@ -266,6 +262,12 @@ function load(file, registered) {
   return registered() ? null : file + ': loaded but did not register anything';
 }
 
+export function loadMap(map) {
+  const error = load(map.folder + '/map.js', () => R.get(map.id));
+  if (error || !map.routeFile) return error;
+  return load(map.routeFile, () => R.hasRoutes(map.id));
+}
+
 function main() {
   const errors = [], info = [], warned = new Map();
   const report = (prefix, list) => list.forEach(m => console.log(prefix + m));
@@ -281,7 +283,7 @@ function main() {
   report('warning: ', shared.warnings);
 
   for (const map of R.maps) {
-    const e = load(map.folder + '/map.js', () => R.get(map.id));
+    const e = loadMap(map);
     if (e) { errors.push(e); continue; }
     const texts = {};
     for (const lang of map.languages) {
