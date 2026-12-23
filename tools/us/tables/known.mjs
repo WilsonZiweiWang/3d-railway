@@ -73,6 +73,11 @@ export const moved = [
   ...off('icr', 'Metrolink Antelope Valley Line', [[[-118.45132, 34.40802], 200]], 'Between Via Princessa and Vista Canyon the timetable shape takes the track beside the main track (OSM way 643031861, tagged 25 mph); the federal line lies on the main track (OSM way 643031840, tagged 79 mph).'),
 ];
 
+// Places without a station where a line doubles back, and is left so: {type, en, near, why}.
+export const turns = [
+  { type: 'icr', en: 'Metrolink Ventura County Line', near: [-119.19965, 34.25121], why: 'Not settled: the last station, East Ventura, is on the western leg of a triangle of track (OSM way 641766396), and the line comes from Oxnard, so trains turn back on one side of it or on the other; it is drawn over the eastern leg (OSM way 641766395), and neither source gives the way the trains take.' },
+];
+
 // Straight sections over 2 km: {near, why}, near being a spot on the section, away from its ends.
 export const straight = [
   { near: [-122.21476, 37.86199], why: 'The Berkeley Hills Tunnel (OSM ways 154650336 and 154666459, each 5.13 km), of which 4.7 km are drawn without a point; the timetable shape bends by only 11 m there.' },
@@ -85,7 +90,8 @@ export const trackEnds = [];
 // Stations off the land of the state outlines: {at, why}.
 export const offLand = [];
 
-// Which source a stretch takes where the two are far apart: {near, use: 'osm' | 'official', why, most?, layer?}. Where they are over 100 m apart there
+// Which source a stretch takes where the two are far apart: {near, use: 'osm' | 'official', why, most?, layer?, cuts?}, cuts being
+// spots where a long stretch is cut so that the entry counts only between them. Where they are over 100 m apart there
 // must be an entry, most being the greatest distance in metres that is accepted. near is a spot on the stretch, away from
 // its ends; it counts for the nearest stretch of every layer that has one there, or only for `layer`. The official source is the federal
 // rail network, or the timetable shape for a metro or tram.
@@ -124,4 +130,5 @@ export const sources = [
   both([-97.32208, 32.75028], 'cr', 120, 'At Fort Worth Amtrak\'s shape follows the BNSF Fort Worth Subdivision (OSM way 102653691), not the Duncan Subdivision (OSM way 102656213).'),
   both([-111.98517, 41.20989], 'icr', 220, 'At Ogden the FrontRunner has its own track (OSM way 1034900214, FrontRunner North Line), not the Evanston Subdivision (OSM way 10208196).'),
   both([-118.45167, 34.40798], 'icr', 190, 'The main track (OSM way 643031840, tagged 79 mph), not the track beside it (OSM way 643031861, tagged 25 mph).'),
+  { near: [-95.35212, 29.81974], use: 'official', layer: 'cr', most: 160, cuts: [[-95.34973, 29.81032], [-95.34253, 29.81984]], why: 'At Houston Amtrak\'s shape and the federal line (NARN 444136) take a curve from the Union Pacific\'s West Belt (OSM way 103242317) to its East Belt (OSM way 103033205) that OpenStreetMap lacks; the mapped tracks only cross there, at a right angle.' },
 ];

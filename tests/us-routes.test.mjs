@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
-import { entriesFor, joinShapes, offMapped, offTrack, relationsFor, routesFor, strays, wantFor } from '../tools/us/routes.mjs';
+import { entriesFor, hairpins, joinShapes, offMapped, offTrack, relationsFor, routesFor, strays, wantFor } from '../tools/us/routes.mjs';
 import { reportText } from '../tools/us/report.mjs';
 import { DOWNLOADS } from '../tools/us/fetch.mjs';
 import { FILES, readRelations } from '../tools/us/official.mjs';
@@ -105,6 +105,12 @@ test('the source is chosen between stations, so that one bad spot does not decid
   assert.deepEqual(r.stretches.map(s => s.source).sort(), ['official', 'osm']);
   assert.deepEqual(r.pieces.get(0).length, 1); about(lengthOfEntry(r, 0), 10000, 20);
   assert.equal(routesFor([train('Main', [straight])], federal([beside(8)], { amtrakStations: stations }), [way(1, straight)], {}).stretches[0].parts.length, 2);
+});
+test('a known source may count for only a part of the way between two stations', () => {
+  const near = draw([[0, 40], [10000, 40]]), go = source => routesFor([train('Main', [straight])], federal([near], { amtrakStations: ends }), [way(1, straight)], { sources: [source] }), entry = { near: at(5000), use: 'official', why: 'The bend is there.' };
+  const all = go(entry), part = go({ ...entry, cuts: [at(4000), at(6000)] }), away = (r, x) => Math.min(...r.stretches.map(s => nearest(at(x), s.points).metres));
+  about(away(all, 5000), 40, 2); about(away(all, 2000), 40, 2);
+  about(away(part, 5000), 40, 2); about(away(part, 2000), 0, 2); about(away(part, 8000), 0, 2); assert.deepEqual(part.problems, []);
 });
 test('a known source that names no stretch, or gives no reason, is a problem', () => {
   const go = source => routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, straight)], { sources: [source] }).problems;
@@ -253,6 +259,52 @@ test('slips that are closed are listed, and one closed by a straight section is 
   assert.deepEqual(closed.problems, []); about(closed.slips.get(0)[0].metres, 900, 5);
   const bare = go(parts.map((p, i) => way(i, p)));
   problem(bare.problems, 'Main', 'straight', '900 m'); assert.equal(bare.slips.get(0).length, 1);
+});
+test('a line does not go on up a branch and come back beside it to get past a break', () => {
+  // From the eastern track a branch leads on past the break, 40 m beside the line, to a tip where another one leads back to the western track.
+  const tip = [4300, 110], ways = [way(1, track([[0, 0], [4240, 0], [5000, 0]])), way(2, track([[5100, 0], [10000, 0]])), way(3, track([[5100, 0], [5000, 40], [4340, 40], tip])), way(4, track([tip, [4310, 40], [4240, 0]]))];
+  const r = routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), ways, {});
+  for (const p of pointsOf(r, 0)) assert.ok(nearest(p, straight).metres < 31, `${nearest(p, straight).metres} m off`);
+  assert.deepEqual(r.problems, []); assert.deepEqual(r.hairpins, []);
+});
+test('where two tracks beside each other overlap at a break, the line changes over without going back', () => {
+  // The points of the tracks are 150 m apart, so none is close to where the other track starts.
+  const tag = { railway: 'tram' }, r = routesFor([tram('Tram', [straight])], federal([], { stops: ends.map(s => ({ ...s, agency: 'City' })) }), [way(1, track([[0, 22], [5074, 22]], 150), tag), way(2, track([[5000, 0], [10000, 0]], 150), tag)], {});
+  about(lengthOfEntry(r, 0), 10022, 5); assert.deepEqual(r.problems, []); assert.deepEqual(r.hairpins, []);
+  // Here one is close, but past the start of the other track.
+  const past = routesFor([tram('Tram', [straight])], federal([], { stops: ends.map(s => ({ ...s, agency: 'City' })) }), [way(1, track([[0, 12], [5025, 12]], 150), tag), way(2, track([[5000, 0], [10000, 0]], 150), tag)], {});
+  about(lengthOfEntry(past, 0), 10012, 5); assert.deepEqual(past.hairpins, []);
+});
+test('a loop through two streets is followed through both, not twice through one', () => {
+  // The way in is by the northern street and the way out by the southern one, on tracks that meet only in the west.
+  const north = [[1500, 1000], [43, 56], [31, 55], [-29, 141], [-176, 57], [-292, -14], [-462, -172], [-573, -280], [-500, -428]], south = [[-500, -428], [-352, -282], [-207, -142], [-215, -100], [0, 0], [38, 17], [41, 47], [1500, 990]];
+  const runs = [[[1500, 1000], [33, 46], [-32, 150], [-277, -2], [-577, -277], [-498, -429]], [[-498, -429], [-198, -133], [-220, -98], [49, 20], [33, 46], [1500, 1000]]].map(draw), stops = [[1500, 1000], [-500, -428]].map(([x, y]) => ({ agency: 'City', at: at(x, y) }));
+  const r = routesFor([tram('Tram', runs)], federal([], { stops }), [north, south].map((spots, i) => way(i, track(spots), { railway: 'tram' })), {});
+  for (const [x, y] of [[-29, 141], [-100, 100], [-176, 57], [-100, -47], [0, 0]]) assert.ok(Math.min(...r.stretches.map(s => nearest(at(x, y), s.points).metres)) < 30, `(${x}, ${y}) is not drawn`);
+  assert.ok(Math.min(...r.stretches.map(s => nearest(at(-88, 28), s.points).metres)) > 30, 'nothing runs across between the streets');
+});
+test('a line that turns back on itself is a problem, except at a station or where its shape does so too', () => {
+  const spur = size => track([[0, 0], [5000, 0], [5000 + size, 5], [5000, 10], [5000, 3000]]), stretch = points => [{ services: [0], layer: 'cr', points }], line = [train('Main', [])];
+  const go = (points, shape = straight, stations = [], timetable = true) => hairpins(line, stretch(points), [{ pieces: [shape], stations, timetable }]);
+  assert.deepEqual(go(straight), []); assert.deepEqual(go(track([[0, 0], [5000, 0], [5000, 3000]])), [], 'a corner');
+  const [found] = go(spur(400)); assert.equal(found.line, 0); assert.equal(found.large, true); about(found.metres, 400, 40); about(metres(found.at, at(5400, 5)), 0, 1);
+  assert.equal(go(spur(35))[0].large, false);
+  assert.equal(go(spur(35).map(([x, y]) => [x, y + 60 / 111195]))[0].large, true, 'it turns 60 m off its shape');
+  assert.deepEqual(go(spur(400), spur(400)), []); assert.deepEqual(go(spur(400), straight, [at(5450)]), []);
+  assert.equal(go(spur(400), spur(400), [], false).length, 1, 'a shape made from mapped track proves nothing');
+  // Also where two stretches meet.
+  const [a, b] = [spur(400).slice(0, 109), spur(400).slice(108)];
+  assert.equal(hairpins(line, [...stretch(a), ...stretch(b)], [{ pieces: [straight], stations: [], timetable: true }]).length, 1);
+  const known = { type: 'cr', en: 'Main', near: at(200), why: 'Settled.' };
+  problem(routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, straight)], { turns: [known] }).problems, 'known.mjs', 'does not double back');
+});
+test('the federal line is not taken for a part whose ends it does not come near', () => {
+  // The track was moved 60 m, and the federal line still has the old place for a part that is too short to be plainly wrong.
+  const old = track([[0, 0], [4950, 0], [5000, 60], [5150, 60], [5200, 0], [10000, 0]]), up = track([[5075, 0], [5275, 300], [5275, 5000]]);
+  const stations = [...ends, station('Up', 5275, 'NY', 5000)], lines = [train('Main', [straight]), train('Up', [[...straight.slice(0, 102), ...up]])];
+  const r = routesFor(lines, federal([old], { amtrakStations: stations }), [way(1, [...straight.slice(0, 102), at(5075), ...straight.slice(102)]), way(2, up)], {});
+  assert.deepEqual(r.problems, []);
+  for (const id of r.pieces.get(0).flat()) for (const p of r.stretches[id].points) assert.ok(nearest(p, straight).metres < 31, `${nearest(p, straight).metres} m off`);
 });
 test('every stretch of a line is in one of its pieces', () => {
   // The two halves lie 25 m apart in the middle, so that a link joins them.
@@ -450,16 +502,16 @@ test('the report gives each stretch and line, the problems and the differences o
 });
 test('the report lists what the shape or other track fills, what is left out, and the sources of the parts of a stretch', () => {
   const r = { stretches: [{ id: 0, layer: 'cr', services: [0], points: straight, source: 'official', why: 'near', stats: null, parts: [{ source: 'official', why: 'near', stats: null, metres: 6000 }, { source: 'osm', why: 'far', stats: null, metres: 4000 }] }],
-    pieces: new Map([[0, [[0]]]]), gaps: new Map([[0, [{ metres: 700, from: at(0), to: at(700), filled: 'shape' }]]]), dropped: new Map([[0, [{ at: at(9000), metres: 800 }, { at: at(0), metres: 650, past: true }]]]), slips: new Map([[0, [{ metres: 900, from: at(4000), to: at(4900), filled: 'mapped track' }]]]), undrawn: new Map([[0, [{ metres: 420, worst: 260, at: at(9900) }]]]), problems: [] };
+    pieces: new Map([[0, [[0]]]]), gaps: new Map([[0, [{ metres: 700, from: at(0), to: at(700), filled: 'shape' }]]]), dropped: new Map([[0, [{ at: at(9000), metres: 800 }, { at: at(0), metres: 650, past: true }]]]), slips: new Map([[0, [{ metres: 900, from: at(4000), to: at(4900), filled: 'mapped track' }]]]), undrawn: new Map([[0, [{ metres: 420, worst: 260, at: at(9900) }]]]), hairpins: [{ line: 0, at: at(3000), metres: 32, large: false }], problems: [] };
   const text = reportText([train('Main', [straight])], r);
-  assert.match(text, /700 at .* by the shape/); assert.match(text, /slip of the shape: 900 at .* by the mapped track/); assert.match(text, /800 m dead end at/); assert.match(text, /650 m past the last station at/); assert.match(text, /420 m of the shape, up to 260 m away, at/); assert.match(text, /official 6\.0 km, osm 4\.0 km/);
+  assert.match(text.split('## To look at on the map')[1], /- Main \(cr\): 32 m at/); assert.match(text, /700 at .* by the shape/); assert.match(text, /slip of the shape: 900 at .* by the mapped track/); assert.match(text, /800 m dead end at/); assert.match(text, /650 m past the last station at/); assert.match(text, /420 m of the shape, up to 260 m away, at/); assert.match(text, /official 6\.0 km, osm 4\.0 km/);
 });
 test('every line taken from OpenStreetMap is found among the real route relations', { skip: !fs.existsSync(path.join(DOWNLOADS, FILES.relations)) && 'needs the downloads' }, () => {
   const relations = readRelations(path.join(DOWNLOADS, FILES.relations)), takes = [...realLines.flatMap(l => l.take.filter(t => t.osm).map(t => [l.en, t.osm])), ...realKnown.shapes.map(k => [k.en, k.take])];
   assert.deepEqual(takes.filter(([, take]) => !relationsFor(take, relations).length).map(([en]) => en), []);
 });
 test('every accepted exception has a place and a reason', () => {
-  for (const name of ['breaks', 'spurs', 'extensions', 'runs', 'shapes', 'fills', 'moved', 'overruns', 'straight', 'trackEnds', 'offLand', 'sources']) for (const k of realKnown[name]) {
+  for (const name of ['breaks', 'spurs', 'extensions', 'runs', 'shapes', 'fills', 'moved', 'overruns', 'turns', 'straight', 'trackEnds', 'offLand', 'sources']) for (const k of realKnown[name]) {
     assert.match(k.why, /^[A-Z].*\.$/); if (name === 'shapes' || k.whole) assert.ok(k.take ?? k.whole); else assert.equal((k.near ?? k.at ?? k.from).length, 2);
     if (name === 'moved' && !k.whole) assert.ok(k.most > 0, `${k.en} has no greatest distance`);
   }

@@ -24,7 +24,7 @@ const parts = s => {
 };
 
 // entries and what routesFor gives for them; relations are only for the list of those that OpenStreetMap takes found.
-export function reportText(entries, { stretches, pieces, gaps, dropped = new Map(), slips = new Map(), undrawn = new Map(), problems }, relations = []) {
+export function reportText(entries, { stretches, pieces, gaps, dropped = new Map(), slips = new Map(), undrawn = new Map(), hairpins = [], problems }, relations = []) {
   const names = s => s.services.map(i => entries[i].en).join(', '), total = list => list.reduce((sum, s) => sum + lengthOf(s.points), 0);
   const of = i => pieces.get(i).flat().map(id => stretches[id]), far = stretches.filter(s => s.stats?.worst > WORST).sort((a, b) => b.stats.worst - a.stats.worst);
   const takes = entries.flatMap(e => (e.osm ?? []).map(take => `- ${e.en} (${e.type}): ${relationsFor(take, relations).map(r => `${r.id} ${r.name}`).join('; ') || 'NONE'}`));
@@ -34,6 +34,7 @@ export function reportText(entries, { stretches, pieces, gaps, dropped = new Map
     'The comparison shows where the two sources disagree. It cannot show which one is right.', '',
     '## Problems', '', ...(problems.length ? problems.map(p => `- ${p}`) : ['None.']), '',
     `## Worst difference over ${WORST} m`, '', ...far.map(s => `- ${s.id}, ${s.layer}, ${names(s)}: ${whole(s.stats.worst)} m from the ${s.stats.against} at ${spot(s.stats.worstAt)}, ${s.source}: ${s.why}`), '',
+    '## To look at on the map', '', 'Places where a line doubles back a little, too short to be a problem.', '', ...hairpins.filter(h => !h.large).map(h => `- ${entries[h.line].en} (${entries[h.line].type}): ${whole(h.metres)} m at ${spot(h.at)}`), '',
     '## Relations of the lines from OpenStreetMap', '', ...takes, '',
     '## Lines', '', 'Filled: breaks in the mapped track and slips between loose ends of Amtrak\'s shape, in metres, where they start, and what fills them. Left out: track of the shape that is not drawn, and parts of the shape that the line is drawn away from.', '',
     ...table(['Line', 'Layer', 'Km', 'Pieces', 'Stretches', 'Filled', 'Left out'], entries.map((e, i) => [e.en, e.type, km(total(of(i))), pieces.get(i).length, of(i).length, [...gaps.get(i).map(g => `${whole(g.metres)} at ${spot(g.from)} by the ${g.filled}`), ...(slips.get(i) ?? []).map(g => `slip of the shape: ${whole(g.metres)} at ${spot(g.from)} by the ${g.filled}`)].join('; '),

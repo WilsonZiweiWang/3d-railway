@@ -101,7 +101,7 @@ function straightProblems(bare, known, nameOf) {
 }
 
 // The part of a stretch between two stations, with its source chosen: {...part, drawn: its points, source, why, stats, bare}.
-function choosePart(part, force, { federal, timetable, indexes, added }) {
+function choosePart(part, force, { federal, near, timetable, indexes, added }) {
   const { kind, services, points } = part, city = kind === 'city', own = lineIndex(points, CORRIDOR);
   // For a city line the comparison with the federal network would say nothing: that has no metros or trams.
   const shape = () => trackGraph(services.flatMap(i => timetable[i]).map((line, id) => ({ id, points: line })));
@@ -116,12 +116,19 @@ function choosePart(part, force, { federal, timetable, indexes, added }) {
     choice = choose({ use: 'osm', why: `the official route leaves out a bend: straight for ${Math.round(lengthOf(bent.section))} m where OpenStreetMap bends by ${Math.round(bent.away)} m` });
     bare = bareOf(choice);
   }
+  // A stretch goes on where the one before it ends. If the federal line does not come near that spot, it would be led there and back by a spike.
+  const step = !force && choice.source === 'official' ? Math.max(...[points[0], points.at(-1)].map(p => Math.min(...near(p).map(line => nearest(p, line).metres)))) : 0;
+  if (step > LIMIT[kind]) {
+    choice = choose({ use: 'osm', why: `the federal line is ${step < Infinity ? `${Math.round(step)} m` : 'far'} from an end of the stretch, which it shares with others` });
+    bare = bareOf(choice);
+  }
   const { stats } = choice, measured = !city && stats ? { median: stats.median, worst: stats.worst, worstAt: stats.worstAt, against: 'federal network' } : besideShapes(points, services.flatMap(i => indexes[i]));
   return { ...part, drawn: choice.points, source: choice.source, why: choice.why, stats: measured, bare };
 }
 
-// Chooses the sources of the stretches `raw`, each with its kind, 'city' or 'long'. A long stretch is cut at its stations first, so that one
-// bad spot does not decide for a thousand kilometres; parts next to each other with the same source stay one stretch.
+// Chooses the sources of the stretches `raw`, each with its kind, 'city' or 'long'. A long stretch is cut at its stations, and at the
+// `cuts` of known sources, first, so that one bad spot does not decide for a thousand kilometres; parts next to each other with the same source stay
+// one stretch.
 // network: the federal ways. timetable: for each line its pieces from the official shapes. stations: for each line. added: the points that
 // withPoints put into the ways. sources, straight: as in tables/known.mjs. nameOf: the name of a line, by number.
 // Returns {stretches, problems}, stretches with points simplified in steps of 0.00001 degree, and with source and parts: [{source, why, stats,
@@ -129,17 +136,20 @@ function choosePart(part, force, { federal, timetable, indexes, added }) {
 export function chooseSources(raw, { network, timetable, stations, added, sources, straight, nameOf }) {
   const problems = [], stretches = [], bare = [], indexes = timetable.map(pieces => pieces.map(p => lineIndex(p, CORRIDOR)));
   const federal = network.length ? trackGraph(withPoints(network, added)) : null, names = services => services.map(nameOf).join(', ');
+  // The federal ways with a point within about 1 km of a spot; no section of a way is longer than FILL (withPoints).
+  const lines = network.length ? withPoints(network, new Set()).map(way => way.points) : [], near = p => lines.filter(line => line.some(q => Math.abs(q[0] - p[0]) < 0.01 && Math.abs(q[1] - p[1]) < 0.01));
   let next = raw.length;
   const groups = raw.map(s => {
     if (s.kind === 'city') return [s];
     const near = lineIndex(s.points, AT_STATION);
-    return cutStretch(s, [...new Map(s.services.flatMap(i => stations[i]).map(p => [key(p), p])).values()].filter(p => near(p, true)), () => next++, APART);
+    const cuts = sources.filter(k => !k.layer || k.layer === s.layer).flatMap(k => k.cuts ?? []);
+    return cutStretch(s, [...new Map([...s.services.flatMap(i => stations[i]), ...cuts].map(p => [key(p), p])).values()].filter(p => near(p, true)), () => next++, APART);
   });
   const forced = forcedSources(groups.flat(), sources, problems);
   for (const group of groups) {
     const runs = [];
     for (const part of group) {
-      const force = forced.get(part), done = choosePart(part, force, { federal, timetable, indexes, added });
+      const force = forced.get(part), done = choosePart(part, force, { federal, near, timetable, indexes, added });
       bare.push(...done.bare);
       if (force && done.source !== force.use) problems.push(`known.mjs: the source ${force.use} is not used at ${spot(part.points[part.points.length >> 1])} for ${names(part.services)}: ${done.why}`);
       if (done.stats?.worst > LOOK && !(done.stats.worst <= force?.most)) problems.push(`${names(part.services)}: the two sources are up to ${Math.round(done.stats.worst)} m apart at ${spot(done.stats.worstAt)}, and known.mjs ${force?.most ? `accepts ${force.most} m` : 'does not say which one is right'}`);
