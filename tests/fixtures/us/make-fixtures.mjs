@@ -16,7 +16,7 @@ fs.writeFileSync(path.join(dir, 'ntm-routes.geojson'), fc([
   route('20100', '20100_1', '1', '', 'Babylon Branch', '2', 'b1', line([[-73.6, 40.7], [-73.3, 40.7]])),
   route('20100', '20100_1', '2', '', 'Babylon Branch', '2', 'b2', line([[-73.6, 40.71], [-73.4, 40.71]])),
   route('90015', '90015_1', 'PH', 'PH', 'Powell-Hyde', '5', 'ph', line([[-122.41, 37.78], [-122.42, 37.80]])),
-  route('30019', '30019_1', 'INC', '', 'Monongahela Incline', '7', 'inc', line([[-80.01, 40.43], [-80.01, 40.44]])),
+  route('30019;30020', '30019_1', 'INC', '', 'Monongahela Incline', '7', 'inc', line([[-80.01, 40.43], [-80.01, 40.44]])),
   route('90299', '90299_1', 'MONO', '', 'Las Vegas Monorail', '12', 'mono', line([[-115.17, 36.10], [-115.16, 36.13]])),
   route('00008', '00008_1', '4', '4', 'Division/Fessenden', '3', 'bus', line([[-122.6, 45.5], [-122.5, 45.5]])),
 ]));
@@ -28,6 +28,17 @@ fs.writeFileSync(path.join(dir, 'ntm-stops.geojson'), fc([
   stop('20008', '20008_6', 'A27N', '42 St-Port Authority Bus Terminal', '0', 'A27', '1', [-73.9898, 40.7574]),
   stop('20008', '20008_6', 'A27S', '42 St-Port Authority Bus Terminal', '0', 'A27', '1', [-73.9896, 40.7572]),
   stop('00008', '00008_1', '7777', 'Pioneer Square South', '0', '', '0;3', [-122.6781, 45.5185]),
+]));
+oid = 0;
+// Agencies: the National Transit Map names each NTD id; a route of agencies that share a feed has their ids joined by ";". 90299 is left out.
+const agency = (NTAD_NTD_ID, NTD_ID, Agency_Name) => [{ OBJECTID: ++oid, NTD_ID, NTAD_NTD_ID, Agency_Name, Common_Name: Agency_Name, City: '', State: '' }, null];
+fs.writeFileSync(path.join(dir, 'ntm-agencies.geojson'), fc([
+  agency('00008', '00008', 'Tri-County Metropolitan Transportation District of Oregon'),
+  agency('20008', '20008', 'MTA New York City Transit'),
+  agency('20100', '20100', 'MTA Long Island Rail Road'),
+  agency('90015', '90015', 'City and County of San Francisco'),
+  agency('30019;30020', '30020', 'Second Incline Authority'),
+  agency('30019;30020', '30019', 'Port Authority of Allegheny County'),
 ]));
 oid = 0;
 fs.writeFileSync(path.join(dir, 'amtrak-routes.geojson'), fc([

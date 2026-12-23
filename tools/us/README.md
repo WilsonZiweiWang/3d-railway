@@ -12,7 +12,7 @@ node tools/us/fetch.mjs [downloads folder]
 It fetches whatever is missing into `downloads/us/` (git-ignored), keeps all
 files there within 300 MB, and writes `tools/us/official.tsv`. A run that
 stops can be started again and carries on. The OpenStreetMap part asks one box
-at a time with pauses between, and takes hours.
+at a time with pauses between, and takes hours; `--no-osm` stops before it.
 
 ## Sources and terms
 
@@ -22,6 +22,7 @@ Read on 22 December 2026. "Terms" quotes each source's own statement.
 | --- | --- | --- | --- |
 | BTS National Transit Map Routes (compiled 23 September 2026) | [data.gov record](https://catalog.data.gov/dataset/national-transit-map-routes), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Transit_Map_Routes/FeatureServer/0) | Route types 0, 1, 2, 5, 7 and 12; one row per distinct shape | Licence: "Creative Commons Attribution 3.0 United States (CC-BY-3.0)"; credit: "Acknowledgment of the United States Department of Transportation (USDOT), Bureau of Transportation Statistics (BTS)" (and two agencies that run no rail). data.gov lists it as public domain. |
 | BTS National Transit Map Stops (compiled 23 September 2026) | [data.gov record](https://catalog.data.gov/dataset/national-transit-map-stops), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Transit_Map_Stops/FeatureServer/0) | Stops served by those route types, and their parent stations | As the routes. |
+| BTS National Transit Map Agencies (compiled 23 September 2026) | [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Transit_Map_Agencies/FeatureServer/0) | The agencies of the routes and stops kept, for their names | As the routes; its `License` field gives 1,237 agencies as public domain and 2 (neither runs rail) as CC BY 3.0. |
 | NTAD Amtrak Routes (updated 12 May 2026) | [data.gov record](https://catalog.data.gov/dataset/amtrak-routes), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Amtrak_Routes/FeatureServer/0) | All | "a work of the United States government … not protected by any U.S. copyrights … available for unrestricted public use"; credit: "Acknowledgment of the Federal Railroad Administration (FRA), the National Railroad Passenger Corporation (Amtrak), and the Bureau of Transportation Statistics (BTS)". |
 | NTAD Amtrak Stations (as of 8 October 2026) | [data.gov record](https://catalog.data.gov/dataset/amtrak-stations), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Amtrak_Stations/FeatureServer/0) | Train stations (`StnType` TRAIN) | As the routes; credit: "Acknowledgment of the National Railroad Passenger Corporation (Amtrak), and the Bureau of Transportation Statistics (BTS)". |
 | FRA North American Rail Network Lines (updated 19 October 2026) | [data.gov record](https://catalog.data.gov/dataset/north-american-rail-network-lines), [FeatureServer](https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_North_American_Rail_Network_Lines/FeatureServer/0), [data dictionary](https://doi.org/10.21949/1528950) | `PASSNGR` A, B, C, D, E, I or R (not T tourist, nor the Canadian O and V), and `NET` not A, F, R, T or X (abandoned, ferry, removed, trail, out of service) | Public domain, as the Amtrak layers; credit: "Acknowledgment of the Federal Railroad Administration (FRA) and the Bureau of Transportation Statistics (BTS)". |
@@ -29,6 +30,19 @@ Read on 22 December 2026. "Terms" quotes each source's own statement.
 | OpenStreetMap tracks and route relations | [Overpass API](https://overpass-api.de/) | Tracks as for Japan; route relations of trains, subways, light rail, trams, monorails and funiculars, with their member nodes | [ODbL](https://www.openstreetmap.org/copyright); credit: "© OpenStreetMap contributors". |
 | Wikidata labels | [wbgetentities](https://www.wikidata.org/w/api.php) | English, Chinese and Japanese labels of listed ids | [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). |
 
-The map must credit OpenStreetMap contributors, Amtrak, the Bureau of
-Transportation Statistics, the Federal Railroad Administration and the Census
-Bureau, as the sources ask.
+## Credits
+
+The sources ask for credit, so the US map credits all of these:
+
+- © OpenStreetMap contributors (linked to the copyright page);
+- Amtrak (the National Railroad Passenger Corporation);
+- the Bureau of Transportation Statistics (BTS), U.S. Department of
+  Transportation;
+- the Federal Railroad Administration (FRA), for the Amtrak Routes and the
+  North American Rail Network;
+- the U.S. Census Bureau, for the state outlines.
+
+The Census Bureau's note on the outlines: they are meant for display at
+1:500,000 and should not be shown at larger scales, nor used to measure areas
+or perimeters ("Cartographic boundary files should not be used for geographic
+analysis including area or perimeter calculation").

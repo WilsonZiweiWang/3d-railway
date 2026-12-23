@@ -20,11 +20,18 @@ test('readOfficial keeps the rail route types and maps them to modes', () => {
 test('a service has its names and every distinct shape once', () => {
   const max = service('00008_1/190');
   assert.equal(max.ntd, '00008');
+  assert.equal(max.agency, 'Tri-County Metropolitan Transportation District of Oregon');
   assert.equal(max.long, 'MAX Yellow Line');
   assert.equal(max.route, 'MAX Yellow Line');
   assert.equal(max.shape.length, 2, 'the same shape run the other way is kept once');
   assert.equal(service('20008_6/A').route, 'A');
   assert.equal(service('20008_6/A').short, 'A');
+});
+
+test('agencies are named from the agencies list, in the order of a shared feed\'s ids, else by their NTD id', () => {
+  assert.equal(service('30019_1/INC').agency, 'Port Authority of Allegheny County / Second Incline Authority');
+  assert.equal(service('30019_1/INC').ntd, '30019;30020');
+  assert.equal(service('90299_1/MONO').agency, '90299');
 });
 
 test('two services of one agency with the same name are told apart by their route ids', () => {
@@ -46,7 +53,7 @@ test('stops keep their parent station', () => {
     ['00008_1/7777', null], ['20008_6/A27', null], ['20008_6/A27N', '20008_6/A27'], ['20008_6/A27S', '20008_6/A27'],
   ]);
   const north = official.stops.find(s => s.id === '20008_6/A27N');
-  assert.deepEqual(north, { id: '20008_6/A27N', agency: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574] });
+  assert.deepEqual(north, { id: '20008_6/A27N', agency: 'MTA New York City Transit', ntd: '20008', name: '42 St-Port Authority Bus Terminal', parent: '20008_6/A27', at: [-73.9898, 40.7574] });
 });
 
 test('Amtrak stations are the train stations only', () => {
@@ -60,8 +67,10 @@ test('freight-only, tourist, Canadian-only and out-of-service network ways are d
 
 test('official.tsv has one row per service with an empty stop name, sorted', () => {
   assert.deepEqual(officialRows(official.services), [
-    '00008\tMAX Yellow Line\t', '20008\tA\t', '20100\tBabylon Branch (1)\t', '20100\tBabylon Branch (2)\t',
-    '30019\tMonongahela Incline\t', '90015\tPH\t', '90299\tLas Vegas Monorail\t', 'Amtrak\tAcela\t', 'Amtrak\tEmpire Builder\t',
+    '90299\tLas Vegas Monorail\t', 'Amtrak\tAcela\t', 'Amtrak\tEmpire Builder\t', 'City and County of San Francisco\tPH\t',
+    'MTA Long Island Rail Road\tBabylon Branch (1)\t', 'MTA Long Island Rail Road\tBabylon Branch (2)\t', 'MTA New York City Transit\tA\t',
+    'Port Authority of Allegheny County / Second Incline Authority\tMonongahela Incline\t',
+    'Tri-County Metropolitan Transportation District of Oregon\tMAX Yellow Line\t',
   ]);
 });
 

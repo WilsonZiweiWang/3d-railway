@@ -1,8 +1,8 @@
-// Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder]`. Everything goes to the folder, by default downloads/us/ (git-ignored).
+// Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder] [--no-osm]`; --no-osm stops before OpenStreetMap. Everything goes to the folder, by default downloads/us/ (git-ignored).
 // What is already there is not downloaded again. A run that stops can be started again and carries on.
 // All files kept in the folder together stay within 300 MB; an answer that would pass that is not kept, and the run stops.
 // Sources (terms in tools/us/README.md):
-//   BTS National Transit Map routes and stops, rail route types only; credit: USDOT/BTS (CC BY 3.0 US)
+//   BTS National Transit Map routes and stops, rail route types only, and the names of their agencies; credit: USDOT/BTS (CC BY 3.0 US)
 //   NTAD Amtrak Routes and Amtrak Stations; credit: Amtrak, FRA and BTS
 //   FRA North American Rail Network lines, passenger lines in use only; credit: FRA and BTS
 //   Census Bureau cartographic boundary file of the states, 1:500,000, 2024
@@ -26,6 +26,7 @@ const NTAD = 'https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services'
 export const LAYERS = {
   ntmRoutes: `${NTAD}/NTAD_National_Transit_Map_Routes/FeatureServer/0`,
   ntmStops: `${NTAD}/NTAD_National_Transit_Map_Stops/FeatureServer/0`,
+  ntmAgencies: `${NTAD}/NTAD_National_Transit_Map_Agencies/FeatureServer/0`,
   amtrakRoutes: `${NTAD}/NTAD_Amtrak_Routes/FeatureServer/0`,
   amtrakStations: `${NTAD}/NTAD_Amtrak_Stations/FeatureServer/0`,
   network: `${NTAD}/NTAD_North_American_Rail_Network_Lines/FeatureServer/0`,
@@ -55,6 +56,7 @@ export const WHERE = {
 const FIELDS = {
   ntmRoutes: 'OBJECTID,ntd_id,feed_id,route_id,shape_id,route_short_name,route_long_name,route_type',
   ntmStops: 'OBJECTID,ntd_id,feed_id,stop_id,stop_name,location_type,parent_station,stop_type',
+  ntmAgencies: 'OBJECTID,NTD_ID,NTAD_NTD_ID,Agency_Name,Common_Name,City,State',
   amtrakRoutes: 'OBJECTID,name',
   amtrakStations: 'OBJECTID,StnType,Code,Name,StationName,City,State',
   network: 'OBJECTID,FRAARCID,RROWNER1,PASSNGR,NET,STATEAB',
@@ -139,6 +141,16 @@ async function transitStops(say) {
   return features;
 }
 
+// The agencies of the rail routes and stops kept, for their names: the rows whose NTAD_NTD_ID is an ntd_id there.
+async function transitAgencies(say, folder) {
+  const ids = new Set([FILES.ntmRoutes, FILES.ntmStops].flatMap(f => JSON.parse(fs.readFileSync(path.join(folder, f), 'utf8')).features.map(x => x.properties.ntd_id)));
+  say(`  ${ids.size} agency ids`);
+  const features = [];
+  for (const batch of chunks([...ids].sort(), 100))
+    features.push(...await queryLayer(LAYERS.ntmAgencies, { where: `NTAD_NTD_ID IN (${batch.map(quote).join(',')})`, outFields: FIELDS.ntmAgencies, returnGeometry: 'false' }));
+  return features;
+}
+
 // Every file kept in the folder and below it.
 const keptFiles = folder => !fs.existsSync(folder) ? [] : fs.readdirSync(folder, { withFileTypes: true }).flatMap(e => {
   const full = path.join(folder, e.name);
@@ -173,18 +185,18 @@ export async function fetchLabels(ids, file, { get = fetch, clock = wikidataCloc
 // bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
-async function main(folder) {
+async function main(folder, { osm = true } = {}) {
   fs.mkdirSync(folder, { recursive: true });
   const say = text => console.log(text);
   const keep = (file, data, what) => keepWithin(file, data, { limitMB: LIMIT_MB, counted: keptFiles(folder), missing: [what] });
   const used = () => `${sizeMB(keptFiles(folder)).toFixed(1)} MB in all`;
 
-  const layers = { ntmRoutes: transitRoutes, ntmStops: transitStops };
-  for (const key of ['amtrakRoutes', 'amtrakStations', 'network', 'ntmRoutes', 'ntmStops']) {
+  const layers = { ntmRoutes: transitRoutes, ntmStops: transitStops, ntmAgencies: transitAgencies };
+  for (const key of ['amtrakRoutes', 'amtrakStations', 'network', 'ntmRoutes', 'ntmStops', 'ntmAgencies']) {
     const file = path.join(folder, FILES[key]);
     if (fs.existsSync(file)) continue;
     say(`asking for ${FILES[key]}`);
-    const features = layers[key] ? await layers[key](say) : await queryLayer(LAYERS[key], { where: WHERE[key], outFields: FIELDS[key] });
+    const features = layers[key] ? await layers[key](say, folder) : await queryLayer(LAYERS[key], { where: WHERE[key], outFields: FIELDS[key] });
     keep(file, JSON.stringify({ type: 'FeatureCollection', features }), FILES[key]);
     say(`${FILES[key]}: ${features.length} features, ${sizeMB([file]).toFixed(1)} MB; ${used()}`);
   }
@@ -206,6 +218,7 @@ async function main(folder) {
   writeOfficialList(official.services, path.join(here, 'official.tsv'));
   say(`official list: ${official.services.length} services, ${official.stops.length} stops, ${official.amtrakStations.length} Amtrak stations, ${official.network.length} network ways`);
 
+  if (!osm) return;
   const lines = [...official.services.flatMap(s => s.shape.map(points => ({ points }))), ...official.network];
   for (const [name, query, size] of [[FILES.relations, RELATIONS, BOX.relations], [FILES.tracks, TRACKS, BOX.tracks]]) {
     const boxes = boxesFor(lines, size);
@@ -219,5 +232,6 @@ async function main(folder) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main(downloadsFolder(process.argv.slice(2))).catch(err => { console.error(err.message); process.exitCode = 1; });
+  const args = process.argv.slice(2);
+  main(downloadsFolder(args.filter(a => a !== '--no-osm')), { osm: !args.includes('--no-osm') }).catch(err => { console.error(err.message); process.exitCode = 1; });
 }

@@ -215,7 +215,7 @@
    },
    "properties": {
     "OBJECTID": 8,
-    "ntd_id": "30019",
+    "ntd_id": "30019;30020",
     "feed_id": "30019_1",
     "shape_id": "inc",
     "route_id": "INC",

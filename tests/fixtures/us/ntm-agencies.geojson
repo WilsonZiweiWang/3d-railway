@@ -1,0 +1,89 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 1,
+    "NTD_ID": "00008",
+    "NTAD_NTD_ID": "00008",
+    "Agency_Name": "Tri-County Metropolitan Transportation District of Oregon",
+    "Common_Name": "Tri-County Metropolitan Transportation District of Oregon",
+    "City": "",
+    "State": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 2,
+    "NTD_ID": "20008",
+    "NTAD_NTD_ID": "20008",
+    "Agency_Name": "MTA New York City Transit",
+    "Common_Name": "MTA New York City Transit",
+    "City": "",
+    "State": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 3,
+    "NTD_ID": "20100",
+    "NTAD_NTD_ID": "20100",
+    "Agency_Name": "MTA Long Island Rail Road",
+    "Common_Name": "MTA Long Island Rail Road",
+    "City": "",
+    "State": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 4,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 4,
+    "NTD_ID": "90015",
+    "NTAD_NTD_ID": "90015",
+    "Agency_Name": "City and County of San Francisco",
+    "Common_Name": "City and County of San Francisco",
+    "City": "",
+    "State": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 5,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 5,
+    "NTD_ID": "30020",
+    "NTAD_NTD_ID": "30019;30020",
+    "Agency_Name": "Second Incline Authority",
+    "Common_Name": "Second Incline Authority",
+    "City": "",
+    "State": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 6,
+   "geometry": null,
+   "properties": {
+    "OBJECTID": 6,
+    "NTD_ID": "30019",
+    "NTAD_NTD_ID": "30019;30020",
+    "Agency_Name": "Port Authority of Allegheny County",
+    "Common_Name": "Port Authority of Allegheny County",
+    "City": "",
+    "State": ""
+   }
+  }
+ ]
+}

@@ -5,7 +5,7 @@ import path from 'node:path';
 
 // The files in the downloads folder.
 export const FILES = {
-  ntmRoutes: 'ntm-routes.geojson', ntmStops: 'ntm-stops.geojson', amtrakRoutes: 'amtrak-routes.geojson', amtrakStations: 'amtrak-stations.geojson',
+  ntmRoutes: 'ntm-routes.geojson', ntmStops: 'ntm-stops.geojson', ntmAgencies: 'ntm-agencies.geojson', amtrakRoutes: 'amtrak-routes.geojson', amtrakStations: 'amtrak-stations.geojson',
   network: 'narn-passenger.geojson', relations: 'relations', tracks: 'tracks', labels: 'wikidata.json',
 };
 export const STATES = 'cb_2024_us_state_500k';
@@ -33,15 +33,23 @@ function distinctLines(lines) {
   return kept;
 }
 
+// The name of each NTD id that routes and stops carry, from the National Transit Map's agencies. Agencies that share one feed carry
+// their ids joined by ";", and get their names joined by " / " in that order. An id the list lacks keeps the id as its name.
+function agencyNames(features) {
+  const names = new Map();
+  for (const { properties: p } of features) names.set(text(p.NTD_ID), text(p.Agency_Name));
+  return ntd => ntd.split(';').map(id => names.get(id.trim()) || id.trim()).join(' / ');
+}
+
 // services from the National Transit Map: one per feed and route, with every distinct shape of it. `route` is the name riders use:
 // the short name, else the long name, else the route id; two routes of one agency with the same name get their route ids added.
-function transitServices(features) {
+function transitServices(features, nameOf) {
   const byRoute = new Map();
   for (const { properties: p, geometry } of features) {
     if (!Object.hasOwn(MODES, text(p.route_type))) continue;
     const id = `${p.feed_id}/${p.route_id}`;
     if (!byRoute.has(id)) byRoute.set(id, {
-      id, agency: text(p.ntd_id), ntd: text(p.ntd_id), route: text(p.route_short_name) || text(p.route_long_name) || text(p.route_id),
+      id, agency: nameOf(text(p.ntd_id)), ntd: text(p.ntd_id), route: text(p.route_short_name) || text(p.route_long_name) || text(p.route_id),
       short: text(p.route_short_name), long: text(p.route_long_name), mode: MODES[text(p.route_type)], shape: [], routeId: text(p.route_id),
     });
     byRoute.get(id).shape.push(...linesOf(geometry));
@@ -66,13 +74,14 @@ function amtrakServices(features) {
 const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 // `folder` holds the files that fetch.mjs saves.
-// services: {id, agency, ntd, route, short, long, mode, shape: lines}. Transit agencies are named by their National Transit Database id.
-// stops: {id, agency, name, parent, at}; ids are feed/stop_id, and parent is the parent station's id or null.
+// services: {id, agency, ntd, route, short, long, mode, shape: lines}; agency is the agency's name, ntd its National Transit Database id.
+// stops: {id, agency, ntd, name, parent, at}; ids are feed/stop_id, and parent is the parent station's id or null.
 // amtrakStations: {code, name, city, state, at}, train stations only. network: {id, owner, points}, passenger lines in use.
 export function readOfficial(folder) {
-  const services = [...transitServices(readFeatures(path.join(folder, FILES.ntmRoutes))), ...amtrakServices(readFeatures(path.join(folder, FILES.amtrakRoutes)))].sort(byId);
+  const nameOf = agencyNames(readFeatures(path.join(folder, FILES.ntmAgencies)));
+  const services = [...transitServices(readFeatures(path.join(folder, FILES.ntmRoutes)), nameOf), ...amtrakServices(readFeatures(path.join(folder, FILES.amtrakRoutes)))].sort(byId);
   const stops = readFeatures(path.join(folder, FILES.ntmStops)).filter(f => f.geometry).map(({ properties: p, geometry }) => ({
-    id: `${p.feed_id}/${p.stop_id}`, agency: text(p.ntd_id), name: text(p.stop_name),
+    id: `${p.feed_id}/${p.stop_id}`, agency: nameOf(text(p.ntd_id)), ntd: text(p.ntd_id), name: text(p.stop_name),
     parent: text(p.parent_station) ? `${p.feed_id}/${text(p.parent_station)}` : null, at: geometry.coordinates.slice(0, 2),
   })).sort(byId);
   const amtrakStations = readFeatures(path.join(folder, FILES.amtrakStations)).filter(f => f.properties.StnType === 'TRAIN' && f.geometry).map(({ properties: p, geometry }) => ({
