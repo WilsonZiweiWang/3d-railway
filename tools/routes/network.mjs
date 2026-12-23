@@ -19,7 +19,8 @@ const key = p => p[0] + ',' + p[1];
 const point = text => text.split(',').map(Number);
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 const between = (a, b, t) => t <= 0 ? a.slice() : t >= 1 ? b.slice() : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const edgeId = (a, b) => { const p = key(a), q = key(b); return p < q ? p + '|' + q : q + '|' + p; };
+// The id of the edge between two points.
+export const edgeId = (a, b) => { const p = key(a), q = key(b); return p < q ? p + '|' + q : q + '|' + p; };
 const copySeg = s => ({ services: new Set(s.services), edges: new Set(s.edges) });
 const sameSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
 
@@ -195,6 +196,19 @@ function unfold(chain, parallel) {
   return [cutChain(chain, 0, middle), cutChain(chain, middle, Infinity)].flatMap(c => unfold(c, parallel));
 }
 
+// Tells whether a spot is within `parallel` metres of the line that `main` indexes and of every line added that runs beside it there, so that
+// tracks on both sides of a line are no farther apart than that.
+function withinAll(main, parallel) {
+  const lines = [];
+  return {
+    add: points => lines.push(lineIndex(points, parallel)),
+    spot: p => {
+      const on = main(p, true);
+      return on !== null && lines.every(line => { const beside = line(on.point, true); return !beside || metres(p, beside.point) <= parallel || line(p, true) !== null; });
+    },
+  };
+}
+
 // Makes one stretch of tracks that run side by side. The longest chain goes first: the parts of shorter chains that run beside it for
 // over ALONGSIDE metres become part of it, and what is left of them starts on it. Each is measured against its tracks as mapped;
 // only then does it move to the middle of all of them. Ends of other chains that stood on a moved point move with it.
@@ -205,15 +219,16 @@ function alongside(chains, parallel) {
     for (const c of alive) if (!done.has(c) && (!main || c.length > main.length)) main = c;
     if (!main) return [...alive];
     done.add(main);
-    const near = lineIndex(main.points.slice(), parallel), parts = [];
+    const near = withinAll(lineIndex(main.points.slice(), parallel), parallel), parts = [];
     const queue = [...alive].filter(c => !done.has(c)).reverse();
     while (queue.length) {
       const other = queue.pop();
       if (!alive.has(other) || !boxesMeet(main.box, other.box, 2 * parallel)) continue;
-      const beside = besideOf(near, other);
+      const beside = besideOf(near.spot, other);
       if (!beside) continue;
       const taken = absorb(main, other, beside, parallel);
       parts.push(taken);
+      near.add(taken.part);
       alive.delete(other);
       const left = [cutChain(other, 0, beside.from), cutChain(other, beside.to, Infinity)];
       left[0].points.splice(-1, 1, taken.start); left[1].points.splice(0, 1, taken.end);
@@ -272,23 +287,23 @@ function ownWay(chain, from, to) {
   return { points, segs: way.segs };
 }
 
-// Moves main to the middle of its own track and the parts beside it: each point to the mean of itself and the nearest spot of each part
-// that runs beside it there; where main takes a longer way than a part, it stays. Returns where each moved point went.
+// Moves main to the middle of its own track and the parts beside it: each point to halfway between the two spots farthest apart of itself
+// and the nearest spot of each part that runs beside it there, so that no track is farther from the line than half the width of them all.
+// Where main takes a longer way than a part, it stays. Returns where each moved point went.
 function toMiddle(main, parts, parallel) {
-  const index = new Map(main.points.map((p, i) => [p, i])), sums = main.points.map(p => [p[0], p[1], 1]);
+  const index = new Map(main.points.map((p, i) => [p, i])), beside = main.points.map(p => [p]);
   for (const { part, start, end } of parts) {
     const a = index.get(start), b = index.get(end), find = lineIndex(part, CELL);
     for (let k = Math.min(a, b); k <= Math.max(a, b); k++) {
       const { point: q, metres: away } = find(main.points[k]);
-      if (away > parallel) continue;
-      sums[k][0] += q[0]; sums[k][1] += q[1]; sums[k][2]++;
+      if (away <= parallel) beside[k].push(q);
     }
   }
   const moved = new Map();
   main.points = main.points.map((p, k) => {
-    const [x, y, n] = sums[k];
-    if (n === 1) return p;
-    const to = [x / n, y / n];
+    if (beside[k].length === 1) return p;
+    let widest = -1, to = null;
+    beside[k].forEach((q, i) => { for (const r of beside[k].slice(i + 1)) { const d = metres(q, r); if (d > widest) { widest = d; to = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]; } } });
     moved.set(key(p), to);
     return to;
   });

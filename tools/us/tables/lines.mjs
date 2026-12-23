@@ -8,7 +8,8 @@
 //   wikidata: the line's Wikidata item, for its Chinese and Japanese names.
 // Borderline cases are noted beside the entry, with a source where a fact decides it.
 const on = (agency, route) => ({ agency, route });
-// A service the federal data lacks, by the name (and operator, network or ref) of its OpenStreetMap route relation; Task 6 finds it.
+// A service the federal data lacks, by the name (and operator, network or ref) of its OpenStreetMap route relation, or by ref and network where
+// that has no name; ../routes.mjs finds it.
 const osm = (name, more = {}) => ({ osm: { name, ...more } });
 
 const AMTRAK = 'Amtrak';
@@ -83,7 +84,7 @@ const entries = [
   // The Alaska Railroad, one entry (ruling R22): only together do its trains run all year. Between Anchorage and Fairbanks the Denali
   // Star runs in summer and the Aurora Winter Train from mid-September to mid-May; the Hurricane Turn flag-stop train runs Thursday to
   // Monday in summer and on the first Thursday of each month from October to May. https://www.alaskarailroad.com/ride-a-train/schedules
-  { en: 'Alaska Railroad', type: 'cr', take: ['Denali Star', 'Aurora Winter Train', 'Hurricane Turn'].map(n => osm(n, { operator: 'Alaska Railroad' })) },
+  { en: 'Alaska Railroad', type: 'cr', take: ['Denali Star', 'Aurora Winter', 'Hurricane Turn'].map(n => osm(n, { network: 'ARR' })) },
 
   // Commuter and regional rail: Northeast
   { en: 'MBTA Fairmount Line', type: 'icr', take: [on(MBTA, 'Fairmount Line')] },
@@ -177,7 +178,7 @@ const entries = [
 
   // Commuter and regional rail: West
   ...['Antelope Valley Line', 'Orange County Line', 'Inland Empire-Orange County Line', 'Riverside Line', 'San Bernardino Line', 'Ventura County Line', '91/Perris Valley Line']
-    .map(l => ({ en: `Metrolink ${l}`, type: 'icr', take: [osm(l, { network: 'Metrolink' })] })),
+    .map(l => ({ en: `Metrolink ${l}`, type: 'icr', take: [osm(l, { network: 'Metrolink', ref: l.replace(/ Line$/, '') })] })),
   { en: 'Arrow', type: 'icr', take: [osm('Arrow', { network: 'Metrolink' })] },
   { en: 'Rail Runner Express', type: 'icr', take: [on('Rio Metro Regional Transit District', 'Rail Runner')] },
   { en: 'RTD A Line', type: 'icr', take: [on('Denver Regional Transportation District', 'A')] },
@@ -274,7 +275,7 @@ const entries = [
   { en: 'Monongahela Incline', type: 'monincline', take: [osm('Monongahela Incline')] },
   // Open 365 days a year, 6:30 am to 12:30 am, taking cash and Port Authority ConnectCards. https://www.duquesneincline.org/
   { en: 'Duquesne Incline', type: 'duquesneincline', take: [osm('Duquesne Incline')] },
-  { en: 'Morgantown PRT', type: 'morgantown', take: [osm('Morgantown Personal Rapid Transit')] },
+  { en: 'Morgantown PRT', type: 'morgantown', take: [osm('WVU PRT')] },
   { en: 'Red Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'RED')] },
   { en: 'Blue Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'BLUE')] },
   { en: 'Silver Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'SLVR')] },
@@ -320,7 +321,7 @@ const entries = [
 
   // Mountain and Southwest
   ...['C', 'E', 'R', 'T', 'W'].map(l => ({ en: `${l} Line`, type: 'denver', take: [on('Denver Regional Transportation District', l)] })),
-  { en: 'L Line', type: 'denver', take: [osm('L Line', { network: 'RTD' })] },     // suspended; see changes.mjs
+  { en: 'L Line', type: 'denver', take: [osm('', { ref: 'L', network: 'RTD' })] },     // suspended; see changes.mjs
   { en: 'Blue Line', type: 'trax', take: [on('Utah Transit Authority', '701')] },
   { en: 'Red Line', type: 'trax', take: [on('Utah Transit Authority', '703')] },
   { en: 'Green Line', type: 'trax', take: [on('Utah Transit Authority', '704')] },
@@ -359,7 +360,7 @@ const entries = [
   // The transit map lacks SacRT's weekday Green Line. https://en.wikipedia.org/wiki/SacRT_light_rail
   { en: 'Green Line', type: 'sacramento', take: [osm('Green Line', { network: 'SacRT' })] },
   // Angels Flight: open seven days a week, with Metro TAP cards accepted. https://www.angelsflight.org/
-  { en: 'Angels Flight', type: 'angelsflight', take: [osm('Angels Flight')] },
+  { en: 'Angels Flight', type: 'angelsflight', take: [osm("Angel's Flight")] },
 
   // Northwest, Hawaii
   { en: '1 Line', type: 'seattle', take: [on('Central Puget Sound Regional Transit Authority', '1 Line')] },
@@ -375,7 +376,7 @@ const entries = [
   { en: 'Skyline', type: 'honolulu', take: [on('City and County of Honolulu', 'SKYLINE')] },
 
   // Other systems missing from the federal data
-  { en: 'AirTrain JFK', type: 'airtrainjfk', take: [osm('AirTrain JFK')] },
+  { en: 'AirTrain JFK', type: 'airtrainjfk', take: [osm('', { ref: 'JFK', network: 'AirTrain JFK' })] },
   { en: 'AirTrain Newark', type: 'airtrainnewark', take: [osm('AirTrain Newark')] },
   { en: 'Las Vegas Monorail', type: 'lasvegas', take: [osm('Las Vegas Monorail')] },
   // The Hop: M-Line and L-Line (since 1 September 2026 again two lines after the summer's single festival line).
@@ -385,9 +386,9 @@ const entries = [
   // Sun Metro runs it seven days a week. https://en.wikipedia.org/wiki/El_Paso_Streetcar
   { en: 'El Paso Streetcar', type: 'elpaso', take: [osm('El Paso Streetcar')] },
   // MATA's trolleys are suspended, not closed; see changes.mjs.
-  { en: 'Main Street Line', type: 'memphis', take: [osm('Main Street Line', { network: 'MATA Trolley' })] },
-  { en: 'Riverfront Loop', type: 'memphis', take: [osm('Riverfront Loop', { network: 'MATA Trolley' })] },
-  { en: 'Madison Avenue Line', type: 'memphis', take: [osm('Madison Avenue Line', { network: 'MATA Trolley' })] },
+  { en: 'Main Street Line', type: 'memphis', take: [osm('Main Street Line', { network: 'MATA' })] },
+  { en: 'Riverfront Loop', type: 'memphis', take: [osm('Riverfront Loop', { network: 'MATA' })] },
+  { en: 'Madison Avenue Line', type: 'memphis', take: [osm('Madison Avenue Line', { network: 'MATA' })] },
 ];
 
 // Wikidata items by type and name, looked up through each line's English Wikipedia article and checked against its label and description.

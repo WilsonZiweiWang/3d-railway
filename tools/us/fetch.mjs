@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fetchTiles, keepWithin, tileFiles, SERVER } from '../routes/overpass.mjs';
+import { ask, fetchTiles, keepWithin, tileFiles, SERVER } from '../routes/overpass.mjs';
 import { TRACKS, boxesFor } from '../japan/fetch.mjs';
 import { readOfficial, writeOfficialList, slimRelations, FILES, STATES, MODES, PASSENGER, NOT_IN_USE } from './official.mjs';
 
@@ -38,6 +38,9 @@ export const LABELS_URL = 'https://www.wikidata.org/w/api.php';
 // positions. The plan wrote `out tags members`; the one answer the server gave to that was status 400, and `out body` is Overpass QL's
 // usual way of asking for tags with members.
 export const RELATIONS = `[out:json][timeout:240];relation["type"="route"]["route"~"^(train|subway|light_rail|tram|monorail|funicular)$"]({{box}});out body;node(r);out body;`;
+// Route relations whose track the query for tracks misses, because it no longer has a railway tag of track in use.
+// The Jacksonville Skyway: both ways of the Southbank and the Northbank Line.
+export const MEMBERS_OF = [8764536, 8764537];
 // The side of the boxes asked from the Overpass server, in degrees. Tracks come in smaller boxes, so that less freight track away from
 // the passenger lines is kept; a sample of 2-degree boxes had 12% fewer ways in the 1-degree boxes that hold passenger lines.
 export const BOX = { relations: 2, tracks: 1 };
@@ -182,6 +185,18 @@ export async function fetchLabels(ids, file, { get = fetch, clock = wikidataCloc
   return labels;
 }
 
+// The ways of the route relations `ids`, whatever their tags, in one request, as one more tile among the tracks in `folder`, so that readWays
+// reads them too. Nothing is asked if that file is there. `counted` are the paths of all other files that count towards limitMB.
+export async function fetchMembers(ids, { folder, get = fetch, clock, server = SERVER, limitMB = LIMIT_MB, counted = [], log = () => {} }) {
+  const list = ids.toSorted((a, b) => a - b), file = path.join(folder, `tile-relations_${list.join('_')}.json`);
+  if (fs.existsSync(file)) return;
+  const text = await ask(`[out:json][timeout:60];relation(id:${list.join(',')});way(r);out tags geom;`, { get, server, ...(clock ? { clock } : {}) });
+  if (!JSON.parse(text).elements.length) throw new Error(`the relations ${list.join(', ')} have no ways`);
+  fs.mkdirSync(folder, { recursive: true });
+  keepWithin(file, text, { limitMB, counted, missing: [path.basename(file)] });
+  log(`${path.basename(file)} saved`);
+}
+
 // bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
 // Linux's tar is GNU tar, which cannot read zip either, so unzip is used there.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
@@ -233,6 +248,7 @@ async function main({ folder, osm, server }) {
     const { files, MB } = await fetchTiles({ query, boxes, folder: tiles, limitMB: LIMIT_MB - sizeMB(binary), others: json, log: say, keep: slim, server });
     say(`${name}: ${files.length} files, ${MB.toFixed(1)} MB; ${used()}`);
   }
+  await fetchMembers(MEMBERS_OF, { folder: path.join(folder, FILES.tracks), counted: keptFiles(folder), log: say, server });
 }
 
 // The command line: [folder] [--no-osm] [--server URL]. --no-osm stops before OpenStreetMap; --server names another Overpass interpreter.

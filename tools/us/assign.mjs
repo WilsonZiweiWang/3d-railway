@@ -21,7 +21,7 @@ export function endStation(service, amtrakStations, end) {
 
 // official: {services: [{agency, route, shape?}], amtrakStations?} from readOfficial, or services read from official.tsv. An `end` is
 // checked where the services have their routes and the Amtrak stations are given.
-// lines: entries of tables/lines.mjs, whose take lists {agency, route}, or {osm: {name, operator?, network?, ref?}} for a service that the
+// lines: entries of tables/lines.mjs, whose take lists {agency, route}, or {osm: {name, operator?, network?, ref?}} (or ref and network without a name) for a service that the
 // official data lacks, which Task 6 finds among the OpenStreetMap route relations. leftOut: {agency, route?, why, source, official?}; with no route,
 // all the agency's services; official: false for a line that the official data doesn't have.
 // The result: lines, each entry with official services, in the order of its take, and its OpenStreetMap takes as osm; osmOnly, the
@@ -38,7 +38,7 @@ export function assign(official, lines, leftOut) {
     const services = [], osm = [];
     for (const t of entry.take) {
       if (t.osm) {
-        if (typeof t.osm.name !== 'string' || !t.osm.name) problems.push(`${entry.en}: an OpenStreetMap take without a name`);
+        if ((typeof t.osm.name !== 'string' || !t.osm.name) && !(t.osm.ref && t.osm.network)) problems.push(`${entry.en}: an OpenStreetMap take without a name, or a ref and a network`);
         else osm.push(t.osm);
         continue;
       }

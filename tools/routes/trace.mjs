@@ -189,7 +189,7 @@ export function lineIndex(points, size) {
 }
 
 // The part of a line between two distances from its start.
-function cut(points, from, to) {
+export function cut(points, from, to) {
   const part = [];
   let run = 0;
   for (let i = 1; i < points.length; i++) {

@@ -2,8 +2,8 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
-import { distinctShapes, queryLayer, fetchLabels, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
-import { fetchTiles, SERVER } from '../tools/routes/overpass.mjs';
+import { distinctShapes, queryLayer, fetchLabels, fetchMembers, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
+import { fetchTiles, readWays, SERVER } from '../tools/routes/overpass.mjs';
 import { insideOf } from '../tools/routes/land.mjs';
 import { assign, endStation } from '../tools/us/assign.mjs';
 import { lines, WIKIDATA } from '../tools/us/tables/lines.mjs';
@@ -189,6 +189,23 @@ test('relation tiles keep only the stop and platform nodes, and a relation in tw
   }
   assert.deepEqual(readRelations(folder), [{ id: 7, route: 'train', ref: 'X', name: 'Express', operator: '', network: '',
     stops: [{ id: 1, name: 'West', at: [-75, 40] }, { id: 2, name: 'East', at: [-73, 40] }] }]);
+  fs.rmSync(folder, { recursive: true });
+});
+
+test('fetchMembers asks once for the ways of route relations, whatever their tags, and readWays finds them', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-members-'));
+  const way = { type: 'way', id: 5, tags: { 'disused:railway': 'monorail' }, geometry: [{ lat: 30, lon: -81 }, { lat: 30.01, lon: -81 }] };
+  const { get, asked } = fakeGet([{ version: 0.6, elements: [way] }]), options = { folder, get, clock: quickClock(), server: 'https://overpass.example.test/api/interpreter' };
+  await fetchMembers([12, 7], options);
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].url, options.server);
+  assert.match(decodeURIComponent(asked[0].body), /relation\(id:7,12\);way\(r\);out tags geom;/);
+  assert.deepEqual(readWays(folder), [{ id: 5, tags: way.tags, points: [[-81, 30], [-81, 30.01]] }]);
+  await fetchMembers([7, 12], options);
+  assert.equal(asked.length, 1, 'what is there is not asked again');
+  await assert.rejects(fetchMembers([8], { ...options, get: fakeGet([{ elements: [way] }]).get, limitMB: 1e-6 }), /stopped/);
+  assert.equal(fs.readdirSync(folder).length, 1);
+  await assert.rejects(fetchMembers([9], { ...options, get: fakeGet([{ elements: [] }]).get }), /no ways/);
   fs.rmSync(folder, { recursive: true });
 });
 

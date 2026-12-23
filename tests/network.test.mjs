@@ -57,6 +57,17 @@ test('tracks 10 m apart for 2 km make one stretch along their middle', () => {
   assert.deepEqual(stretches[0].services, ['cr:a', 'cr:b']);
   for (const p of stretches[0].points) about(nearest(p, draw([[0, 0], [2000, 0]])).metres, 5, 0.5);
 });
+test('no track is farther from the shared stretch than half of how far apart they may be, whichever side it is on', () => {
+  for (const offs of [[0, 2, 4, 18], [0, 18, -18]]) {
+    // The first is longest, so the others are laid on it.
+    const lines = offs.map((y, i) => straight(0, i ? 2000 : 2400, y)), ways = lines.map((l, i) => way(i, l)), services = lines.map((l, i) => service(`city:${i}`, l));
+    const { routes } = servicesOnTrack(services, trackGraph(ways)), stretches = stretchesOf(routes, layerOf, { parallel: 20 });
+    for (const [i, y] of offs.entries()) {
+      const own = stretches.filter(s => s.services.includes(`city:${i}`)), away = Math.min(...own.map(s => nearest(at(1000, y), s.points).metres));
+      assert.ok(away <= 10.1, `${offs}: the track at ${y} is ${away} m away`);
+    }
+  }
+});
 test('tracks 60 m apart stay two stretches', () => {
   const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 60))],
     [service('cr:a', [[0, 0], [2000, 0]]), service('cr:b', [[0, 60], [2000, 60]])]);
