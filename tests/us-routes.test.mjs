@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
-import { entriesFor, joinShapes, offTrack, relationsFor, routesFor, wantFor } from '../tools/us/routes.mjs';
+import { entriesFor, joinShapes, offTrack, relationsFor, routesFor, strays, wantFor } from '../tools/us/routes.mjs';
 import { reportText } from '../tools/us/report.mjs';
 import { DOWNLOADS } from '../tools/us/fetch.mjs';
 import { FILES, readRelations } from '../tools/us/official.mjs';
@@ -100,7 +100,7 @@ test('a city stretch forced to the official source takes the timetable shape', (
 });
 test('the source is chosen between stations, so that one bad spot does not decide for the whole line', () => {
   const swerve = track([[0, 8], [8000, 8], [8500, 250], [9000, 8], [10000, 8]]), stations = [...ends, station('Middle', 5000)];
-  const r = routesFor([train('Main', [straight])], federal([swerve], { amtrakStations: stations }), [way(1, straight)], {});
+  const r = routesFor([train('Main', [straight])], federal([swerve], { amtrakStations: stations }), [way(1, straight)], { sources: [{ near: at(8000), use: 'osm', most: 260, why: 'The federal track is old here.' }] });
   assert.deepEqual(r.problems, []);
   assert.deepEqual(r.stretches.map(s => s.source).sort(), ['official', 'osm']);
   assert.deepEqual(r.pieces.get(0).length, 1); about(lengthOfEntry(r, 0), 10000, 20);
@@ -125,6 +125,20 @@ test('offTrack measures how far the stretches of a line are from its own mapped 
   about(offTrack(route, [{ points: track([[0, 0], [4000, 0]]) }, { points: track([[4500, 0], [10000, 0]]) }]).worst, 250, 26);
 });
 
+test('merging may put a line up to 25 m, or 45 m on a long line, from its own track, and past the usual limit for 250 m counted whole', () => {
+  // Three trams side by side: the third ends up 15 m from its own track, for as long as the first runs beside it.
+  const go = end => { const tracks = [[[0, 14], [end, 14 + end * 7 / 7500]], [[1000, 28], [8000, 32]], [[1500, 39], [10000, 38]]].map(l => track(l)); return routesFor(tracks.map((t, i) => tram(`T${i}`, [t])), federal(), tracks.map((t, i) => way(i, t, { railway: 'tram' })), {}).problems.filter(p => p.includes('own mapped track')); };
+  assert.deepEqual(go(2000), []); assert.equal(go(7500).length, 1); problem(go(7500), 'T2', '14.7 m from its own mapped track', 'more than 10 m for 3451 m');
+  for (const [kind, worst] of [['city', 25], ['long', 45]]) {
+    assert.equal(strays(kind, { worst, over: 250 }), false); assert.equal(strays(kind, { worst: worst + 0.1, over: 0 }), true);
+    assert.equal(strays(kind, { worst: 0, over: 250.27 }), false); assert.equal(strays(kind, { worst: 0, over: 250.5 }), true);
+  }
+});
+test('two sources over 100 m apart are a problem, unless known.mjs says which one is right up to that distance', () => {
+  const swerve = track([[0, 8], [4500, 8], [5000, 250], [5500, 8], [10000, 8]]), decided = { near: at(3000), use: 'osm', most: 260, why: 'The federal track is old here.' };
+  const go = sources => routesFor([train('Main', [straight])], federal([swerve], { amtrakStations: ends }), [way(1, straight)], { sources }).problems;
+  problem(go([]), 'Main', 'm apart', 'does not say'); assert.deepEqual(go([decided]), []); problem(go([{ ...decided, most: 240 }]), 'Main', 'accepts 240 m');
+});
 test('a track end far from a station is a problem, unless it is known', () => {
   const lines = [train('Main', [straight])], official = federal([], { amtrakStations: [ends[0], { ...station('East', 9000), at: at(9000, 200) }] }), ways = [way(1, straight)];
   const { problems } = routesFor(lines, official, ways, {});
@@ -169,18 +183,46 @@ test('a line stays on the broken track along its shape, not on the unbroken trac
   assert.deepEqual(r.problems, []);
   for (const p of pointsOf(r, 0)) assert.ok(nearest(p, shape).metres < 40, `${nearest(p, shape).metres} m off`);
 });
+test('two lines in tunnels beside each other, each broken where a crossover is not mapped, both stay in their own', () => {
+  // The tracks meet at both ends, and between them they are as far apart as `apart`. Each shape lies a little beside its own track.
+  for (const apart of [45, 75, 95]) {
+    const north = [way(1, track([[0, 0], [600, apart], [5000, apart]])), way(2, track([[4950, apart + 12], [11400, apart + 12], [12000, 0]]))];
+    const south = [way(3, track([[0, 0], [600, -5], [7000, -5]])), way(4, track([[6950, -17], [11400, -17], [12000, 0]]))];
+    const shapes = [track([[0, 0], [600, apart + 6], [11400, apart + 6], [12000, 0]]), track([[0, 0], [600, 4], [11400, 4], [12000, 0]])];
+    const r = routesFor(shapes.map((shape, i) => train(`Main ${i}`, [shape])), federal([], { amtrakStations: [station('West', 0), station('East', 12000)] }), [...north, ...south], {});
+    assert.deepEqual(r.problems, []);
+    shapes.forEach((shape, i) => { for (const p of pointsOf(r, i)) assert.ok(nearest(p, shape).metres < 30, `${apart} m apart: Main ${i} is ${nearest(p, shape).metres} m off`); });
+  }
+});
 test('a line far from its own shape is a problem that says where, unless it is known', () => {
   // Only track 280 m away is mapped, for 4 km.
-  const shape = straight, ways = [way(1, track([[0, 0], [3000, 0], [3300, 280], [7000, 280], [7300, 0], [10000, 0]]))], known = { type: 'cr', en: 'Main', near: at(5000), why: 'The line was moved.' };
-  const go = more => routesFor([train('Main', [shape])], federal([], { amtrakStations: ends }), ways, more).problems;
+  const shape = straight, ways = [way(1, track([[0, 0], [3000, 0], [3300, 280], [7000, 280], [7300, 0], [10000, 0]]))], known = { type: 'cr', en: 'Main', near: at(5000), most: 285, why: 'The line was moved.' };
+  const go = more => routesFor([train('Main', [shape])], federal([], { amtrakStations: ends }), ways, { sources: [{ near: at(2000), use: 'osm', most: 290, why: 'The line was moved.' }], ...more }).problems;
   assert.equal(go({}).length, 2); problem(go({}), 'Main', '280 m from its own shape'); problem(go({}), 'Main', 'its shape is up to 280 m');
   assert.deepEqual(go({ moved: [known, { ...known, near: at(5000, 280) }] }), []); assert.deepEqual(go({ moved: [{ ...known, near: undefined, whole: true }] }), []);
   problem(go({ moved: [{ ...known, near: at(1000) }] }), 'known.mjs', 'Main', 'not far from its shape');
+  problem(go({ moved: [{ ...known, most: 250 }] }), 'Main', '280 m from its own shape');
 });
 test('track that stops far short of the end of the shape is a problem', () => {
   const shape = track([[0, 0], [30000, 0]]), stations = [station('West', 0), station('Mid', 20000), station('East', 30000)];
   const r = routesFor([train('Main', [shape])], federal([], { amtrakStations: stations }), [way(1, shape.slice(0, 401))], {});
   problem(r.problems, 'Main', 'no mapped track for 10.0 km');
+});
+test('a loop where the trains turn round at a terminus is drawn where it is mapped, and listed where it is not', () => {
+  // Beside the tracks into the loop and out of it there is a way across.
+  const loop = [[6000, 0], [6200, 0], [6200, 200], [6000, 200]], shape = track([[0, 0], ...loop, [6000, 15], [0, 15]]), stations = [station('West', 0), station('East', 6000)];
+  const go = ways => routesFor([tram('Tram', [shape])], federal([], { stops: stations.map(s => ({ ...s, agency: 'City' })) }), [way(1, track([[0, 0], [6000, 0], [6000, 15], [0, 15]]), { railway: 'tram' }), ...ways], {});
+  const mapped = go([way(2, track([...loop, [6000, 15]]), { railway: 'tram' })]), bare = go([]);
+  assert.deepEqual(mapped.problems, []); assert.deepEqual(mapped.undrawn.get(0), []); about(nearest(at(6200, 200), pointsOf(mapped, 0)).metres, 0, 30);
+  assert.equal(bare.undrawn.get(0).length, 1); about(bare.undrawn.get(0)[0].worst, 270, 30);
+});
+test('a line that leaves mapped track along its own shape is a problem, unless that is known up to a distance', () => {
+  // The track along the shape is broken by 300 m twice, so the line takes the unbroken track 80 m away.
+  const ways = [way(1, track([[0, 0], [300, 80], [9700, 80], [10000, 0]])), way(2, track([[2000, 0], [2700, 0]])), way(3, track([[3200, 0], [3900, 0]]))], known = { type: 'cr', en: 'Main', near: at(2400), most: 90, why: 'A siding.' };
+  const go = moved => routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), ways, { moved }).problems, second = { ...known, near: at(3600) };
+  assert.equal(go([]).length, 2); problem(go([]), 'Main', 'mapped track', '80 m');
+  assert.deepEqual(go([known, second]), []);
+  problem(go([{ ...known, most: 70 }, second]), 'Main', 'mapped track', '80 m');
 });
 test('slips that are closed are listed, and one closed by a straight section is a problem', () => {
   const parts = [track([[0, 0], [4000, 0]]), track([[4900, 0], [10000, 0]])], go = ways => routesFor([train('Main', parts)], federal([], { amtrakStations: ends }), ways, {});
@@ -260,7 +302,7 @@ test('a short break in the mapped track is filled by the shape and listed, not a
   assert.equal(r.gaps.get(0).length, 1); about(r.gaps.get(0)[0].metres, 300, 10);
 });
 test('where the shape is far from the track, the line takes the mapped track between the spots where it comes back, and lists it', () => {
-  const real = track([[0, 0], [4000, 0], [5000, 700], [6000, 0], [10000, 0]]), r = routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, real)], { moved: [{ type: 'cr', en: 'Main', whole: true, why: 'The shape is wrong.' }] });
+  const real = track([[0, 0], [4000, 0], [5000, 700], [6000, 0], [10000, 0]]), r = routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, real)], { moved: [{ type: 'cr', en: 'Main', whole: true, why: 'The shape is wrong.' }], sources: [{ near: at(2000), use: 'osm', most: 710, why: 'The shape is wrong.' }] });
   assert.deepEqual(r.problems, []); about(lengthOfEntry(r, 0), lengthOf(real), 30);
   assert.equal(r.gaps.get(0).length, 1); assert.equal(r.gaps.get(0)[0].filled, 'mapped track');
 });
@@ -385,9 +427,9 @@ test('the report gives each stretch and line, the problems and the differences o
 });
 test('the report lists what the shape or other track fills, what is left out, and the sources of the parts of a stretch', () => {
   const r = { stretches: [{ id: 0, layer: 'cr', services: [0], points: straight, source: 'official', why: 'near', stats: null, parts: [{ source: 'official', why: 'near', stats: null, metres: 6000 }, { source: 'osm', why: 'far', stats: null, metres: 4000 }] }],
-    pieces: new Map([[0, [[0]]]]), gaps: new Map([[0, [{ metres: 700, from: at(0), to: at(700), filled: 'shape' }]]]), dropped: new Map([[0, [{ at: at(9000), metres: 800 }, { at: at(0), metres: 650, past: true }]]]), slips: new Map([[0, [{ metres: 900, from: at(4000), to: at(4900), filled: 'mapped track' }]]]), problems: [] };
+    pieces: new Map([[0, [[0]]]]), gaps: new Map([[0, [{ metres: 700, from: at(0), to: at(700), filled: 'shape' }]]]), dropped: new Map([[0, [{ at: at(9000), metres: 800 }, { at: at(0), metres: 650, past: true }]]]), slips: new Map([[0, [{ metres: 900, from: at(4000), to: at(4900), filled: 'mapped track' }]]]), undrawn: new Map([[0, [{ metres: 420, worst: 260, at: at(9900) }]]]), problems: [] };
   const text = reportText([train('Main', [straight])], r);
-  assert.match(text, /700 at .* by the shape/); assert.match(text, /slip of the shape: 900 at .* by the mapped track/); assert.match(text, /800 m dead end at/); assert.match(text, /650 m past the last station at/); assert.match(text, /official 6\.0 km, osm 4\.0 km/);
+  assert.match(text, /700 at .* by the shape/); assert.match(text, /slip of the shape: 900 at .* by the mapped track/); assert.match(text, /800 m dead end at/); assert.match(text, /650 m past the last station at/); assert.match(text, /420 m of the shape, up to 260 m away, at/); assert.match(text, /official 6\.0 km, osm 4\.0 km/);
 });
 test('every line taken from OpenStreetMap is found among the real route relations', { skip: !fs.existsSync(path.join(DOWNLOADS, FILES.relations)) && 'needs the downloads' }, () => {
   const relations = readRelations(path.join(DOWNLOADS, FILES.relations)), takes = [...realLines.flatMap(l => l.take.filter(t => t.osm).map(t => [l.en, t.osm])), ...realKnown.shapes.map(k => [k.en, k.take])];
@@ -396,5 +438,6 @@ test('every line taken from OpenStreetMap is found among the real route relation
 test('every accepted exception has a place and a reason', () => {
   for (const name of ['breaks', 'spurs', 'extensions', 'runs', 'shapes', 'fills', 'moved', 'overruns', 'straight', 'trackEnds', 'offLand', 'sources']) for (const k of realKnown[name]) {
     assert.match(k.why, /^[A-Z].*\.$/); if (name === 'shapes' || k.whole) assert.ok(k.take ?? k.whole); else assert.equal((k.near ?? k.at ?? k.from).length, 2);
+    if (name === 'moved' && !k.whole) assert.ok(k.most > 0, `${k.en} has no greatest distance`);
   }
 });

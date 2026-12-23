@@ -54,20 +54,24 @@ export const fills = [
   { type: 'icr', en: 'LIRR Ronkonkoma Branch', near: [-72.367, 41.0988], why: 'The last 0.7 km to Greenport: the timetable shape ends at the station of the National Transit Map Stops, the mapped track (OSM way 377806762) stops short of it, and the federal line (NARN 388640) is 0.2 km beside.' },
 ];
 
-// Where a line is right although it is over 200 m from its own official shape: {type, en, near, why}, near being a spot on the line or on
-// the shape in that part, or `whole` instead of near for a shape that is wrong all along.
-const off = (type, en, spots, why) => spots.map(near => ({ type, en, near, why }));
+// Where a line stays as it is drawn although that is over 200 m from its own official shape, or although the shape lies on other mapped
+// track: {type, en, near, most, why}, near being a spot on the line or on the shape in that part and most the greatest distance in metres that
+// is accepted there, or `whole` instead of the two for a shape that is wrong all along. Mostly the line is right; `Not settled` marks where
+// the data does not say which of the two is.
+const off = (type, en, spots, why) => spots.map(([near, most]) => ({ type, en, near, most, why }));
 const harlem = 'The timetable shape cuts across here; the federal line and the mapped Harlem Line (OSM way 184252702 and those after it) lie on each other.';
 const pomona = 'Not settled: Amtrak\'s shape follows a federal line (NARN 344359) from which the nearest mapped track is up to 0.6 km away; the line drawn is on the Union Pacific\'s Alhambra Subdivision (OSM way 178088580), beside which there is a federal line, too (NARN 335894).';
 export const moved = [
   { type: 'icr', en: 'Metro-North Waterbury Branch', whole: true, why: 'The timetable shape has only 8 points and leaves the track by up to 2.3 km; the line drawn is within 21 m of both the federal line and OpenStreetMap (ruling R37).' },
-  ...off('icr', 'Metro-North Harlem Line', [[-73.5719, 41.64583], [-73.57437, 41.69514], [-73.56644, 41.76228], [-73.55949, 41.79145], [-73.61785, 41.44363]], harlem),
-  ...off('icr', 'NJ Transit Port Jervis Line', [[-74.14621, 41.28415]], 'The timetable shape cuts a bend; the federal line and the mapped Southern Tier Line (OSM way 96005764) lie within 2 m of each other.'),
-  ...off('icr', 'RTD A Line', [[-104.73348, 39.83559], [-104.73545, 39.83746]], 'The timetable shape cuts the bend at the airport; the federal line and the mapped RTD A Line (OSM way 220697502) lie within 2 m of each other.'),
-  ...off('icr', 'TEXRail', [[-97.04593, 32.92256]], 'The timetable shape cuts the bend; the federal line and the mapped TEXRail track (OSM way 384135063) lie within 1 m of each other.'),
-  ...off('cr', 'California Zephyr', [[-96.71181, 40.81547]], 'At Lincoln the nearest mapped track is up to 0.2 km from the federal line that Amtrak\'s shape follows; the line drawn is on the mapped main tracks (such as OSM way 896831113) and passes 0.09 km from the station (LNK), the federal line 0.12 km.'),
-  ...off('cr', 'Empire Builder', [[-93.2138, 44.97811], [-93.21495, 44.97608]], 'In Minneapolis the nearest mapped track is up to 0.25 km from the federal line that Amtrak\'s shape follows; the line drawn is on the BNSF Midway Subdivision (OSM way 360131250).'),
-  ...['Sunset Limited', 'Texas Eagle'].flatMap(en => off('cr', en, [[-117.80579, 34.04707], [-117.80671, 34.05478]], pomona)),
+  ...off('icr', 'Metro-North Harlem Line', [[[-73.5719, 41.64583], 320], [[-73.57437, 41.69514], 1220], [[-73.56644, 41.76228], 380], [[-73.55949, 41.79145], 610], [[-73.61785, 41.44363], 230]], harlem),
+  ...off('icr', 'NJ Transit Port Jervis Line', [[[-74.14621, 41.28415], 250]], 'The timetable shape cuts a bend; the federal line and the mapped Southern Tier Line (OSM way 96005764) lie within 2 m of each other.'),
+  ...off('icr', 'RTD A Line', [[[-104.73348, 39.83559], 270], [[-104.73545, 39.83746], 270]], 'The timetable shape cuts the bend at the airport; the federal line and the mapped RTD A Line (OSM way 220697502) lie within 2 m of each other.'),
+  ...off('icr', 'TEXRail', [[[-97.04593, 32.92256], 250]], 'The timetable shape cuts the bend; the federal line and the mapped TEXRail track (OSM way 384135063) lie within 1 m of each other.'),
+  ...off('cr', 'California Zephyr', [[[-96.71181, 40.81547], 220]], 'At Lincoln the nearest mapped track is up to 0.2 km from the federal line that Amtrak\'s shape follows; the line drawn is on the mapped main tracks (such as OSM way 896831113) and passes 0.09 km from the station (LNK), the federal line 0.12 km.'),
+  ...off('cr', 'Empire Builder', [[[-93.2138, 44.97811], 250], [[-93.21495, 44.97608], 260]], 'In Minneapolis the nearest mapped track is up to 0.25 km from the federal line that Amtrak\'s shape follows; the line drawn is on the BNSF Midway Subdivision (OSM way 360131250).'),
+  ...['Sunset Limited', 'Texas Eagle'].flatMap(en => off('cr', en, [[[-117.80579, 34.04707], 620], [[-117.80671, 34.05478], 620]], pomona)),
+  ...['Sunset Limited', 'Texas Eagle'].flatMap(en => off('cr', en, [[[-106.46788, 31.77345], 110]], 'At El Paso Amtrak\'s shape takes the International Industrial Lead (OSM way 102652589) for 0.6 km; the line drawn stays on the Union Pacific\'s main line, the Lordsburg Subdivision (OSM way 326663980, tagged 79 mph), on which the shape is before and after.')),
+  ...off('icr', 'Metrolink Antelope Valley Line', [[[-118.45132, 34.40802], 200]], 'Between Via Princessa and Vista Canyon the timetable shape takes the track beside the main track (OSM way 643031861, tagged 25 mph); the federal line lies on the main track (OSM way 643031840, tagged 79 mph).'),
 ];
 
 // Straight sections over 2 km: {near, why}, near being a spot on the section, away from its ends.
@@ -82,15 +86,43 @@ export const trackEnds = [];
 // Stations off the land of the state outlines: {at, why}.
 export const offLand = [];
 
-// Stretches where one source is plainly wrong: {near, use: 'osm' | 'official', why, layer?}. near is a spot on the stretch, away from
+// Which source a stretch takes where the two are far apart: {near, use: 'osm' | 'official', why, most?, layer?}. Where they are over 100 m apart there
+// must be an entry, most being the greatest distance in metres that is accepted. near is a spot on the stretch, away from
 // its ends; it counts for the nearest stretch of every layer that has one there, or only for `layer`. The official source is the federal
 // rail network, or the timetable shape for a metro or tram.
-const both = (near, layer, why) => ({ near, use: 'official', layer, why: `${why} The federal line lies on that track.` });
+const both = (near, layer, most, why) => ({ near, use: 'official', layer, most, why: `${why} The federal line lies on that track.` });
+const mapped = (near, layer, most, place, away, track, way) => ({ near, use: 'osm', layer, most, why: `${place}: the nearest mapped railway is ${away} m from the federal line; the line is drawn on it (${track}, OSM way ${way}).` });
+const named = (near, layer, most, why) => ({ near, use: 'osm', layer, most, why });
 export const sources = [
-  both([-113.32153, 35.51278], 'cr', 'Two main tracks 0.25 km apart: Amtrak\'s shape follows OSM way 1059274671, not OSM way 16978048.'),
-  both([-81.03581, 33.98827], 'cr', 'At Columbia Amtrak\'s shape follows the CSX Columbia Subdivision (OSM way 1374152622), not the line 0.12 km east of it (OSM way 158973918).'),
-  both([-90.20995, 38.62366], 'cr', 'At St. Louis Amtrak\'s shape follows the Merchants Subdivision (OSM way 338518231), not the Jefferson City Subdivision (OSM way 338518236).'),
-  both([-97.32208, 32.75028], 'cr', 'At Fort Worth Amtrak\'s shape follows the BNSF Fort Worth Subdivision (OSM way 102653691), not the Duncan Subdivision (OSM way 102656213).'),
-  both([-111.98517, 41.20989], 'icr', 'At Ogden the FrontRunner has its own track (OSM way 1034900214, FrontRunner North Line), not the Evanston Subdivision (OSM way 10208196).'),
-  both([-118.45167, 34.40798], 'icr', 'The main track (OSM way 643031840, tagged 79 mph), not the track beside it (OSM way 643031861, tagged 25 mph).'),
+  // The federal line lies on no mapped railway.
+  ...['hsr', 'cr'].map(layer => mapped([-73.95414, 40.74125], layer, 120, 'Queens end of the East River Tunnels', 117, 'New York Terminal District', 46493328)),
+  mapped([-121.4987, 38.58622], 'cr', 210, 'Sacramento, California Zephyr and Capitol Corridor', 202, 'Martinez Subdivision', 334074280),
+  mapped([-121.49884, 38.58662], 'cr', 250, 'Sacramento, Coast Starlight', 202, 'Martinez Subdivision, on the track beside that one', 201659794),
+  mapped([-148.90106, 63.72314], 'cr', 130, 'Alaska Railroad at 63.72 degrees north', 123, 'Mountain Subdivision', 1157777005),
+  mapped([-149.79182, 62.71564], 'cr', 200, 'Alaska Railroad at 62.72 degrees north', 187, 'Mountain Subdivision', 767402936),
+  mapped([-149.89582, 62.66491], 'cr', 140, 'Alaska Railroad at 62.66 degrees north', 136, 'Mountain Subdivision', 192711981),
+  mapped([-122.18371, 48.00473], 'cr', 190, 'Everett, 3.4 km from the station (EVR)', 186, 'BNSF Bellingham Subdivision', 92408078),
+  mapped([-96.71428, 40.8145], 'cr', 210, 'Lincoln', 196, 'BNSF Creston Subdivision, on the track beside that one', 896831113),
+  mapped([-93.21343, 44.97807], 'cr', 260, 'Minneapolis', 246, 'BNSF Midway Subdivision, on the track beside that one', 360131250),
+  ...['cr', 'icr'].map(layer => mapped([-122.33042, 47.58587], layer, 130, 'Seattle, 1.4 km from King Street (SEA)', 120, 'BNSF Seattle Subdivision', 345635570)),
+  mapped([-83.53987, 41.63644], 'cr', 160, 'Toledo', 153, 'NS Chicago Line, on the track beside that one', 258715964),
+  ...['cr', 'icr'].map(layer => mapped([-77.00594, 38.89189], layer, 130, 'Washington, south of Union Station', 123, 'Washington Terminal District', 682843632)),
+  mapped([-79.37681, 36.08551], 'cr', 140, 'Burlington, 5 km from the station (BNC)', 137, 'NS Danville District H Line', 97400184),
+  mapped([-95.34727, 29.77529], 'cr', 160, 'Houston', 153, 'Union Pacific Railroad', 513402802),
+  // The federal line is that of another railway.
+  named([-111.71295, 40.26417], 'icr', 150, 'At Orem, 2 km from Orem Central, the FrontRunner has its own track (OSM way 762329402, FrontRunner South Line); the federal line lies on the Union Pacific\'s Provo Subdivision (OSM way 298119542).'),
+  named([-73.95104, 40.74132], 'icr', undefined, 'At Long Island City the federal line lies on the C Secondary, a freight track (OSM way 759507738, tagged 10 mph), over 50 m from the tracks into the East River Tunnels, which are mapped (OSM ways 46493328, 46746657, 46746659 and 46746660, tagged 60 mph), and the timetable shape of eight of the lines lies on them.'),
+  // City lines on the mapped track of their own name, and the timetable shape that leaves it.
+  named([-76.597, 39.293], 'baltimoremetro', 200, 'The timetable shape cuts the bend; the line drawn is on the Metro SubwayLink\'s own track (OSM way 834843615), within 16 m of the Shot Tower and Johns Hopkins stations of the National Transit Map Stops.'),
+  named([-93.21407, 44.87655], 'minneapolis', 150, 'The timetable shape cuts the bend; the line drawn is on the Blue Line\'s own track (OSM way 97734628), within 10 m of the stops of Terminal 1 and Terminal 2 of the National Transit Map Stops.'),
+  named([-80.04384, 40.38609], 'pittsburgh', 130, 'The timetable shape cuts the bend; the line drawn is in the Mt. Lebanon Tunnel (OSM way 424832311), and within 11 m of the stops Dormont Junction and Mount Lebanon of the National Transit Map Stops.'),
+  named([-121.44502, 38.60534], 'sacramento', 110, 'The timetable shape cuts the bend; the line drawn is on the Blue Line\'s own track (OSM way 37108531), within 8 m of the stops Royal Oaks and Swanston of the National Transit Map Stops.'),
+  // Undecided.
+  named([-118.34873, 34.10378], 'lametro', 170, 'Not settled: the tunnel of the B Line 1 km from Hollywood/Highland is approximate in OpenStreetMap (OSM way 1547790106 and those after it), and the timetable shape has too few points there to say better.'),
+  { near: [-117.80257, 34.05034], use: 'osm', layer: 'cr', most: 620, why: pomona },
+  // The federal line lies on mapped track, and the trace had taken the track beside it.
+  both([-81.03581, 33.98827], 'cr', 130, 'At Columbia Amtrak\'s shape follows the CSX Columbia Subdivision (OSM way 1374152622), not the line 0.12 km east of it (OSM way 158973918).'),
+  both([-97.32208, 32.75028], 'cr', 120, 'At Fort Worth Amtrak\'s shape follows the BNSF Fort Worth Subdivision (OSM way 102653691), not the Duncan Subdivision (OSM way 102656213).'),
+  both([-111.98517, 41.20989], 'icr', 220, 'At Ogden the FrontRunner has its own track (OSM way 1034900214, FrontRunner North Line), not the Evanston Subdivision (OSM way 10208196).'),
+  both([-118.45167, 34.40798], 'icr', 190, 'The main track (OSM way 643031840, tagged 79 mph), not the track beside it (OSM way 643031861, tagged 25 mph).'),
 ];

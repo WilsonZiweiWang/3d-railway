@@ -11,6 +11,7 @@ export const LIMIT = { city: 10, long: 30 };                                   /
 const CORRIDOR = 300;                   // track this far from a stretch may be followed, as in trace.mjs
 const AT_STATION = 400, APART = 500;    // a long stretch is cut at the stations this close to it, into parts at least this long
 const FILL = 200;                       // track gets a point at least this often
+const LOOK = 100;                       // where the two sources are farther apart than this, known.mjs must say which one is right
 const STRAIGHT = 2000, NAMED = 50;      // the longest straight section, and how far the `near` of a known entry may be from what it names
 
 const key = p => p[0] + ',' + p[1];
@@ -61,7 +62,7 @@ function forcedSources(stretches, sources, problems) {
       if (d <= NAMED && d < (best.get(s.layer)?.d ?? Infinity)) best.set(s.layer, { s, d });
     }
     if (!best.size) problems.push(`known.mjs: no stretch at ${spot(known.near)} for the source ${known.use}`);
-    for (const { s } of best.values()) forced.set(s, { use: known.use, why: known.why ?? 'no reason given' });
+    for (const { s } of best.values()) forced.set(s, { use: known.use, most: known.most, why: known.why ?? 'no reason given' });
   }
   return forced;
 }
@@ -141,6 +142,7 @@ export function chooseSources(raw, { network, timetable, stations, added, source
       const force = forced.get(part), done = choosePart(part, force, { federal, timetable, indexes, added });
       bare.push(...done.bare);
       if (force && done.source !== force.use) problems.push(`known.mjs: the source ${force.use} is not used at ${spot(part.points[part.points.length >> 1])} for ${names(part.services)}: ${done.why}`);
+      if (done.stats?.worst > LOOK && !(done.stats.worst <= force?.most)) problems.push(`${names(part.services)}: the two sources are up to ${Math.round(done.stats.worst)} m apart at ${spot(done.stats.worstAt)}, and known.mjs ${force?.most ? `accepts ${force.most} m` : 'does not say which one is right'}`);
       if (runs.at(-1)?.[0].source === done.source) runs.at(-1).push(done); else runs.push([done]);
     }
     for (const run of runs) {

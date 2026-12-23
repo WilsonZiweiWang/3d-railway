@@ -24,7 +24,7 @@ const parts = s => {
 };
 
 // entries and what routesFor gives for them; relations are only for the list of those that OpenStreetMap takes found.
-export function reportText(entries, { stretches, pieces, gaps, dropped = new Map(), slips = new Map(), problems }, relations = []) {
+export function reportText(entries, { stretches, pieces, gaps, dropped = new Map(), slips = new Map(), undrawn = new Map(), problems }, relations = []) {
   const names = s => s.services.map(i => entries[i].en).join(', '), total = list => list.reduce((sum, s) => sum + lengthOf(s.points), 0);
   const of = i => pieces.get(i).flat().map(id => stretches[id]), far = stretches.filter(s => s.stats?.worst > WORST).sort((a, b) => b.stats.worst - a.stats.worst);
   const takes = entries.flatMap(e => (e.osm ?? []).map(take => `- ${e.en} (${e.type}): ${relationsFor(take, relations).map(r => `${r.id} ${r.name}`).join('; ') || 'NONE'}`));
@@ -35,9 +35,9 @@ export function reportText(entries, { stretches, pieces, gaps, dropped = new Map
     '## Problems', '', ...(problems.length ? problems.map(p => `- ${p}`) : ['None.']), '',
     `## Worst difference over ${WORST} m`, '', ...far.map(s => `- ${s.id}, ${s.layer}, ${names(s)}: ${whole(s.stats.worst)} m from the ${s.stats.against} at ${spot(s.stats.worstAt)}, ${s.source}: ${s.why}`), '',
     '## Relations of the lines from OpenStreetMap', '', ...takes, '',
-    '## Lines', '', 'Filled: breaks in the mapped track and slips between loose ends of Amtrak\'s shape, in metres, where they start, and what fills them. Left out: track of the shape that is not drawn.', '',
+    '## Lines', '', 'Filled: breaks in the mapped track and slips between loose ends of Amtrak\'s shape, in metres, where they start, and what fills them. Left out: track of the shape that is not drawn, and parts of the shape that the line is drawn away from.', '',
     ...table(['Line', 'Layer', 'Km', 'Pieces', 'Stretches', 'Filled', 'Left out'], entries.map((e, i) => [e.en, e.type, km(total(of(i))), pieces.get(i).length, of(i).length, [...gaps.get(i).map(g => `${whole(g.metres)} at ${spot(g.from)} by the ${g.filled}`), ...(slips.get(i) ?? []).map(g => `slip of the shape: ${whole(g.metres)} at ${spot(g.from)} by the ${g.filled}`)].join('; '),
-      (dropped.get(i) ?? []).map(d => `${whole(d.metres)} m ${d.past ? 'past the last station' : 'dead end'} at ${spot(d.at)}`).join('; ')])), '',
+      [...(dropped.get(i) ?? []).map(d => `${whole(d.metres)} m ${d.past ? 'past the last station' : 'dead end'} at ${spot(d.at)}`), ...(undrawn.get(i) ?? []).map(d => `${whole(d.metres)} m of the shape, up to ${whole(d.worst)} m away, at ${spot(d.at)}`)].join('; ')])), '',
     '## Stretches', '', 'Median and worst: distance in metres between the two sources, in the worst part. Parts: a long stretch chooses its source between stations.', '',
     ...table(['Stretch', 'Layer', 'Lines', 'Source', 'Median', 'Worst', 'Worst at', 'Against', 'Km', 'Why', 'Parts'], stretches.map(s =>
       [s.id, s.layer, names(s), s.source, ...(s.stats ? [s.stats.median.toFixed(1), whole(s.stats.worst), spot(s.stats.worstAt), s.stats.against] : ['', '', '', '']), km(lengthOf(s.points)), s.why, parts(s)])), '',

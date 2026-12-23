@@ -16,10 +16,13 @@ const SERVED = 50;                      // a station this close to a shape must 
 const FILL = 200;                       // a part of a shape is followed from this length on
 const CHANGE = 400, PATCH = 2000;       // past a break the track is looked for from this far before it, by a part of the shape this long
 const SHORTER = 0.7;                    // mapped track is at least this much of the length of the shape it follows
-const CLOSE = 100;                      // track this close to a shape is preferred
+const CLOSE = [100, 50, 30];            // track this close to a shape is preferred, tried from the widest: from half to half, down to where tracks on a long
+                                        // line count as one
+const SCRAP = 0.1;                      // of the way that closer track sets right, this much of it may be missing
 const ASTRAY = 200, ASTRAY_RUN = 300;   // a line this far from its own shape for this long is a problem: wide enough for the bends that coarse shapes cut,
                                         // and shorter than the way between two stations, so that the track of another line shows
 const OWN = { city: 25, long: 45 }, OWN_RUN = 250;    // merging may put a line this far from its own mapped track, for so long over the limit (ruling R39)
+const BESIDE = 25;                      // a shape this close to mapped track lies on it
 const LONG_FILL = 500, GENTLE = 4;      // a longer break is a problem; the shape fills it from this many times the distance to the track
 const TAIL = 3000;                      // the shape goes on up to this far past the end of the mapped track
 const WRONG_SHAPE = 1.3;                // or mapped track does that is at most this many times as long
@@ -253,12 +256,12 @@ function waysNear(ways, lines) {
 }
 
 // The mapped track along the part of a piece from `start` to `length` metres, looking no farther than `corridor` metres from it: a list of
-// {points, gaps, from, to}, part by part where it has no unbroken track.
+// {points, gaps, from, to, corridor}, part by part where it has no unbroken track.
 function partsWithin(graph, piece, want, corridor, start, length) {
   const parts = [], find = (from, to) => {
     const found = to - from > 1 ? follow(graph, cut(piece, from, to), { want, corridor }) : null;
     // On a loop it may find a short round at the start alone.
-    return found && lengthOf(found.points) > SHORTER * (to - from) - FILL ? { ...found, from, to } : null;
+    return found && lengthOf(found.points) > SHORTER * (to - from) - FILL ? { ...found, from, to, corridor } : null;
   };
   for (let from = start; from === start || length - from > FILL;) {
     const whole = find(from, length);
@@ -277,26 +280,35 @@ function partsWithin(graph, piece, want, corridor, start, length) {
 // The mapped track along a piece, part by part where it is broken. That happens where the track is not mapped, where the shape is far from
 // it, and where a line changes to the track beside it over a crossover, which is not downloaded. The unbroken track of another line may then
 // lead on within reach. So where a part leaves the shape, the track close to the shape takes its place, unless that is missing for longer
-// than the part is away.
+// than the part is away. That is done for each distance of CLOSE in turn. At the smaller ones the shape may be as wrong as the track, so there
+// no more than SCRAP of that may be missing.
 function trackParts(graph, piece, want) {
-  const parts = partsWithin(graph, piece, want, CORRIDOR, 0, lengthOf(piece)), place = lineIndex(piece, CORRIDOR);
-  return parts.flatMap(part => {
-    const spans = awayFrom([part.points], [piece], CLOSE).filter(run => run.metres > FILL).flatMap(run => {
-      const along = run.points.map(p => place(p).along), from = Math.max(part.from, Math.min(...along) - CHANGE), to = Math.min(part.to, Math.max(...along) + CHANGE);
-      const near = partsWithin(graph, piece, want, CLOSE, from, to), found = near.reduce((sum, p, i) => sum + p.to - Math.max(p.from, near[i - 1]?.to ?? from), 0);
-      return near.length && to - from - found < run.metres ? [{ from, to, near }] : [];
-    }).sort((a, b) => a.from - b.from);
-    const list = [];
-    let done = part.from;
-    for (const { from, to, near } of spans) {
-      if (from < done) continue;
-      if (from - done > 1) list.push(...partsWithin(graph, piece, want, CORRIDOR, done, from));
-      list.push(...near);
-      done = to;
-    }
-    if (!list.length) return [part];
-    return part.to - done > 1 ? [...list, ...partsWithin(graph, piece, want, CORRIDOR, done, part.to)] : list;
-  });
+  const place = lineIndex(piece, CORRIDOR);
+  let parts = partsWithin(graph, piece, want, CORRIDOR, 0, lengthOf(piece));
+  for (const reach of CLOSE) parts = parts.flatMap(part => closerParts(graph, piece, want, part, reach, place));
+  return parts;
+}
+
+// A part of the track along a piece, with the track within `reach` metres of the piece where the part leaves that and there is such track.
+function closerParts(graph, piece, want, part, reach, place) {
+  const spans = awayFrom([part.points], [piece], reach).filter(run => run.metres > FILL).flatMap(run => {
+    const along = run.points.map(p => place(p).along), from = Math.max(part.from, Math.min(...along) - CHANGE), to = Math.min(part.to, Math.max(...along) + CHANGE);
+    const near = partsWithin(graph, piece, want, reach, from, to);
+    if (!near.length) return [];
+    const missing = awayFrom([cut(piece, from, to)], near.map(p => p.points), reach).reduce((sum, r) => sum + r.metres, 0);
+    return missing < run.metres * (reach === CLOSE[0] ? 1 : SCRAP) ? [{ from, to, near }] : [];
+  }).sort((a, b) => a.from - b.from);
+  const list = [], keep = (from, to) => { if (to - from > 1) list.push(...partsWithin(graph, piece, want, part.corridor, from, to)); };
+  let done = part.from;
+  for (const { from, to, near } of spans) {
+    if (from < done) continue;
+    keep(done, from);
+    list.push(...near);
+    done = to;
+  }
+  if (!list.length) return [part];
+  keep(done, part.to);
+  return list;
 }
 
 // The mapped track along the pieces of a line: {ways, gaps, fills} as servicesOnTrack gives the first two, but with no gaps left: where the
@@ -338,9 +350,22 @@ function onTrack(entry, { pieces, modes }, graph, right, problems) {
       fill([end, ...tail], tail, gap);
       if (first) line.unshift(...tail.toReversed()); else line.push(...tail);
     }
-    for (let i = 1; i < line.length; i++) if (key(line[i - 1]) !== key(line[i])) route.ways.push(edgeId(line[i - 1], line[i]));
+    for (const way of [line, ...skippedLoops(graph, piece, want, line)]) for (let i = 1; i < way.length; i++) if (key(way[i - 1]) !== key(way[i])) route.ways.push(edgeId(way[i - 1], way[i]));
   }
   return route;
+}
+
+// The mapped track of the loops of a piece that `line`, the track found along it, leaves out: a terminus where the trains turn round, which the
+// short way across cuts off.
+function skippedLoops(graph, piece, want, line) {
+  const found = [];
+  let run = 0;
+  const points = withPoints([{ points: piece }], new Set(), 50)[0].points, at = new Map(points.map((p, i) => [p, run += i ? metres(points[i - 1], p) : 0]));
+  for (const { metres: size, points: away } of awayFrom([points], [line], OWN.long)) {
+    if (size <= FILL || metres(away[0], away.at(-1)) > size / 2) continue;
+    found.push(...partsWithin(graph, piece, want, CLOSE.at(-1), Math.max(0, at.get(away[0]) - FILL), Math.min(run, at.get(away.at(-1)) + FILL)).map(p => p.points));
+  }
+  return found;
 }
 
 // How to go from one part of a line's track to the next: the first without what lies beside the second, and the points of the shape between.
@@ -383,17 +408,37 @@ function awayFrom(lines, others, limit) {
   return runs;
 }
 
-// Where a line is not where its own shape is: `drawn` its stretches, `shape` its pieces, `left` the track that was left out on purpose. A run
-// that `moved` names is right. Marks the entries it uses.
-function astray(entry, drawn, shape, left, moved, used) {
+// The parts of a run of spots, as awayFrom gives it, that lie on mapped track which fits the line.
+function onMapped({ points, worst }, ways, want) {
+  const tracks = waysIn(ways, points, CELL / 2).filter(w => want(w) < 3).map(w => lineIndex(w.points, BESIDE)), parts = [];
+  let part = null;
+  for (const p of points) {
+    if (!tracks.some(find => find(p, true))) { part = null; continue; }
+    if (!part) parts.push(part = { metres: 0, worst, points: [] }); else part.metres += metres(part.points.at(-1), p);
+    part.points.push(p);
+  }
+  return parts;
+}
+
+// Where a line is not where its own shape is: `drawn` its stretches, `shape` its pieces, `left` the track that was left out on purpose.
+// Problems are where the two are far apart, and where the shape lies on mapped track in `ways` that fits (`want`) but the line is drawn
+// farther from it than merging puts it. A run that `moved` names is right, up to the distance `most` there; the entries used are marked.
+// Returns {problems, undrawn}: undrawn are the parts of the shape that the line is not on, {metres, worst, at}.
+function astray(entry, drawn, shape, left, { ways, want, moved, used }) {
   const known = moved.filter(k => k.why && k.type === entry.type && k.en === entry.en);
-  const wrong = (runs, text) => runs.filter(r => r.metres > ASTRAY_RUN).flatMap(run => {
-    const fits = known.filter(k => k.whole || run.points.some(p => metres(p, k.near) < SAME_END));
+  const wrong = (runs, text) => runs.flatMap(run => {
+    const fits = known.filter(k => k.whole || run.worst <= k.most && run.points.some(p => metres(p, k.near) < SAME_END));
     for (const k of fits) used.add(k);
     return fits.length ? [] : [`${nameOf(entry)}: ${text(run)}, at ${spot(run.points[run.points.length >> 1])}`];
   });
-  return [...wrong(awayFrom(drawn, shape, ASTRAY), r => `it is drawn up to ${Math.round(r.worst)} m from its own shape for ${Math.round(r.metres)} m`),
-    ...wrong(awayFrom(shape, [...drawn, ...left], ASTRAY), r => `its shape is up to ${Math.round(r.worst)} m from what is drawn for ${Math.round(r.metres)} m`)];
+  const long = runs => runs.filter(run => run.metres > ASTRAY_RUN), off = awayFrom(shape, [...drawn, ...left], OWN.long);
+  return {
+    undrawn: off.filter(run => run.metres > FILL).map(run => ({ metres: run.metres, worst: run.worst, at: run.points[run.points.length >> 1] })),
+    problems: [...wrong(long(awayFrom(drawn, shape, ASTRAY)), r => `it is drawn up to ${Math.round(r.worst)} m from its own shape for ${Math.round(r.metres)} m`),
+      ...wrong(long(awayFrom(shape, [...drawn, ...left], ASTRAY)), r => `its shape is up to ${Math.round(r.worst)} m from what is drawn for ${Math.round(r.metres)} m`),
+      ...wrong(off.filter(run => run.metres > OWN_RUN).flatMap(run => onMapped(run, ways, want)).filter(run => run.metres > OWN_RUN),
+        r => `there is mapped track along its shape for ${Math.round(r.metres)} m, but it is drawn up to ${Math.round(r.worst)} m away`)],
+  };
 }
 
 // How far the stretches of a line are from its own mapped track, `route` as onTrack gives it, looking both ways: {worst, worstAt, over}, over being the
@@ -417,6 +462,10 @@ export function offTrack(route, stretches, limit = Infinity) {
   return { worst, worstAt, over: Math.max(...all.map(list => list.reduce((sum, m) => sum + m.over, 0))) };
 }
 
+// Whether merging put a line of this kind, 'city' or 'long', too far from its own mapped track. worst and over: as offTrack gives them, the metres
+// counted whole (rulings R39 and R41).
+export const strays = (kind, { worst, over }) => worst > OWN[kind] || Math.round(over) > OWN_RUN;
+
 // Track ends over FAR_END metres from a station that are not known, and known ones that are not there.
 function endProblems(lines, ends, known) {
   const problems = [], used = new Set();
@@ -438,7 +487,8 @@ function endProblems(lines, ends, known) {
 // Map(number of the line -> the breaks in its mapped track, {metres, from, to, filled}), which are drawn along what fills them; dropped:
 // Map(number of the line -> {at, metres, past, lines}, the track of its shape that is left out from the loose end `at`: dead ends, and, where past
 // is true, what runs on past the last station; lines: its points); slips: Map(number of the line -> the slips of its shape that were closed,
-// {metres, from, to, filled}); and the problems.
+// {metres, from, to, filled}); undrawn: Map(number of the line -> the other parts of its shape that it is not drawn on, {metres, worst, at}, worst
+// being how far away it is drawn); and the problems.
 // parts: a long stretch chooses its source between stations, {source, why, stats, metres} each; source, why and stats are of the worst.
 // stats: how far the two sources are apart {median, worst, worstAt, against}, or null if only OpenStreetMap has the stretch.
 export function routesFor(lines, official, ways, { breaks = [], spurs = [], extensions = [], runs = [], shapes: wrong = [], fills = [], moved = [], overruns = [], straight = [], trackEnds = [], sources = [] } = {}) {
@@ -473,7 +523,7 @@ export function routesFor(lines, official, ways, { breaks = [], spurs = [], exte
     // Merging tracks side by side must not put a line on track it does not run on, or leave some of its own out.
     for (const [i, route] of some) {
       const { worst, worstAt, over } = offTrack(route, joined.filter(s => s.services.includes(i)), LIMIT[kind]);
-      if (worst > OWN[kind] || Math.round(over) > OWN_RUN) problems.push(`${nameOf(lines[i])}: its stretches are up to ${worst.toFixed(1)} m from its own mapped track, at ${spot(worstAt)}, and more than ${LIMIT[kind]} m for ${Math.round(over)} m`);
+      if (strays(kind, { worst, over })) problems.push(`${nameOf(lines[i])}: its stretches are up to ${worst.toFixed(1)} m from its own mapped track, at ${spot(worstAt)}, and more than ${LIMIT[kind]} m for ${Math.round(over)} m`);
     }
     const tidied = dropDeadEnds(joined, DEAD_END, needed);
     for (const { service, ...d } of tidied.dropped) dropped.get(service).push(d);
@@ -513,12 +563,13 @@ export function routesFor(lines, official, ways, { breaks = [], spurs = [], exte
     pieces.set(i, list);
     ends.push(looseEnds([...used].map(id => stretches[id].points)).map(at => ({ at, away: shapes[i].stations.reduce((d, s) => Math.min(d, metres(s, at)), Infinity) })).filter(e => e.away > FAR_END));
   });
-  const settled = new Set();
+  const settled = new Set(), undrawn = new Map();
   lines.forEach((entry, i) => {
     const drawn = pieces.get(i).flat().map(id => stretches[id].points);
-    if (drawn.length) problems.push(...astray(entry, drawn, shapes[i].pieces, dropped.get(i).flatMap(d => d.lines), moved, settled));
+    const found = drawn.length ? astray(entry, drawn, shapes[i].pieces, dropped.get(i).flatMap(d => d.lines), { ways: graph.ways, want: wantFor(shapes[i].modes), moved, used: settled }) : { problems: [], undrawn: [] };
+    problems.push(...found.problems); undrawn.set(i, found.undrawn);
   });
   for (const k of moved) if (!settled.has(k)) problems.push(`known.mjs: ${nameOf(k)} is not far from its shape${k.near ? ` at ${spot(k.near)}` : ''}`);
   problems.push(...endProblems(lines, ends, trackEnds), ...chosen.problems);
-  return { stretches, pieces, gaps, slips: new Map(shapes.map((shape, i) => [i, shape.slips])), dropped, problems };
+  return { stretches, pieces, gaps, slips: new Map(shapes.map((shape, i) => [i, shape.slips])), dropped, undrawn, problems };
 }
