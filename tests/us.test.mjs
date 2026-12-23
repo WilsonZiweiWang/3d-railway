@@ -4,11 +4,17 @@ import { fileURLToPath } from 'node:url';
 import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
 import { distinctShapes, queryLayer, fetchLabels, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
 import { fetchTiles, SERVER } from '../tools/routes/overpass.mjs';
+import { insideOf } from '../tools/routes/land.mjs';
 import { assign, endStation } from '../tools/us/assign.mjs';
 import { lines, WIKIDATA } from '../tools/us/tables/lines.mjs';
 import { systems } from '../tools/us/tables/systems.mjs';
 import { leftOut } from '../tools/us/tables/left-out.mjs';
 import { changes } from '../tools/us/tables/changes.mjs';
+import { buildingRoutes, waysForBuilding } from '../tools/us/building.mjs';
+import { buildings, withoutRoute } from '../tools/us/tables/building.mjs';
+import { isRecent, noteFor, sentences } from '../tools/us/tables/notes.mjs';
+import { about, asOf, buildingKinds, figures, footer, layers, regions, sourcesFor, subtitle, title } from '../tools/us/tables/text.mjs';
+import { labelIds, namesFrom, operators, overrides, shared, simplified, states } from '../tools/us/tables/names.mjs';
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'us');
 const official = readOfficial(fixtures);
@@ -291,9 +297,8 @@ test('every system has lines, a name, a city, a colour of its own and a camera',
 test('changes name lines of the map, with a date and a source', () => {
   for (const c of changes) {
     assert.ok(lines.some(l => l.en === c.en && l.type === c.type), c.en);
-    assert.ok(['opened', 'suspended'].includes(c.kind), c.kind);
+    assert.ok(['extended', 'suspended'].includes(c.kind), c.kind);
     assert.match(c.date, /^(\d{4}(-\d\d){0,2})?$/); assert.ok(c.date <= '2026-12-22', c.en);
-    assert.match(c.what, /^[A-Z].*\.$/); assert.match(c.source, /^https:\/\//);
   }
 });
 const usDownloads = new URL('../downloads/us/', import.meta.url);
@@ -302,4 +307,193 @@ test('on the full federal data every service is placed and every end is a US sta
   assert.deepEqual(problems, []);
   assert.equal(placed.length + osmOnly.length, lines.length);
   for (const l of placed.filter(l => l.end)) assert.ok(endStation(l.services[0], all.amtrakStations, l.end), l.en);
+});
+
+// Lines being built.
+const wayOf = (id, tags, ...points) => ({ id, tags, points });
+test('a line being built takes the construction ways in its box, by name if it gives one', () => {
+  const ways = [
+    wayOf(1, { railway: 'construction', name: 'Red Line' }, [0.1, 0.1], [0.2, 0.1]), wayOf(2, { railway: 'construction', name: 'Red Line' }, [5, 5], [5.1, 5]),
+    wayOf(3, { railway: 'construction', name: 'Yard' }, [0.3, 0.1], [0.4, 0.1]), wayOf(4, { railway: 'light_rail', name: 'Red Line' }, [0.5, 0.1], [0.6, 0.1]),
+    wayOf(5, { railway: 'subway', construction: 'subway', name: 'Red Line' }, [0.7, 0.1], [0.8, 0.1]),
+  ];
+  const ids = (...selectors) => waysForBuilding({ ways: selectors }, ways).map(w => w.id);
+  assert.deepEqual(ids({ within: [0, 0, 1, 1] }), [1, 3, 5]);
+  assert.deepEqual(ids({ within: [0, 0, 1, 1], name: 'Red Line' }), [1, 5]);
+  assert.deepEqual(ids({ within: [0, 0, 1, 1], except: ['Yard'] }), [1, 5]);
+  assert.deepEqual(ids({ name: 'Red Line' }), [1, 2, 5]);
+  assert.deepEqual(ids({ within: [0, 0, 1, 1], name: 'Red Line', mappedAsOpen: true }), [1, 4, 5], 'track of an unopened line that is not tagged as construction');
+  assert.throws(() => ids({ mappedAsOpen: true, within: [0, 0, 1, 1] }), /name/, 'without a name it would take every open line');
+});
+test('two tracks side by side of a line being built are drawn and measured once', () => {
+  const track = lat => Array.from({ length: 11 }, (_, i) => [i / 100, lat]);
+  const [route] = buildingRoutes([{ en: 'Test Line', ways: [{ name: 'Test Line' }] }], [
+    wayOf(1, { railway: 'construction', name: 'Test Line' }, ...track(0)), wayOf(2, { railway: 'construction', name: 'Test Line' }, ...track(0.00004)),
+  ]);
+  assert.ok(Math.abs(route.length - 11120) < 200, `${route.length} m`);
+  assert.throws(() => buildingRoutes([{ en: 'Ghost', ways: [{ name: 'Ghost' }] }], []), /Ghost: no construction ways/);
+});
+test('every line being built has a source, a note in three languages and what it becomes', () => {
+  assert.equal(new Set(buildings.map(b => b.en)).size, buildings.length);
+  for (const b of [...buildings, ...withoutRoute]) assert.match(b.source, /^https:\/\//, b.en);
+  for (const b of buildings) {
+    assert.ok(!lines.some(l => l.en === b.en), `${b.en} is also the name of an open line`);
+    assert.ok(['hsr', 'cr', 'icr', 'met'].includes(b.becomes) && b.short && b.kind && b.ways.length, b.en);
+    assert.match(b.color, /^#[0-9a-f]{6}$/, b.en);
+    assert.match(b.note.en, /^[A-Z].*\.$/, b.en);
+    for (const l of ['zh', 'ja']) assert.match(b.note[l], /。$/, b.en);
+  }
+  for (const b of withoutRoute) assert.match(b.why, /^[A-Z].*\.$/, b.en);
+});
+
+// Names in Chinese and Japanese.
+test('a name comes from zh-hans, then zh, else stays in English', () => {
+  const name = namesFrom({ Q1: { 'zh-hans': '甲', zh: '乙', ja: 'コウ' }, Q2: { zh: '乙' }, Q3: { en: 'Three' } });
+  assert.equal(name('Q1', 'zh', 'One'), '甲');
+  assert.equal(name('Q2', 'zh', 'Two'), '乙');
+  assert.equal(name('Q1', 'ja', 'One'), 'コウ');
+  assert.equal(name('Q2', 'ja', 'Two'), 'Two');
+  assert.equal(name('Q3', 'zh', 'Three'), 'Three');
+  assert.equal(name(undefined, 'zh', 'None'), 'None');
+  assert.equal(name('Q1', 'en', 'One'), 'One');
+  assert.throws(() => name('Q9', 'zh', 'Nine'), /Q9.*Nine/, 'an id that was never fetched');
+});
+test('names are in simplified characters and without the note in brackets that tells articles apart', () => {
+  const name = namesFrom({ Q1: { zh: '紐約地鐵', ja: 'カーディナル (列車)' }, Q2: { 'zh-hans': '岩島線（芝加哥）', ja: 'ブルー・ライン（ダラス高速運輸公社）' } });
+  assert.equal(name('Q1', 'zh', 'x'), '纽约地铁');
+  assert.equal(name('Q1', 'ja', 'x'), 'カーディナル');
+  assert.equal(name('Q2', 'zh', 'x'), '岩岛线');
+  assert.equal(name('Q2', 'ja', 'x'), 'ブルー・ライン');
+});
+test('an override wins over a label, and can keep the English name', () => {
+  const name = namesFrom({ Q1: { zh: '错', ja: 'ゴ' } }, { Q1: { zh: '对', ja: null, why: 'x' } }, { 'Red Line': { zh: '红线', ja: null } });
+  assert.equal(name('Q1', 'zh', 'One'), '对');
+  assert.equal(name('Q1', 'ja', 'One'), 'One');
+  assert.equal(name('Q1', 'zh', 'Red Line'), '红线', 'a name that several systems use is the same everywhere');
+  assert.equal(name(undefined, 'ja', 'Red Line'), 'Red Line');
+});
+test('every override has a reason and a use, and names that lines share are settled in one place', () => {
+  const ids = labelIds();
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.match(id, /^Q\d+$/);
+  for (const [id, o] of Object.entries(overrides)) { assert.ok(ids.includes(id), id); assert.match(o.why, /^[A-Z].*\.$/, id); }
+  const count = new Map();
+  for (const l of [...lines, ...buildings]) count.set(l.en, (count.get(l.en) ?? 0) + 1);
+  for (const [en, n] of count) if (n > 1) assert.ok(Object.hasOwn(shared, en), `${en} names ${n} lines`);
+  for (const s of Object.values(systems)) for (const id of [s.wikidata, s.city.wikidata]) if (id) assert.ok(ids.includes(id), id);
+  assert.equal(Object.keys(states).length, 52);
+  for (const inset of ['Alaska', 'Hawaii', 'Puerto Rico']) assert.ok(states[inset]);
+});
+const labelFile = new URL('../downloads/us/wikidata.json', import.meta.url);
+test('every id has been fetched, and no Chinese name keeps a traditional character', { skip: !fs.existsSync(labelFile) && 'needs the Wikidata labels' }, () => {
+  const labels = JSON.parse(fs.readFileSync(labelFile, 'utf8')), name = namesFrom(labels), decoder = new TextDecoder('gbk'), simple = new Set();
+  // The 6,763 characters of GB 2312, the basic simplified set, are rows B0 to F7 of GBK.
+  for (let a = 0xb0; a <= 0xf7; a++) for (let b = 0xa1; b <= 0xfe; b++) simple.add(decoder.decode(Uint8Array.of(a, b)));
+  for (const id of labelIds()) for (const c of name(id, 'zh', 'English')) if (/\p{Script=Han}/u.test(c)) assert.ok(simple.has(c), `${id}: ${c} in ${name(id, 'zh', 'English')}`);
+  for (const [name, id] of Object.entries(states)) assert.equal(labels[id].en, name);
+});
+test('the table of simplified characters has pairs only', () => {
+  assert.equal([...simplified].length % 2, 0);
+});
+
+// Notes.
+const english = (id, language, en) => language === 'en' ? en : `${language}:${en}`;
+test('a note gives the operator, the length, the stations and the lines on the same track', () => {
+  const entry = { en: 'Test Train', type: 'cr', take: [{ agency: 'Amtrak', route: 'Test Train' }, { agency: 'City of Portland', route: 'x' }] };
+  const other = ['Aa', 'Bb', 'Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map(en => ({ en, type: 'cr', wikidata: 'Q1' }));
+  assert.deepEqual(noteFor(entry, { length: 3645123, stations: 32 }, other.slice(0, 2), english), {
+    en: 'Amtrak; 3,645 km, 32 stations. Shares track with Aa and Bb.',
+    zh: 'zh:Amtrak，3,645公里，32站。与zh:Aa、zh:Bb共用轨道。',
+    ja: 'ja:Amtrak。3,645 km、32駅。ja:Aa、ja:Bbと線路を共用しています。',
+  });
+  assert.match(noteFor(entry, { length: 9940, stations: 1 }, other.slice(0, 1), english).en, /; 9\.9 km, 1 station\. Shares track with Aa\.$/);
+  assert.match(noteFor(entry, { length: 99960, stations: 2 }, [], english).en, /; 100 km, 2 stations\.$/);
+  const many = noteFor(entry, { length: 5000, stations: 2 }, other, english);
+  assert.match(many.en, /with Aa, Bb, Cc, Dd, Ee and 2 more\.$/);
+  assert.match(many.zh, /zh:Ee等7条线路共用轨道。$/);
+  assert.match(many.ja, /ja:Eeなど7路線と線路を共用しています。$/);
+  assert.match(noteFor({ ...entry, take: [{ osm: { name: 'Nobody Knows' } }] }, { length: 5000, stations: 2 }, [], english).en, /^5\.0 km, 2 stations\.$/, 'no operator known');
+  assert.throws(() => noteFor(entry, { stations: 2 }, [], english), /Test Train/);
+});
+test('a line shared across systems is named with its system', () => {
+  const entry = { en: 'Test', type: 'cta', take: [{ agency: 'Chicago Transit Authority', route: 'x' }] };
+  assert.match(noteFor(entry, { length: 5000, stations: 2 }, [{ en: 'Red Line', type: 'cta' }, { en: 'Red Line', type: 'mbta' }], english).en, /with Red Line and Red Line \(MBTA subway\)\.$/);
+});
+test('a line being built has its own note and the length drawn', () => {
+  const note = noteFor({ en: 'New Line', becomes: 'met', type: 'uc', note: { en: 'Opens one day.', zh: '有一天开通。', ja: 'いつか開業します。' } }, { length: 7730 }, [], english);
+  assert.deepEqual(note, { en: 'Opens one day. 7.7 km shown.', zh: '有一天开通。本图所示长度为7.7公里。', ja: 'いつか開業します。地図上の延長は7.7 kmです。' });
+});
+test('every sentence is about a line of the map, in three languages, with a date and a source', () => {
+  for (const n of sentences) {
+    const about = `${n.en} (${n.type})`;
+    assert.ok(lines.some(l => l.en === n.en && l.type === n.type), about);
+    assert.ok(['opened', 'extended', 'changed', 'suspended', 'onward', 'includes', 'about'].includes(n.kind), about);
+    assert.match(n.what.en, /^[A-Z].*\.$/, about);
+    for (const l of ['zh', 'ja']) assert.match(n.what[l], /。$/, about);
+    assert.match(n.source, /^https:\/\//, about);
+    if (['opened', 'extended'].includes(n.kind)) assert.match(n.date, /^202[56]-\d\d-\d\d$/, about);
+  }
+  for (const c of changes) assert.ok(sentences.includes(c));
+  for (const l of lines.filter(l => l.end)) assert.ok(sentences.some(n => n.kind === 'onward' && n.en === l.en), `${l.en} goes on into Canada`);
+  assert.ok(sentences.some(n => n.en === 'Acela'));
+  const line = lines.find(l => l.type === 'jacksonville');
+  assert.ok(noteFor(line, { length: 4000, stations: 8 }, [], english).en.endsWith(changes.find(c => c.type === 'jacksonville').what.en));
+});
+test('only lines that opened in 2025 or 2026 are new, not those that grew', () => {
+  assert.deepEqual(lines.filter(isRecent).map(l => l.en).sort(), ['B Line', 'DART Silver Line', 'MBTA Fall River/New Bedford Line', 'Mardi Gras Service']);
+  assert.equal(isRecent(lines.find(l => l.en === '2 Line')), false);
+  assert.equal(isRecent(lines.find(l => l.en === 'B Line' && l.type === 'lametro')), false);
+});
+test('every line has an operator, or is known to have none in the note', () => {
+  const none = lines.filter(l => / ?^[\d.]+ km/.test(noteFor(l, { length: 5000, stations: 2 }, [], english).en)).map(l => l.en);
+  assert.deepEqual(none, ['Angels Flight']);
+  const used = new Set(lines.flatMap(l => l.take.flatMap(t => t.agency ?? [t.osm.network, t.osm.operator, t.osm.name])));
+  for (const name of Object.keys(operators)) assert.ok(used.has(name), name);
+});
+
+// Figures and text.
+const square = (w, s, e, n) => [[w, s], [w, n], [e, n], [e, s], [w, s]];
+const small = {
+  entries: [{ en: 'Long', type: 'cr' }, { en: 'Red', type: 'cta' }, { en: 'Blue', type: 'cta' }, { en: 'Lost', type: 'uc', becomes: 'met' }],
+  stretches: [
+    { layer: 'cr', services: [0], points: [[0.5, 0], [1.5, 0]] },
+    { layer: 'cta', services: [1, 2], points: [[0.1, 0.1], [0.2, 0.1]] }, { layer: 'cta', services: [2], points: [[0.2, 0.1], [0.4, 0.1]] },
+  ],
+  places: { a: { at: [0.5, 0], lines: [0] }, b: { at: [1.5, 0], lines: [0] }, c: { at: [0.1, 0.1], lines: [1, 2] }, d: { at: [2.0005, 0], lines: [0] } },
+  areas: [{ name: 'West', rings: [square(0, -1, 1, 1)] }, { name: 'East', rings: [square(1, -1, 2, 1)] }, { name: 'Empty', rings: [square(5, -1, 6, 1)] }],
+};
+const rowsOf = rows => rows.map(([value, colour]) => [value, colour]);
+test('figures count track once per layer, for the whole map, each state, region and system', () => {
+  const f = figures({ ...small, regions: [{ id: 'here', area: square(0, 0.05, 0.3, 1) }] });
+  assert.deepEqual(rowsOf(f.all), [['145 km', 'pink'], ['3', 'sky'], ['4', 'sky']]);
+  assert.deepEqual(rowsOf(f['p-West']), [['89 km', 'pink'], ['3', 'sky'], ['2', 'sky']]);
+  assert.deepEqual(rowsOf(f['p-East']), [['56 km', 'pink'], ['1', 'sky'], ['2', 'sky']], 'with the station just outside the outline');
+  assert.deepEqual(rowsOf(f.here), [['22 km', 'pink'], ['2', 'sky'], ['1', 'sky']]);
+  assert.deepEqual(rowsOf(f['c-cta']), [['33.4 km', 'cta'], ['2', 'cta'], ['1', 'cta']]);
+  assert.equal(f['p-Empty'].length, 1);
+  assert.equal(f['p-Empty'][0][0], '0');
+  assert.match(f['p-Empty'][0][2].en, /^No passenger rail/);
+  assert.deepEqual(Object.keys(f).filter(k => k.startsWith('c-')), ['c-cta'], 'a system without lines has none');
+  for (const rows of Object.values(f)) for (const [, , t] of rows) { assert.match(t.en, /on this map/); assert.match(t.zh, /本图/); assert.match(t.ja, /地図/); }
+});
+test('track over water counts for the state it came from', () => {
+  const f = figures({ ...small, regions: [], stretches: [{ layer: 'cr', services: [0], points: [[1.5, 0], [2.5, 0]] }] });
+  assert.equal(f['p-East'][0][0], '111 km');
+});
+test('the text is there in three languages, and the regions have a camera and an area', () => {
+  for (const text of [title, subtitle, asOf, about, footer, ...Object.values(layers), ...Object.values(buildingKinds), ...regions.map(r => r.name)]) for (const l of ['en', 'zh', 'ja']) assert.ok(text[l], text.en);
+  for (const b of buildings) assert.ok(buildingKinds[b.kind], b.kind);
+  assert.deepEqual(Object.keys(layers), ['hsr', 'cr', 'icr', 'met', 'uc']);
+  assert.deepEqual(regions.map(r => r.name.en), ['Northeast Corridor', 'Chicago', 'San Francisco Bay Area', 'Southern California']);
+  for (const r of regions) { assert.ok(insideOf(r.area)(r.at), r.id); assert.deepEqual(r.area[0], r.area.at(-1)); assert.ok(r.distance && r.tilt); }
+});
+test('the footer and the sources credit and link every provider', () => {
+  for (const l of ['en', 'zh', 'ja']) {
+    assert.match(footer[l], /<a href="https:\/\/www\.openstreetmap\.org\/copyright">© OpenStreetMap contributors<\/a>/);
+    const list = sourcesFor(l, english);
+    for (const credit of ['Amtrak', 'Bureau of Transportation Statistics', 'Federal Railroad Administration', 'U.S. Census Bureau']) { assert.ok(footer[l].includes(credit), credit); assert.ok(list.includes(credit), credit); }
+    assert.ok(list.includes('ODbL') && list.includes('CC BY 3.0'));
+    for (const n of [...sentences, ...buildings]) assert.ok(list.includes(`href="${n.source.replaceAll('&', '&amp;')}"`), n.en);
+    assert.equal(list.split('<li>').length, list.split('</li>').length);
+  }
 });

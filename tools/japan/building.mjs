@@ -46,9 +46,10 @@ function routeGaps(pieces) {
   return gaps;
 }
 
-export function buildingRoutes(entries, ways) {
+// select: which ways an entry takes; the US map has its own way of saying it.
+export function buildingRoutes(entries, ways, select = waysForBuilding) {
   return entries.map(entry => {
-    const selected = waysForBuilding(entry, ways);
+    const selected = select(entry, ways);
     if (!selected.length) throw new Error(`${entry.en}: no construction ways matched`);
     const pieces = simplifyPieces(piecesFrom(selected.map(way => way.points)), 3);
     return {
