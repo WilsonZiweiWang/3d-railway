@@ -4,6 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
 import { distinctShapes, queryLayer, fetchLabels, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
 import { fetchTiles, SERVER } from '../tools/routes/overpass.mjs';
+import { assign, endStation } from '../tools/us/assign.mjs';
+import { lines } from '../tools/us/tables/lines.mjs';
+import { systems } from '../tools/us/tables/systems.mjs';
+import { leftOut } from '../tools/us/tables/left-out.mjs';
+import { changes } from '../tools/us/tables/changes.mjs';
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'us');
 const official = readOfficial(fixtures);
@@ -177,4 +182,102 @@ test('the command line takes a folder, --no-osm and --server', () => {
   assert.deepEqual(optionsFrom(['--server', 'https://overpass.example.test/api/interpreter', 'x', '--no-osm']),
     { folder: path.resolve('x'), osm: false, server: 'https://overpass.example.test/api/interpreter' });
   assert.throws(() => optionsFrom(['--server']), /--server needs/);
+});
+
+// The line table: assign gives each official service to one line entry or to the list of what is left out.
+const madeUp = {
+  services: [
+    { agency: 'Metra', route: 'BNSF' }, { agency: 'Metra', route: 'BNSF Express' }, { agency: 'Metra', route: 'HC' },
+    { agency: 'Tours', route: 'Steam' }, { agency: 'Tours', route: 'Diesel' },
+    { agency: 'Amtrak', route: 'Cascades', shape: [[[-122.33, 47.60], [-122.51, 48.72], [-123.10, 49.27]]] },
+  ],
+  amtrakStations: [
+    { code: 'SEA', name: 'King Street Station', city: 'Seattle', state: 'WA', at: [-122.33, 47.60] },
+    { code: 'BEL', name: '', city: 'Bellingham', state: 'WA', at: [-122.511, 48.72] },
+    { code: 'VAC', name: 'Pacific Central Station', city: 'Vancouver', state: 'BC', at: [-123.10, 49.27] },
+    { code: 'VAN', name: '', city: 'Vancouver', state: 'WA', at: [-122.69, 45.63] },
+    { code: 'POR', name: 'Union Station', city: 'Portland', state: 'ME', at: [-70.27, 43.65] },
+  ],
+};
+const entries = [
+  { en: 'Metra BNSF Line', type: 'icr', take: [{ agency: 'Metra', route: 'BNSF' }, { agency: 'Metra', route: 'BNSF Express' }] },
+  { en: 'Metra Heritage Corridor', type: 'icr', take: [{ agency: 'Metra', route: 'HC' }] },
+  { en: 'Amtrak Cascades', type: 'cr', take: [{ agency: 'Amtrak', route: 'Cascades' }], end: 'Bellingham' },
+];
+const tours = { agency: 'Tours', why: 'A heritage railway that runs in summer only.', source: 'https://example.org/tours' };
+const problem = (problems, ...words) => assert.ok(problems.some(p => words.every(w => p.includes(w))), `no problem naming ${words.join(', ')} in ${JSON.stringify(problems)}`);
+
+test('assign folds the services an entry takes into it, and an agency left out leaves out all its services', () => {
+  const { lines, problems } = assign(madeUp, entries, [tours]);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(lines[0].services.map(s => s.route), ['BNSF', 'BNSF Express']);
+  assert.equal(lines[0].en, 'Metra BNSF Line');
+  assert.equal(lines[2].services[0].shape.length, 1);
+  assert.deepEqual(assign(madeUp, entries, [{ ...tours, route: 'Steam' }, { ...tours, route: 'Diesel' }]).problems, []);
+});
+test('a service that no entry takes is a problem', () => {
+  problem(assign(madeUp, entries.slice(1), [tours]).problems, 'Metra', 'BNSF Express');
+});
+test('a service in two entries, or in an entry and left out, is a problem', () => {
+  problem(assign(madeUp, [...entries, { en: 'Express', type: 'icr', take: [{ agency: 'Metra', route: 'BNSF Express' }] }], [tours]).problems, 'Metra', 'BNSF Express', 'Express');
+  problem(assign(madeUp, entries, [tours, { agency: 'Metra', route: 'HC', why: 'x.', source: 'https://example.org' }]).problems, 'Metra', 'HC');
+});
+test('a take or a left-out item that names no service is a problem', () => {
+  problem(assign(madeUp, [...entries, { en: 'Ghost', type: 'icr', take: [{ agency: 'Metra', route: 'Ghost' }] }], [tours]).problems, 'Ghost');
+  problem(assign(madeUp, entries, [tours, { agency: 'Nobody', why: 'x.', source: 'https://example.org' }]).problems, 'Nobody');
+});
+test('a closed line that the official data lacks can be left out, but only if the data really lacks it', () => {
+  assert.deepEqual(assign(madeUp, entries, [tours, { agency: 'Metra', route: 'Gone', official: false, why: 'x.', source: 'https://example.org' }]).problems, []);
+  problem(assign(madeUp, entries.slice(1), [tours, { agency: 'Metra', route: 'BNSF', official: false, why: 'x.', source: 'https://example.org' }]).problems, 'Metra BNSF', 'not in the official data');
+});
+test('a left-out service with no reason or no source is a problem', () => {
+  problem(assign(madeUp, entries, [{ ...tours, why: '' }]).problems, 'Tours');
+  problem(assign(madeUp, entries, [{ ...tours, source: undefined }]).problems, 'Tours');
+});
+test('an end must be a US station on the service', () => {
+  const ending = end => assign(madeUp, entries.map(e => e.end ? { ...e, end } : e), [tours]).problems;
+  assert.deepEqual(ending('Seattle'), []);
+  problem(ending('Vancouver'), 'Amtrak Cascades', 'Vancouver');      // Vancouver, BC is on it but not in the US; Vancouver, WA is not on it
+  problem(ending('Portland'), 'Amtrak Cascades', 'Portland');
+});
+
+// The real line table.
+const usRows = fs.readFileSync(new URL('../tools/us/official.tsv', import.meta.url), 'utf8').trim().split('\n').map(r => r.split('\t'));
+test('every official service is on the map once or left out for a reason', () => {
+  assert.deepEqual(assign({ services: usRows.map(([agency, route]) => ({ agency, route })) }, lines, leftOut).problems, []);
+  for (const x of leftOut) { assert.match(x.why, /^[A-Z].*\.$/, x.agency); assert.match(x.source, /^https:\/\//, x.agency); }
+});
+test('line names are unique within a type, and every type is a layer or a system', () => {
+  for (const l of lines) {
+    assert.ok(['hsr', 'cr', 'icr'].includes(l.type) || Object.hasOwn(systems, l.type), `${l.en}: ${l.type}`);
+    assert.match(l.en, /^[\x20-\x7e]+$/);
+    if (l.wikidata) assert.match(l.wikidata, /^Q\d+$/, l.en);
+  }
+  assert.equal(new Set(lines.map(l => l.type + '\t' + l.en)).size, lines.length);
+  assert.deepEqual(lines.filter(l => l.type === 'hsr').map(l => l.en), ['Acela']);
+  assert.deepEqual(lines.filter(l => l.end).map(l => [l.en, l.end]), [['Adirondack', 'Rouses Point'], ['Amtrak Cascades', 'Bellingham'], ['Maple Leaf', 'Niagara Falls']]);
+});
+test('every system has lines, a name, a city, a colour of its own and a camera', () => {
+  for (const [key, s] of Object.entries(systems)) {
+    assert.ok(lines.some(l => l.type === key), key);
+    assert.ok(s.name.en && s.city.en, key);
+    assert.match(s.color, /^#[0-9a-f]{6}$/, key);
+    assert.ok(s.at[0] > -170 && s.at[0] < -60 && s.at[1] > 17 && s.at[1] < 50 && s.distance >= 40, key);
+    for (const id of [s.wikidata, s.city.wikidata]) if (id) assert.match(id, /^Q\d+$/, key);
+  }
+  for (const f of [s => s.color, s => s.name.en]) assert.equal(new Set(Object.values(systems).map(f)).size, Object.keys(systems).length);
+});
+test('changes name lines of the map, with a date and a source', () => {
+  for (const c of changes) {
+    assert.ok(lines.some(l => l.en === c.en && l.type === c.type), c.en);
+    assert.ok(['opened', 'suspended'].includes(c.kind), c.kind);
+    assert.match(c.date, /^\d{4}-\d\d-\d\d$/); assert.ok(c.date <= '2026-12-22', c.en);
+    assert.match(c.what, /^[A-Z].*\.$/); assert.match(c.source, /^https:\/\//);
+  }
+});
+const usDownloads = new URL('../downloads/us/', import.meta.url);
+test('on the full federal data every service is placed and every end is a US station on its line', { skip: !fs.existsSync(new URL('amtrak-routes.geojson', usDownloads)) && 'needs the downloads' }, () => {
+  const all = readOfficial(fileURLToPath(usDownloads)), { lines: placed, problems } = assign(all, lines, leftOut);
+  assert.deepEqual(problems, []);
+  for (const l of placed.filter(l => l.end)) assert.ok(endStation(l.services[0], all.amtrakStations, l.end), l.en);
 });
