@@ -3,7 +3,7 @@
 // Points are [lon, lat] in degrees; lengths are in metres.
 // An edge is one step of mapped track, named by its two end points, `lon,lat|lon,lat` with the lesser first, so it reads the same either way.
 import { metres, lengthOf, nearest } from './geo.mjs';
-import { compare, follow, lineIndex } from './trace.mjs';
+import { compare, follow, lineIndex, returns } from './trace.mjs';
 
 const DEGREE = 111195;                  // metres in one degree of latitude
 const STEP = 25;                        // distance between the spots that are measured
@@ -64,7 +64,7 @@ export function stretchesOf(routes, layerOf, { parallel = 30 } = {}) {
   const stretches = [];
   for (const layer of [...layers.keys()].sort()) {
     // Tracks side by side are cut at different places, so what is left of them shows only once they are cut where services change.
-    const merged = sameEnds(cutUp(alongside(chainsOf(layers.get(layer)), parallel)), parallel);
+    const merged = sameEnds(cutUp(alongside(chainsOf(layers.get(layer)).flatMap(c => unfold(c, parallel)), parallel)), parallel);
     for (const { points, segs } of cutUp(joinChains(merged))) {
       const services = new Set(segs[0].services), edges = new Set();
       for (const s of segs) for (const e of s.edges) edges.add(e);
@@ -183,6 +183,18 @@ function moveEnds(chains, moved) {
   }
 }
 
+// Cuts a chain that comes back beside itself, as where two tracks of a line meet at a terminus, so that its parts can become one stretch.
+// Cuts that turn out not to matter are joined again by joinChains.
+function unfold(chain, parallel) {
+  const run = [0];
+  for (let i = 1; i < chain.points.length; i++) run.push(run[i - 1] + metres(chain.points[i - 1], chain.points[i]));
+  // `returns` looks at spots 100 m apart, so two that face each other may be that much farther away.
+  const found = returns(chain.points, run, parallel + 100);
+  if (!found.length) return [chain];
+  const [from, to] = found.reduce((a, b) => b[1] - b[0] < a[1] - a[0] ? b : a), middle = (from + to) / 2;
+  return [cutChain(chain, 0, middle), cutChain(chain, middle, Infinity)].flatMap(c => unfold(c, parallel));
+}
+
 // Makes one stretch of tracks that run side by side. The longest chain goes first: the parts of shorter chains that run beside it for
 // over ALONGSIDE metres become part of it, and what is left of them starts on it. Each is measured against its tracks as mapped;
 // only then does it move to the middle of all of them. Ends of other chains that stood on a moved point move with it.
@@ -211,7 +223,7 @@ function alongside(chains, parallel) {
       }
       moveEnds(alive, taken.moved);
     }
-    if (parts.length) moveEnds(alive, toMiddle(main, parts));
+    if (parts.length) moveEnds(alive, toMiddle(main, parts, parallel));
   }
 }
 
@@ -231,13 +243,14 @@ function absorb(main, other, beside) {
 }
 
 // Moves main to the middle of its own track and the parts beside it: each point to the mean of itself and the nearest spot of each part
-// that runs beside it there. Returns where each moved point went.
-function toMiddle(main, parts) {
+// that runs beside it there; where main takes a longer way than a part, it stays. Returns where each moved point went.
+function toMiddle(main, parts, parallel) {
   const index = new Map(main.points.map((p, i) => [p, i])), sums = main.points.map(p => [p[0], p[1], 1]);
   for (const { part, start, end } of parts) {
     const a = index.get(start), b = index.get(end), find = lineIndex(part, CELL);
     for (let k = Math.min(a, b); k <= Math.max(a, b); k++) {
-      const q = find(main.points[k]).point;
+      const { point: q, metres: away } = find(main.points[k]);
+      if (away > parallel) continue;
       sums[k][0] += q[0]; sums[k][1] += q[1]; sums[k][2]++;
     }
   }
@@ -272,7 +285,7 @@ function sameEnds(chains, parallel) {
       alive.delete(other);
       moveEnds(alive, taken.moved);
     }
-    if (parts.length) moveEnds(alive, toMiddle(keeper, parts));
+    if (parts.length) moveEnds(alive, toMiddle(keeper, parts, parallel));
   }
   return [...alive];
 }

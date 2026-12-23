@@ -86,6 +86,23 @@ test('a four-track corridor whose services change tracks at crossovers draws onc
   about(lengthOn(stretches[0]), 12000, 50);
   for (const { id } of services) assert.deepEqual(assemble(id, routes, stretches), [[stretches[0].id]]);
 });
+test('tracks side by side that meet at a terminus make one stretch, also with a third beside them', () => {
+  // The first two join at the east end, so together they are one chain that comes back beside itself.
+  const out = [...straight(0, 6000), [6050, 5]], back = [...straight(0, 6000, 10), [6050, 5]];
+  const { routes, stretches } = network([way(1, out), way(2, back), way(3, straight(2000, 5000, 18))],
+    [service('cr:a', out), service('cr:b', back), service('cr:c', [[2000, 18], [5000, 18]])]);
+  for (const s of stretches) for (const p of s.points) assert.ok(nearest(p, draw([[0, 5], [6050, 5]])).metres < 15, `${s.services} is ${nearest(p, draw([[0, 5], [6050, 5]])).metres} m off`);
+  about(stretches.reduce((sum, s) => sum + lengthOn(s), 0), 6050, 60);
+  // At the terminus itself a few metres may stay with one of them.
+  assert.deepEqual(stretches.filter(s => lengthOn(s) > 60).map(s => s.services.join()).sort(), ['cr:a,cr:b', 'cr:a,cr:b', 'cr:a,cr:b,cr:c']);
+  for (const id of ['cr:a', 'cr:b']) assert.equal(assemble(id, routes, stretches).length, 1);
+});
+test('a track that takes a short way does not pull in the loop beside it', () => {
+  // The long track leaves the short one for a loop of 800 m and comes back 5 m farther on.
+  const loop = [...straight(0, 1000), [1100, 150], [1150, 300], [1000, 350], [850, 300], [900, 150], [1005, 10], ...straight(1050, 2500)];
+  const { stretches } = network([way(1, loop), way(2, straight(0, 2500, 10))], [service('cr:a', loop), service('cr:b', [[0, 10], [2500, 10]])]);
+  assert.ok(stretches.some(s => s.points.some(p => metres(p, at(1000, 350)) < 1)), 'the top of the loop stays');
+});
 test('parallel tracks of different layers are not merged', () => {
   const { stretches } = network([way(1, straight(0, 2000)), way(2, straight(0, 2000, 10))],
     [service('hsr:a', [[0, 0], [2000, 0]]), service('cr:b', [[0, 10], [2000, 10]])]);

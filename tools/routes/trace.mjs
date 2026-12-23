@@ -204,7 +204,7 @@ function cut(points, from, to) {
 }
 
 // A binary heap of [cost, state], cheapest first; equal costs come out by state, so the result is always the same.
-function heap() {
+export function heap() {
   const items = [], less = (a, b) => a[0] < b[0] || a[0] === b[0] && a[1] < b[1];
   return {
     push(item) {
@@ -230,7 +230,7 @@ function heap() {
 
 // The stretches after which a piece is back within `reach` metres of itself, as [from, to] in metres from its start. `run` is the way to each point.
 // A wide bend doesn't count: the stretch must be over 1 km and over 4 times as long as the way across.
-function returns(piece, run, reach) {
+export function returns(piece, run, reach) {
   const spots = [], cells = new Map(), found = [], w = reach / DEGREE / Math.cos(rad(piece[0][1])), h = reach / DEGREE;
   for (let i = 1, next = 0; i < piece.length; i++) for (; next <= run[i]; next += RETURN_STEP) {
     const t = run[i] === run[i - 1] ? 0 : (next - run[i - 1]) / (run[i] - run[i - 1]), a = piece[i - 1], b = piece[i];
