@@ -226,6 +226,16 @@ test('a take or a left-out item that names no service is a problem', () => {
   problem(assign(madeUp, [...entries, { en: 'Ghost', type: 'icr', take: [{ agency: 'Metra', route: 'Ghost' }] }], [tours]).problems, 'Ghost');
   problem(assign(madeUp, entries, [tours, { agency: 'Nobody', why: 'x.', source: 'https://example.org' }]).problems, 'Nobody');
 });
+test('a line the official data lacks takes its service from OpenStreetMap, and is listed apart', () => {
+  const brightline = { en: 'Brightline', type: 'cr', take: [{ osm: { name: 'Brightline', operator: 'Brightline' } }] };
+  const mixed = { ...entries[1], take: [...entries[1].take, { osm: { name: 'Heritage Corridor extension' } }] };
+  const { lines, osmOnly, problems } = assign(madeUp, [entries[0], mixed, entries[2], brightline], [tours]);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(lines.map(l => l.en), ['Metra BNSF Line', 'Metra Heritage Corridor', 'Amtrak Cascades']);
+  assert.deepEqual(lines[1].osm, [{ name: 'Heritage Corridor extension' }]);
+  assert.deepEqual(osmOnly.map(l => [l.en, l.osm]), [['Brightline', [{ name: 'Brightline', operator: 'Brightline' }]]]);
+  problem(assign(madeUp, [...entries, { en: 'Nameless', type: 'icr', take: [{ osm: { operator: 'X' } }] }], [tours]).problems, 'Nameless', 'without a name');
+});
 test('a closed line that the official data lacks can be left out, but only if the data really lacks it', () => {
   assert.deepEqual(assign(madeUp, entries, [tours, { agency: 'Metra', route: 'Gone', official: false, why: 'x.', source: 'https://example.org' }]).problems, []);
   problem(assign(madeUp, entries.slice(1), [tours, { agency: 'Metra', route: 'BNSF', official: false, why: 'x.', source: 'https://example.org' }]).problems, 'Metra BNSF', 'not in the official data');
@@ -273,13 +283,14 @@ test('changes name lines of the map, with a date and a source', () => {
   for (const c of changes) {
     assert.ok(lines.some(l => l.en === c.en && l.type === c.type), c.en);
     assert.ok(['opened', 'suspended'].includes(c.kind), c.kind);
-    assert.match(c.date, /^\d{4}-\d\d-\d\d$/); assert.ok(c.date <= '2026-12-22', c.en);
+    assert.match(c.date, /^(\d{4}(-\d\d){0,2})?$/); assert.ok(c.date <= '2026-12-22', c.en);
     assert.match(c.what, /^[A-Z].*\.$/); assert.match(c.source, /^https:\/\//);
   }
 });
 const usDownloads = new URL('../downloads/us/', import.meta.url);
 test('on the full federal data every service is placed and every end is a US station on its line', { skip: !fs.existsSync(new URL('amtrak-routes.geojson', usDownloads)) && 'needs the downloads' }, () => {
-  const all = readOfficial(fileURLToPath(usDownloads)), { lines: placed, problems } = assign(all, lines, leftOut);
+  const all = readOfficial(fileURLToPath(usDownloads)), { lines: placed, osmOnly, problems } = assign(all, lines, leftOut);
   assert.deepEqual(problems, []);
+  assert.equal(placed.length + osmOnly.length, lines.length);
   for (const l of placed.filter(l => l.end)) assert.ok(endStation(l.services[0], all.amtrakStations, l.end), l.en);
 });

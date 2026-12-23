@@ -21,9 +21,11 @@ export function endStation(service, amtrakStations, end) {
 
 // official: {services: [{agency, route, shape?}], amtrakStations?} from readOfficial, or services read from official.tsv. An `end` is
 // checked where the services have their routes and the Amtrak stations are given.
-// lines: entries of tables/lines.mjs, whose take lists {agency, route}. leftOut: {agency, route?, why, source, official?}; with no route,
+// lines: entries of tables/lines.mjs, whose take lists {agency, route}, or {osm: {name, operator?, network?, ref?}} for a service that the
+// official data lacks, which Task 6 finds among the OpenStreetMap route relations. leftOut: {agency, route?, why, source, official?}; with no route,
 // all the agency's services; official: false for a line that the official data doesn't have.
-// The result has each entry of `lines` with its services, in the order of its take, and the problems found.
+// The result: lines, each entry with official services, in the order of its take, and its OpenStreetMap takes as osm; osmOnly, the
+// entries that have only OpenStreetMap takes, each with osm; and the problems found.
 export function assign(official, lines, leftOut) {
   const problems = [], byKey = new Map(official.services.map(s => [keyOf(s), s])), owner = new Map();
   const own = (service, who) => {
@@ -31,19 +33,27 @@ export function assign(official, lines, leftOut) {
     if (owner.has(key)) problems.push(`${named(service)} is in both ${owner.get(key)} and ${who}`);
     else owner.set(key, who);
   };
-  const result = lines.map(entry => {
-    const services = [];
+  const result = [], osmOnly = [];
+  for (const entry of lines) {
+    const services = [], osm = [];
     for (const t of entry.take) {
+      if (t.osm) {
+        if (typeof t.osm.name !== 'string' || !t.osm.name) problems.push(`${entry.en}: an OpenStreetMap take without a name`);
+        else osm.push(t.osm);
+        continue;
+      }
       const service = byKey.get(keyOf(t));
       if (!service) { problems.push(`${entry.en}: no official service ${named(t)}`); continue; }
       own(service, `${entry.en} (${entry.type})`);
       services.push(service);
     }
-    if (entry.end && official.amtrakStations && services.every(s => s.shape)) {
+    if (entry.end && services.length && official.amtrakStations && services.every(s => s.shape)) {
       if (!services.some(s => endStation(s, official.amtrakStations, entry.end))) problems.push(`${entry.en}: its end ${entry.end} is not a US station on it`);
     }
-    return { ...entry, services };
-  });
+    if (services.length) result.push({ ...entry, services, osm });
+    else if (osm.length) osmOnly.push({ ...entry, osm });
+    else problems.push(`${entry.en}: takes nothing`);
+  }
   for (const x of leftOut) {
     if (!x.why || !x.source) problems.push(`${named(x)} is left out without a reason and a source`);
     const services = official.services.filter(s => s.agency === x.agency && (!x.route || s.route === x.route));
@@ -52,5 +62,5 @@ export function assign(official, lines, leftOut) {
     for (const s of services) own(s, 'the list of what is left out');
   }
   for (const s of official.services) if (!owner.has(keyOf(s))) problems.push(`${named(s)} is on no line and not left out`);
-  return { lines: result, problems };
+  return { lines: result, osmOnly, problems };
 }

@@ -1,11 +1,18 @@
 // Openings and suspensions that the sources don't show, up to 22 December 2026, for the notes. Lines that closed are in left-out.mjs.
 // The sources' dates: National Transit Map compiled 23 September 2026 (from agencies' timetables of earlier dates), Amtrak Routes
-// updated 12 May 2026.
-// en and type: a line of lines.mjs. kind: 'opened' (an extension the source lacks) or 'suspended' (no trains now, not formally ended).
-// what: one sentence for the note. date: when it happened.
+// updated 12 May 2026. Lines suspended but not formally ended stay on the map, with the suspension here.
+// en and type: a line of lines.mjs. kind: 'opened' (an extension the source lacks) or 'suspended' (no regular trains now, not formally
+// ended). what: one sentence for the note. date: when it happened, as far as the source gives it ('' if it gives none).
 export const changes = [
-  { en: 'Red Line', type: 'stlouis', kind: 'opened', date: '2026-11-30', what: 'Extended 5.2 miles east from Shiloh-Scott to MidAmerica St. Louis Airport on 30 November 2026.', source: 'https://scctd.org/midamerica-st-louis-airport-metrolink-extension-2/' },
-  { en: 'Skyway', type: 'jacksonville', kind: 'suspended', date: '2026-10-30', what: 'No trains since 30 October 2026: the Skyway stopped for lack of staff, three days before a planned pause to save money, with no date to reopen.', source: 'https://www.actionnewsjax.com/news/local/jta-shuts-down-skyway-earlier-than-planned-over-staffing-issues-no-reopening-date-announced/3JKR5AEACZCT5BOOYU3L6RO6OY/' },
+  { en: 'Red Line', type: 'stlouis', kind: 'opened', date: '2026-11-30', what: 'Extended 5.2 miles to MidAmerica St. Louis Airport in Illinois on 30 November 2026.', source: 'https://www.smartcitiesdive.com/news/st-louis-light-rail-extension-red-line/885998/' },
+  { en: 'Skyway', type: 'jacksonville', kind: 'suspended', date: '2026-10-30', what: 'No trains since the morning of 30 October 2026, when the Skyway stopped for lack of staff hours before a planned pause over budget problems; no date to reopen is set.', source: 'https://www.actionnewsjax.com/news/local/jta-shuts-down-skyway-earlier-than-planned-over-staffing-issues-no-reopening-date-announced/3JKR5AEACZCT5BOOYU3L6RO6OY/' },
   { en: 'Capitol Limited', type: 'cr', kind: 'suspended', date: '2024-11-10', what: 'Since 10 November 2024 Amtrak has combined it with the Silver Star as the Floridian, for a limited time.', source: 'https://media.amtrak.com/2024/09/amtrak-launching-the-floridian-with-daily-service-between-chicago-and-miami/' },
   { en: 'Silver Star', type: 'cr', kind: 'suspended', date: '2024-11-10', what: 'Since 10 November 2024 Amtrak has combined it with the Capitol Limited as the Floridian, for a limited time.', source: 'https://media.amtrak.com/2024/09/amtrak-launching-the-floridian-with-daily-service-between-chicago-and-miami/' },
+  { en: 'C Line', type: 'denver', kind: 'suspended', date: '', what: 'RTD reinstates the C Line for good once the Downtown Rail Reconstruction Project is complete.', source: 'https://www.rtd-denver.com/service-changes/final-september-2026-service-changes' },
+  { en: 'L Line', type: 'denver', kind: 'suspended', date: '', what: 'Suspended until the Downtown Rail Reconstruction Project is complete in 2027.', source: 'https://www.rtd-denver.com/service-changes/final-september-2026-service-changes' },
+  { en: 'Waterfront Line', type: 'cleveland', kind: 'suspended', date: '2025-12-07', what: 'Since 7 December 2025, and until further notice, it runs only for major events at Huntington Bank Field, during work on Tower City station\'s east portals.', source: 'https://www.riderta.com/riders-alerts/waterfront-line-service-browns-games-only' },
+  { en: 'Main Street Line', type: 'memphis', kind: 'suspended', date: '2024-08', what: 'No trolleys since August 2024; the return planned for 2026 was postponed in December 2026 with no new date.', source: 'https://en.wikipedia.org/wiki/MATA_Trolley' },
+  { en: 'Riverfront Loop', type: 'memphis', kind: 'suspended', date: '2014-06', what: 'No trolleys since June 2014.', source: 'https://en.wikipedia.org/wiki/MATA_Trolley' },
+  { en: 'Madison Avenue Line', type: 'memphis', kind: 'suspended', date: '2014', what: 'No trolleys since 2014, when electrical fires stopped the service.', source: 'https://en.wikipedia.org/wiki/MATA_Trolley' },
+  { en: 'AirTrain Newark', type: 'airtrainnewark', kind: 'suspended', date: '2026-01-15', what: 'Since 15 January 2026, while it is being replaced, it ends at parking lot P4, with buses to the rail station, and does not run from 5 am to 3 pm on weekdays.', source: 'https://en.wikipedia.org/wiki/AirTrain_Newark' },
 ];

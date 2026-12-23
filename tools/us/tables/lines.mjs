@@ -1,12 +1,15 @@
 // The lines of the US map under the names passengers use, and the official services (official.tsv: agency, route) each is made of.
 // One entry per service as its operator names it; take also lists the services folded into it: short turns, expresses over the same
 // stops, rush-hour extensions, and the same service listed twice (by another agency or feed). See ../assign.mjs.
+// take also accepts osm(name, {operator, network, ref}) for a service missing from the federal data (ruling R18).
 // type: 'hsr' Acela; 'cr' Amtrak and other intercity; 'icr' commuter and regional; or the key of a metro or tram system (systems.mjs).
 // Optional:
 //   end: the last US station of a service that runs on into Canada, as the city of the Amtrak station. The map draws it to there.
 //   wikidata: the line's Wikidata item, for its Chinese and Japanese names.
 // Borderline cases are noted beside the entry, with a source where a fact decides it.
 const on = (agency, route) => ({ agency, route });
+// A service the federal data lacks, by the name (and operator, network or ref) of its OpenStreetMap route relation; Task 6 finds it.
+const osm = (name, more = {}) => ({ osm: { name, ...more } });
 
 const AMTRAK = 'Amtrak';
 const METRA = 'Northeast Illinois Regional Commuter Railroad Corporation';
@@ -75,6 +78,15 @@ const entries = [
   amtrak('Vermonter'),
   amtrak('Wolverine'),
 
+  // Other intercity rail, missing from the federal data
+  { en: 'Brightline', type: 'cr', take: [osm('Brightline', { operator: 'Brightline' })] },
+  // The Alaska Railroad between Anchorage and Fairbanks: the Denali Star in summer and the Aurora Winter Train from mid-September to
+  // mid-May, so all year; the Hurricane Turn flag-stop train runs Thursday to Monday in summer and on the first Thursday of each month
+  // from October to May. https://www.alaskarailroad.com/ride-a-train/schedules
+  { en: 'Denali Star', type: 'cr', take: [osm('Denali Star', { operator: 'Alaska Railroad' })] },
+  { en: 'Aurora Winter Train', type: 'cr', take: [osm('Aurora Winter Train', { operator: 'Alaska Railroad' })] },
+  { en: 'Hurricane Turn', type: 'cr', take: [osm('Hurricane Turn', { operator: 'Alaska Railroad' })] },
+
   // Commuter and regional rail: Northeast
   { en: 'MBTA Fairmount Line', type: 'icr', take: [on(MBTA, 'Fairmount Line')] },
   { en: 'MBTA Fall River/New Bedford Line', type: 'icr', take: [on(MBTA, 'Fall River/New Bedford Line')] },
@@ -134,6 +146,8 @@ const entries = [
   { en: 'MARC Camden Line', type: 'icr', take: [on(MDOT, 'MARC (11706)')] },
   { en: 'MARC Penn Line', type: 'icr', take: [on(MDOT, 'MARC (11705)')] },
   { en: 'VRE Fredericksburg Line', type: 'icr', take: [on('Virginia Railway Express', 'Fredericksburg Line')] },
+  { en: 'CTrail Hartford Line', type: 'icr', take: [osm('Hartford Line', { network: 'CTrail' })] },
+  { en: 'CTrail Shore Line East', type: 'icr', take: [osm('Shore Line East', { network: 'CTrail' })] },
   { en: 'VRE Manassas Line', type: 'icr', take: [on('Virginia Railway Express', 'Manassas Line')] },
 
   // Commuter and regional rail: South and Midwest
@@ -152,8 +166,11 @@ const entries = [
   { en: 'Metra Union Pacific Northwest Line', type: 'icr', take: [on(METRA, 'UP-NW')] },
   { en: 'Metra Union Pacific West Line', type: 'icr', take: [on(METRA, 'UP-W')] },
   // The Monon Corridor (opened 31 March 2026) is a branch of the South Shore Line.
+  // https://mysouthshoreline.com/cmonon-corridor-service-commencement-march-31-2026/
   { en: 'South Shore Line', type: 'icr', take: [on('Northern Indiana Commuter Transportation District', 'Lakeshore'), on('Northern Indiana Commuter Transportation District', 'Monon')] },
-  // Texas: the transit map lists TEXRail and CapMetro Rail as route type 0 (light rail); both operators run them as commuter rail.
+  // Texas: the transit map lists TEXRail and CapMetro Rail as route type 0 (light rail). Trinity Metro calls TEXRail its "commuter rail
+  // line" (https://ridetrinitymetro.org/about-texrail/); CapMetro calls its rail "a train for commuters traveling between Leander and
+  // downtown" (https://www.capmetro.org/metrorail).
   { en: 'A-train', type: 'icr', take: [on('Denton County Transportation Authority', 'A-train')] },
   { en: 'CapMetro Rail Red Line', type: 'icr', take: [on('Capital Metropolitan Transportation Authority', '550')] },
   { en: 'DART Silver Line', type: 'icr', take: [on('Dallas Area Rapid Transit', 'SILVER')] },
@@ -161,6 +178,9 @@ const entries = [
   { en: 'Trinity Railway Express', type: 'icr', take: [on('Dallas Area Rapid Transit', 'TRE')] },
 
   // Commuter and regional rail: West
+  ...['Antelope Valley Line', 'Orange County Line', 'Inland Empire-Orange County Line', 'Riverside Line', 'San Bernardino Line', 'Ventura County Line', '91/Perris Valley Line']
+    .map(l => ({ en: `Metrolink ${l}`, type: 'icr', take: [osm(l, { network: 'Metrolink' })] })),
+  { en: 'Arrow', type: 'icr', take: [osm('Arrow', { network: 'Metrolink' })] },
   { en: 'Rail Runner Express', type: 'icr', take: [on('Rio Metro Regional Transit District', 'Rail Runner')] },
   { en: 'RTD A Line', type: 'icr', take: [on('Denver Regional Transportation District', 'A')] },
   { en: 'RTD B Line', type: 'icr', take: [on('Denver Regional Transportation District', 'B')] },
@@ -175,7 +195,8 @@ const entries = [
   { en: 'Caltrain', type: 'icr', take: ['Local Weekday', 'Local Weekend', 'Limited', 'Express', 'South County'].map(r => on('Peninsula Corridor Joint Powers Board', r)) },
   { en: 'SMART', type: 'icr', take: [on('Sonoma-Marin Area Rail Transit District', 'SMART')] },
   { en: 'COASTER', type: 'icr', take: [on('North County Transit District', 'COASTER')] },
-  // NCTD runs the SPRINTER with diesel railcars on its own regional line; the transit map gives it route type 0.
+  // NCTD runs the SPRINTER as a "hybrid rail" service with diesel railcars on its own 22-mile line between Oceanside and Escondido; the
+  // transit map gives it route type 0. https://en.wikipedia.org/wiki/Sprinter_(rail_service)
   { en: 'SPRINTER', type: 'icr', take: [on('North County Transit District', 'SPRINTER')] },
 
   // New York City Subway, by its services. The diamond expresses (6X, 7X, FX) are folded into their lines.
@@ -206,12 +227,13 @@ const entries = [
   { en: 'Green Line E Branch', type: 'mbta', take: [on(MBTA, 'E')] },
   { en: 'Mattapan Line', type: 'mbta', take: [on(MBTA, 'Mattapan Line')] },
 
-  // Philadelphia: SEPTA Metro, by its route names; the B2 express runs over the B1's stops.
-  { en: 'L1', type: 'septa', take: [on(SEPTA, 'L1')] },
-  { en: 'B1', type: 'septa', take: [on(SEPTA, 'B1'), on(SEPTA, 'B2')] },
-  { en: 'B3', type: 'septa', take: [on(SEPTA, 'B3')] },
-  { en: 'M1', type: 'septa', take: [on(SEPTA, 'M1')] },
-  ...['T1', 'T2', 'T3', 'T4', 'T5', 'D1', 'D2', 'G1'].map(s => ({ en: s, type: 'septa', take: [on(SEPTA, s)] })),
+  // Philadelphia: SEPTA Metro, by the letters SEPTA uses with riders (ruling R19). The B takes the B1 local, the B2 express over its
+  // stops and the B3 Broad-Ridge Spur as a branch; the trolley routes T1-T5, D1 and D2 stay separate services.
+  { en: 'L', type: 'septa', take: [on(SEPTA, 'L1')] },
+  { en: 'B', type: 'septa', take: [on(SEPTA, 'B1'), on(SEPTA, 'B2'), on(SEPTA, 'B3')] },
+  { en: 'M', type: 'septa', take: [on(SEPTA, 'M1')] },
+  { en: 'G', type: 'septa', take: [on(SEPTA, 'G1')] },
+  ...['T1', 'T2', 'T3', 'T4', 'T5', 'D1', 'D2'].map(s => ({ en: s, type: 'septa', take: [on(SEPTA, s)] })),
   { en: 'PATCO Speedline', type: 'patco', take: [on('Port Authority Transit Corporation', 'PATCO')] },
 
   // Washington and Baltimore
@@ -237,6 +259,11 @@ const entries = [
   { en: 'TECO Line Streetcar', type: 'tampa', take: [on('Hillsborough Area Regional Transit Authority', '800')] },
   // Miami-Dade's timetable lists Metrorail's Green and Orange lines as one route.
   { en: 'Metrorail', type: 'miami', take: [on('County of Miami-Dade', '2600')] },
+  // People movers that link an airport with a public rail station outside it are in (ruling R20): the MIA Mover with the Miami
+  // Intermodal Center (https://en.wikipedia.org/wiki/MIA_Mover), the PHX Sky Train with Valley Metro's 44th Street/Washington station
+  // (https://en.wikipedia.org/wiki/PHX_Sky_Train), AirTrain JFK with Jamaica and Howard Beach (https://en.wikipedia.org/wiki/AirTrain_JFK),
+// and AirTrain Newark with Newark Liberty International Airport station (https://en.wikipedia.org/wiki/AirTrain_Newark).
+  { en: 'MIA Mover', type: 'miamover', take: [on('County of Miami-Dade', 'MIA')] },
   { en: 'Inner Loop', type: 'metromover', take: [on('County of Miami-Dade', 'MMI')] },
   { en: 'Omni/Brickell Outer Loop', type: 'metromover', take: [on('County of Miami-Dade', 'MMO')] },
   { en: 'Tren Urbano', type: 'sanjuan', take: [on('Metropolitan Bus Authority / Alternativa de Transporte Integrado', 'TU')] },
@@ -245,6 +272,9 @@ const entries = [
   { en: 'Red Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'RL')] },
   { en: 'Blue Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'BL')] },
   { en: 'Green Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'GL')] },
+  { en: 'Waterfront Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'WL')] },     // events only for now; see changes.mjs
+  { en: 'Monongahela Incline', type: 'monincline', take: [osm('Monongahela Incline')] },
+  { en: 'Morgantown PRT', type: 'morgantown', take: [osm('Morgantown Personal Rapid Transit')] },
   { en: 'Red Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'RED')] },
   { en: 'Blue Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'BLUE')] },
   { en: 'Silver Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'SLVR')] },
@@ -290,12 +320,14 @@ const entries = [
 
   // Mountain and Southwest
   ...['C', 'E', 'R', 'T', 'W'].map(l => ({ en: `${l} Line`, type: 'denver', take: [on('Denver Regional Transportation District', l)] })),
+  { en: 'L Line', type: 'denver', take: [osm('L Line', { network: 'RTD' })] },     // suspended; see changes.mjs
   { en: 'Blue Line', type: 'trax', take: [on('Utah Transit Authority', '701')] },
   { en: 'Red Line', type: 'trax', take: [on('Utah Transit Authority', '703')] },
   { en: 'Green Line', type: 'trax', take: [on('Utah Transit Authority', '704')] },
   { en: 'S-Line', type: 'sline', take: [on('Utah Transit Authority', '720')] },
   { en: 'A Line', type: 'phoenix', take: [on(VALLEY, 'A')] },
   { en: 'B Line', type: 'phoenix', take: [on(VALLEY, 'B')] },
+  { en: 'PHX Sky Train', type: 'phxskytrain', take: [on(VALLEY, 'SKYT')] },
   { en: 'Valley Metro Streetcar', type: 'tempe', take: [on(VALLEY, 'S')] },
   { en: 'Sun Link', type: 'tucson', take: [on('City of Tucson', '700')] },
 
@@ -324,6 +356,10 @@ const entries = [
   { en: 'Orange Line', type: 'vta', take: [on('Santa Clara Valley Transportation Authority', 'Orange Line')] },
   { en: 'Blue Line', type: 'sacramento', take: [on('Sacramento Regional Transit District', 'Blue')] },
   { en: 'Gold Line', type: 'sacramento', take: [on('Sacramento Regional Transit District', 'Gold')] },
+  // The transit map lacks SacRT's weekday Green Line. https://en.wikipedia.org/wiki/SacRT_light_rail
+  { en: 'Green Line', type: 'sacramento', take: [osm('Green Line', { network: 'SacRT' })] },
+  // Angels Flight: open seven days a week, with Metro TAP cards accepted. https://www.angelsflight.org/
+  { en: 'Angels Flight', type: 'angelsflight', take: [osm('Angels Flight')] },
 
   // Northwest, Hawaii
   { en: '1 Line', type: 'seattle', take: [on('Central Puget Sound Regional Transit Authority', '1 Line')] },
@@ -337,6 +373,21 @@ const entries = [
   { en: 'A Loop', type: 'portlandstreetcar', take: [on('City of Portland', 'A')] },
   { en: 'B Loop', type: 'portlandstreetcar', take: [on('City of Portland', 'B')] },
   { en: 'Skyline', type: 'honolulu', take: [on('City and County of Honolulu', 'SKYLINE')] },
+
+  // Other systems missing from the federal data
+  { en: 'AirTrain JFK', type: 'airtrainjfk', take: [osm('AirTrain JFK')] },
+  { en: 'AirTrain Newark', type: 'airtrainnewark', take: [osm('AirTrain Newark')] },
+  { en: 'Las Vegas Monorail', type: 'lasvegas', take: [osm('Las Vegas Monorail')] },
+  // The Hop: M-Line and L-Line (since 1 September 2026 again two lines after the summer's single festival line).
+  // https://urbanmilwaukee.com/pressrelease/standard-m-line-and-l-line-service-returns-september-1/
+  { en: 'M-Line', type: 'milwaukee', take: [osm('M-Line', { network: 'The Hop' })] },
+  { en: 'L-Line', type: 'milwaukee', take: [osm('L-Line', { network: 'The Hop' })] },
+  // Sun Metro runs it seven days a week. https://en.wikipedia.org/wiki/El_Paso_Streetcar
+  { en: 'El Paso Streetcar', type: 'elpaso', take: [osm('El Paso Streetcar')] },
+  // MATA's trolleys are suspended, not closed; see changes.mjs.
+  { en: 'Main Street Line', type: 'memphis', take: [osm('Main Street Line', { network: 'MATA Trolley' })] },
+  { en: 'Riverfront Loop', type: 'memphis', take: [osm('Riverfront Loop', { network: 'MATA Trolley' })] },
+  { en: 'Madison Avenue Line', type: 'memphis', take: [osm('Madison Avenue Line', { network: 'MATA Trolley' })] },
 ];
 
 // Wikidata items by type and name, looked up through each line's English Wikipedia article and checked against its label and description.
@@ -391,8 +442,8 @@ export const WIKIDATA = {
   'hblr|Hudson-Bergen Light Rail': 'Q1357874', 'newark|Newark Light Rail': 'Q3078283', 'riverline|River LINE': 'Q2155505',
   'mbta|Red Line': 'Q152039', 'mbta|Orange Line': 'Q152029', 'mbta|Blue Line': 'Q152015', 'mbta|Green Line B Branch': 'Q172011',
   'mbta|Green Line C Branch': 'Q172022', 'mbta|Green Line D Branch': 'Q172031', 'mbta|Green Line E Branch': 'Q172040',
-  'mbta|Mattapan Line': 'Q172144', 'septa|L1': 'Q823251', 'septa|B1': 'Q837022', 'septa|M1': 'Q2205806', 'septa|T1': 'Q7389780',
-  'septa|T2': 'Q7389786', 'septa|T3': 'Q7389784', 'septa|T4': 'Q7389783', 'septa|T5': 'Q7389789', 'septa|G1': 'Q3444107',
+  'mbta|Mattapan Line': 'Q172144', 'septa|L': 'Q823251', 'septa|B': 'Q837022', 'septa|M': 'Q2205806', 'septa|T1': 'Q7389780',
+  'septa|T2': 'Q7389786', 'septa|T3': 'Q7389784', 'septa|T4': 'Q7389783', 'septa|T5': 'Q7389789', 'septa|G': 'Q3444107',
   'patco|PATCO Speedline': 'Q2043730', 'wmata|Blue Line': 'Q2602185', 'wmata|Green Line': 'Q4715207', 'wmata|Orange Line': 'Q4715683',
   'wmata|Red Line': 'Q2193330', 'wmata|Silver Line': 'Q4711838', 'wmata|Yellow Line': 'Q4710841', 'baltimoremetro|Metro SubwayLink': 'Q805751',
   'baltimorelr|Light RailLink': 'Q3333820', 'norfolk|The Tide': 'Q646388', 'charlotte|LYNX Blue Line': 'Q4929376',
@@ -424,6 +475,14 @@ export const WIKIDATA = {
   'monorail|Seattle Center Monorail': 'Q2618100', 'max|MAX Blue Line': 'Q6714611', 'max|MAX Green Line': 'Q6714613',
   'max|MAX Orange Line': 'Q134952838', 'max|MAX Red Line': 'Q6714623', 'max|MAX Yellow Line': 'Q134953578', 'portlandstreetcar|NS Line': 'Q16959474',
   'honolulu|Skyline': 'Q23016791',
+  'cr|Brightline': 'Q27012668', 'cr|Denali Star': 'Q5256577', 'cr|Aurora Winter Train': 'Q4822625', 'cr|Hurricane Turn': 'Q5948351',
+  'icr|Metrolink Antelope Valley Line': 'Q4162507', 'icr|Metrolink Orange County Line': 'Q5220500', 'icr|Metrolink Inland Empire-Orange County Line': 'Q6380515',
+  'icr|Metrolink Riverside Line': 'Q4801982', 'icr|Metrolink San Bernardino Line': 'Q4798016', 'icr|Metrolink Ventura County Line': 'Q4132754',
+  'icr|Metrolink 91/Perris Valley Line': 'Q4645737', 'icr|Arrow': 'Q7413424', 'icr|CTrail Hartford Line': 'Q7008596', 'icr|CTrail Shore Line East': 'Q7501304',
+  'cleveland|Waterfront Line': 'Q66788923', 'denver|L Line': 'Q48770897', 'sacramento|Green Line': 'Q16000108', 'miamover|MIA Mover': 'Q6715935',
+  'phxskytrain|PHX Sky Train': 'Q7119275', 'monincline|Monongahela Incline': 'Q6901799', 'morgantown|Morgantown PRT': 'Q3375714',
+  'angelsflight|Angels Flight': 'Q1069719', 'airtrainjfk|AirTrain JFK': 'Q406683', 'airtrainnewark|AirTrain Newark': 'Q542145',
+  'lasvegas|Las Vegas Monorail': 'Q935072', 'elpaso|El Paso Streetcar': 'Q28404432',
 };
 
 export const lines = entries.map(l => WIKIDATA[`${l.type}|${l.en}`] ? { ...l, wikidata: WIKIDATA[`${l.type}|${l.en}`] } : l);

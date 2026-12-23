@@ -65,4 +65,17 @@ export const systems = {
   max: { city: { en: 'Portland', wikidata: 'Q6106' }, name: { en: 'MAX Light Rail' }, wikidata: 'Q2584009', color: '#10b981', at: [-122.70, 45.52], distance: 80 },
   portlandstreetcar: { city: { en: 'Portland', wikidata: 'Q6106' }, name: { en: 'Portland Streetcar' }, wikidata: 'Q1753708', color: '#a7f3d0', at: [-122.68, 45.51], distance: 40 },
   honolulu: { city: { en: 'Honolulu', wikidata: 'Q18094' }, name: { en: 'Skyline' }, wikidata: 'Q23016791', color: '#eab308', at: [-157.97, 21.36], distance: 40 },
+  miamover: { city: { en: 'Miami', wikidata: 'Q8652' }, name: { en: 'MIA Mover' }, wikidata: 'Q6715935', color: '#99f6e4', at: [-80.27, 25.80], distance: 40 },
+  phxskytrain: { city: { en: 'Phoenix', wikidata: 'Q16556' }, name: { en: 'PHX Sky Train' }, wikidata: 'Q7119275', color: '#d6d3d1', at: [-112.01, 33.44], distance: 40 },
+  // Systems missing from the federal data (ruling R18). Until Task 6 has their routes, at is the coordinate location of the system's
+  // Wikidata item, else of its airport or city.
+  airtrainjfk: { city: { en: 'New York', wikidata: 'Q60' }, name: { en: 'AirTrain JFK' }, wikidata: 'Q406683', color: '#cbd5e1', at: [-73.78, 40.64], distance: 40 },
+  airtrainnewark: { city: { en: 'Newark', wikidata: 'Q25395' }, name: { en: 'AirTrain Newark' }, wikidata: 'Q542145', color: '#b8c4d6', at: [-74.18, 40.70], distance: 40 },
+  monincline: { city: { en: 'Pittsburgh', wikidata: 'Q1342' }, name: { en: 'Monongahela Incline' }, wikidata: 'Q6901799', color: '#e7c49a', at: [-80.01, 40.43], distance: 40 },
+  morgantown: { city: { en: 'Morgantown', wikidata: 'Q653636' }, name: { en: 'Morgantown PRT' }, wikidata: 'Q3375714', color: '#c8a2c8', at: [-79.96, 39.64], distance: 40 },
+  angelsflight: { city: { en: 'Los Angeles', wikidata: 'Q65' }, name: { en: 'Angels Flight' }, wikidata: 'Q1069719', color: '#f0a35e', at: [-118.25, 34.05], distance: 40 },
+  lasvegas: { city: { en: 'Las Vegas', wikidata: 'Q23768' }, name: { en: 'Las Vegas Monorail' }, wikidata: 'Q935072', color: '#f5d0fe', at: [-115.17, 36.10], distance: 40 },
+  milwaukee: { city: { en: 'Milwaukee', wikidata: 'Q37836' }, name: { en: 'The Hop' }, wikidata: 'Q19877002', color: '#9ae6b4', at: [-87.92, 43.03], distance: 40 },
+  elpaso: { city: { en: 'El Paso', wikidata: 'Q16562' }, name: { en: 'El Paso Streetcar' }, wikidata: 'Q28404432', color: '#ffb4a2', at: [-106.49, 31.76], distance: 40 },
+  memphis: { city: { en: 'Memphis', wikidata: 'Q16563' }, name: { en: 'MATA Trolley' }, wikidata: 'Q1881190', color: '#c3b091', at: [-90.05, 35.15], distance: 40 },
 };
