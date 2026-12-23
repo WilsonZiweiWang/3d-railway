@@ -183,6 +183,7 @@ export async function fetchLabels(ids, file, { get = fetch, clock = wikidataCloc
 }
 
 // bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
+// Linux's tar is GNU tar, which cannot read zip either, so unzip is used there.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
 async function main({ folder, osm, server }) {
@@ -210,7 +211,9 @@ async function main({ folder, osm, server }) {
       if (res.status !== 200) throw new Error(`${CENSUS}: status ${res.status}`);
       keep(zip, Buffer.from(await res.arrayBuffer()), 'the state outlines');
     }
-    execFileSync(tar, ['-xf', zip, ...shapes, STATES + '.prj'], { cwd: folder });
+    const members = [...shapes, STATES + '.prj'];
+    if (process.platform === 'linux') execFileSync('unzip', ['-o', '-q', zip, ...members], { cwd: folder });
+    else execFileSync(tar, ['-xf', zip, ...members], { cwd: folder });
     say(`state outlines unpacked; ${used()}`);
   }
 
