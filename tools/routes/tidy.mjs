@@ -102,7 +102,7 @@ function wayBack(own, { s, p }) {
 
 // Leaves out the short dead ends of each service: track up to `longest` metres from a loose end back to where the service has other track,
 // or that hangs on nothing. `keep(service, points of the dead end, its loose end, points of the service's other stretches)` may save one.
-// Returns {stretches, dropped: [{service, at, metres}]}.
+// Returns {stretches, dropped: [{service, at, metres, lines}]}, lines being the points of what went.
 export function dropDeadEnds(stretches, longest, keep) {
   const list = stretches.map(copy), dropped = [];
   for (const [service] of byService(list)) for (let again = true; again;) {
@@ -115,7 +115,7 @@ export function dropDeadEnds(stretches, longest, keep) {
     if (!found.length) continue;
     const { way, size, p } = found.reduce((a, b) => b.size < a.size ? b : a);
     for (const t of way) t.services = t.services.filter(x => x !== service);
-    dropped.push({ service, at: p, metres: size });
+    dropped.push({ service, at: p, metres: size, lines: way.map(t => t.points) });
     again = true;
   }
   return { stretches: list.filter(s => s.services.length), dropped };
@@ -129,9 +129,9 @@ function connected(own) {
 }
 
 // Cuts the track of a service that runs on past its last station: from a loose end more than `far` metres from every station back to the
-// first station within `reach` metres of the track, if that is at most `longest` metres back and before any other track of the service.
+// first station within `reach` metres of the track, if that is at most `longest(service, loose end)` metres back and before any other track of the service.
 // A service in more than one piece stays as it is: its loose ends may be at a break.
-// `stationsOf(service)` gives spots. Returns {stretches, trimmed: [{service, at, metres}]}.
+// `stationsOf(service)` gives spots. Returns {stretches, trimmed: [{service, at, metres, lines}]}.
 export function trimEnds(stretches, stationsOf, { far, reach, longest }) {
   let list = stretches.map(copy), next = Math.max(-1, ...list.map(s => s.id)) + 1;
   const trimmed = [];
@@ -141,20 +141,20 @@ export function trimEnds(stretches, stationsOf, { far, reach, longest }) {
     for (const { p } of loose) {
       const own = list.filter(s => s.services.includes(service)), start = looseOf(own).find(e => same(e.p, p));
       if (!start) continue;
-      const passed = [];
+      const passed = [], limit = longest(service, p);
       let run = 0, end = p;
       for (const t of wayBack(own, start).way) {
         const points = same(t.points[0], end) ? t.points : t.points.toReversed(), size = lengthOf(points), find = lineIndex(points, reach);
         const first = stations.map(q => find(q, true)).filter(Boolean).reduce((a, b) => b.along < a.along ? b : a, { along: Infinity });
-        if (first.along < Infinity && run + first.along <= longest) {
+        if (first.along < Infinity && run + first.along <= limit) {
           const parts = cutStretch(t, [first.point], () => next++), beyond = parts.length > 1 ? [parts.find(s => endsOf(s).some(q => same(q, end)))] : first.along > size / 2 ? parts : [];
           list = list.flatMap(s => s === t ? parts : [s]);
           for (const s of [...passed, ...beyond]) s.services = s.services.filter(x => x !== service);
-          trimmed.push({ service, at: p, metres: run + first.along });
+          trimmed.push({ service, at: p, metres: run + first.along, lines: [...passed, ...beyond].map(s => s.points) });
           break;
         }
         run += size;
-        if (run > longest) break;
+        if (run > limit) break;
         passed.push(t);
         end = points.at(-1);
       }

@@ -51,16 +51,16 @@ test('two stretches with the same services become one, but not at a junction', (
 test('track that runs on past the last station of a service is cut there, for that service only', () => {
   const list = [stretch(0, ['A', 'B'], line([0, 0], [4000, 0], [8000, 0])), stretch(1, ['A', 'B'], line([8000, 0], [10000, 0]))];
   const stations = service => service === 'A' ? [at(0, 20), at(7000, 50)] : [at(0), at(10000)];
-  const { stretches, trimmed } = trimEnds(list, stations, { far: 400, reach: 100, longest: 5000 });
+  const { stretches, trimmed } = trimEnds(list, stations, { far: 400, reach: 100, longest: () => 5000 });
   const own = name => stretches.filter(s => s.services.includes(name)).reduce((sum, s) => sum + lengthOf(s.points), 0);
   assert.ok(Math.abs(own('A') - 7000) < 1, String(own('A'))); assert.ok(Math.abs(own('B') - 10000) < 1);
   assert.equal(trimmed.length, 1); assert.equal(trimmed[0].service, 'A'); assert.ok(Math.abs(trimmed[0].metres - 3000) < 1);
   assert.equal(new Set(stretches.map(s => s.id)).size, stretches.length);
-  const whole = trimEnds(list, service => service === 'A' ? [at(0), at(8000, 20)] : [at(0), at(10000)], { far: 400, reach: 100, longest: 5000 });
+  const whole = trimEnds(list, service => service === 'A' ? [at(0), at(8000, 20)] : [at(0), at(10000)], { far: 400, reach: 100, longest: () => 5000 });
   assert.deepEqual(whole.stretches.map(s => s.services), [['A', 'B'], ['B']], 'a station at the end of a stretch takes all of it');
-  assert.equal(trimEnds(list, stations, { far: 400, reach: 100, longest: 2000 }).trimmed.length, 0, 'the station is too far back');
+  assert.equal(trimEnds(list, stations, { far: 400, reach: 100, longest: () => 2000 }).trimmed.length, 0, 'the station is too far back');
   const parted = [stretch(0, ['A'], list[0].points), stretch(1, ['A'], line([9000, 0], [12000, 0]))];
-  assert.equal(trimEnds(parted, () => [at(0), at(7000), at(12000)], { far: 400, reach: 100, longest: 5000 }).trimmed.length, 0, 'an end at a break is no overrun');
-  assert.equal(trimEnds(list, stations, { far: 4000, reach: 100, longest: 5000 }).trimmed.length, 0, 'the end is near enough');
-  assert.equal(trimEnds([list[0], list[1], stretch(2, ['A'], line([8000, 0], [8000, 900]))], stations, { far: 400, reach: 100, longest: 5000 }).trimmed.length, 0, 'nothing is cut past a junction');
+  assert.equal(trimEnds(parted, () => [at(0), at(7000), at(12000)], { far: 400, reach: 100, longest: () => 5000 }).trimmed.length, 0, 'an end at a break is no overrun');
+  assert.equal(trimEnds(list, stations, { far: 4000, reach: 100, longest: () => 5000 }).trimmed.length, 0, 'the end is near enough');
+  assert.equal(trimEnds([list[0], list[1], stretch(2, ['A'], line([8000, 0], [8000, 900]))], stations, { far: 400, reach: 100, longest: () => 5000 }).trimmed.length, 0, 'nothing is cut past a junction');
 });

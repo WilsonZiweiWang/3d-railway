@@ -2,7 +2,8 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
-import { distinctShapes, queryLayer, fetchLabels, fetchMembers, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
+import { distinctShapes, queryLayer, fetchLabels, fetchMembers, linesToBox, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
+import { boxesFor } from '../tools/japan/fetch.mjs';
 import { fetchTiles, readWays, SERVER } from '../tools/routes/overpass.mjs';
 import { insideOf } from '../tools/routes/land.mjs';
 import { assign, endStation } from '../tools/us/assign.mjs';
@@ -207,6 +208,11 @@ test('fetchMembers asks once for the ways of route relations, whatever their tag
   assert.equal(fs.readdirSync(folder).length, 1);
   await assert.rejects(fetchMembers([9], { ...options, get: fakeGet([{ elements: [] }]).get }), /no ways/);
   fs.rmSync(folder, { recursive: true });
+});
+
+test('the boxes follow the official lines, and take in Las Vegas, whose monorail the federal data lacks', () => {
+  const places = linesToBox({ services: [{ shape: [[[-90.5, 30.5], [-90.4, 30.5]]] }], network: [{ points: [[-80.5, 25.5]] }] });
+  assert.deepEqual(boxesFor(places, 1), [[-116, 36, -115, 37], [-91, 30, -90, 31], [-81, 25, -80, 26]]);
 });
 
 test('the command line takes a folder, --no-osm and --server', () => {

@@ -17,12 +17,12 @@ const key = p => p[0] + ',' + p[1];
 const spot = p => `${p[0].toFixed(5)}, ${p[1].toFixed(5)}`;
 const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
-// The ways with extra points, so that no two are more than FILL metres apart: a route can only start, end or change over at a point.
+// The ways with extra points, so that no two are more than `step` metres apart: a route can only start, end or change over at a point.
 // `added` collects the extra ones, as text.
-export function withPoints(ways, added) {
+export function withPoints(ways, added, step = FILL) {
   return ways.map(way => {
     const points = way.points.flatMap((b, i, all) => {
-      const n = i ? Math.ceil(metres(all[i - 1], b) / FILL) : 1;
+      const n = i ? Math.ceil(metres(all[i - 1], b) / step) : 1;
       return Array.from({ length: Math.max(1, n) }, (_, k) => {
         if (k + 1 >= n) return b;
         const p = between(all[i - 1], b, (k + 1) / n);

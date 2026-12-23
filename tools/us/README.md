@@ -15,7 +15,8 @@ stops can be started again and carries on. The OpenStreetMap part asks one box
 at a time with pauses between, and takes hours: tracks first, then route
 relations, of which only the stop and platform nodes are kept, and last the
 member ways of the two Jacksonville Skyway relations, whose track is tagged
-`disused:railway` and so is in no box. `--no-osm` stops
+`disused:railway` and so is in no box. The boxes follow the official lines;
+Las Vegas, whose monorail the federal data lacks, is added. `--no-osm` stops
 before it; `--server` asks another Overpass interpreter than overpass-api.de.
 
 ## Sources and terms

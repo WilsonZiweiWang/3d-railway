@@ -201,6 +201,11 @@ export async function fetchMembers(ids, { folder, get = fetch, clock, server = S
 // Linux's tar is GNU tar, which cannot read zip either, so unzip is used there.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
+// Spots of lines that the federal data lacks and that no box of its lines takes in: the Las Vegas Monorail.
+const LACKING = [[-115.16, 36.12]];
+// What the boxes asked from the Overpass server must take in: the shapes of the services, the network, and those spots.
+export const linesToBox = ({ services, network }) => [...services.flatMap(s => s.shape.map(points => ({ points }))), ...network, { points: LACKING }];
+
 async function main({ folder, osm, server }) {
   fs.mkdirSync(folder, { recursive: true });
   const say = text => console.log(text);
@@ -237,7 +242,7 @@ async function main({ folder, osm, server }) {
   say(`official list: ${official.services.length} services, ${official.stops.length} stops, ${official.amtrakStations.length} Amtrak stations, ${official.network.length} network ways`);
 
   if (!osm) return;
-  const lines = [...official.services.flatMap(s => s.shape.map(points => ({ points }))), ...official.network];
+  const lines = linesToBox(official);
   // Tracks first: they matter more, and they are most of the 300 MB. Of the relations only what readRelations uses is kept.
   for (const [name, query, size, slim] of [[FILES.tracks, TRACKS, BOX.tracks, undefined], [FILES.relations, RELATIONS, BOX.relations, slimRelations]]) {
     const boxes = boxesFor(lines, size);
