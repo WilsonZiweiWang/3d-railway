@@ -80,12 +80,10 @@ const entries = [
 
   // Other intercity rail, missing from the federal data
   { en: 'Brightline', type: 'cr', take: [osm('Brightline', { operator: 'Brightline' })] },
-  // The Alaska Railroad between Anchorage and Fairbanks: the Denali Star in summer and the Aurora Winter Train from mid-September to
-  // mid-May, so all year; the Hurricane Turn flag-stop train runs Thursday to Monday in summer and on the first Thursday of each month
-  // from October to May. https://www.alaskarailroad.com/ride-a-train/schedules
-  { en: 'Denali Star', type: 'cr', take: [osm('Denali Star', { operator: 'Alaska Railroad' })] },
-  { en: 'Aurora Winter Train', type: 'cr', take: [osm('Aurora Winter Train', { operator: 'Alaska Railroad' })] },
-  { en: 'Hurricane Turn', type: 'cr', take: [osm('Hurricane Turn', { operator: 'Alaska Railroad' })] },
+  // The Alaska Railroad, one entry (ruling R22): only together do its trains run all year. Between Anchorage and Fairbanks the Denali
+  // Star runs in summer and the Aurora Winter Train from mid-September to mid-May; the Hurricane Turn flag-stop train runs Thursday to
+  // Monday in summer and on the first Thursday of each month from October to May. https://www.alaskarailroad.com/ride-a-train/schedules
+  { en: 'Alaska Railroad', type: 'cr', take: ['Denali Star', 'Aurora Winter Train', 'Hurricane Turn'].map(n => osm(n, { operator: 'Alaska Railroad' })) },
 
   // Commuter and regional rail: Northeast
   { en: 'MBTA Fairmount Line', type: 'icr', take: [on(MBTA, 'Fairmount Line')] },
@@ -274,6 +272,8 @@ const entries = [
   { en: 'Green Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'GL')] },
   { en: 'Waterfront Line', type: 'cleveland', take: [on('The Greater Cleveland Regional Transit Authority', 'WL')] },     // events only for now; see changes.mjs
   { en: 'Monongahela Incline', type: 'monincline', take: [osm('Monongahela Incline')] },
+  // Open 365 days a year, 6:30 am to 12:30 am, taking cash and Port Authority ConnectCards. https://www.duquesneincline.org/
+  { en: 'Duquesne Incline', type: 'duquesneincline', take: [osm('Duquesne Incline')] },
   { en: 'Morgantown PRT', type: 'morgantown', take: [osm('Morgantown Personal Rapid Transit')] },
   { en: 'Red Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'RED')] },
   { en: 'Blue Line', type: 'pittsburgh', take: [on('Pittsburgh Regional Transit', 'BLUE')] },
@@ -475,7 +475,7 @@ export const WIKIDATA = {
   'monorail|Seattle Center Monorail': 'Q2618100', 'max|MAX Blue Line': 'Q6714611', 'max|MAX Green Line': 'Q6714613',
   'max|MAX Orange Line': 'Q134952838', 'max|MAX Red Line': 'Q6714623', 'max|MAX Yellow Line': 'Q134953578', 'portlandstreetcar|NS Line': 'Q16959474',
   'honolulu|Skyline': 'Q23016791',
-  'cr|Brightline': 'Q27012668', 'cr|Denali Star': 'Q5256577', 'cr|Aurora Winter Train': 'Q4822625', 'cr|Hurricane Turn': 'Q5948351',
+  'cr|Brightline': 'Q27012668', 'cr|Alaska Railroad': 'Q1235460', 'duquesneincline|Duquesne Incline': 'Q1266663',
   'icr|Metrolink Antelope Valley Line': 'Q4162507', 'icr|Metrolink Orange County Line': 'Q5220500', 'icr|Metrolink Inland Empire-Orange County Line': 'Q6380515',
   'icr|Metrolink Riverside Line': 'Q4801982', 'icr|Metrolink San Bernardino Line': 'Q4798016', 'icr|Metrolink Ventura County Line': 'Q4132754',
   'icr|Metrolink 91/Perris Valley Line': 'Q4645737', 'icr|Arrow': 'Q7413424', 'icr|CTrail Hartford Line': 'Q7008596', 'icr|CTrail Shore Line East': 'Q7501304',

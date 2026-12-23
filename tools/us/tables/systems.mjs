@@ -72,6 +72,7 @@ export const systems = {
   airtrainjfk: { city: { en: 'New York', wikidata: 'Q60' }, name: { en: 'AirTrain JFK' }, wikidata: 'Q406683', color: '#cbd5e1', at: [-73.78, 40.64], distance: 40 },
   airtrainnewark: { city: { en: 'Newark', wikidata: 'Q25395' }, name: { en: 'AirTrain Newark' }, wikidata: 'Q542145', color: '#b8c4d6', at: [-74.18, 40.70], distance: 40 },
   monincline: { city: { en: 'Pittsburgh', wikidata: 'Q1342' }, name: { en: 'Monongahela Incline' }, wikidata: 'Q6901799', color: '#e7c49a', at: [-80.01, 40.43], distance: 40 },
+  duquesneincline: { city: { en: 'Pittsburgh', wikidata: 'Q1342' }, name: { en: 'Duquesne Incline' }, wikidata: 'Q1266663', color: '#d4a373', at: [-80.02, 40.44], distance: 40 },
   morgantown: { city: { en: 'Morgantown', wikidata: 'Q653636' }, name: { en: 'Morgantown PRT' }, wikidata: 'Q3375714', color: '#c8a2c8', at: [-79.96, 39.64], distance: 40 },
   angelsflight: { city: { en: 'Los Angeles', wikidata: 'Q65' }, name: { en: 'Angels Flight' }, wikidata: 'Q1069719', color: '#f0a35e', at: [-118.25, 34.05], distance: 40 },
   lasvegas: { city: { en: 'Las Vegas', wikidata: 'Q23768' }, name: { en: 'Las Vegas Monorail' }, wikidata: 'Q935072', color: '#f5d0fe', at: [-115.17, 36.10], distance: 40 },
