@@ -1,8 +1,9 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readOfficial, readRelations, readStates, officialRows } from '../tools/us/official.mjs';
-import { distinctShapes, queryLayer, fetchLabels, LABELS_URL } from '../tools/us/fetch.mjs';
+import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
+import { distinctShapes, queryLayer, fetchLabels, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
+import { fetchTiles, SERVER } from '../tools/routes/overpass.mjs';
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'us');
 const official = readOfficial(fixtures);
@@ -146,4 +147,34 @@ test('fetchLabels asks for 50 ids at a time, at most once a second, and keeps wh
   await fetchLabels([...ids, 'Q1'], file, { get: again.get, clock });
   assert.equal(again.asked.length, 0, 'labels already kept are not asked again');
   fs.rmSync(folder, { recursive: true });
+});
+
+test('relation tiles keep only the stop and platform nodes, and a relation in two tiles is still one', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-relations-'));
+  const ways = Array.from({ length: 500 }, (_, i) => ({ type: 'way', ref: 1000 + i, role: '' }));
+  const relation = { type: 'relation', id: 7, tags: { type: 'route', route: 'train', ref: 'X', name: 'Express' },
+    members: [{ type: 'node', ref: 1, role: 'stop' }, ...ways, { type: 'node', ref: 3, role: '' }, { type: 'node', ref: 2, role: 'stop_exit_only' }, { type: 'node', ref: 4, role: 'platform' }] };
+  const node = (id, lon, name) => ({ type: 'node', id, lat: 40, lon, tags: { name } });
+  const tile = [relation, node(1, -75, 'West'), node(2, -73, 'East'), node(3, -74, 'Signal'), node(4, -75.001, 'West platform')];
+  const full = JSON.stringify({ version: 0.6, elements: tile });
+  const { get, asked } = fakeGet([{ version: 0.6, elements: tile }, { version: 0.6, elements: tile }]);
+  await fetchTiles({ query: RELATIONS, boxes: [[-76, 39, -74, 41], [-74, 39, -72, 41]], folder, get, clock: quickClock(), keep: slimRelations });
+  assert.equal(asked.length, 2);
+  const tiles = fs.readdirSync(folder).map(f => fs.readFileSync(path.join(folder, f), 'utf8'));
+  assert.equal(tiles.length, 2);
+  for (const text of tiles) {
+    assert.ok(text.length < full.length / 5, 'the way members are gone');
+    assert.deepEqual(JSON.parse(text).elements[0].members.map(m => m.ref), [1, 2, 4]);
+    assert.equal(JSON.parse(text).elements.some(e => e.id === 3 && e.type === 'node'), false);
+  }
+  assert.deepEqual(readRelations(folder), [{ id: 7, route: 'train', ref: 'X', name: 'Express', operator: '', network: '',
+    stops: [{ name: 'West', at: [-75, 40] }, { name: 'East', at: [-73, 40] }] }]);
+  fs.rmSync(folder, { recursive: true });
+});
+
+test('the command line takes a folder, --no-osm and --server', () => {
+  assert.deepEqual(optionsFrom([]), { folder: DOWNLOADS, osm: true, server: SERVER });
+  assert.deepEqual(optionsFrom(['--server', 'https://overpass.example.test/api/interpreter', 'x', '--no-osm']),
+    { folder: path.resolve('x'), osm: false, server: 'https://overpass.example.test/api/interpreter' });
+  assert.throws(() => optionsFrom(['--server']), /--server needs/);
 });

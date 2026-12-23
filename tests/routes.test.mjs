@@ -288,6 +288,20 @@ test('fetchTiles retries after a 502 and writes one compact file per box', async
   assert.deepEqual(fs.readdirSync(folder), out.files);
   assert.equal(fs.readFileSync(path.join(folder, out.files[0]), 'utf8'), good([1, [[0, 0], [1, 1]]]));     // compact
 });
+test('ask and fetchTiles ask the server they are given, and the overpass-api.de server by default', async () => {
+  const urls = [], get = async url => (urls.push(url), answer(200, good()));
+  await ask('x', { get, clock: fakeClock() });
+  await ask('x', { get, clock: fakeClock(), server: 'https://overpass.example.test/api/interpreter' });
+  await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder: tempDir(), get, clock: fakeClock(), server: 'https://other.example.test/api/interpreter' });
+  assert.deepEqual(urls, ['https://overpass-api.de/api/interpreter', 'https://overpass.example.test/api/interpreter', 'https://other.example.test/api/interpreter']);
+});
+test('fetchTiles saves and counts what `keep` makes of each answer', async () => {
+  const folder = tempDir(), get = async () => answer(200, good([1, [[0, 0], [1, 1]]], [2, [[1, 1], [2, 2]]]));
+  const keep = text => JSON.stringify({ elements: JSON.parse(text).elements.filter(e => e.id === 2) });
+  const out = await fetchTiles({ query: '{{box}}', boxes: [BOX_A], folder, get, clock: fakeClock(), keep });
+  assert.deepEqual(readWays(folder).map(w => w.id), [2]);
+  assert.equal(out.MB, fs.statSync(path.join(folder, out.files[0])).size / 1e6);
+});
 test('fetchTiles treats a 200 answer that is not JSON or has a timeout remark as a failure', async () => {
   const answers = ['<html>busy</html>', JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 1' }), good([1, [[0, 0], [1, 1]]])];
   let n = 0;

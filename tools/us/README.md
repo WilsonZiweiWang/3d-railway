@@ -6,13 +6,15 @@ correction tables come later.
 ## Download
 
 ```sh
-node tools/us/fetch.mjs [downloads folder]
+node tools/us/fetch.mjs [downloads folder] [--no-osm] [--server URL]
 ```
 
 It fetches whatever is missing into `downloads/us/` (git-ignored), keeps all
 files there within 300 MB, and writes `tools/us/official.tsv`. A run that
 stops can be started again and carries on. The OpenStreetMap part asks one box
-at a time with pauses between, and takes hours; `--no-osm` stops before it.
+at a time with pauses between, and takes hours: tracks first, then route
+relations, of which only the stop and platform nodes are kept. `--no-osm` stops
+before it; `--server` asks another Overpass interpreter than overpass-api.de.
 
 ## Sources and terms
 

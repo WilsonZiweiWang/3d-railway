@@ -1,4 +1,4 @@
-// Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder] [--no-osm]`; --no-osm stops before OpenStreetMap. Everything goes to the folder, by default downloads/us/ (git-ignored).
+// Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder] [--no-osm] [--server URL]` (see optionsFrom). Everything goes to the folder, by default downloads/us/ (git-ignored).
 // What is already there is not downloaded again. A run that stops can be started again and carries on.
 // All files kept in the folder together stay within 300 MB; an answer that would pass that is not kept, and the run stops.
 // Sources (terms in tools/us/README.md):
@@ -12,9 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fetchTiles, keepWithin, tileFiles } from '../routes/overpass.mjs';
+import { fetchTiles, keepWithin, tileFiles, SERVER } from '../routes/overpass.mjs';
 import { TRACKS, boxesFor } from '../japan/fetch.mjs';
-import { readOfficial, writeOfficialList, FILES, STATES, MODES, PASSENGER, NOT_IN_USE } from './official.mjs';
+import { readOfficial, writeOfficialList, slimRelations, FILES, STATES, MODES, PASSENGER, NOT_IN_USE } from './official.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DOWNLOADS = path.join(here, '..', '..', 'downloads', 'us');
@@ -185,7 +185,7 @@ export async function fetchLabels(ids, file, { get = fetch, clock = wikidataCloc
 // bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
-async function main(folder, { osm = true } = {}) {
+async function main({ folder, osm, server }) {
   fs.mkdirSync(folder, { recursive: true });
   const say = text => console.log(text);
   const keep = (file, data, what) => keepWithin(file, data, { limitMB: LIMIT_MB, counted: keptFiles(folder), missing: [what] });
@@ -220,18 +220,32 @@ async function main(folder, { osm = true } = {}) {
 
   if (!osm) return;
   const lines = [...official.services.flatMap(s => s.shape.map(points => ({ points }))), ...official.network];
-  for (const [name, query, size] of [[FILES.relations, RELATIONS, BOX.relations], [FILES.tracks, TRACKS, BOX.tracks]]) {
+  // Tracks first: they matter more, and they are most of the 300 MB. Of the relations only what readRelations uses is kept.
+  for (const [name, query, size, slim] of [[FILES.tracks, TRACKS, BOX.tracks, undefined], [FILES.relations, RELATIONS, BOX.relations, slimRelations]]) {
     const boxes = boxesFor(lines, size);
     // fetchTiles reads the other files it counts as JSON, so the rest (the state outlines) are taken off the limit instead.
     const tiles = path.join(folder, name), others = keptFiles(folder).filter(f => !tileFiles(tiles).includes(f));
     const json = others.filter(f => /\.(geo)?json$/.test(f)), binary = others.filter(f => !json.includes(f));
     say(`fetching ${name} in ${boxes.length} boxes`);
-    const { files, MB } = await fetchTiles({ query, boxes, folder: tiles, limitMB: LIMIT_MB - sizeMB(binary), others: json, log: say });
+    const { files, MB } = await fetchTiles({ query, boxes, folder: tiles, limitMB: LIMIT_MB - sizeMB(binary), others: json, log: say, keep: slim, server });
     say(`${name}: ${files.length} files, ${MB.toFixed(1)} MB; ${used()}`);
   }
 }
 
+// The command line: [folder] [--no-osm] [--server URL]. --no-osm stops before OpenStreetMap; --server names another Overpass interpreter.
+export function optionsFrom(args) {
+  const options = { folder: DOWNLOADS, osm: true, server: SERVER }, rest = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--no-osm') options.osm = false;
+    else if (args[i] === '--server') {
+      if (!/^https?:\/\//.test(args[i + 1] ?? '')) throw new Error('--server needs the URL of an Overpass interpreter');
+      options.server = args[++i];
+    } else rest.push(args[i]);
+  }
+  if (rest.length) options.folder = downloadsFolder(rest);
+  return options;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  main(downloadsFolder(args.filter(a => a !== '--no-osm')), { osm: !args.includes('--no-osm') }).catch(err => { console.error(err.message); process.exitCode = 1; });
+  Promise.resolve().then(() => main(optionsFrom(process.argv.slice(2)))).catch(err => { console.error(err.message); process.exitCode = 1; });
 }

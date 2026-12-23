@@ -32,8 +32,8 @@ function checked(text) {
 // Asks once, with up to 5 tries. Returns the answer as compact JSON text. A busy server (429, 5xx), a network error and
 // a 200 answer that is really an error are tried again; any other status fails at once (the error has fatal = true).
 // Every try starts at least `pause` seconds after the last request ended, and the tries after the first wait 1, 2, 4 and
-// 8 times that. `first` is a longer wait for the first try, in seconds.
-export async function ask(query, { pause = 10, get = fetch, clock = realClock, first = 0 } = {}) {
+// 8 times that. `first` is a longer wait for the first try, in seconds. `server` is the Overpass interpreter URL.
+export async function ask(query, { pause = 10, get = fetch, clock = realClock, first = 0, server = SERVER } = {}) {
   let last;
   for (let t = 0; t < TRIES; t++) {
     const gap = Math.max(pause, t > 0 ? pause * 2 ** (t - 1) : first);
@@ -42,7 +42,7 @@ export async function ask(query, { pause = 10, get = fetch, clock = realClock, f
       if (wait > 0) await clock.sleep(wait);
     }
     try {
-      const res = await get(SERVER, {
+      const res = await get(server, {
         method: 'POST',
         headers: { 'User-Agent': AGENT, 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'data=' + encodeURIComponent(query),
@@ -99,8 +99,9 @@ const quarters = ([w, s, e, n]) => {
 // and rewritten as compact JSON if they are not. A box that fails all its tries is split in four, once: after SPLIT_WAIT seconds
 // its quarters are asked, and a quarter that fails stops the run. If some quarters of a box are there, a rerun asks the others.
 // The files in the folder and the `others` (paths of other files that count) must stay within limitMB; an answer that would
-// pass it is not kept and the run stops. Returns {files: names of the tiles, MB: size of all tiles in the folder}.
-export async function fetchTiles({ query, boxes, folder, pause = 10, limitMB = 200, others = [], get = fetch, clock = realClock, log = () => {} }) {
+// pass it is not kept and the run stops. `keep` turns each answer (compact JSON text) into the text saved and counted; by default all of it.
+// `server` is the Overpass interpreter URL. Returns {files: names of the tiles, MB: size of all tiles in the folder}.
+export async function fetchTiles({ query, boxes, folder, pause = 10, limitMB = 200, others = [], get = fetch, clock = realClock, log = () => {}, keep = text => text, server = SERVER }) {
   fs.mkdirSync(folder, { recursive: true });
   for (const f of fs.readdirSync(folder)) if (f.endsWith('.tmp')) fs.rmSync(path.join(folder, f));
   for (const f of [...tileFiles(folder), ...others.filter(f => fs.existsSync(f))]) if (compactFile(f)) log(`${path.basename(f)} rewritten as compact JSON`);
@@ -119,7 +120,7 @@ export async function fetchTiles({ query, boxes, folder, pause = 10, limitMB = 2
     const [w, s, e, n] = box;
     let text;
     try {
-      text = await ask(query.replaceAll('{{box}}', `${s},${w},${n},${e}`), { pause, get, clock, first: wait });
+      text = await ask(query.replaceAll('{{box}}', `${s},${w},${n},${e}`), { pause, get, clock, first: wait, server });
     } catch (err) {
       if (err.fatal) throw err;
       if (parent) throw new Error(`quarter ${box.join(',')} of box ${parent.join(',')} keeps failing: ${err.message}`);
@@ -127,7 +128,7 @@ export async function fetchTiles({ query, boxes, folder, pause = 10, limitMB = 2
       todo.splice(0, 1, ...parts.map((q, i) => ({ box: q, parent: box, wait: i === 0 ? SPLIT_WAIT : 0 })));
       continue;
     }
-    keepWithin(full, text, { limitMB, counted: counted(), missing: missing() });
+    keepWithin(full, keep(text), { limitMB, counted: counted(), missing: missing() });
     todo.shift();
     files.push(file);
     log(`${file} saved, ${MB(sizeOf(counted())).toFixed(1)} MB in all, ${todo.length} boxes to go`);

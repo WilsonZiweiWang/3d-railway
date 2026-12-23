@@ -112,6 +112,20 @@ export function readRelations(folder) {
   });
 }
 
+// What readRelations needs of an Overpass answer (compact JSON text), as compact JSON text: each relation with its tags and only its
+// stop and platform node members, and only the nodes those members name. A route crosses many boxes and comes whole in each; its
+// way members are most of it.
+export function slimRelations(text) {
+  const elements = JSON.parse(text).elements, used = new Set(), relations = [];
+  for (const el of elements) if (el.type === 'relation') {
+    const members = (el.members ?? []).filter(m => m.type === 'node' && (STOP_ROLE.test(m.role) || PLATFORM_ROLE.test(m.role)));
+    for (const m of members) used.add(m.ref);
+    relations.push({ type: 'relation', id: el.id, tags: el.tags ?? {}, members });
+  }
+  const nodes = elements.filter(el => el.type === 'node' && used.has(el.id)).map(({ type, id, lat, lon, tags }) => ({ type, id, lat, lon, ...(tags ? { tags } : {}) }));
+  return JSON.stringify({ elements: [...relations, ...nodes] });
+}
+
 // The fields of a dBASE table, as strings with the spaces trimmed.
 function readDbf(file) {
   const b = fs.readFileSync(file), count = b.readUInt32LE(4), headLength = b.readUInt16LE(8), recordLength = b.readUInt16LE(10), fields = [];
