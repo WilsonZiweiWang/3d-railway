@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lengthOf, metres, nearest } from '../tools/routes/geo.mjs';
-import { entriesFor, joinShapes, offTrack, relationsFor, routesFor, strays, wantFor } from '../tools/us/routes.mjs';
+import { entriesFor, joinShapes, offMapped, offTrack, relationsFor, routesFor, strays, wantFor } from '../tools/us/routes.mjs';
 import { reportText } from '../tools/us/report.mjs';
 import { DOWNLOADS } from '../tools/us/fetch.mjs';
 import { FILES, readRelations } from '../tools/us/official.mjs';
@@ -193,6 +193,29 @@ test('two lines in tunnels beside each other, each broken where a crossover is n
     assert.deepEqual(r.problems, []);
     shapes.forEach((shape, i) => { for (const p of pointsOf(r, i)) assert.ok(nearest(p, shape).metres < 30, `${apart} m apart: Main ${i} is ${nearest(p, shape).metres} m off`); });
   }
+});
+test('a line stays on its track where the shape drifts away over unbroken track beside it, up to where the two meet', () => {
+  // Each track is broken near the west end, where the crossover is not mapped. The shape runs beside the south track and then drifts off past the north one.
+  const ways = [way(1, track([[0, 0], [1000, 0]])), way(2, track([[1000, 12], [1600, 0], [7000, 0], [7600, 12]])), way(3, track([[1000, 40], [1600, 60], [7000, 60], [7600, 12], [12000, 12]]))];
+  const shape = track([[0, 0], [5000, 5], [5500, 95], [7000, 95], [7600, 12], [12000, 12]]);
+  const r = routesFor([train('Main', [shape])], federal([], { amtrakStations: [station('West', 0), station('East', 12000)] }), ways, {}), points = pointsOf(r, 0);
+  assert.deepEqual(r.problems, []); assert.deepEqual(r.gaps.get(0).filter(g => g.filled === 'shape'), []);
+  assert.ok(Math.min(...[ways[1], ways[2]].map(w => Math.max(...points.filter(p => eastOf(p) > 2000 && eastOf(p) < 6900).map(p => nearest(p, w.points).metres)))) < 11, 'it changes tracks');
+});
+test('an Amtrak train is never led over subway track', () => {
+  // The mapped track has a hole of 400 m, beside which a subway runs.
+  const r = routesFor([train('Main', [straight])], federal([], { amtrakStations: ends }), [way(1, track([[0, 0], [4000, 0]])), way(2, track([[4400, 0], [10000, 0]])), way(3, track([[3000, 0], [3500, 90], [5000, 90], [5500, 0]]), { railway: 'subway' })], {});
+  assert.deepEqual(r.problems, []); for (const p of pointsOf(r, 0)) assert.ok(nearest(p, straight).metres < 11, `${nearest(p, straight).metres} m off`);
+  assert.equal(wantFor(['amtrak'])({ tags: { railway: 'subway' } }), Infinity);
+});
+test('a line from OpenStreetMap that is drawn off mapped track of its kind, outside its fills, is a problem', () => {
+  const lines = [train('Main', [straight])], drawn = track([[0, 0], [4000, 0], [4200, 80], [4400, 0], [10000, 0]]), stretch = { services: [0], layer: 'cr', source: 'osm', points: drawn };
+  const go = (more, ways = [way(1, straight)], fills = []) => offMapped(lines, [{ ...stretch, ...more }], ways, new Map([[0, fills]]), [['amtrak']]);
+  assert.equal(go({}).length, 1); problem(go({}), 'Main', 'up to 80 m from mapped track', '40.0');
+  assert.deepEqual(go({ points: straight }), []); assert.deepEqual(go({ source: 'official' }), []);
+  assert.deepEqual(go({}, undefined, [{ filled: 'shape', points: drawn.filter(p => eastOf(p) > 3900 && eastOf(p) < 4500) }]), []);
+  assert.equal(go({}, undefined, [{ filled: 'shape', points: track([[7000, 0], [7500, 0]]) }]).length, 1);
+  assert.equal(go({}, [way(1, straight), way(2, drawn, { railway: 'subway' })]).length, 1); assert.deepEqual(go({}, [way(1, drawn)]), []);
 });
 test('a line far from its own shape is a problem that says where, unless it is known', () => {
   // Only track 280 m away is mapped, for 4 km.
