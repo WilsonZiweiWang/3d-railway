@@ -20,7 +20,7 @@ import { buildings } from './tables/building.mjs';
 import * as known from './tables/known.mjs';
 import { leftOut } from './tables/left-out.mjs';
 import { lines } from './tables/lines.mjs';
-import { nameOf, states as stateIds } from './tables/names.mjs';
+import { nameOf, namesFrom, states as stateIds } from './tables/names.mjs';
 import { isRecent, noteFor, statsFor } from './tables/notes.mjs';
 import { systems } from './tables/systems.mjs';
 import { about, asOf, buildingKinds, figures, footer, layers, regions, sourcesFor, subtitle, title } from './tables/text.mjs';
@@ -151,7 +151,8 @@ export function trace(folder) {
 }
 
 function main(folder) {
-  const traced = trace(folder), { problems, files } = traced.entries ? filesFrom(traced) : { problems: [] }, all = [...traced.problems, ...problems];
+  const name = namesFrom(JSON.parse(fs.readFileSync(path.join(folder, FILES.labels), 'utf8')));
+  const traced = trace(folder), { problems, files } = traced.entries ? filesFrom(traced, name) : { problems: [] }, all = [...traced.problems, ...problems];
   if (all.length) { console.error(all.map(p => `ERROR ${p}`).join('\n')); process.exitCode = 1; return; }
   const sizes = Object.entries(files).map(([name, text]) => `${name}: ${(Buffer.byteLength(text) / 1024).toFixed(1)} kB`);
   fs.mkdirSync(OUTPUT, { recursive: true });

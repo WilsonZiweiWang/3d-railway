@@ -108,7 +108,8 @@ For the United States:
   0.6 km apart.
 - Known small faults, mostly under 100 m: short kinks at some junctions, such as
   North Philadelphia, Jamaica and Springfield; a corner at Selma on the
-  Floridian; and a gap of 18 m on the Oklahoma City Downtown Loop.
+  Floridian; a gap of 18 m on the Oklahoma City Downtown Loop; and about 0.1 km
+  of the Crescent missing near North Philadelphia.
 - The station lists of some lines are not exact. Where no list ties stations to
   a line, every station of the operator beside its track counts, though not
   every train may stop there. Some lists include stations of rare trips, and the

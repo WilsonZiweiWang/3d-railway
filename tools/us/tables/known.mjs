@@ -41,7 +41,7 @@ export const overruns = [
   past('cr', 'Texas Eagle', [-98.44361, 29.435173], 'San Antonio (SAS)', [-98.478143, 29.41935]),
 ];
 
-// Loose ends of the official shape that stop short of a station: {type, en, from, to, why}. The line goes on along the mapped track to `to`.
+// Loose ends of the official shape that stop short of a station, or of the rest of the line: {type, en, from, to, why}. The line goes on along the mapped track to `to`.
 const NOL = [-90.078291, 29.946085], WAS = [-77.006422, 38.896993], TPA = [-82.450777, 27.952492], MKE = [-87.917104, 43.034518], MIA = [-80.25819, 25.8495];
 const shortOf = (en, from, to, name, way) => ({ type: 'cr', en, from, to, why: `Amtrak's shape stops ${(metres(from, to) / 1000).toFixed(1)} km short of ${name} in the NTAD Amtrak Stations; mapped track goes on to it (OSM way ${way}).` });
 export const extensions = [
@@ -50,6 +50,7 @@ export const extensions = [
   ...['Floridian', 'Silver Star'].map(en => shortOf(en, [-82.44807, 27.95603], TPA, 'Tampa (TPA)', 939951898)),
   shortOf('Hiawatha', [-87.91215, 43.03327], MKE, 'Milwaukee (MKE)', 110855805),
   ...['Silver Meteor', 'Silver Star'].map(en => shortOf(en, [-80.2582, 25.8546], MIA, 'Miami (MIA), after the loop is left out,', 11106917)),
+  { type: 'littlerock', en: 'Blue Line', from: [-92.267726, 34.755104], to: [-92.2677044, 34.7558572], why: 'The timetable shapes are in short parts that leave out 0.1 km of Main Street in Little Rock; the track goes on there (OSM way 908941335).' },
   { type: 'stlouis', en: 'Red Line', from: [-89.87912, 38.53892], to: [-89.81254, 38.54881],
     why: 'The timetable shape is older than the extension to MidAmerica St. Louis Airport of 30 November 2026 (changes.mjs); its track is mapped from Shiloh-Scott to the end of OSM way 1461815406.' },
 ];

@@ -7,7 +7,7 @@
 //   FRA North American Rail Network lines, passenger lines in use only; credit: FRA and BTS
 //   Census Bureau cartographic boundary file of the states, 1:500,000, 2024
 //   OpenStreetMap tracks and route relations through the Overpass server, ODbL, credit: OpenStreetMap contributors
-//   Wikidata labels (fetchLabels, run by the build once the ids are listed), CC0
+//   Wikidata labels of the ids in the tables (labelIds of tables/names.mjs), CC0
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { ask, fetchTiles, keepWithin, tileFiles, SERVER } from '../routes/overpass.mjs';
 import { TRACKS, boxesFor } from '../japan/fetch.mjs';
 import { readOfficial, writeOfficialList, slimRelations, FILES, STATES, MODES, PASSENGER, NOT_IN_USE } from './official.mjs';
+import { labelIds } from './tables/names.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DOWNLOADS = path.join(here, '..', '..', 'downloads', 'us');
@@ -240,6 +241,9 @@ async function main({ folder, osm, server }) {
   const official = readOfficial(folder);
   writeOfficialList(official.services, path.join(here, 'official.tsv'));
   say(`official list: ${official.services.length} services, ${official.stops.length} stops, ${official.amtrakStations.length} Amtrak stations, ${official.network.length} network ways`);
+
+  // Before OpenStreetMap, which takes hours. Only ids that are not in the file yet are asked for.
+  await fetchLabels(labelIds(), path.join(folder, FILES.labels), { log: say });
 
   if (!osm) return;
   const lines = linesToBox(official);

@@ -46,6 +46,8 @@ const away = (p, line) => Math.min(...line.parts.map(part => nearest(p, part.poi
 
 const offLine = ({ lines }) => lines.flatMap(l => l.stops.map(s => ({ ...s, d: away(s.at, l) })).filter(s => s.d > AT_STOP).map(s => `${s.name} is ${Math.round(s.d)} m from ${called(l)}`));
 
+// Finds points that are missing, not a break that the build bridged by a straight section: it puts points under 2 km apart on those. Such a
+// section only straightProblems of tools/us/sources.mjs sees, when the map is built.
 function gapProblems({ lines }) {
   const found = new Set(), used = new Set();
   for (const l of lines) for (const { points } of l.parts) for (let i = 1; i < points.length; i++) {
@@ -145,6 +147,10 @@ test('every station is on land or within 300 m of it, unless it is known', () =>
 test('every official service is on the map under its line, or left out for a reason with a source', () => assert.deepEqual(coverageProblems(drawn), []));
 test('no layer draws the same track twice, unless it is known', () => assert.deepEqual(twiceProblems(drawn), []));
 test('every correction in known.mjs has a reason and shows on the map', () => { assert.deepEqual(unchecked, []); assert.deepEqual(knownProblems(drawn), []); });
+test('the Blue Line of Little Rock runs unbroken along Main Street', () => {
+  const line = drawn.lines.find(l => l.type === 'littlerock' && l.name === 'Blue Line');
+  for (const p of [[-92.26771, 34.7557], [-92.26773, 34.7554], [-92.26774, 34.7551]]) assert.ok(away(p, line) < 5, `${Math.round(away(p, line))} m at ${spot(p)}`);
+});
 
 // The checks find what is wrong with a copy of the map, and name it.
 const broken = change => { const map = structuredClone(real); change(map); return truly(map); };

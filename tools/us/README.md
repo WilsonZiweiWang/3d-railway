@@ -12,8 +12,12 @@ node tools/us/fetch.mjs [downloads folder] [--no-osm] [--server URL]
 node tools/us/build.mjs [downloads folder]
 ```
 
-Nothing has to be downloaded by hand. The first command gets the files listed
-under [Sources and terms](#sources-and-terms). The second takes about five
+The first command gets all the files listed under
+[Sources and terms](#sources-and-terms), so nothing has to be downloaded by
+hand. For the whole download give it `--server`: the default server,
+overpass-api.de, prohibits mass downloads. See
+[Which Overpass server](#which-overpass-server) for the one that was used. The
+second command takes about five
 minutes; it traces every line, checks the result, and writes `data/us/map.js`,
 `zh.js` and `ja.js`, and `report.md` in the downloads folder. If it finds a
 problem it lists all of them and writes no file.
@@ -27,7 +31,11 @@ node tests/check-data.mjs
 ```
 
 `tests/us-map.test.mjs` checks the generated map against the tables and needs no
-downloads. Whether a correction still fits its sources only the build can tell.
+downloads. Two things only the build can tell: whether a correction still fits its
+sources, and whether a break is bridged by a straight section. The build puts
+points less than 2 km apart along long straight sections, so the generated map
+shows no gap there; the build itself reports a section over 2 km that the other
+source does not follow and `known.mjs` does not list.
 
 ### What the download does
 
@@ -41,15 +49,9 @@ member ways of the two Jacksonville Skyway relations, whose track is tagged
 Las Vegas, whose monorail the federal data lacks, is added. `--no-osm` stops
 before it; `--server` asks another Overpass interpreter than overpass-api.de.
 
-The Wikidata labels, `wikidata.json`, come from `fetchLabels` in `fetch.mjs`,
-which the command does not call. After adding a `wikidata` id to a table, run:
-
-```sh
-node --input-type=module -e "
-import { DOWNLOADS, fetchLabels } from './tools/us/fetch.mjs';
-import { labelIds } from './tools/us/tables/names.mjs';
-await fetchLabels(labelIds(), DOWNLOADS + '/wikidata.json');"
-```
+The Wikidata labels, `wikidata.json`, come before the OpenStreetMap part. After
+adding a `wikidata` id to a table, run `node tools/us/fetch.mjs --no-osm`: it asks
+only for what is not there yet.
 
 ## How a route is chosen
 

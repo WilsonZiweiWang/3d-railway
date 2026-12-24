@@ -1,5 +1,5 @@
-// The Chinese and Japanese names of lines, systems, operators, states and cities: Wikidata's labels, kept in downloads/us/wikidata.json
-// by fetchLabels (../fetch.mjs) for the ids of labelIds. Every label was compared with its English name by eye on 23 December 2026.
+// The Chinese and Japanese names of lines, systems, operators, states and cities: Wikidata's labels, kept in wikidata.json in the
+// downloads folder by ../fetch.mjs for the ids of labelIds. Every label was compared with its English name by eye on 23 December 2026.
 // Where Wikidata has none, or one that names something else, the name stays in English. Station names always do.
 import fs from 'node:fs';
 import { buildings } from './building.mjs';
@@ -186,7 +186,7 @@ export function namesFrom(labels, corrections = overrides, common = shared) {
 }
 
 let real;
-// The name of a Wikidata item in 'en', 'zh' or 'ja'; english where there is no label. Needs the downloaded labels.
+// The name of a Wikidata item in 'en', 'zh' or 'ja'; english where there is no label. Needs the labels in downloads/us/.
 export function nameOf(id, language, english) {
   real ??= namesFrom(JSON.parse(fs.readFileSync(LABELS, 'utf8')));
   return real(id, language, english);
