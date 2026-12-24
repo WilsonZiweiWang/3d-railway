@@ -292,7 +292,9 @@ function trackParts(graph, piece, want) {
   const place = lineIndex(piece, CORRIDOR), size = lengthOf(piece);
   // A short loop through streets beside each other: looking farther off, or stopping short, could lead there and back through one of them.
   if (size < TAIL && metres(piece[0], piece.at(-1)) < size / 2) {
-    const near = partsWithin(graph, piece, want, CLOSE.at(-1), 0, size, true);
+    // A ring whose shape stops just short of its start is closed, or the track would stay open there, too.
+    const round = metres(piece[0], piece.at(-1)) <= PARALLEL.long ? [...piece, piece[0]].filter((p, i, all) => !i || key(p) !== key(all[i - 1])) : piece;
+    const near = partsWithin(graph, round, want, CLOSE.at(-1), 0, lengthOf(round), true);
     if (near.length && !awayFrom([piece], near.map(p => p.points), CLOSE[1]).some(run => run.metres > FILL)) return near;
   }
   let parts = partsWithin(graph, piece, want, CORRIDOR, 0, size);
@@ -593,6 +595,16 @@ function endProblems(lines, ends, known) {
   return problems;
 }
 
+// The ways, and one more for each known link between two of them. One that does not start and end at a point of the mapped track is a problem.
+function withLinks(ways, links, problems) {
+  const on = p => ways.some(way => way.points.some(q => key(q) === key(p)));
+  return [...ways, ...links.filter(({ from, to }) => {
+    const off = [from, to].filter(p => !on(p));
+    problems.push(...off.map(p => `known.mjs: a link has no mapped track at ${spot(p)}`));
+    return !off.length;
+  }).map(({ from, to }, i) => ({ id: -1 - i, points: [from, to], tags: { railway: 'rail' } }))];
+}
+
 // The routes of all lines. lines: entries as assign gives them (entriesFor). official: what readOfficial gives, with the route relations of
 // readRelations as `relations`. ways: OpenStreetMap's, from readWays. known: the tables of tables/known.mjs.
 // Returns stretches: [{id, layer, services: numbers of the lines on it, points, source, why, stats, parts}], the points simplified and in
@@ -604,8 +616,8 @@ function endProblems(lines, ends, known) {
 // being how far away it is drawn); hairpins: where lines double back, as hairpins gives them; and the problems.
 // parts: a long stretch chooses its source between stations, {source, why, stats, metres} each; source, why and stats are of the worst.
 // stats: how far the two sources are apart {median, worst, worstAt, against}, or null if only OpenStreetMap has the stretch.
-export function routesFor(lines, official, ways, { breaks = [], spurs = [], extensions = [], runs = [], shapes: wrong = [], fills = [], moved = [], overruns = [], turns = [], straight = [], trackEnds = [], sources = [] } = {}) {
-  const problems = [], shapes = lines.map(entry => shapeOf(entry, official, ways, { breaks, spurs, extensions, runs, shapes: wrong }, problems));
+export function routesFor(lines, official, mapped, { links = [], breaks = [], spurs = [], extensions = [], runs = [], shapes: wrong = [], fills = [], moved = [], overruns = [], turns = [], straight = [], trackEnds = [], sources = [] } = {}) {
+  const problems = [], ways = withLinks(mapped, links, problems), shapes = lines.map(entry => shapeOf(entry, official, ways, { breaks, spurs, extensions, runs, shapes: wrong }, problems));
   for (const k of [...breaks, ...spurs, ...extensions, ...runs, ...wrong, ...fills, ...moved, ...overruns]) if (!lines.some(l => l.type === k.type && l.en === k.en)) problems.push(`known.mjs: ${nameOf(k)} is not a line`);
   const near = waysNear(ways, shapes.flatMap(s => s.pieces)), added = new Set(), graph = trackGraph(withPoints(withFeet(near, shapes.flatMap(s => s.cuts), CORRIDOR), added));
   const routes = new Map(), gaps = new Map(), used = new Set();
@@ -624,6 +636,7 @@ export function routesFor(lines, official, ways, { breaks = [], spurs = [], exte
     if (route.ways.length) routes.set(i, route);
   });
   for (const k of fills) if (!used.has(k)) problems.push(`known.mjs: ${nameOf(k)} has no break to fill at ${spot(k.near)}`);
+  for (const { from, to } of links) if (![...routes.values()].some(route => route.ways.includes(edgeId(from, to)))) problems.push(`known.mjs: no line takes the link from ${spot(from)} to ${spot(to)}`);
 
   const layerOf = i => lines[i].type, raw = [], cutOff = new Set(), dropped = new Map(lines.map((_, i) => [i, []]));
   const servedAt = i => isCity(layerOf(i)) ? SERVED : AT_STATION;

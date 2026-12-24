@@ -283,6 +283,25 @@ test('a loop through two streets is followed through both, not twice through one
   for (const [x, y] of [[-29, 141], [-100, 100], [-176, 57], [-100, -47], [0, 0]]) assert.ok(Math.min(...r.stretches.map(s => nearest(at(x, y), s.points).metres)) < 30, `(${x}, ${y}) is not drawn`);
   assert.ok(Math.min(...r.stretches.map(s => nearest(at(-88, 28), s.points).metres)) > 30, 'nothing runs across between the streets');
 });
+test('a short ring whose shape stops just short of its start is drawn all the way round', () => {
+  // A streetcar that goes round four streets. Its shape leaves 12 m open, and the track has no point for 80 m there.
+  const ring = track([[40, 0], [900, 0], [900, 250], [-300, 250], [-300, 0], [-40, 0]]), shape = track([[-6, 0], [-300, 0], [-300, 250], [900, 250], [900, 0], [6, 0]]);
+  const r = routesFor([tram('Tram', [shape])], federal([], { stops: [{ agency: 'City', at: at(0) }] }), [way(1, [...ring, ring[0]], { railway: 'tram' })], {});
+  assert.deepEqual(r.problems, []);
+  about(lengthOfEntry(r, 0), 2900, 5);
+  assert.ok(Math.min(...r.stretches.map(s => nearest(at(0), s.points).metres)) < 1, 'the ring is open at its stop');
+});
+test('a known link takes a line over to the track beside it, where the crossover is not in the mapped track', () => {
+  // From the west to the south: the curve leads on to the western of two tracks, and the line runs on from the eastern one, which only crosses.
+  const main = track([[-2000, 0], [0, 0], [1000, 0]]), curve = track([[-150, 0], [-60, -40], [-10, -150], [-10, -1500]]), east = track([[0, 1000], [0, 0], [0, -300], [0, -1000], [800, -2500]]);
+  const ways = [main, curve, east].map((points, i) => way(i, points)), spots = [[-2000, 0], [800, -2500]].map(([x, y]) => ({ name: '', at: at(x, y) }));
+  const line = { en: 'Main', type: 'icr', osm: [{ name: 'Main' }], services: [] }, official = federal([], { relations: [{ id: 1, name: 'Main', operator: '', network: '', ref: '', route: 'train', stops: spots }] });
+  const link = { from: curve.at(-10), to: east[east.findIndex(p => metres(p, at(0, -1100)) < 100)], why: 'The federal line changes over there.' }, go = links => routesFor([line], official, ways, { links });
+  const corner = r => Math.min(...r.stretches.map(s => nearest(at(0), s.points).metres));
+  assert.ok(corner(go([])) < 5); assert.ok(corner(go([link])) > 30, 'it still goes to the crossing'); assert.deepEqual(go([link]).problems, []);
+  problem(go([{ ...link, to: at(300, -900) }]).problems, 'known.mjs', 'no mapped track');
+  problem(go([link, { ...link, from: at(1000), to: at(950) }]).problems, 'known.mjs', 'no line');
+});
 test('a line that turns back on itself is a problem, except at a station or where its shape does so too', () => {
   const spur = size => track([[0, 0], [5000, 0], [5000 + size, 5], [5000, 10], [5000, 3000]]), stretch = points => [{ services: [0], layer: 'cr', points }], line = [train('Main', [])];
   const go = (points, shape = straight, stations = [], timetable = true) => hairpins(line, stretch(points), [{ pieces: [shape], stations, timetable }]);

@@ -3,6 +3,12 @@
 
 import { metres } from '../../routes/geo.mjs';
 
+// Places where trains change over to the track beside theirs, though no mapped track joins the two (crossovers are not downloaded):
+// {from, to, why}, both points of the mapped track, at most 200 m apart. Any line may go there.
+export const links = [
+  { from: [-118.2262921, 34.0602522], to: [-118.2261532, 34.0596157], why: 'East of Los Angeles Union Station the San Bernardino Line runs from the San Gabriel Connecting Track (OSM way 130100813) to the San Gabriel Subdivision (OSM way 561675971), which starts at the track beside it; the federal line changes over there (NARN 327902). Without the link the line would go to the crossing with the Union Pacific and turn a corner on it.' },
+];
+
 // Breaks inside the official shape of a line: {type, en, from, to, why}, a section that ends at `from`, and the spot `to` where the
 // same track really goes on.
 export const breaks = [];
