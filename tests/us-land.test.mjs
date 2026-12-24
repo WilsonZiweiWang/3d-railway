@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { insetOf, moveInset, outlinesFor } from '../tools/us/outlines.mjs';
+import { insetOf, moveInset, outlinesFor, unmoveInset } from '../tools/us/outlines.mjs';
 import { insets, leftOut } from '../tools/us/tables/outlines.mjs';
 import { readOfficial, readStates, STATES } from '../tools/us/official.mjs';
 import { metres } from '../tools/routes/geo.mjs';
@@ -38,6 +38,7 @@ test('a hole, or an inset naming a state that is not there, stops the run', () =
 
 test('moveInset puts the centre at `to`, and keeps the shape true at the centre at the mainland\'s scale', () => {
   assert.deepEqual(moveInset(ISLE.centre, ISLE), ISLE.to);
+  assert.ok(metres(unmoveInset(moveInset([-151, 61], ISLE), ISLE), [-151, 61]) < 0.01, 'unmoveInset takes it back');
   const alaska = insets.find(i => i.name === 'Alaska'), anchorage = [-149.9, 61.22];
   const east = [anchorage[0] + 1 / (111.195 * Math.cos(anchorage[1] * Math.PI / 180)), anchorage[1]], north = [anchorage[0], anchorage[1] + 1 / 111.195];
   assert.ok(Math.abs(metres(anchorage, east) - 1000) < 5 && Math.abs(metres(anchorage, north) - 1000) < 5, 'both steps are 1 km');

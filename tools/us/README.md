@@ -1,15 +1,37 @@
 # United States map data
 
-A first version: the downloads and their terms. The build and the
-correction tables come later.
+The files in `data/us/` are generated. Correct the source tables in
+`tools/us/tables/`, then regenerate them; do not edit the generated files.
+They are a database offered under the
+[ODbL](https://opendatacommons.org/licenses/odbl/1-0/); the code is MIT.
 
-## Download
+## Download and build
 
 ```sh
 node tools/us/fetch.mjs [downloads folder] [--no-osm] [--server URL]
+node tools/us/build.mjs [downloads folder]
 ```
 
-It fetches whatever is missing into `downloads/us/` (git-ignored), keeps all
+Nothing has to be downloaded by hand. The first command gets the files listed
+under [Sources and terms](#sources-and-terms). The second takes about five
+minutes; it traces every line, checks the result, and writes `data/us/map.js`,
+`zh.js` and `ja.js`, and `report.md` in the downloads folder. If it finds a
+problem it lists all of them and writes no file.
+
+`node tools/us/report.mjs [downloads folder]` traces the lines and writes only
+the report. Afterwards run both checks of the repository:
+
+```sh
+node --test tests/*.test.mjs
+node tests/check-data.mjs
+```
+
+`tests/us-map.test.mjs` checks the generated map against the tables and needs no
+downloads. Whether a correction still fits its sources only the build can tell.
+
+### What the download does
+
+`fetch.mjs` fetches whatever is missing into `downloads/us/` (git-ignored), keeps all
 files there within 300 MB, and writes `tools/us/official.tsv`. A run that
 stops can be started again and carries on. The OpenStreetMap part asks one box
 at a time with pauses between, and takes hours: tracks first, then route
@@ -18,6 +40,53 @@ member ways of the two Jacksonville Skyway relations, whose track is tagged
 `disused:railway` and so is in no box. The boxes follow the official lines;
 Las Vegas, whose monorail the federal data lacks, is added. `--no-osm` stops
 before it; `--server` asks another Overpass interpreter than overpass-api.de.
+
+The Wikidata labels, `wikidata.json`, come from `fetchLabels` in `fetch.mjs`,
+which the command does not call. After adding a `wikidata` id to a table, run:
+
+```sh
+node --input-type=module -e "
+import { DOWNLOADS, fetchLabels } from './tools/us/fetch.mjs';
+import { labelIds } from './tools/us/tables/names.mjs';
+await fetchLabels(labelIds(), DOWNLOADS + '/wikidata.json');"
+```
+
+## How a route is chosen
+
+A line is put on the mapped track nearest to its official route: Amtrak's shape
+or the timetable shape of the National Transit Map. The few lines without one
+follow their OpenStreetMap route relation. Each stretch between stations then
+takes one source:
+
+- Metro and tram lines generally follow OpenStreetMap.
+- Other lines generally follow the federal rail network. They follow
+  OpenStreetMap where that network lacks the track, stays more than 30 m away
+  for over 500 m, is more than 100 m away somewhere, or leaves out a bend.
+- Where the two are more than 100 m apart, `sources` in `tables/known.mjs` must
+  say which is used and why.
+
+The comparison shows where the sources disagree, not which one is right.
+
+## Where to make corrections
+
+| Correction | Table |
+| --- | --- |
+| Which official services make up a line, its name, layer and last US station | `tables/lines.mjs` |
+| Services deliberately left out | `tables/left-out.mjs` |
+| Wrong official shapes, spurs, breaks, the source of a stretch, and other places looked at by hand | `tables/known.mjs` |
+| Station names and sizes, stop lists, stations to join or keep apart | `tables/stations.mjs` |
+| Metro and tram systems, their cities, colours and cameras | `tables/systems.mjs` |
+| Lines under construction and their mapped ways | `tables/building.mjs` |
+| Extensions and suspensions that the sources lack | `tables/changes.mjs` |
+| Sentences in the notes of lines | `tables/notes.mjs` |
+| Operators, and Chinese and Japanese names | `tables/names.mjs` |
+| State outlines left out, and where Alaska, Hawaii and Puerto Rico are drawn | `tables/outlines.mjs` |
+| Headings, regions, key figures, the About and Sources texts, and credits | `tables/text.mjs` |
+
+`official.tsv` lists the services of the federal data. The fetch writes it; every
+service in it must be taken by a line or left out. Each entry of `known.mjs` and
+`left-out.mjs` needs a reason and stays only while it is needed. Every date,
+figure or hand-written sentence needs a link to its source.
 
 ## Sources and terms
 

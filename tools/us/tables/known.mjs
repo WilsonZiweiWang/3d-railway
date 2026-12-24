@@ -101,6 +101,16 @@ export const straight = [
   { near: [-118.35679, 34.11873], why: 'A tunnel of the Los Angeles B Line that OpenStreetMap draws as one straight section of 3.1 km and calls approximate (OSM way 1547790104); the timetable shape has only one point in it, 0.14 km beside.' },
 ];
 
+// Sections over 2 km without a point on the finished map: {type, en, near, why}, near being a spot on the section, away from its ends. The
+// build does not need them, tests/us-map.test.mjs does.
+const highSpeed = (near, ways, km) => ({ type: 'uc', en: 'California High-Speed Rail', near, why: `Not a break: the track being built is straight here, and OpenStreetMap has no point on it for ${km} km (OSM ways ${ways}).` });
+export const gaps = [
+  highSpeed([-119.75064, 36.63755], '335854749', 3.3),
+  highSpeed([-119.3318, 35.63222], '893035257 and 1035847744', 2.8),
+  highSpeed([-119.50324, 36.02422], '1035840197 and 1035840198', 2.6),
+  highSpeed([-119.5915, 36.3017], '698063100 and 699092241', 2.3),
+];
+
 // Track ends over 400 m from a station that are right: {type, en, at, why}.
 export const trackEnds = [];
 
@@ -148,4 +158,43 @@ export const sources = [
   both([-111.98517, 41.20989], 'icr', 220, 'At Ogden the FrontRunner has its own track (OSM way 1034900214, FrontRunner North Line), not the Evanston Subdivision (OSM way 10208196).'),
   both([-118.45167, 34.40798], 'icr', 190, 'The main track (OSM way 643031840, tagged 79 mph), not the track beside it (OSM way 643031861, tagged 25 mph).'),
   { near: [-95.35212, 29.81974], use: 'official', layer: 'cr', most: 160, cuts: [[-95.34973, 29.81032], [-95.34253, 29.81984]], why: 'At Houston Amtrak\'s shape and the federal line (NARN 444136) take a curve from the Union Pacific\'s West Belt (OSM way 103242317) to its East Belt (OSM way 103033205) that OpenStreetMap lacks; the mapped tracks only cross there, at a right angle.' },
+];
+
+// Track that a layer draws twice, one drawing exactly on the other, so that only pointing at it shows it: it names the lines of one of
+// the two. {type, lines, near, within, why}: all the lines of both drawings, and a spot with the distance in metres that the track there stays within. The build
+// does not need them, tests/us-map.test.mjs does.
+const double = why => (type, near, within, lines) => ({ type, lines, near, within, why });
+const federal = double('The lines are on two stretches of the route network here, and both take their points from the same federal rail line.');
+const mappedTwice = double('The lines are on two stretches of the route network here, and both take their points from the same OpenStreetMap track.');
+export const twice = [
+  federal('cr', [-72.59519, 42.10481], 150, ['Amtrak Hartford Line', 'Northeast Regional', 'Valley Flyer']),
+  federal('cr', [-73.94617, 41.38576], 130, ['Adirondack', 'Empire Service', 'Ethan Allen Express', 'Lake Shore Limited', 'Maple Leaf']),
+  federal('cr', [-75.18141, 39.95909], 90, ['Cardinal', 'Carolinian', 'Crescent', 'Keystone Service', 'Northeast Regional', 'Palmetto', 'Silver Meteor', 'Silver Star', 'Vermonter']),
+  federal('cr', [-79.96388, 40.46048], 460, ['Capitol Limited', 'Floridian', 'Pennsylvanian']),
+  federal('cr', [-77.95927, 35.66588], 170, ['Auto Train', 'Carolinian', 'Floridian', 'Palmetto', 'Silver Meteor', 'Silver Star']),
+  federal('cr', [-81.0372, 33.98766], 160, ['Floridian', 'Silver Star']),
+  federal('cr', [-81.79579, 28.05879], 130, ['Silver Meteor', 'Silver Star']),
+  federal('cr', [-77.47337, 37.57863], 120, ['Auto Train', 'Carolinian', 'Floridian', 'Northeast Regional', 'Palmetto', 'Silver Meteor', 'Silver Star']),
+  federal('cr', [-79.78829, 36.06834], 160, ['Carolinian', 'Crescent', 'Piedmont']),
+  federal('cr', [-75.193, 39.96749], 210, ['Cardinal', 'Carolinian', 'Crescent', 'Keystone Service', 'Northeast Regional', 'Palmetto', 'Pennsylvanian', 'Silver Meteor', 'Silver Star', 'Vermonter']),
+  federal('cr', [-75.19417, 39.96812], 100, ['Cardinal', 'Carolinian', 'Crescent', 'Keystone Service', 'Northeast Regional', 'Palmetto', 'Pennsylvanian', 'Silver Meteor', 'Silver Star', 'Vermonter']),
+  federal('icr', [-71.05662, 42.34848], 70, ['MBTA Framingham/Worcester Line', 'MBTA Franklin/Foxboro Line', 'MBTA Needham Line', 'MBTA Providence/Stoughton Line']),
+  federal('icr', [-73.86129, 40.89743], 220, ['Metro-North Danbury Branch', 'Metro-North Harlem Line', 'Metro-North New Canaan Branch', 'Metro-North New Haven Line']),
+  federal('icr', [-73.92295, 40.82049], 30, ['Metro-North Danbury Branch', 'Metro-North Harlem Line', 'Metro-North New Canaan Branch', 'Metro-North New Haven Line']),
+  federal('icr', [-74.12758, 40.74361], 20, ['NJ Transit Gladstone Branch', 'NJ Transit Montclair-Boonton Line', 'NJ Transit Morris & Essex Line', 'NJ Transit North Jersey Coast Line', 'NJ Transit Northeast Corridor Line', 'NJ Transit Raritan Valley Line']),
+  federal('icr', [-75.22309, 39.93077], 30, ['SEPTA Airport Line', 'SEPTA Wilmington/Newark Line']),
+  federal('icr', [-73.69824, 40.65979], 150, ['LIRR Babylon Branch', 'LIRR Long Beach Branch', 'LIRR Montauk Branch', 'LIRR West Hempstead Branch']),
+  federal('icr', [-73.90676, 40.74908], 110, ['LIRR Babylon Branch', 'LIRR City Terminal Zone', 'LIRR Far Rockaway Branch', 'LIRR Hempstead Branch', 'LIRR Long Beach Branch', 'LIRR Montauk Branch', 'LIRR Oyster Bay Branch', 'LIRR Port Jefferson Branch', 'LIRR Port Washington Branch', 'LIRR Ronkonkoma Branch', 'LIRR West Hempstead Branch']),
+  federal('icr', [-118.2282, 34.06207], 30, ['Metrolink 91/Perris Valley Line', 'Metrolink Orange County Line', 'Metrolink Riverside Line', 'Metrolink San Bernardino Line']),
+  federal('icr', [-71.06015, 42.34132], 30, ['MBTA Fairmount Line', 'MBTA Fall River/New Bedford Line', 'MBTA Franklin/Foxboro Line', 'MBTA Greenbush Line', 'MBTA Kingston Line', 'MBTA Providence/Stoughton Line']),
+  federal('icr', [-71.07071, 42.37287], 80, ['MBTA Fitchburg Line', 'MBTA Haverhill Line', 'MBTA Lowell Line', 'MBTA Newburyport/Rockport Line']),
+  federal('icr', [-71.07129, 42.37338], 50, ['MBTA Fitchburg Line', 'MBTA Haverhill Line', 'MBTA Lowell Line', 'MBTA Newburyport/Rockport Line']),
+  mappedTwice('icr', [-73.63754, 40.74118], 20, ['LIRR Montauk Branch', 'LIRR Oyster Bay Branch', 'LIRR Port Jefferson Branch', 'LIRR Ronkonkoma Branch']),
+  federal('icr', [-75.18407, 39.95691], 40, ['SEPTA Airport Line', 'SEPTA Chestnut Hill West Line', 'SEPTA Cynwyd Line', 'SEPTA Media/Wawa Line', 'SEPTA Paoli/Thorndale Line', 'SEPTA Trenton Line', 'SEPTA Wilmington/Newark Line']),
+  mappedTwice('icr', [-74.12847, 40.74377], 60, ['NJ Transit Gladstone Branch', 'NJ Transit Montclair-Boonton Line', 'NJ Transit Morris & Essex Line']),
+  mappedTwice('max', [-122.67061, 45.52689], 30, ['MAX Blue Line', 'MAX Orange Line', 'MAX Red Line', 'MAX Yellow Line']),
+  mappedTwice('nycsubway', [-73.96936, 40.67326], 20, ['2 train', '3 train', '4 train', '5 train', 'B train', 'Q train']),
+  mappedTwice('nycsubway', [-73.97674, 40.68318], 20, ['2 train', '3 train', '4 train', '5 train', 'B train', 'Q train']),
+  mappedTwice('nycsubway', [-73.99491, 40.71501], 10, ['B train', 'D train', 'N train', 'Q train']),
+  mappedTwice('nycsubway', [-73.99189, 40.72388], 20, ['B train', 'D train', 'F train', 'M train']),
 ];

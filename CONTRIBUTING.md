@@ -18,17 +18,24 @@ that shows the correct information.
 | `lang/<language>.js` | Text shared by all maps (buttons, layer names, map names) and number rules for one language. |
 | `tools/china/` | [Offline tools](tools/china/README.md) that generate `data/china/routes.js` from the China map and OpenStreetMap track data. |
 | `tools/japan/` | Japan's source tables and generator. Japan's files in `data/japan/` are generated; edit the source tables instead. |
+| `tools/us/` | The United States' [tables and generator](tools/us/README.md). The files in `data/us/` are generated; edit the tables instead. |
 | `tests/` | Checks for the files above. |
 
 For China, edit `data/china/map.js` and its translations, not `routes.js`.
 After changing a line name, guide points or station positions, rebuild the
 routes with `node tools/china/build.mjs` using the downloaded tracks. Review
 `downloads/china/report.txt` for matches and fallback reasons. Keep the
-OpenStreetMap contributor credit and ODbL link in all three Sources panels.
+OpenStreetMap contributor credit and ODbL link in the Sources panel of every map
+and language.
 
 For Japan, edit the relevant source table in `tools/japan/tables/` and
 regenerate the map; do not edit its generated files. You do not need to touch
 `index.html` for a data correction.
+
+For the United States, do the same with `tools/us/tables/`:
+[tools/us/README.md](tools/us/README.md) says which table to edit for which
+correction. A rebuild needs the downloads. Without them, correct the table and
+say in the pull request that the map still has to be rebuilt.
 
 ## Changing a map
 
@@ -46,6 +53,12 @@ Open `data/<map>/map.js`. The file has one record. These are its fields:
 | `systems` | Metro systems: `key: { city, name, color, at, distance }`. |
 | `lines` | The lines (see below). |
 | `figures` | Key figures shown when you fly to a place (see below). |
+| `outlineUnit` | Optional. The steps of the outlines, see below. |
+| `tracks` | Optional. Track that several lines of one layer share, each encoded like a `path` and drawn once. |
+| `insets` | Optional. Frames for areas drawn away from their true place: `{ name, box: [west, south, east, north] }`, the box as drawn. |
+| `stationNames` | Optional. `'en'` if station names stay in English in every language. |
+| `layers` | Optional. This map's own names for the `icr` and `cr` layers: `{ name, kind }`, `kind` being what one line of it is called. |
+| `footer` | Optional. Credits always shown under the map (HTML). |
 | `about`, `sources` | The text of the "About this map" and "Sources" dialogs (HTML). |
 
 The comments in `data/china/map.js` explain each field, so it is a good example
@@ -53,7 +66,8 @@ to copy.
 
 `land`, `borders` and the `outlines` of an area are strings of whole numbers,
 in steps of `1 / outlineUnit` degree: longitude, latitude, each from the point
-before. China uses the default `outlineUnit` of 100; Japan uses 10000. (`path`,
+before. China uses the default `outlineUnit` of 100; Japan uses 10000 and the
+United States 1000. (`path`,
 below, uses 0.00001-degree steps.)
 
 ### Lines
@@ -64,11 +78,12 @@ A line is one object in `lines`. This is a line that uses `points`:
 { type: 'hsr', name: 'Example HSR', note: 'Opened 2026.', points: ['gz', [113.3, 23.0], 'sz'] }
 ```
 
-- `name` must be different for every line.
+- `name` must be different for every line, except that lines of two different
+  systems may both be called, say, Red Line.
 - `type` is `hsr` (high-speed), `icr` (intercity and suburban), `cr` (fast and
   conventional), `uc` (under construction) or the key of a metro system from
   `systems`.
-- `sub` is required for two types. For `icr`: `'i'` (intercity) or `'s'`
+- `sub` is required for two types, unless the map names that layer in `layers`. For `icr`: `'i'` (intercity) or `'s'`
   (suburban). For `cr`: `'f'` (fast) or `'c'` (conventional).
 - `points` is a list of place keys from `places` and `[longitude, latitude]`
   pairs. The map joins them with a smooth curve.
@@ -82,6 +97,11 @@ A line is one object in `lines`. This is a line that uses `points`:
   match and remain the fallback. The map's `routeFile` runs after `map.js`
   and calls `RailMaps.addRoutes('china', overrides)` to replace `points` with
   `path` and `stops` by line name, keeping the same place keys in order.
+- A `path` can also be a list of pieces. A whole number in that list is the
+  number of a track in `tracks`, counted from 0, so that lines of one layer
+  share one drawing. Lines of different layers each have their own copy.
+- A stop is a place key, or `[key, longitude, latitude]` where the line stops
+  away from the spot of the place.
 - `loop: true` joins the last point to the first for a single-piece line; it
   is ignored for a line with multiple path pieces. `thin: true` draws a thinner
   line. Leave them out if you do not need them.
@@ -89,7 +109,8 @@ A line is one object in `lines`. This is a line that uses `points`:
   a colour such as `'#22d3ee'`, what is being built, the short name on the map,
   and the type it will have when it opens (`hsr`, `icr`, `cr` or `met`).
 - A note that mentions 2025 or 2026 gives the line a "new" tag in the list.
-  The English text is what is checked.
+  The English text is what is checked. `recent: true` or `false` decides it
+  instead, where a line has it.
 
 ### Key figures
 
@@ -125,7 +146,8 @@ does not. It does not read the text in `index.html`.
 
 The Japanese map text was machine-generated and has not been checked by a
 native speaker. Corrections are very welcome; please open an issue or a pull
-request. For Japan, correct its source tables rather than `data/japan/ja.js`.
+request. For Japan and the United States, correct the source tables rather than
+the files in `data/japan/` and `data/us/`.
 
 ## Adding a map
 
@@ -185,6 +207,8 @@ To regenerate Japan after changing its source tables, run
 After changing `tools/japan/tables/lines.mjs` or `left-out.mjs`, first run
 `node tools/japan/counts.mjs [downloads folder]` to update station counts.
 See [tools/japan/README.md](tools/japan/README.md) for the required downloads.
+To regenerate the United States, run `node tools/us/build.mjs [downloads folder]`
+and then both checks; see [tools/us/README.md](tools/us/README.md).
 
 ## Pull requests
 

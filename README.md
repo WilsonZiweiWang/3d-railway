@@ -1,7 +1,7 @@
 # 3D Railway Maps
 
 Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
-Taiwan and Japan. Choose a map from the selector.
+Taiwan, Japan and the United States. Choose a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
@@ -42,11 +42,27 @@ suspended lines and 9,041 stations, as of 19 December 2026.
 
 ![Japan's railway network, layers and key figures](screenshots/japan.png)
 
+## United States
+
+- The Acela, Amtrak and other intercity trains
+- Commuter and regional rail
+- Metros, light rail, streetcars, monorails, cable cars, inclines and city people movers
+- Lines under construction
+
+The map compares federal data (the National Transit Map, Amtrak Routes and the
+North American Rail Network) with OpenStreetMap, and shows public passenger
+services that run all year. Freight, heritage, tourist and seasonal lines, and
+people movers inside airports, are left out. It shows 345 open or suspended
+lines and 4,985 stations, as of 22 December 2026. Alaska, Hawaii and Puerto
+Rico are drawn in frames beside the mainland. The map is made
+[offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
+directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
 - Switch layers and individual cities on or off, or pull the layers apart.
-- Fly to a region, province or city to see its key figures.
+- Fly to a region, province, state or city to see its key figures.
 - Pick a line from the list to find it on the map.
 - Change the language at the top right: English, 中文 (Chinese) or 日本語 (Japanese).
 
@@ -77,9 +93,43 @@ measured from the drawn geometry, not official operating distances; shared
 track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
+For the United States:
+
+- Routes come from federal data or OpenStreetMap, whichever the
+  [rules](tools/us/README.md#how-a-route-is-chosen) pick for each stretch. The
+  comparison shows where the two disagree, not which one is right, least of all
+  in tunnels.
+- Not settled, because the sources do not say: which side of a triangle of track
+  the Metrolink Ventura County Line takes at East Ventura; the exact route of the
+  Los Angeles B Line in its tunnel near Hollywood/Highland; and the track of the
+  Sunset Limited and Texas Eagle at Pomona, where the two sources are up to
+  0.6 km apart.
+- Known small faults, mostly under 100 m: short kinks at some junctions, such as
+  North Philadelphia, Jamaica and Springfield; a corner at Selma on the
+  Floridian; and a gap of 18 m on the Oklahoma City Downtown Loop.
+- The station lists of some lines are not exact. Where no list ties stations to
+  a line, every station of the operator beside its track counts, though not
+  every train may stop there. Some lists include stations of rare trips, and the
+  Long Island Rail Road branches do not all list the trunk stations they share.
+  The two sources have Windsor Locks 2.2 km apart; the map uses Amtrak's spot.
+- A note that lines share track can also mean separate tracks side by side,
+  since those are drawn as one.
+- Lines under construction are drawn as far as OpenStreetMap has them, so some
+  start a little way from the open line. Projects without a route there, such as
+  Brightline West, are missing.
+- Lengths are measured from the drawn routes, not official distances. In some
+  30 short places one layer draws shared track twice, and a few lines repeat a
+  piece of their own track, 1.1 km at most; both count twice. State outlines are
+  simplified.
+- Not every line has been looked at on the finished map.
+
 The sources for each map are listed under **Sources** at the bottom of that
-map. Both maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+map. All three maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database Licence (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+The United States map also uses data from Amtrak, the Bureau of Transportation
+Statistics, the Federal Railroad Administration and the U.S. Census Bureau, and
+Chinese and Japanese names from Wikidata; the terms of each are in
+[tools/us/README.md](tools/us/README.md#sources-and-terms).
 
 ## Contributing
 
@@ -89,4 +139,7 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 
 [MIT](LICENSE) for the code. Third-party material, including three.js, the web
 font and boundary data derived from Apache ECharts, keeps its own license.
-OpenStreetMap data for both maps is licensed separately under the ODbL.
+OpenStreetMap data for all three maps is licensed separately under the ODbL. The
+generated files of the United States map, `data/us/*.js`, are a database offered
+under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT
+license.

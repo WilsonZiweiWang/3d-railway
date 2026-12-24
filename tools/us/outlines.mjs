@@ -19,6 +19,11 @@ export function moveInset([lon, lat], { centre, to }) {
   return [to[0] + (lon - centre[0]) * Math.cos(centre[1] * Math.PI / 180) / COS, to[1] + (lat - centre[1])];
 }
 
+// The true place of a point that moveInset has moved: its inverse.
+export function unmoveInset([x, y], { centre, to }) {
+  return [centre[0] + (x - to[0]) * COS / Math.cos(centre[1] * Math.PI / 180), centre[1] + (y - to[1])];
+}
+
 // The inset that a point in its true place belongs to, or undefined on the mainland. frames: the insets as outlinesFor gives them.
 export function insetOf(point, frames) {
   return frames.find(frame => within(point, frame.from));
