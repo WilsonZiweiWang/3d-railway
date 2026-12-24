@@ -170,6 +170,36 @@ test('fetchLabels asks for 50 ids at a time, at most once a second, and keeps wh
   fs.rmSync(folder, { recursive: true });
 });
 
+test('fetchLabels tries again when Wikidata is busy, and waits as long as it asks', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-labels-')), file = path.join(folder, 'wikidata.json');
+  const busy = (status, after) => ({ status, headers: new Headers(after ? { 'Retry-After': after } : {}), text: async () => 'busy' });
+  const good = { status: 200, headers: new Headers(), text: async () => JSON.stringify({ entities: { Q1: { id: 'Q1', labels: { en: { language: 'en', value: 'One' } } } } }) };
+  const server = answers => {
+    const get = async () => { get.asked++; const answer = answers.shift(); if (answer instanceof Error) throw answer; return answer; };
+    get.asked = 0;
+    return get;
+  };
+  const run = async answers => {
+    fs.rmSync(file, { force: true });
+    const get = server(answers), clock = quickClock();
+    const result = await fetchLabels(['Q1'], file, { get, clock }).catch(err => err);
+    return { result, asked: get.asked, waited: clock.waited };
+  };
+  const labels = { Q1: { en: 'One' } };
+  assert.deepEqual(await run([busy(429), busy(503), new TypeError('fetch failed'), good]), { result: labels, asked: 4, waited: [5, 10, 20] });
+  assert.deepEqual(await run([busy(429, '60'), good]), { result: labels, asked: 2, waited: [60] });
+  assert.deepEqual(await run([busy(429, '1'), good]), { result: labels, asked: 2, waited: [5] }, 'never sooner than its own wait');
+  assert.deepEqual(await run([busy(429, new Date(90000).toUTCString()), good]), { result: labels, asked: 2, waited: [90] }, 'Retry-After may be a date');
+
+  const never = await run(Array.from({ length: 9 }, () => busy(429)));
+  assert.deepEqual([never.asked, never.waited], [5, [5, 10, 20, 40]]);
+  assert.match(never.result.message, /Wikidata: status 429.*run the same command again.*carries on/i);
+  const refused = await run([busy(403), good]);
+  assert.equal(refused.asked, 1, 'any other status is not tried again');
+  assert.match(refused.result.message, /status 403/);
+  fs.rmSync(folder, { recursive: true });
+});
+
 test('relation tiles keep only the stop and platform nodes, and a relation in two tiles is still one', async () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'us-relations-'));
   const ways = Array.from({ length: 500 }, (_, i) => ({ type: 'way', ref: 1000 + i, role: '' }));
@@ -220,6 +250,7 @@ test('the command line takes a folder, --no-osm and --server', () => {
   assert.deepEqual(optionsFrom(['--server', 'https://overpass.example.test/api/interpreter', 'x', '--no-osm']),
     { folder: path.resolve('x'), osm: false, server: 'https://overpass.example.test/api/interpreter' });
   assert.throws(() => optionsFrom(['--server']), /--server needs/);
+  for (const arg of ['--server=https://overpass.example.test/api/interpreter', '--no-oms']) assert.throws(() => optionsFrom([arg]), /unknown option --/);
 });
 
 // The line table: assign gives each official service to one line entry or to the list of what is left out.

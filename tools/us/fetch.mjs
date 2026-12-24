@@ -1,4 +1,5 @@
 // Repeats all downloads for the US map: `node tools/us/fetch.mjs [folder] [--no-osm] [--server URL]` (see optionsFrom). Everything goes to the folder, by default downloads/us/ (git-ignored).
+// Give --server for the whole download: the default server, overpass-api.de, prohibits mass downloads (see "Which Overpass server" in tools/us/README.md).
 // What is already there is not downloaded again. A run that stops can be started again and carries on.
 // All files kept in the folder together stay within 300 MB; an answer that would pass that is not kept, and the run stops.
 // Sources (terms in tools/us/README.md):
@@ -162,6 +163,31 @@ const keptFiles = folder => !fs.existsSync(folder) ? [] : fs.readdirSync(folder,
 });
 const sizeMB = files => files.reduce((sum, f) => sum + fs.statSync(f).size, 0) / 1e6;
 
+// The seconds a Retry-After header asks to wait, given as a number or as a date; 0 without one.
+const retryAfter = (value, now) => !value ? 0 : /^\d+$/.test(value) ? Number(value) : Math.max(0, (Date.parse(value) - now) / 1000 || 0);
+
+// Asks Wikidata once, with up to 5 tries: 429, 5xx, a network error and an answer that is not JSON are tried again after 5, 10, 20 and
+// 40 seconds, or later if the server asks for that. Any other status fails at once. Returns the parsed answer.
+async function askWikidata(url, { get, clock, log }) {
+  let last;
+  for (let t = 0; t < 5; t++) {
+    const wait = t ? Math.max(5 * 2 ** (t - 1), last.after ?? 0) : 1;
+    if (t) log(`${last.message}; trying again in ${Math.ceil(wait)} s`);
+    try {
+      return await spaced(clock, wait, async () => {
+        const res = await get(url, { headers: { 'User-Agent': AGENT } });
+        if (res.status !== 200) throw Object.assign(new Error(`Wikidata: status ${res.status}`),
+          { fatal: res.status !== 429 && res.status < 500, after: retryAfter(res.headers.get('Retry-After'), clock.now()) });
+        return JSON.parse(await res.text());
+      });
+    } catch (err) {
+      if (err.fatal) throw err;
+      last = err;
+    }
+  }
+  throw new Error(`${last.message}. The labels received so far are kept; run the same command again later and it carries on from there.`, { cause: last });
+}
+
 // Labels in English, Chinese and Japanese for Wikidata ids, kept in `file` as {id: {language: label}}. Asks only for ids not yet
 // in the file, 50 at a time, at most once a second; the file is saved after each answer. An id Wikidata does not know gets {}.
 export async function fetchLabels(ids, file, { get = fetch, clock = wikidataClock, limitMB = LIMIT_MB, log = () => {} } = {}) {
@@ -169,11 +195,7 @@ export async function fetchLabels(ids, file, { get = fetch, clock = wikidataCloc
   const todo = [...new Set(ids)].filter(id => !Object.hasOwn(labels, id));
   for (const batch of chunks(todo, 50)) {
     const url = `${LABELS_URL}?${new URLSearchParams({ action: 'wbgetentities', props: 'labels', languages: 'en|zh-hans|zh|ja', ids: batch.join('|'), format: 'json' })}`;
-    const data = await spaced(clock, 1, async () => {
-      const res = await get(url, { headers: { 'User-Agent': AGENT } });
-      if (res.status !== 200) throw new Error(`Wikidata: status ${res.status}`);
-      return JSON.parse(await res.text());
-    });
+    const data = await askWikidata(url, { get, clock, log });
     if (data.error) throw new Error(`Wikidata: ${data.error.info ?? JSON.stringify(data.error)}`);
     const entities = Object.values(data.entities ?? {});
     for (const id of batch) {
@@ -268,7 +290,8 @@ export function optionsFrom(args) {
     else if (args[i] === '--server') {
       if (!/^https?:\/\//.test(args[i + 1] ?? '')) throw new Error('--server needs the URL of an Overpass interpreter');
       options.server = args[++i];
-    } else rest.push(args[i]);
+    } else if (args[i].startsWith('--')) throw new Error(`unknown option ${args[i]}; use [folder] [--no-osm] [--server URL]`);
+    else rest.push(args[i]);
   }
   if (rest.length) options.folder = downloadsFolder(rest);
   return options;

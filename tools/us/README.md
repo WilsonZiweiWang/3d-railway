@@ -16,7 +16,8 @@ The first command gets all the files listed under
 [Sources and terms](#sources-and-terms), so nothing has to be downloaded by
 hand. For the whole download give it `--server`: the default server,
 overpass-api.de, prohibits mass downloads. See
-[Which Overpass server](#which-overpass-server) for the one that was used. The
+[Which Overpass server](#which-overpass-server) for the one that was used. On
+Linux the `unzip` program must be installed, to unpack the state outlines. The
 second command takes about five
 minutes; it traces every line, checks the result, and writes `data/us/map.js`,
 `zh.js` and `ja.js`, and `report.md` in the downloads folder. If it finds a
