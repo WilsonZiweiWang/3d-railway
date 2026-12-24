@@ -3,7 +3,8 @@
 const RailMaps = (() => {
   const maps = [
     { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
-    { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] }
+    { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] },
+    { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] }
   ];
   const languages = [
     { id: 'en', name: 'English' },

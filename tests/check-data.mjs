@@ -120,8 +120,10 @@ export function checkMap(country, id, texts) {
   lines.forEach(([n, line]) => {
     const label = 'line ' + n + (text(line.name) ? ' "' + line.name + '"' : '');
     if (!text(line.name)) err(label + ': has no name');
-    else if (names.has(line.name)) err(label + ': duplicate name');
-    names.add(line.name);
+    // Several systems may each have a Red Line, as the page names the system too. Any other name is there once.
+    const unique = (own(systems, line.type) ? line.type : '') + '\n' + line.name;
+    if (names.has(unique)) err(label + ': duplicate name');
+    names.add(unique);
 
     if (!TYPES.includes(line.type) && !own(systems, line.type)) err(label + ': unknown type "' + line.type + '"');
     if (own(SUBS, line.type) && !own(layers, line.type) && !SUBS[line.type].includes(line.sub)) err(label + ': ' + line.type + ' needs sub ' + SUBS[line.type].map(s => '"' + s + '"').join(' or '));

@@ -48,6 +48,7 @@ RailMaps.addLanguage('zh', {
     'Fast railways': '快速铁路',
     'City…': '城市…',
     'new': '新',
+    'and {n} more': '另有{n}条线路',
     'Schematic map, positions approximate.': '示意图，位置仅供参考。',
     'About this map': '关于本图',
     'Sources': '资料来源',
@@ -69,6 +70,7 @@ RailMaps.addLanguage('zh', {
     'Press Enter to open this map.': '按回车键打开此地图。',
     'Mainland China, Hong Kong, Macau and Taiwan': '中国大陆、香港、澳门和台湾',
     'Greater China': '两岸四地',
-    'Japan': '日本'
+    'Japan': '日本',
+    'United States': '美国'
   }
 });

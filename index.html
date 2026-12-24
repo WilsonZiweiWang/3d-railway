@@ -344,6 +344,8 @@ const COL={hsr:'#ff5c8a',icr:'#8fd3ff',cr:'#d6b97a',uc:'#9aa8b8'};
 const subOf=l=>M.layers[l.type]?undefined:l.sub;
 const kindOf=l=>M.layers[l.type]?M.layers[l.type].kind:l.type==='icr'?(l.sub==='s'?'Suburban railway':'Intercity railway'):l.type==='cr'?(l.sub==='f'?'Fast railway (200 km/h, shared with freight)':'Conventional railway'):'High-speed rail';
 const SYSTEMS=Object.keys(M.systems),METROS=SYSTEMS.filter(k=>M.lines.some(l=>l.type===k)),outline=s=>RailMaps.decodeBorder(s,M.outlineUnit),land=M.land.map(outline);
+// What the city lists call a system: its city, and its own name too where the city has several.
+const cityName=k=>{const s=M.systems[k],city=tr('places',s.city);return SYSTEMS.some(o=>o!==k&&M.systems[o].city===s.city)?city+' · '+tr('systems',s.name):city};
 const middle=r=>{let A=0,cx=0,cy=0;for(let i=0;i<r.length;i++){const[a,b]=r[i],[c,d]=r[(i+1)%r.length],f=a*d-c*b;A+=f;cx+=(a+c)*f;cy+=(b+d)*f}return [cx/(3*A),cy/(3*A)]};
 const areas=M.areas.list.map(a=>{const rings=a.outlines.map(outline);return {name:a.name,box:a.box,rings,mid:a.labelAt||middle(rings[0])}});
 const cssCol=k=>({pink:'var(--pink)',sky:'var(--sky)'}[k]||M.systems[k].color);
@@ -351,7 +353,7 @@ const cssCol=k=>({pink:'var(--pink)',sky:'var(--sky)'}[k]||M.systems[k].color);
 const title=document.getElementById('title');title.dataset.u=M.title;
 document.getElementById('subtitle').dataset.u=M.subtitle;document.getElementById('asOf').dataset.u=M.asOf;
 document.querySelector('#pre [data-v=all]').insertAdjacentHTML('afterend',M.regions.map(r=>`<button type="button" data-v="${esc(r.id)}" data-u="${esc(r.name)}"></button>`).join(''));
-document.getElementById('mcity').innerHTML=METROS.map(k=>`<label class="tg"><input type="checkbox" id="M-${k}" checked><span class="sw" style="background:${M.systems[k].color}"></span><span data-st="${esc(M.systems[k].city)}"></span></label>`).join('');
+document.getElementById('mcity').innerHTML=METROS.map(k=>`<label class="tg"><input type="checkbox" id="M-${k}" checked><span class="sw" style="background:${M.systems[k].color}"></span><span data-st="${k}"></span></label>`).join('');
 const cols=document.getElementById('cols');
 const ICT=[['i','Intercity lines','#8fd3ff'],['s','Suburban rail','#b4a7f5']].map(t=>[...t,M.lines.filter(l=>l.type==='icr'&&subOf(l)===t[0]).length]).filter(t=>t[3]);
 document.getElementById('icsub').innerHTML=ICT.map(([k,t,c,n])=>`<label class="tg"><input type="checkbox" id="I-${k}" checked><span class="sw" style="background:${c};width:14px"></span><span data-u="${esc(t)}">${esc(t)}</span><small>${n}</small></label>`).join('');
@@ -375,13 +377,13 @@ function buildCols(){const C=coll(),gt=t=>tr('ui',tr('systems',t)),G=groups.conc
   return `<details><summary><span class="sw${k==='uc'?' d':''}" style="background:${c}"></span>${esc(gt(t))}<small>${esc(RailMaps.language(LANG).lineCount(items.length))}</small></summary><ul>${items.map(([l,i])=>`<li><button type="button" data-i="${i}">${l.building?`<span class="sw d1" style="--c:${l.building.color}"></span>`:''}${esc(tr('lines',l.name))}<small>${RailMaps.isRecent(l)?esc(tr('ui','new')):''}</small></button></li>`).join('')}</ul></details>`}).join('')}
 const selP=document.getElementById('selP'),selC=document.getElementById('selC');selP.dataset.ua=M.areas.aria;
 function buildSel(){const C=coll(),vp=selP.value,vc=selC.value;selP.innerHTML='<option value="">'+esc(tr('ui',M.areas.label))+'</option>'+areas.map(p=>[tr('areas',p.name),p.name]).sort((a,b)=>C.compare(a[0],b[0])).map(([t,n])=>`<option value="p-${esc(n)}">${esc(t)}</option>`).join('');
-selC.innerHTML='<option value="">'+esc(tr('ui','City…'))+'</option>'+SYSTEMS.map(k=>[tr('places',M.systems[k].city),k]).sort((a,b)=>C.compare(a[0],b[0])).map(([n,k])=>`<option value="c-${k}">${esc(n)}</option>`).join('');selP.value=vp;selC.value=vc}
+selC.innerHTML='<option value="">'+esc(tr('ui','City…'))+'</option>'+SYSTEMS.map(k=>[cityName(k),k]).sort((a,b)=>C.compare(a[0],b[0])).map(([n,k])=>`<option value="c-${k}">${esc(n)}</option>`).join('');selP.value=vp;selC.value=vc}
 // Text with HTML: the dialogs, and the footer if the map has its own. Without a translation it shows the map's own text, which is in the first language in the list.
 if(M.footer)document.getElementById('footerText').removeAttribute('data-u');
 function fillPart(id,part){const T=RailMaps.text(map.id,LANG),own=T&&T[part],d=document.getElementById(id);d.innerHTML=own||M[part];d.lang=RailMaps.language(own?LANG:RailMaps.languages[0].id).html}
 let labelHook=()=>{};   // the part of the text that exists only once the map is drawn
 setLangHook(()=>{document.title=title.textContent;title.classList.toggle('wide',[...title.textContent].some(wide));
-  document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=tr('places',e.dataset.st)});
+  document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=cityName(e.dataset.st)});
   document.getElementById('mcount').textContent=RailMaps.language(LANG).systemCount(METROS.length);
   fillPart('aboutText','about');fillPart('sourcesText','sources');if(M.footer)fillPart('footerText','footer');buildCols();buildSel();labelHook()});
 showText();   // not applyLang: another language may have been chosen and still be loading
@@ -579,7 +581,7 @@ M.regions.forEach(r=>{VIEWS[r.id]=()=>flyView(r)});
 areas.forEach(p=>{const[a,b,c,d]=p.box;VIEWS['p-'+p.name]=()=>flyTo(X((a+c)/2),Z((b+d)/2),Math.min(4200,Math.max(140*detail,Math.max((c-a)*perLon,(d-b)*perLat)*1.35)),.7)});
 SYSTEMS.forEach(k=>{const s=M.systems[k];VIEWS['c-'+k]=()=>flyTo(X(s.at[0]),Z(s.at[1]),s.distance,.8)});
 const figsEl=document.getElementById('figs'),fighEl=document.getElementById('figh'),figList=document.getElementById('figlist');
-let curFig=null;const labelFor=v=>v==='all'?tr('ui','Whole map'):v.startsWith('p-')?tr('areas',v.slice(2)):v.startsWith('c-')?tr('places',M.systems[v.slice(2)].city):tr('ui',M.regions.find(r=>r.id===v).name);
+let curFig=null;const labelFor=v=>v==='all'?tr('ui','Whole map'):v.startsWith('p-')?tr('areas',v.slice(2)):v.startsWith('c-')?cityName(v.slice(2)):tr('ui',M.regions.find(r=>r.id===v).name);
 function showFigs(v){curFig=v;const f=v&&M.figures[v];figsEl.hidden=!f;if(!f)return;fighEl.textContent=labelFor(v);
   figList.innerHTML=f.map(([a,c,t])=>`<div class="fig"><b style="color:${cssCol(c)}">${esc(RailMaps.language(LANG).value(a))}</b><span>${esc(tr('figures',t))}</span></div>`).join('')}
 function choose(v,label,src){document.querySelectorAll('#pre button').forEach(x=>x.classList.toggle('on',x===src));if(src!==selP)selP.value='';if(src!==selC)selC.value='';
