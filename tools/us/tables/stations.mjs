@@ -98,7 +98,7 @@ export const stops = [
   { entry: 'NJ Transit Gladstone Branch (icr)', add: njt('145 87 61 37'), why: 'Summit, Millburn, Highland Avenue and East Orange are in the station list of https://en.wikipedia.org/wiki/Gladstone_Branch; the relation in OpenStreetMap lacks them.' },
   { entry: 'R Line (denver)', add: ['s80006_1/35243', 's80006_1/35244'], why: 'Its trains go on past Lincoln to RidgeGate Parkway for the time being, by way of Sky Ridge and Lone Tree City Center (https://en.wikipedia.org/wiki/R_Line_(RTD)).' },
   // Trains that pass on a shared track, in a tunnel under it or on the street above.
-  ...['Providence/Stoughton', 'Franklin/Foxboro'].map(l => passes(`MBTA ${l} Line (icr)`, mbta('DB-2205 DB-2222 DB-2230 DB-2240 DB-2249 DB-2258 DB-2265'), `Stations of the Fairmount Line, which some of its trains run on; they are not in the station list of https://en.wikipedia.org/wiki/${l}_Line.`)),
+  passes('MBTA Providence/Stoughton Line (icr)', mbta('DB-2205 DB-2222 DB-2230 DB-2240 DB-2249 DB-2258 DB-2265'), 'Stations of the Fairmount Line, not in the station list of https://en.wikipedia.org/wiki/Providence/Stoughton_Line. At least one weekday Stoughton train does stop there (https://api-v3.mbta.com/schedules, 28 December 2026).'),
   ...['J Church', 'N Judah'].map(l => passes(`${l} (munimetro)`, muni(surface), street)),
   ...['K Ingleside', 'L Taraval', 'M Ocean View'].map(l => passes(`${l} (munimetro)`, muni(`${surface} 3311 5661`), street)),
   passes('F Market & Wharves (munistreetcar)', muni('5731 5417 5419'), 'It runs on the street, above these subway stations (https://en.wikipedia.org/wiki/F_Market_%26_Wharves).'),

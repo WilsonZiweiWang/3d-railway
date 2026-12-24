@@ -1,5 +1,6 @@
 // The notes of the lines: a computed part (operator, length, stations, lines on the same track) and sentences written by hand, each with
 // the page it was read on.
+import { lengthOf } from '../../routes/geo.mjs';
 import { isCity } from '../routes.mjs';
 import { changes } from './changes.mjs';
 import { nameOf, operators } from './names.mjs';
@@ -171,4 +172,32 @@ export function noteFor(line, stats, sharing = [], name = nameOf) {
     parts.push(...own(line).map(n => n.what));
   }
   return { en: parts.map(p => p.en).join(' '), zh: parts.map(p => p.zh).join(''), ja: parts.map(p => p.ja).join('') };
+}
+
+// Lines that are drawn as one where they run side by side, though each has tracks of its own: {type, one, other, source}, no line of `one`
+// sharing track with a line of `other`.
+export const ownTracks = [
+  { type: 'nycsubway', one: ['1 train', '2 train', '3 train', '4 train', '5 train', '6 train', '7 train'], other: [...'ABCDEFGJLMNQRWZ'].map(l => `${l} train`), source: wiki('New_York_City_Subway_rolling_stock') },
+  { type: 'nycsubway', one: ['E train'], other: ['J train', 'Z train'], source: wiki('Archer_Avenue_lines') },
+  { type: 'mbta', one: ['Orange Line'], other: ['Green Line D Branch', 'Green Line E Branch'], source: wiki('Haymarket_station_(MBTA)') },
+  { type: 'septa', one: ['L'], other: ['T1', 'T2', 'T3', 'T4', 'T5'], source: wiki('Drexel_Station_at_30th_Street') },
+];
+const apart = (a, b) => ownTracks.some(({ type, one, other }) => a.type === type && b.type === type && (one.includes(a.en) && other.includes(b.en) || one.includes(b.en) && other.includes(a.en)));
+
+const TOGETHER = 500;        // metres: lines that only meet at a junction, or cross, don't share track
+// What noteFor needs of every line, by its number: [{length in metres, stations, sharing}], sharing being the entries that use at least
+// TOGETHER metres of its track, the longest first. stretches: routesFor's. places: placesFor's. In true places, before the insets move.
+export function statsFor({ entries, stretches, places }) {
+  const stats = entries.map(() => ({ length: 0, stations: 0, shared: new Map() }));
+  for (const { services, points } of stretches) {
+    const metres = lengthOf(points);
+    for (const i of services) {
+      stats[i].length += metres;
+      for (const j of services) if (j !== i) stats[i].shared.set(j, (stats[i].shared.get(j) ?? 0) + metres);
+    }
+  }
+  for (const { lines } of Object.values(places)) for (const i of lines) stats[i].stations++;
+  return stats.map(({ length, stations, shared }, i) => ({
+    length, stations, sharing: [...shared].filter(([j, metres]) => metres >= TOGETHER && !apart(entries[i], entries[j])).sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([j]) => entries[j]),
+  }));
 }

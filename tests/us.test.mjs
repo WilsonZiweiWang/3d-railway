@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
+import { FILES, readOfficial, readRelations, readStates, officialRows, slimRelations } from '../tools/us/official.mjs';
 import { distinctShapes, queryLayer, fetchLabels, fetchMembers, linesToBox, optionsFrom, LABELS_URL, RELATIONS, DOWNLOADS } from '../tools/us/fetch.mjs';
 import { boxesFor } from '../tools/japan/fetch.mjs';
 import { fetchTiles, readWays, SERVER } from '../tools/routes/overpass.mjs';
@@ -11,9 +11,9 @@ import { lines, WIKIDATA } from '../tools/us/tables/lines.mjs';
 import { systems } from '../tools/us/tables/systems.mjs';
 import { leftOut } from '../tools/us/tables/left-out.mjs';
 import { changes } from '../tools/us/tables/changes.mjs';
-import { buildingRoutes, waysForBuilding } from '../tools/us/building.mjs';
+import { buildingRoutes, gapProblems, waysForBuilding } from '../tools/us/building.mjs';
 import { buildings, withoutRoute } from '../tools/us/tables/building.mjs';
-import { isRecent, noteFor, sentences } from '../tools/us/tables/notes.mjs';
+import { isRecent, noteFor, ownTracks, sentences, statsFor } from '../tools/us/tables/notes.mjs';
 import { about, asOf, buildingKinds, figures, footer, layers, regions, sourcesFor, subtitle, title } from '../tools/us/tables/text.mjs';
 import { labelIds, namesFrom, operators, overrides, shared, simplified, states } from '../tools/us/tables/names.mjs';
 
@@ -345,6 +345,7 @@ test('a line being built takes the construction ways in its box, by name if it g
   assert.deepEqual(ids({ within: [0, 0, 1, 1], name: 'Red Line' }), [1, 5]);
   assert.deepEqual(ids({ within: [0, 0, 1, 1], except: ['Yard'] }), [1, 5]);
   assert.deepEqual(ids({ name: 'Red Line' }), [1, 2, 5]);
+  assert.deepEqual(ids({ name: 'Red Line', exceptIds: [2] }), [1, 5]);
   assert.deepEqual(ids({ within: [0, 0, 1, 1], name: 'Red Line', mappedAsOpen: true }), [1, 4, 5], 'track of an unopened line that is not tagged as construction');
   assert.throws(() => ids({ mappedAsOpen: true, within: [0, 0, 1, 1] }), /name/, 'without a name it would take every open line');
 });
@@ -367,6 +368,12 @@ test('every line being built has a source, a note in three languages and what it
     for (const l of ['zh', 'ja']) assert.match(b.note[l], /。$/, b.en);
   }
   for (const b of withoutRoute) assert.match(b.why, /^[A-Z].*\.$/, b.en);
+});
+const tracks = path.join(DOWNLOADS, FILES.tracks);
+test('every line being built has a route without an unexplained gap over 1 km', { skip: !fs.existsSync(tracks) && 'needs the downloads' }, () => {
+  const routes = buildingRoutes(buildings, readWays(tracks));
+  assert.deepEqual(gapProblems(routes), []);
+  for (const r of routes) assert.ok(r.length > 2000, `${r.en}: ${r.length} m is not a route`);
 });
 
 // Names in Chinese and Japanese.
@@ -437,6 +444,23 @@ test('a note gives the operator, the length, the stations and the lines on the s
   assert.match(many.ja, /ja:Eeなど7路線と線路を共用しています。$/);
   assert.match(noteFor({ ...entry, take: [{ osm: { name: 'Nobody Knows' } }] }, { length: 5000, stations: 2 }, [], english).en, /^5\.0 km, 2 stations\.$/, 'no operator known');
   assert.throws(() => noteFor(entry, { stations: 2 }, [], english), /Test Train/);
+});
+test('the length, stations and shared track of every line come from the drawn stretches', () => {
+  const at = (services, from, to) => ({ services, points: [[from, 0], [to, 0]] });      // 0.01 degrees are 1.1 km
+  const [a, b, c, d] = ['A', 'B', 'C', 'D'].map(en => ({ en, type: 'cta' }));
+  const stats = statsFor({ entries: [a, b, c, d], stretches: [at([0, 1], 0, 0.01), at([0, 2], 0.01, 0.04), at([0], 0.04, 0.05), at([0, 3], 0.05, 0.051)], places: { x: { lines: [0, 1] }, y: { lines: [0] } } });
+  assert.ok(Math.abs(stats[0].length - 5671) < 20, `${stats[0].length} m`);
+  assert.deepEqual(stats.map(s => s.stations), [2, 1, 0, 0]);
+  assert.deepEqual(stats.map(s => s.sharing), [[c, b], [a], [a], []], 'the longest first, without the 0.1 km at a junction');
+});
+test('lines drawn as one that run on tracks of their own are not said to share track', () => {
+  const entries = ['L', 'T1', 'T2'].map(en => ({ en, type: 'septa' })).concat({ en: 'L', type: 'elsewhere' });
+  const stats = statsFor({ entries, stretches: [{ services: [0, 1, 2, 3], points: [[0, 0], [0.02, 0]] }], places: {} });
+  assert.deepEqual(stats.map(s => s.sharing.length), [1, 2, 2, 3]);
+  for (const { type, one, other, source } of ownTracks) {
+    for (const en of [...one, ...other]) assert.ok(lines.some(l => l.type === type && l.en === en), `${en} (${type})`);
+    assert.match(source, /^https:/);
+  }
 });
 test('a line shared across systems is named with its system', () => {
   const entry = { en: 'Test', type: 'cta', take: [{ agency: 'Chicago Transit Authority', route: 'x' }] };

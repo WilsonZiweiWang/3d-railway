@@ -1,9 +1,8 @@
 // Lines being built: those with a source that shows construction has started and with a route in OpenStreetMap. Read on 23 December 2026.
 // en: unlike the name of any open line. short: the label on the map. becomes: 'hsr', 'cr', 'icr' or 'met', the layer it will join.
 // kind: a key of buildingKinds in text.mjs. note: opening dates only as the source gives them. wikidata: only an item about the line itself.
-// ways: which OpenStreetMap ways it is, see ../building.mjs. between: gaps over 1 km in the route, each {from, to, why}.
+// ways: which OpenStreetMap ways it is, each looked at, see ../building.mjs. between: gaps over 1 km in the route, each {from, to, why}.
 export const buildings = [
-  // Checked against the OpenStreetMap ways of 23 December 2026.
   {
     en: 'California High-Speed Rail', wikidata: 'Q782093', short: 'California High-Speed Rail', color: '#34d399', kind: 'High-speed rail', becomes: 'hsr',
     ways: [{ name: 'Construction Package', within: [-120.6, 35, -118.8, 37.5] }],
@@ -65,10 +64,9 @@ export const buildings = [
     source: 'https://honolulutransit.org/construction/',
   },
 
-  // Not checked yet: their OpenStreetMap ways were not downloaded on 23 December 2026. An entry without a route there moves to withoutRoute.
   {
     en: 'Maryland Purple Line', wikidata: 'Q7261432', short: 'Purple Line', color: '#c084fc', kind: 'Light rail', becomes: 'met',
-    ways: [{ within: [-77.11, 38.92, -76.86, 39.02] }],
+    ways: [{ name: 'Purple Line', within: [-77.11, 38.92, -76.86, 39.02], mappedAsOpen: true }],
     note: {
       en: 'Light rail line with 21 stations between Bethesda and New Carrollton; the contract still says 30 December 2027, but the latest progress report projects an opening on 28 July 2028.',
       zh: 'Bethesda与New Carrollton之间的轻轨线，设21站。合同规定的开通日期仍为2027年12月30日，但最新进度报告预计2028年7月28日开通。',
@@ -78,7 +76,8 @@ export const buildings = [
   },
   {
     en: 'Red Line Extension', wikidata: 'Q138659802', short: 'Red Line Extension', color: '#fb7185', kind: 'Metro', becomes: 'met',
-    ways: [{ within: [-87.66, 41.63, -87.57, 41.73] }],
+    // The ways left out are a third track beside the two of the line, for its last 2 km, and the crossovers to it.
+    ways: [{ name: 'Red Line Exten', within: [-87.66, 41.63, -87.57, 41.73], exceptIds: [1524103154, 1524103155, 1524103157, 1524103158] }],
     note: {
       en: "Extends Chicago's Red Line from 95th Street to 130th Street with four new stations; ground was broken in April 2026, and the hope is to finish by 2030.",
       zh: '芝加哥红线从95th Street延伸至130th Street，新设4站，2026年4月动工，力争2030年前完工。',
@@ -88,7 +87,7 @@ export const buildings = [
   },
   {
     en: 'Second Avenue Subway Phase 2', short: 'Second Avenue Subway', color: '#fde047', kind: 'Subway', becomes: 'met',
-    ways: [{ within: [-73.95, 40.782, -73.925, 40.81] }],
+    ways: [{ name: 'Second Avenue Subway Phase 2', within: [-73.95, 40.782, -73.925, 40.81] }],
     note: {
       en: "Extends New York's Q train north from 96 St, with new stations at 106 St, 116 St and 125 St; it is expected to be fully completed by fall 2032.",
       zh: '纽约地铁Q线从96 St向北延伸，新设106 St、116 St和125 St三站，预计2032年秋前全部完工。',
@@ -98,7 +97,7 @@ export const buildings = [
   },
   {
     en: 'METRO Green Line Extension', wikidata: 'Q7571254', short: 'Green Line Extension', color: '#4ade80', kind: 'Light rail', becomes: 'met',
-    ways: [{ within: [-93.47, 44.84, -93.27, 44.99] }],
+    ways: [{ name: 'Green Line', within: [-93.47, 44.84, -93.27, 44.99], mappedAsOpen: true }],
     note: {
       en: 'Extends the METRO Green Line from Target Field in Minneapolis to Eden Prairie with 16 stations; trains are due to start on 12 June 2027.',
       zh: 'METRO绿线从明尼阿波利斯的Target Field延伸至Eden Prairie，设16站，计划于2027年6月12日通车。',
@@ -108,7 +107,7 @@ export const buildings = [
   },
   {
     en: 'Omaha Streetcar', wikidata: 'Q110913509', short: 'Omaha Streetcar', color: '#f472b6', kind: 'Streetcar', becomes: 'met',
-    ways: [{ within: [-95.99, 41.25, -95.92, 41.27] }],
+    ways: [{ name: 'Omaha Streetcar', within: [-95.99, 41.25, -95.92, 41.27] }],
     note: {
       en: 'Streetcar line under construction in Omaha, Nebraska; passenger service is expected to begin in fall 2028.',
       zh: '内布拉斯加州奥马哈在建的有轨电车线，预计2028年秋开始载客。',
@@ -126,44 +125,17 @@ export const buildings = [
     },
     source: 'https://en.wikipedia.org/wiki/Gateway_Program_(Northeast_Corridor)',
   },
-  {
-    en: 'Frederick Douglass Tunnel', short: 'Frederick Douglass Tunnel', color: '#fdba74', kind: 'Intercity rail', becomes: 'cr',
-    ways: [{ within: [-76.68, 39.29, -76.61, 39.32] }],
-    note: {
-      en: 'Tunnel in Baltimore that will replace the 1.4-mile Baltimore and Potomac Tunnel of 1873; Amtrak is working towards opening it in 2036.',
-      zh: '巴尔的摩的新隧道，将取代1873年启用、长约2.3公里的巴尔的摩与波多马克隧道。Amtrak力争2036年开通。',
-      ja: 'ボルティモアで、1873年に開通した約2.3 kmのボルチモア・アンド・ポトマックトンネルに代わる新トンネルです。アムトラックは2036年の開業を目指しています。',
-    },
-    source: 'https://media.amtrak.com/2026/07/bp-tunnel-replacement-program-update/',
-  },
-  {
-    en: 'TEXRail extension', short: 'TEXRail extension', color: '#2dd4bf', kind: 'Commuter rail', becomes: 'icr',
-    ways: [{ within: [-97.35, 32.71, -97.31, 32.76] }],
-    note: {
-      en: 'Extends TEXRail 2.1 miles south from Fort Worth T&P Station to a new Near Southside Station; ground has been broken.',
-      zh: 'TEXRail从Fort Worth T&P Station向南延伸约3.4公里至新建的Near Southside Station，现已动工。',
-      ja: 'TEXRailをFort Worth T&P Stationから南へ約3.4 km、新設のNear Southside Stationまで延ばします。すでに着工しています。',
-    },
-    source: 'https://www.masstransitmag.com/bus/infrastructure/news/55415554/trinity-metro-fort-worth-transportation-authority-trinity-metro-breaks-ground-on-texrail-extension-project-into-fort-worth-medical-district',
-  },
-  {
-    en: 'S-Line extension', short: 'S-Line extension', color: '#d8b4fe', kind: 'Streetcar', becomes: 'met',
-    ways: [{ within: [-111.866, 40.715, -111.845, 40.73] }],
-    note: {
-      en: "Extends Salt Lake City's S-Line about a quarter mile east from Fairmont Station to Highland Drive; construction is expected to continue through 2027.",
-      zh: '盐湖城S-Line从Fairmont Station向东延伸约400米至Highland Drive，预计施工将持续到2027年。',
-      ja: 'ソルトレイクシティのS-LineをFairmont Stationから東へ約400 m、Highland Driveまで延ばします。工事は2027年いっぱい続く見込みです。',
-    },
-    source: 'https://www.rideuta.com/S-Line-extension',
-  },
 ];
 
-// Looked at and not on the map: {en, why, source}. The first three have no way in the OpenStreetMap tracks downloaded by 23 December 2026
-// where they are being built (Brightline West: at Rancho Cucamonga and Victor Valley; the Las Vegas end was not downloaded yet).
+// Looked at and not on the map: {en, why, source}. "No route" means no way in the OpenStreetMap tracks downloaded by 23 December 2026,
+// Las Vegas included. That download has track in use and track that OpenStreetMap tags as under construction, not track tagged as proposed.
 export const withoutRoute = [
   { en: 'Brightline West', why: 'Construction began on 22 April 2024, but as of October 2026 the full-scale work waits for funding; no route is in the OpenStreetMap download.', source: 'https://en.wikipedia.org/wiki/Brightline_West' },
   { en: 'East San Fernando Valley Light Rail', why: 'Construction has begun, but no route is in the OpenStreetMap download.', source: 'https://www.metro.net/projects/east-sfv/' },
   { en: 'BART Silicon Valley Phase II', why: 'Construction has begun, but no route is in the OpenStreetMap download.', source: 'https://www.vta.org/blog/vta-enters-2026-momentum-bart-silicon-valley-phase-ii' },
+  { en: 'Frederick Douglass Tunnel', why: 'Construction has begun, but OpenStreetMap has only 0.4 km of track under construction in Baltimore (way 1160960734 and three beside it), not the tunnel.', source: 'https://media.amtrak.com/2026/07/bp-tunnel-replacement-program-update/' },
+  { en: 'TEXRail extension', why: 'Ground has been broken, but OpenStreetMap has only 0.5 km of track under construction (named TexRail), not the route.', source: 'https://www.masstransitmag.com/bus/infrastructure/news/55415554/trinity-metro-fort-worth-transportation-authority-trinity-metro-breaks-ground-on-texrail-extension-project-into-fort-worth-medical-district' },
+  { en: 'S-Line extension', why: 'Construction has begun, but no track east of Fairmont is in the OpenStreetMap download.', source: 'https://www.rideuta.com/S-Line-extension' },
   { en: 'SMART extension to Healdsburg', why: 'The sources disagree on whether construction has started.', source: 'https://en.wikipedia.org/wiki/Sonoma%E2%80%93Marin_Area_Rail_Transit' },
   { en: 'Lackawanna Cut-Off restoration', why: 'No source read shows how far construction is now.', source: 'https://en.wikipedia.org/wiki/Lackawanna_Cut-Off_Restoration_Project' },
 ];

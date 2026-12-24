@@ -23,6 +23,11 @@ export const spurs = [
   ...[['B', [-71.116767, 42.407654]], ['C', [-71.116794, 42.407691]]].map(([l, at]) => ({ type: 'mbta', en: `Green Line ${l} Branch`, at, to: [-71.059393, 42.359338],
     why: `The ${l} Branch ends at Government Center (https://en.wikipedia.org/wiki/Government_Center_station_(MBTA)). Some runs in its timetable go on to Medford/Tufts, on the track of the E Branch.` })),
   { type: 'icr', en: 'MBTA Greenbush Line', at: [-71.001051, 42.209097], why: 'Some runs in its timetable go to Braintree, on the track of the Kingston Line. Braintree is not in the station list of https://en.wikipedia.org/wiki/Greenbush_Line.' },
+  // Special or rare trips in the timetable shapes, on the track of another line.
+  ...[['Red', 'Parker Road and Westmoreland'], ['Blue', 'Downtown Rowlett and UNT Dallas']].map(([l, ends]) => ({ type: 'dart', en: `${l} Line`, at: [-96.76592, 32.78206],
+    why: `The ${l} Line runs between ${ends}; https://en.wikipedia.org/wiki/${l}_Line_(DART) has Fair Park under special event service only.` })),
+  { type: 'houston', en: 'Purple Line', at: [-95.320165, 29.741166], why: 'The Purple Line leaves the Green Line after EaDo/Stadium; Altic/Howard Hughes is not in the station list of https://en.wikipedia.org/wiki/Purple_Line_(METRORail).' },
+  { type: 'munimetro', en: 'N Judah', at: [-122.386824, 37.752895], why: 'The N Judah ends at 4th and King (https://en.wikipedia.org/wiki/N_Judah). Some runs in its timetable go on along the track of the T Third to 23rd Street.' },
 ];
 
 // Ends of the official shape over 1.5 km past the last station, which are cut there: {type, en, at, why}, at being the end.
@@ -47,8 +52,10 @@ export const extensions = [
   ...['Silver Meteor', 'Silver Star'].map(en => shortOf(en, [-80.2582, 25.8546], MIA, 'Miami (MIA), after the loop is left out,', 11106917)),
 ];
 
-// Runs of the timetable shapes of a line that are wrong where they pass a spot: {type, en, near, why}. They are left out.
+// Runs of the timetable shapes of a line that are left out, being wrong or special trips: {type, en, near, why}, near being a spot they pass.
 export const runs = [
+  ...[['Buckner', [-96.68387, 32.717579]], ['Fair Park', [-96.76626, 32.781149]]].map(([end, near]) => ({ type: 'dart', en: 'Orange Line', near,
+    why: `The Orange Line ends at Parker Road or LBJ/Central. Its runs to ${end} use the Green Line east of downtown, where https://en.wikipedia.org/wiki/Orange_Line_(DART) has special event service only.` })),
   { type: 'icr', en: 'Altamont Corridor Express', near: [-121.9412, 37.59945], why: 'The eastbound shape lies on the Niles Canyon Railway, a heritage line (OSM way 23998442, usage=tourism); the westbound one lies along the Union Pacific track in the same canyon (OSM way 6337308).' },
 ];
 
