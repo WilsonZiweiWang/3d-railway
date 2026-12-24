@@ -25,7 +25,7 @@ const byKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 const TRAVEL = '(?:north|south|east|west|in|out)bound';
 // What a feed adds to a name for one platform of a station: its number, or the direction of its trains.
 const PLATFORM = [
-  /\s*-\s*(?:MB)?[FN]S$/, /\/(?:Downtown|Downtn|Outbd)$/, /\s+\(ref\.\)$/, /\s+MARC$/, /\s*(?:Station\s+|Stat\.\s*)Rail$/i, /\s+[NSEW]b$/,
+  /\s*-\s*(?:MB)?[FN]S$/, /\/(?:Downtown|Downtn|Outbd)$/, /\s+\(ref\.\)$/, /\s+\[RR\]$/, /\s+MARC$/, /\s*(?:Station\s+|Stat\.\s*)Rail$/i, /\s+[NSEW]b$/,
   /[\s\-–(]+(?:platform|track)s?\s*#?\d+(?:\s*(?:and|&|,)\s*\d+)*\)?$/i, new RegExp(`(?:\\s*[-–/(]\\s*|\\s+)${TRAVEL}\\)?$`, 'i'), /\s*\((?:NB|SB|EB|WB|IB|OB|In|Out)\)$/, /\s+(?:nb|sb|eb|wb|NB|SB|EB|WB)$/,
 ];
 const SMALL = ['and', 'at', 'of', 'the'];
@@ -43,6 +43,7 @@ function cased(word, first, capitals) {
 export function cleanName(name, capitals = TABLES.capitals) {
   let clean = name.replace(/\s+/g, ' ').trim();
   for (let before; before !== clean;) { before = clean; for (const pattern of PLATFORM) clean = clean.replace(pattern, '') || clean; }
+  clean = clean.replace(/\b\d+(?:St|Nd|Rd|Th)\b/g, word => word.toLowerCase());
   if (/\p{Ll}/u.test(clean) || !/\p{Lu}{2}/u.test(clean)) return clean;
   return clean.replace(/[\p{L}\p{N}]+(?:'\p{L}+)*/gu, (word, at) => cased(word, at === 0, capitals));
 }

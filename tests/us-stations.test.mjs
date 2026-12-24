@@ -28,7 +28,7 @@ const problem = (r, ...words) => assert.ok(r.problems.some(p => words.every(w =>
 
 test('names', () => {
   for (const [a, b] of [['PENN STATION', 'Penn Station'], ['Times Sq-42 St', 'Times Sq-42 St'], ["O'Hare", "O'Hare"],
-    ['Washington/Wells', 'Washington/Wells'], ['125 St (Track 2)', '125 St'], ['Union Station Platform 3', 'Union Station']]) assert.equal(cleanName(a), b);
+    ['Washington/Wells', 'Washington/Wells'], ['125 St (Track 2)', '125 St'], ['Coffee Plant / 2Nd Ward', 'Coffee Plant / 2nd Ward'], ['MSG Joe E. Ramirez 67Th St', 'MSG Joe E. Ramirez 67th St'], ['Union Station Platform 3', 'Union Station']]) assert.equal(cleanName(a), b);
 });
 test('odd names that are not wrong stay as they are', () => {
   for (const name of ['</script>', 'Montaño', '34 St-Penn Station', "L'Enfant Plaza", 'I-485', 'Clark/Lake', 'S1', 'SODO', 'HSC', 'Trackside', 'Platform', 'Northbound', 'Southbound Plaza']) assert.equal(cleanName(name), name);
@@ -41,7 +41,7 @@ test('the platform and the direction of travel are no part of a name', () => {
   for (const [a, b] of [['Peoria Station Track 1', 'Peoria Station'], ['Clarendon St (Tracks 1 and 3)', 'Clarendon St'], ['Adelaide St - Northbound', 'Adelaide St'], ['Congress St- Southbound', 'Congress St'],
     ['Falls Road (Southbound)', 'Falls Road'], ['Tiber Station (WB)', 'Tiber Station'], ['Canal at Lopez (In)', 'Canal at Lopez'], ['UPTON STATION (METRO) sb', 'Upton Station (Metro)'],
     ['Metro Montgomery Station/Outbound', 'Metro Montgomery Station'], ['  Two   spaces ', 'Two spaces'],
-    ['GOVERNMENT CTR.STAT.RAIL', 'Government Ctr.'], ['PALMETTO STATION RAIL', 'Palmetto'], ['Bell Stn SB', 'Bell Stn'], ['Laurel MARC', 'Laurel'], ['Girard Av & 34th St - MBFS', 'Girard Av & 34th St'], ['Metro Powell Station/Downtown', 'Metro Powell Station']]) assert.equal(cleanName(a), b);
+    ['GOVERNMENT CTR.STAT.RAIL', 'Government Ctr.'], ['PALMETTO STATION RAIL', 'Palmetto'], ['Bell Stn SB', 'Bell Stn'], ['Laurel MARC', 'Laurel'], ['WAYNE/ROUTE 23 TRANSIT CENTER [RR]', 'Wayne/Route 23 Transit Center'], ['Girard Av & 34th St - MBFS', 'Girard Av & 34th St'], ['Metro Powell Station/Downtown', 'Metro Powell Station']]) assert.equal(cleanName(a), b);
 });
 test('the same name in two spellings', () => {
   assert.equal(sameNameKey('34 St-Penn Station'), sameNameKey('34th Street–Penn Station'));

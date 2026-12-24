@@ -56,6 +56,8 @@ export const names = [
   { key: 'sLAK', name: 'Lakeland', why: `The layer's name, "To/from points north", is a note on the trains (${layer}).` },
   { key: 'sSNP', name: 'San Clemente Pier', why: 'The layer gives only the city, which has another station; Metrolink\'s stops in the National Transit Map name this one San Clemente Pier.' },
   { key: 's20080_1/38187', name: 'Secaucus Junction', why: 'The National Transit Map lists its two levels, SECAUCUS UPPER LVL and SECAUCUS LOWER LVL; OpenStreetMap names the station Secaucus Junction (node 2040668332).' },
+  ...[['LKFOREST', 'Lake Forest'], ['PRAIRCROSS', 'Prairie Crossing']].map(([id, name]) => ({ key: `s50118_1/${id}`, name, why: 'The National Transit Map has a full stop after the name.' })),
+  { key: 's80006_1/35362', name: '48th Ave/Brighton Blvd @ National Western Center', why: 'The National Transit Map shortens it to "Nat`L Western Ctr".' },
 ];
 
 // Stop lists put right: {entry, add?, drop?, why}. entry: the line and its type, as 'A Line (lametro)'. add, drop: lists of keys.
@@ -63,6 +65,9 @@ const nyc = ids => ids.split(' ').map(id => `s20008_6/${id}`), lirr = ids => ids
 const mta = line => `Its relation in OpenStreetMap names only a part of its stations; these are in the operator's list, https://www.mta.info/maps/subway-line-maps/${line}-line.`;
 const branches = 'https://en.wikipedia.org/wiki/List_of_Long_Island_Rail_Road_stations';
 const passes = (entry, keys, why) => ({ entry, drop: keys, why });
+const njt = ids => ids.split(' ').map(id => `s20080_1/${id}`), mbta = ids => ids.split(' ').map(id => `s10003_1/place-${id}`), muni = ids => ids.split(' ').map(id => `s90015_1/${id}`);
+// Stops of the F on Market Street, less than 150 m from the subway stations under it.
+const surface = '5639 5645 5676 5682 5685', street = 'Stops of the F on the street above; the line runs in the subway (https://en.wikipedia.org/wiki/List_of_Muni_Metro_stations).';
 export const stops = [
   { entry: 'A train (nycsubway)', add: nyc('A09 A12 A15 A24 A27 A28 A31 A32 A34 A36 A38 A40 A41 A42 A46 A48 A51 H04 H12 H13 H14'), why: mta('a') },
   { entry: '5 train (nycsubway)', add: nyc('205 206 207 208 209 210 211 212 214 215 216 217 218 219 220 221 222 416 621 626 629 631 635 640 418 419 420 423 234 235 239 241 242 243 244 245 246'),
@@ -81,10 +86,22 @@ export const stops = [
   // Branch trains that run through on a trunk line.
   ...['Montauk', 'Oyster Bay', 'Port Jefferson', 'Ronkonkoma'].map(b => passes(`LIRR ${b} Branch (icr)`, lirr('175 23 63 89 359'), `Hollis, Queens Village, Elmont-UBS Arena, Bellerose and Floral Park are stations of the Hempstead Branch (${branches}).`)),
   passes('LIRR Ronkonkoma Branch (icr)', lirr('127 152 39'), `Merillon Avenue, New Hyde Park and Carle Place are stations of the Port Jefferson Branch (${branches}).`),
-  passes('LIRR Montauk Branch (icr)', lirr('127 132 152 39 92 20 184 180 125 183 225 64 226 16 187 136 135 8 38 117'), `Stations of the Port Jefferson, Ronkonkoma, West Hempstead, Far Rockaway, Long Beach and Babylon branches (${branches}).`),
+  passes('LIRR Montauk Branch (icr)', lirr('127 132 152 39 92 20 184 180 125 183 225 64 226 16 187 136 135 8 38 117 213 215'), `Stations of the Port Jefferson, Ronkonkoma, West Hempstead, Far Rockaway, Long Beach and Babylon branches (${branches}).`),
   passes('Metro-North New Canaan Branch (icr)', [...mnr('54 55 56 57 58 59 105 106 110 111 112 114 115 118 120 121'), 'sNRO'], 'Between Harlem-125 St and Stamford its through trains stop only at Greenwich (https://en.wikipedia.org/wiki/New_Canaan_Branch).'),
   passes('Metro-North Danbury Branch (icr)', [...mnr('54 55 56 57 58 59 105 106 110 111 112 114 115 116 118 120 121'), 'sNRO'], 'Its through trains do not stop between Harlem-125 St and Stamford (https://en.wikipedia.org/wiki/Danbury_Branch).'),
   passes('Metro-North Waterbury Branch (icr)', mnr('131 127 128 129 133 134 136 137 138 188'), 'On the New Haven Line its trains stop at Stratford and Bridgeport (https://en.wikipedia.org/wiki/Waterbury_Branch); its timetable shape goes on to Stamford.'),
+  // Stations that the relation of a line lacks, which other lines serve.
+  { entry: 'Metro-North New Haven Line (icr)', add: mnr('190'), why: 'West Haven is on the New Haven Line between Milford and New Haven (https://en.wikipedia.org/wiki/New_Haven_Line); the relation in OpenStreetMap lacks it.' },
+  { entry: 'Metra Electric Line (icr)', add: ['s50118_1/MILLENNIUM'], why: 'Millennium Station is its terminus in Chicago (https://en.wikipedia.org/wiki/Metra_Electric_District); the relation in OpenStreetMap ends at Van Buren St.' },
+  { entry: 'NJ Transit Pascack Valley Line (icr)', add: njt('38187'), why: 'Secaucus Junction is in the station list of https://en.wikipedia.org/wiki/Pascack_Valley_Line; the relation in OpenStreetMap lacks it.' },
+  { entry: 'NJ Transit Port Jervis Line (icr)', add: njt('38187 38417 78'), why: 'Its trains stop at Secaucus Junction and Ramsey Route 17, and some at Mahwah (https://en.wikipedia.org/wiki/Port_Jervis_Line); the relation in OpenStreetMap lacks them.' },
+  { entry: 'NJ Transit Gladstone Branch (icr)', add: njt('145 87 61 37'), why: 'Summit, Millburn, Highland Avenue and East Orange are in the station list of https://en.wikipedia.org/wiki/Gladstone_Branch; the relation in OpenStreetMap lacks them.' },
+  { entry: 'R Line (denver)', add: ['s80006_1/35243', 's80006_1/35244'], why: 'Its trains go on past Lincoln to RidgeGate Parkway for the time being, by way of Sky Ridge and Lone Tree City Center (https://en.wikipedia.org/wiki/R_Line_(RTD)).' },
+  // Trains that pass on a shared track, in a tunnel under it or on the street above.
+  ...['Providence/Stoughton', 'Franklin/Foxboro'].map(l => passes(`MBTA ${l} Line (icr)`, mbta('DB-2205 DB-2222 DB-2230 DB-2240 DB-2249 DB-2258 DB-2265'), `Stations of the Fairmount Line, which some of its trains run on; they are not in the station list of https://en.wikipedia.org/wiki/${l}_Line.`)),
+  ...['J Church', 'N Judah'].map(l => passes(`${l} (munimetro)`, muni(surface), street)),
+  ...['K Ingleside', 'L Taraval', 'M Ocean View'].map(l => passes(`${l} (munimetro)`, muni(`${surface} 3311 5661`), street)),
+  passes('F Market & Wharves (munistreetcar)', muni('5731 5417 5419'), 'It runs on the street, above these subway stations (https://en.wikipedia.org/wiki/F_Market_%26_Wharves).'),
 ];
 
 // Words that stay in capitals when a name written all in capitals is put right.
@@ -103,7 +120,9 @@ export const apart = [
 // Stations with different names or agencies that are one: {keys, why}. The first gives the key, and the name if ../stations.mjs has no other.
 const twice = 'The sources list it twice, under two agencies or names, at nearly the same spot on the track.';
 const hub = 'Its light rail or metro platforms are listed apart, under other names, less than 150 m from the trains.';
+const platforms = 'The two directions of one subway station, listed under two names.';
 export const same = [
+  { keys: ['s90015_1/5419', 's90015_1/6996'], why: platforms }, { keys: ['s90015_1/5730', 's90015_1/6993'], why: platforms },
   { keys: ['sNYP', 's20080_1/105'], why: twice }, { keys: ['sWAS', 's30073_1/00000000000000000000000000000001'], why: twice },
   { keys: ['s20080_1/38187', 's20080_1/38174'], why: 'The two levels of one station.' },
   { keys: ['sNWK', 's20098_1/781718', 's20080_1/26326', 's20080_1/42545'], why: hub }, { keys: ['s20080_1/106', 's20080_1/39130'], why: hub },

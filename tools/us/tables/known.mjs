@@ -20,6 +20,9 @@ export const spurs = [
   { type: 'cr', en: 'Texas Eagle', at: [-118.22587, 34.02637], why: 'A section of Amtrak\'s shape that runs 4 km south, to the Metrolink River Subdivision (OSM way 827115787), and ends 3.5 km from every station of the NTAD Amtrak Stations.' },
   { type: 'cr', en: 'Southwest Chief', at: [-90.51648, 40.88938], why: 'A section of 3 km of Amtrak\'s shape along the BNSF Ottumwa Subdivision (OSM way 897203074) that ends 14 km from every station of the NTAD Amtrak Stations, while the route goes on elsewhere.' },
   { type: 'icr', en: 'RTD N Line', at: [-104.96528, 39.9286], to: [-104.96228, 39.92344], why: 'The timetable shape runs on for 0.6 km past Eastlake & 124th, the last stop near it in the National Transit Map Stops.' },
+  ...[['B', [-71.116767, 42.407654]], ['C', [-71.116794, 42.407691]]].map(([l, at]) => ({ type: 'mbta', en: `Green Line ${l} Branch`, at, to: [-71.059393, 42.359338],
+    why: `The ${l} Branch ends at Government Center (https://en.wikipedia.org/wiki/Government_Center_station_(MBTA)). Some runs in its timetable go on to Medford/Tufts, on the track of the E Branch.` })),
+  { type: 'icr', en: 'MBTA Greenbush Line', at: [-71.001051, 42.209097], why: 'Some runs in its timetable go to Braintree, on the track of the Kingston Line. Braintree is not in the station list of https://en.wikipedia.org/wiki/Greenbush_Line.' },
 ];
 
 // Ends of the official shape over 1.5 km past the last station, which are cut there: {type, en, at, why}, at being the end.
