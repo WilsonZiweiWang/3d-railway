@@ -7,13 +7,7 @@ Taiwan, Japan and the United States. Choose a map from the selector.
 
 ![The whole map with the layer controls](screenshots/overview.jpg)
 
-**Layers pulled apart**
-
-![Side view with each type of rail on its own layer](screenshots/layers.jpg)
-
-**Yangtze River Delta**
-
-![High-speed, conventional and metro lines around Shanghai](screenshots/yangtze-delta.jpg)
+More views of each map are on the [screenshots page](SCREENSHOTS.md).
 
 ## China
 
@@ -40,8 +34,6 @@ Transport and Tourism with OpenStreetMap. Its Sources panel explains how each
 route was chosen and lists the data credits. The map shows 559 operating or
 suspended lines and 9,041 stations, as of 19 December 2026.
 
-![Japan's railway network, layers and key figures](screenshots/japan.png)
-
 ## United States
 
 - The Acela, Amtrak and other intercity trains
@@ -57,8 +49,6 @@ lines and 4,986 stations, as of 22 December 2026. Alaska, Hawaii and Puerto
 Rico are drawn in frames beside the mainland. The map is made
 [offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
 directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
-
-![The United States railway network, layers and key figures](screenshots/us.png)
 
 ## Using the map
 
