@@ -181,6 +181,12 @@ test('a run of the timetable that is known to be wrong is left out', () => {
   assert.deepEqual(go(known.near).problems, []); about(lengthOfEntry(go(known.near), 0), 10000, 10);
   problem(go(at(5000, 900)).problems, 'known.mjs', 'Main', 'no run passes');
 });
+test('a section of Amtrak\'s shape that is known to be old is left out, and the train takes the other one', () => {
+  const old = track([[0, 0], [3000, 2000], [7000, 2000], [10000, 0]]), near = at(5000, 2000), known = { type: 'cr', en: 'Main', near, why: 'The train has moved.' };
+  const go = runs => routesFor([train('Main', [straight, old])], federal([], { amtrakStations: [station('West', 0), station('East', 10000)] }), [way(1, straight), way(2, old)], { runs });
+  assert.ok(lengthOfEntry(go([]), 0) > 20000);
+  assert.deepEqual(go([known]).problems, []); about(lengthOfEntry(go([known]), 0), 10000, 10);
+});
 test('a line stays on the broken track along its shape, not on the unbroken track of another line 270 m away', () => {
   // The other line comes within reach at both ends, as Seventh Avenue does beside Eighth Avenue. The own track is broken by a crossover that is not mapped.
   const own = [way(1, track([[0, 0], [6000, 0]])), way(2, track([[5950, 15], [12000, 15]]))], other = way(3, track([[0, 0], [600, 270], [11400, 270], [12000, 15]]));

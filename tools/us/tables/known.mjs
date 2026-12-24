@@ -50,10 +50,15 @@ export const extensions = [
   ...['Floridian', 'Silver Star'].map(en => shortOf(en, [-82.44807, 27.95603], TPA, 'Tampa (TPA)', 939951898)),
   shortOf('Hiawatha', [-87.91215, 43.03327], MKE, 'Milwaukee (MKE)', 110855805),
   ...['Silver Meteor', 'Silver Star'].map(en => shortOf(en, [-80.2582, 25.8546], MIA, 'Miami (MIA), after the loop is left out,', 11106917)),
+  { type: 'stlouis', en: 'Red Line', from: [-89.87912, 38.53892], to: [-89.81254, 38.54881],
+    why: 'The timetable shape is older than the extension to MidAmerica St. Louis Airport of 30 November 2026 (changes.mjs); its track is mapped from Shiloh-Scott to the end of OSM way 1461815406.' },
 ];
 
-// Runs of the timetable shapes of a line that are left out, being wrong or special trips: {type, en, near, why}, near being a spot they pass.
+// Runs of the timetable shapes of a line, or sections of Amtrak's shape, that are left out, being old, wrong or special trips:
+// {type, en, near, why}, near being a spot they pass.
 export const runs = [
+  { type: 'cr', en: 'Texas Eagle', near: [-97.06467, 32.74277], why: 'Amtrak\'s shape has two ways between Dallas and Fort Worth. The train has used the northern one, the Trinity Railway Express, since December 2015: https://www.rtands.com/passenger/intercity/amtrak-texas-eagle-moves-to-tre-corridor/.' },
+  { type: 'denver', en: 'E Line', near: [-104.99296, 39.67733], why: 'Some runs in its timetable go to Evans, on the track of the C Line. Evans is not in the station list of https://en.wikipedia.org/wiki/E_Line_(RTD).' },
   ...[['Buckner', [-96.68387, 32.717579]], ['Fair Park', [-96.76626, 32.781149]]].map(([end, near]) => ({ type: 'dart', en: 'Orange Line', near,
     why: `The Orange Line ends at Parker Road or LBJ/Central. Its runs to ${end} use the Green Line east of downtown, where https://en.wikipedia.org/wiki/Orange_Line_(DART) has special event service only.` })),
   { type: 'icr', en: 'Altamont Corridor Express', near: [-121.9412, 37.59945], why: 'The eastbound shape lies on the Niles Canyon Railway, a heritage line (OSM way 23998442, usage=tourism); the westbound one lies along the Union Pacific track in the same canyon (OSM way 6337308).' },
@@ -112,7 +117,9 @@ export const gaps = [
 ];
 
 // Track ends over 400 m from a station that are right: {type, en, at, why}.
-export const trackEnds = [];
+export const trackEnds = [
+  { type: 'stlouis', en: 'Red Line', at: [-89.81254, 38.54881], why: 'MidAmerica St. Louis Airport, opened on 30 November 2026 (changes.mjs), is not yet in the National Transit Map Stops; its station comes from OpenStreetMap (node 14437384849).' },
+];
 
 // Stations off the land of the state outlines: {at, why}.
 export const offLand = [];

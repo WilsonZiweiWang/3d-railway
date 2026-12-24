@@ -384,7 +384,7 @@ function fillPart(id,part){const T=RailMaps.text(map.id,LANG),own=T&&T[part],d=d
 let labelHook=()=>{};   // the part of the text that exists only once the map is drawn
 setLangHook(()=>{document.title=title.textContent;title.classList.toggle('wide',[...title.textContent].some(wide));
   document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=cityName(e.dataset.st)});
-  document.getElementById('mcount').textContent=RailMaps.language(LANG).systemCount(METROS.length);
+  document.getElementById('mcount').textContent=RailMaps.language(LANG).systemCount(METROS.length,new Set(METROS.map(k=>M.systems[k].city)).size);
   fillPart('aboutText','about');fillPart('sourcesText','sources');if(M.footer)fillPart('footerText','footer');buildCols();buildSel();labelHook()});
 showText();   // not applyLang: another language may have been chosen and still be loading
 
@@ -542,10 +542,11 @@ sepEl.addEventListener('input',()=>{setSepK();applySep()});applySep();
 const lab=document.getElementById('labels');const LBL=[];
 for(const k in M.places){const p=M.places[k];if(!p[2])continue;const r=p[3];
   LBL.push({k,t:p[2],r,pr:r===0?0:r+1.5,p:[p[0],p[1]],on:false})}
-areas.forEach(p=>{LBL.push({k:null,t:p.name,r:'pv',pr:1,p:p.mid,on:false})});
+// An inset has its area's name on its frame.
+areas.filter(p=>!M.insets.some(x=>x.name===p.name)).forEach(p=>{LBL.push({k:null,t:p.name,r:'pv',pr:1,p:p.mid,on:false})});
 picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building;
   LBL.push({k:null,t:b.short,r:'uc',c:u.col,g:UG[b.becomes],pr:2,p:[u.mid[0]/perLon+lon0,lat0-u.mid[1]/perLat],on:false})});
-// Each inset's name, inside its frame's top-left corner.
+// Each inset's name, on top of its frame at the left, where it covers nothing of a small one.
 M.insets.forEach(x=>{LBL.push({k:null,t:x.name,r:'in',pr:.5,p:[x.box[0],x.box[3]],on:false})});
 LBL.forEach((o,i)=>{o.nth=i});LBL.sort((a,b)=>a.pr-b.pr);
 // Sets a label's text in the language on screen, and the width kept free for it. A map can say that its station names stay as they are.
@@ -695,10 +696,10 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   for(const o of LBL){const r=o.r;const ok=r==='pv'?dist>650:r==='uc'?vis(o.g)&&dist<2900:r===0||r==='in'?true:dist<(r===1?near.r1:r===2?near.r2:near.r3);
     let show=false;
     if(ok){const y=r==='uc'?lh(2,s)+1.5*detail:o.k?lh(Math.max(cityLayer[o.k]??0,0),s)+1.5*detail:0;const q=scr(X(o.p[0]),y,Z(o.p[1]),w,h);
-      // An inset's name hangs down and to the right from its corner; other labels are centred above their place, or on it.
-      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){if(!o.w)setName(o);const bx=r==='in'?q[0]+4:q[0]-o.w/2,by=q[1]-(r==='pv'?8:r==='in'?-4:26);let clash=false;
+      // An inset's name stands on its corner, going right; other labels are centred above their place, or on it.
+      if(q&&q[0]>-40&&q[0]<w+40&&q[1]>-20&&q[1]<h+20){if(!o.w)setName(o);const bx=r==='in'?q[0]:q[0]-o.w/2,by=q[1]-(r==='pv'?8:r==='in'?20:26);let clash=false;
         for(const b of boxes){if(bx<b[2]&&bx+o.w>b[0]&&by<b[3]&&by+18>b[1]){clash=true;break}}
-        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;if(!o.d)o.d=addLabel(o);o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) ${r==='in'?'translate(4px,4px)':`translate(-50%,${r==='pv'?'-50%':'-130%'})`}`}}}
+        if(!clash){boxes.push([bx,by,bx+o.w,by+18]);show=true;if(!o.d)o.d=addLabel(o);o.d.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) ${r==='in'?'translate(0,-100%)':`translate(-50%,${r==='pv'?'-50%':'-130%'})`}`}}}
     if(show!==o.on){o.on=show;o.d.style.display=show?'block':'none'}}}
 // In a new language, labels that have an element are renamed at once, the others when next needed.
 labelHook=()=>{LBL.forEach(o=>{if(o.d)setName(o);else o.w=0});if(curFig)showFigs(curFig);tip.style.display='none'};

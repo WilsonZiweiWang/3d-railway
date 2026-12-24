@@ -176,3 +176,10 @@ test('an entry of a table that nothing needs, or without a reason, is named', ()
   assert.match(assign({ services: official.filter(s => s.route !== 'CapeFLYER') }, table, leftOut).problems.join(), /no official service: .*CapeFLYER/);
   assert.match(assign({ services: official }, table, leftOut.map(x => x.route === 'CapeFLYER' ? { ...x, why: '' } : x)).problems.join(), /CapeFLYER is left out without a reason/);
 });
+test('lines run where they run now: the Red Line to MidAmerica, the Texas Eagle and the E Line on one way only', () => {
+  const line = (type, name) => drawn.lines.find(l => l.type === type && l.name === name), stops = l => l.stops.map(s => s.name);
+  assert.ok(stops(line('stlouis', 'Red Line')).some(n => n.startsWith('MidAmerica')));
+  assert.ok(!stops(line('denver', 'E Line')).includes('Evans Station'));
+  const eagle = line('cr', 'Texas Eagle');
+  assert.ok(away([-97.08849, 32.81133], eagle) < 100); assert.ok(away([-97.06467, 32.74277], eagle) > 3000);
+});

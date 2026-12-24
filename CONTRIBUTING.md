@@ -175,8 +175,9 @@ language is English, you do not need anything more. If it is not in
 
 1. Make `lang/<id>.js`. It calls `RailMaps.addLanguage('<id>', { ... })` with the
    page language tag (`html`), the sorting locale (`locale`), the `value`,
-   `lineCount` and `systemCount` functions, and the shared `ui` text. Copy
-   `lang/zh.js` as a start.
+   `lineCount` and `systemCount` functions, and the shared `ui` text. `systemCount`
+   gets the number of systems and the number of cities they are in, for a
+   language that counts cities. Copy `lang/zh.js` as a start.
 2. For each map that you translate, make `data/<map>/<id>.js` with
    `RailMaps.addText('<map>', '<id>', { ... })`. Copy the map's file in
    another language as a start, for example `data/china/zh.js`. Then add the id to

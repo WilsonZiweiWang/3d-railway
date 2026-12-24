@@ -9,7 +9,7 @@ RailMaps.addLanguage('ja', {
   value: text => text.replace(' trains/day', ' 本/日').replace(/^([\d,]+)\/day$/, '$1 人/日'),
 
   lineCount: n => n + '路線',
-  systemCount: n => n + '都市',
+  systemCount: (n, cities) => cities + '都市',
 
   // 'English text': 'Japanese text'. Also holds the names in the map list.
   ui: {

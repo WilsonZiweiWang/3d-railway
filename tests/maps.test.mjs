@@ -355,3 +355,8 @@ test('shared text that another language has is one warning', () => {
   assert.deepEqual(checkLanguages(r, listed), { errors: [], warnings: ['lang/zh.js: no translation of "Map"'] });
 });
 test('a language without ui warns for each text', () => { const r = records(); delete r.ja.ui; assert.equal(checkLanguages(r, listed).warnings.length, 3); });
+test('Japanese counts cities, not systems', () => {
+  const c = vm.createContext({ URLSearchParams });
+  for (const f of ['js/maps.js', 'lang/ja.js']) vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8') + (f === 'js/maps.js' ? ';globalThis.R = RailMaps' : ''), c);
+  assert.equal(c.R.language('ja').systemCount(74, 51), '51都市');
+});

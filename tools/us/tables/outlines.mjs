@@ -2,11 +2,12 @@
 
 // Insets, by the name the page shows on their frame. states: the Census NAME of each area moved. centre: [lon, lat] of the point
 // that goes to `to`, the middle of the area's kept rings; its latitude is where the inset's shape is exactly true (Alaska's is
-// 0.1° from Anchorage's). to: where the centre is drawn, a starting place that is settled by eye on the finished map. Alaska's
-// frame must stay west of Texas and south of Arizona and New Mexico, and Hawaii's south of Texas's southern tip (25.84° N).
+// 0.1° from Anchorage's). to: where the centre is drawn, settled by eye: under the mainland and no wider than it, so that the
+// controls on the left hide nothing of Alaska in the starting view. Alaska's frame must stay south of the Rio Grande at 99.5° W, and
+// Hawaii's south of Texas's southern tip (25.84° N).
 export const insets = [
-  { name: 'Alaska', states: ['Alaska'], centre: [-154.6, 61.3], to: [-122, 20.5] },
-  { name: 'Hawaii', states: ['Hawaii'], centre: [-157.5, 20.6], to: [-101, 23] },
+  { name: 'Alaska', states: ['Alaska'], centre: [-154.6, 61.3], to: [-115, 16.6] },
+  { name: 'Hawaii', states: ['Hawaii'], centre: [-157.5, 20.6], to: [-92, 20.5] },
   { name: 'Puerto Rico', states: ['Puerto Rico'], centre: [-66.6, 18.2], to: [-72, 27] },
 ];
 

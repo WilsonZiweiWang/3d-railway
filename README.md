@@ -53,10 +53,12 @@ The map compares federal data (the National Transit Map, Amtrak Routes and the
 North American Rail Network) with OpenStreetMap, and shows public passenger
 services that run all year. Freight, heritage, tourist and seasonal lines, and
 people movers inside airports, are left out. It shows 345 open or suspended
-lines and 4,985 stations, as of 22 December 2026. Alaska, Hawaii and Puerto
+lines and 4,986 stations, as of 22 December 2026. Alaska, Hawaii and Puerto
 Rico are drawn in frames beside the mainland. The map is made
 [offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
 directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
+
+![The United States railway network, layers and key figures](screenshots/us.png)
 
 ## Using the map
 
@@ -118,10 +120,11 @@ For the United States:
   start a little way from the open line. Projects without a route there, such as
   Brightline West, are missing.
 - Lengths are measured from the drawn routes, not official distances. In some
-  30 short places one layer draws shared track twice, and a few lines repeat a
-  piece of their own track, 1.1 km at most; both count twice. State outlines are
+  30 short places one layer draws shared track twice, and where the two tracks of
+  a line run apart, both can be drawn; both then count twice. State outlines are
   simplified.
-- Not every line has been looked at on the finished map.
+- The whole map, its regions and 24 cities have been looked at on the
+  finished map, but not every line.
 
 The sources for each map are listed under **Sources** at the bottom of that
 map. All three maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),

@@ -225,8 +225,8 @@ function shapeOf(given, official, ways, { breaks, spurs, extensions, runs: wrong
   const other = shapes.filter(k => k.type === given.type && k.en === given.en).map(k => k.take), entry = other.length ? { ...given, services: given.services.map(s => ({ ...s, shape: [] })), osm: other } : given;
   const services = entry.services ?? [], agencies = new Set(services.map(s => s.agency)), amtrak = agencies.has('Amtrak');
   const drawn = shapesFromRelations(entry, official.relations ?? [], ways, problems), long = list => list.filter(s => s.length > 1);
-  const sections = long(services.filter(s => s.mode === 'amtrak').flatMap(s => s.shape)), all = long([...services.filter(s => s.mode !== 'amtrak').flatMap(s => s.shape), ...drawn.shapes]);
-  const mine = list => list.filter(k => k.type === entry.type && k.en === entry.en), bad = mine(wrong).map(k => all.filter(run => nearest(k.near, run).metres < SERVED)), runs = all.filter(run => !bad.flat().includes(run));
+  const whole = long(services.filter(s => s.mode === 'amtrak').flatMap(s => s.shape)), all = long([...services.filter(s => s.mode !== 'amtrak').flatMap(s => s.shape), ...drawn.shapes]);
+  const mine = list => list.filter(k => k.type === entry.type && k.en === entry.en), bad = mine(wrong).map(k => [...whole, ...all].filter(run => nearest(k.near, run).metres < SERVED)), [sections, runs] = [whole, all].map(list => list.filter(run => !bad.flat().includes(run)));
   mine(wrong).forEach((k, i) => { if (!bad[i].length) problems.push(`known.mjs: ${nameOf(entry)}: no run passes ${spot(k.near)}`); });
   const stations = [...(official.stops ?? []).filter(s => agencies.has(s.agency)), ...(amtrak ? official.amtrakStations : [])].map(s => s.at).concat(drawn.stations);
   const result = { pieces: [], cuts: [], slips: [], modes: [...services.map(s => s.mode), ...drawn.modes], stations, timetable: services.length > 0 && !other.length };

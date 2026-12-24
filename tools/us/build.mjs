@@ -92,9 +92,9 @@ export function filesFrom({ entries, stretches, pieces, places, stops, states, c
   const data = {
     id: 'us', title: title.en, subtitle: subtitle.en, asOf: asOf.en, outlineUnit: OUTLINE_UNIT, stationNames: 'en',
     view: {
-      origin: [-96, 38], scale: [79, 100], grid: [0, 0], detail: 0.2,
+      origin: [-96, 38], scale: [79, 100], grid: [0, 0], detail: 0.1,
       near: { r1: 2900, r2: 600, r3: 90, dots: 260 },
-      whole: { at: [-98, 34], distance: 5600, tilt: 0.5 }, start: { height: 5000, back: 2600 },
+      whole: { at: [-98, 27], distance: 5600, tilt: 0.5 }, start: { height: 5000, back: 2600 },
     },
     regions: regions.map(({ id, name, at, distance, tilt }) => ({ id, name: name.en, at, distance, tilt })),
     areas: {
