@@ -43,6 +43,7 @@ export function boxesFor(sections, size = 2) {
 }
 
 // bsdtar, which unpacks zip files. On Windows the one in System32 is used, as Git's own tar cannot read zip.
+// Linux's tar is GNU tar, which cannot read zip either, so unzip is used there.
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
 async function download(url, file) {
@@ -66,7 +67,8 @@ async function main(folder) {
       return;
     }
     say('unpacking the ministry file');
-    execFileSync(tar, ['-xf', zip, ...geojson], { cwd: folder });
+    if (process.platform === 'linux') execFileSync('unzip', ['-o', '-q', zip, ...geojson], { cwd: folder });
+    else execFileSync(tar, ['-xf', zip, ...geojson], { cwd: folder });
   }
   const official = readOfficial(folder);
   writeOfficialList(official.stations, path.join(here, 'official.tsv'));
