@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { compile } from '../tools/passenger/build.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { compile, writeAssets } from '../tools/passenger/build.mjs';
 import { checkMap } from './check-data.mjs';
 import { fixture } from './fixtures/passenger.mjs';
 
@@ -123,4 +125,46 @@ test('a large shared trace remains compact and matches a full regional polygon',
   assert.equal(result.report.figures.operatingKm, 1000.8);
   assert.equal(result.report.figures.regions.west.operatingKm, .5);
   assert.ok(map.land.length && result.files['map.js'].length < 12000);
+});
+
+test('clipped station inventory stays missing despite matched domestic track', () => {
+  const input = fixture();
+  input.rules.boundaryPolygons = input.regions[0].polygons;
+  input.expected.push({ id: 'b', kind: 'stop' }, { id: 'a', kind: 'stop' });
+  input.services[0].inventoryIds.push('a','b');
+  input.omissions = { paused: 'Offshore', future: 'Offshore' };
+  const { report } = compile(input);
+  assert.equal(report.eligible, false);
+  assert.ok(report.audit.missing.includes('b'));
+  assert.ok(!report.audit.missing.includes('a'));
+});
+
+test('sub-metre platform offsets preserve shared track and raw length', () => {
+  const input = fixture();
+  input.services[1].stops[1].point = [.000004,0];
+  const result = compile(input);
+  const map = load(result);
+  assert.equal(map.lines[0].path.length, 1);
+  assert.equal(result.report.figures.operatingKm, 1);
+});
+
+
+test('second asset replacement failure restores previous map and translations', t => {
+  const dir = fs.mkdtempSync(path.join(import.meta.dirname, '.passenger-assets-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const files = compile(fixture()).files;
+  for (const name of Object.keys(files)) fs.writeFileSync(path.join(dir,name), name);
+  const rename = fs.renameSync;
+  let failed = false;
+  t.mock.method(fs, 'renameSync', (from,to) => {
+    if (!failed && to === path.join(dir,'zh.js')) {
+      failed = true;
+      throw new Error('interrupted');
+    }
+    return rename(from,to);
+  });
+  assert.throws(() => writeAssets(dir,files), /interrupted/);
+  assert.ok(failed);
+  for (const name of Object.keys(files)) assert.equal(fs.readFileSync(path.join(dir,name),'utf8'), name);
+  assert.deepEqual(fs.readdirSync(dir).sort(), Object.keys(files).sort());
 });

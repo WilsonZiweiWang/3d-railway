@@ -188,7 +188,11 @@ function render(input, matches, tracks, report) {
   }
   for (const { members, points } of tracks) {
     const keys = new Set(members.map(lineKey));
-    const part = drawing(points, move, tolerance), encoded = encode(part);
+    const part = drawing(points, move, tolerance);
+    // Statistics already include this run. A zero-length display path is invalid.
+    const [x,y] = part[0].map(v => Math.round(v * 1e5));
+    if (part.every(p => Math.round(p[0] * 1e5) === x && Math.round(p[1] * 1e5) === y)) continue;
+    const encoded = encode(part);
     const piece = keys.size > 1 ? shared.push(encoded) - 1 : encoded;
     for (const key of keys) {
       const group = groups.get(key);
@@ -261,7 +265,14 @@ export function compile(input) {
   try {
     validate(input);
     const matches = trace(input, report);
-    report.audit = audit(input.expected, matches.map(m => m.service), input.omissions);
+    const stopRows = new Map(input.expected.filter(row => row.kind === 'stop')
+      .map(row => [row.id, row.stationId ?? row.id]));
+    const covered = matches.map(({ service, stops }) => {
+      const surviving = new Set(stops.flatMap(stop => [stationKey(stop), stop.id]));
+      return { ...service, inventoryIds: service.inventoryIds.filter(id =>
+        !stopRows.has(id) || surviving.has(stopRows.get(id))) };
+    });
+    report.audit = audit(input.expected, covered, input.omissions);
     const blockers = new Set(input.expected.filter(e => ['system','corridor'].includes(e.kind))
       .map(e => 'Missing ' + e.kind + ': ' + e.id));
     report.validation.push(...report.audit.errors.filter(e => !blockers.has(e)));
@@ -277,6 +288,42 @@ export function compile(input) {
     report.validation.push(error.message);
   }
   return { files: {}, report };
+}
+
+export function writeAssets(output, files) {
+  fs.mkdirSync(output, { recursive: true });
+  const stage = fs.mkdtempSync(path.join(output, '.passenger-'));
+  const changes = [];
+  try {
+    for (const [name, contents] of Object.entries(files)) {
+      fs.writeFileSync(path.join(stage, name), contents);
+    }
+    for (const name of Object.keys(files)) {
+      const live = path.join(output, name), backup = path.join(stage, name + '.old');
+      const previous = fs.lstatSync(live, { throwIfNoEntry: false });
+      if (previous) {
+        requireValue(previous.isFile(), 'Expected a file at ' + live);
+        fs.renameSync(live, backup);
+      }
+      changes.push({ live, backup, previous });
+      fs.renameSync(path.join(stage, name), live);
+    }
+  } catch (error) {
+    // If rollback itself fails, keep the staging directory for recovery.
+    const errors = [];
+    for (const { live, backup, previous } of changes.reverse()) {
+      try {
+        if (previous) fs.renameSync(backup, live);
+        else fs.rmSync(live, { force: true });
+      } catch (failure) {
+        errors.push(failure);
+      }
+    }
+    if (errors.length) throw new AggregateError([error, ...errors], 'Recover prior assets from ' + stage);
+    fs.rmSync(stage, { recursive: true });
+    throw error;
+  }
+  fs.rmSync(stage, { recursive: true });
 }
 
 async function main(id, output = path.join(root, 'data', id ?? '')) {
@@ -300,8 +347,7 @@ async function main(id, output = path.join(root, 'data', id ?? '')) {
     process.exitCode = 1;
     return;
   }
-  fs.mkdirSync(output, { recursive: true });
-  for (const [name, contents] of Object.entries(files)) fs.writeFileSync(path.join(output, name), contents);
+  writeAssets(output, files);
   console.log(id, report.eligible ? 'eligible' : 'preview', report.figures.operatingKm, 'km');
 }
 
