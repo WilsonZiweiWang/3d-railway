@@ -127,13 +127,21 @@ function followStops({ points, edges, spots }, stops, exception) {
       }
       starts = reset;
     }
+    const arrivals = new Set();
+    for (const node of targets.keys()) {
+      for (const [behind] of edges[node]) arrivals.add(stateOf(node, behind));
+    }
+    for (const state of starts.keys()) {
+      if (targets.has(states[state].node)) arrivals.add(state);
+    }
     for (const [state, start] of starts) offer(state, start.cost, null);
     let bestEnd = Infinity;
-    for (let entry; (entry = queue.pop()) && entry[0] <= bestEnd;) {
+    for (let entry; arrivals.size && (entry = queue.pop()) && entry[0] <= bestEnd;) {
       const [cost, state] = entry;
       if (cost !== costs.get(state)) continue;
       const { node, behind } = states[state];
       if (targets.has(node)) {
+        arrivals.delete(state);
         const path = [node];
         let first = state;
         while (previous.get(first) !== null) {
@@ -165,7 +173,21 @@ function followStops({ points, edges, spots }, stops, exception) {
     first = leg.first;
     legs.push(leg.path);
   }
-  const line = [first, ...legs.reverse().flat()].map(node => points[node]);
+  const line = [points[first]], traversed = new Set();
+  let behind = first;
+  for (const [index, path] of legs.reverse().entries()) {
+    // A loop can change the arrival direction without reversing a single hop.
+    // Check the actual corridor traversal across the entire stopping pattern.
+    if (exception?.reverseAtStopIds?.includes(stops[index].id)) traversed.clear();
+    for (const node of path) {
+      if (traversed.has(node + ',' + behind)) {
+        return { failedAt: index + 1, code: 'UNDOCUMENTED_REVERSAL' };
+      }
+      traversed.add(behind + ',' + node);
+      line.push(points[node]);
+      behind = node;
+    }
+  }
   return line.length > 1
     ? { points: line, error: best.error, endpointError: best.endpointError, stopError: best.stopError }
     : { failedAt: stops.length - 1, code: 'DISCONNECTED_STOPS' };

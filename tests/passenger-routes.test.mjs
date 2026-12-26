@@ -64,6 +64,17 @@ test('a documented shape wins with equal endpoint error and better intermediate 
   assert.deepEqual(result.parts, [[a, intermediate, b]]);
 });
 
+test('loops at stops cannot justify retracing a corridor in the wrong order', () => {
+  const bStop = [0.04, 0], cStop = [0.07, 0];
+  const result = match(service([a, cStop, bStop, b]), [
+    way(1, [a, bStop, cStop, b]),
+    way(2, [cStop, [0.071, 0.001], [0.072, 0.001], cStop]),
+    way(3, [bStop, [0.041, 0.001], [0.042, 0.001], bStop]),
+  ], { ...rules, stopToleranceMetres: 0 });
+  assert.deepEqual(result.parts, []);
+  assert.ok(result.issues.some(issue => issue.code === 'UNDOCUMENTED_REVERSAL'));
+});
+
 test('a different branch and unreviewed ways are ineligible', () => {
   const p = [0.05, 0.05];
   const ways = [
