@@ -10,6 +10,13 @@ test('choose falls back to the first map', () => {
   for (const s of ['', '?map=', '?map=CHINA', '?map=__proto__', '?map=constructor', '?map=nowhere', '?x=1'])
     assert.equal(R.choose(s, two).id, 'china', s);
 });
+test('previewSwitch', () => {
+  const list = [{ id: 'china' }, { id: 'russia', preview: true }];
+  assert.deepEqual(plain(R.visibleMaps(list, 'china')), list.slice(0, 1));
+  assert.equal(R.choose('?map=russia&lang=ja', list).id, 'russia');
+  assert.deepEqual(plain(R.visibleMaps(list, 'russia')), list);
+  assert.equal(R.choose('?map=unknown', list).id, 'china');
+});
 test('get ignores inherited names', () => assert.equal(R.get('constructor'), undefined));
 test('chooseLanguage', () => {
   const l = [{ id: 'en' }, { id: 'zh' }, { id: 'ja' }];

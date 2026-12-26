@@ -57,6 +57,7 @@ h1.wide{letter-spacing:.02em}
 h1{font-weight:300;font-size:clamp(24px,3.1vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em}
 header p{margin:0;color:var(--mut);max-width:72ch;font-size:15px}
 header p b{color:var(--ink);font-weight:500}
+#previewNotice{flex-basis:100%;color:var(--ink);background:var(--bg2);border-inline-start:3px solid var(--sky);padding:6px 10px}
 </style>
 <header class="wrap">
 <div class="lang">
@@ -65,6 +66,7 @@ header p b{color:var(--ink);font-weight:500}
 </div>
 <h1 id="title">3D Railway Map</h1>
 <p><span id="subtitle"></span> <b id="asOf"></b></p>
+<p id="previewNotice" hidden role="status"></p>
 <noscript><p>These interactive 3D maps show the railways of mainland China, Hong Kong, Macau, Taiwan, Japan and the United States. They need JavaScript: please turn it on and reload the page.</p></noscript>
 </header>
 
@@ -264,6 +266,11 @@ addEventListener('error',function(e){var t=e.target;
 // ---- map and language ----
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const map=RailMaps.choose(location.search),langSel=document.getElementById('langSel'),mapSel=document.getElementById('mapSel');
+const previewNotice=document.getElementById('previewNotice'),previewText={
+  en:'Preview map. Passenger rail coverage is incomplete.',
+  zh:'地图预览。客运铁路覆盖范围尚不完整。',
+  ja:'プレビュー版です。旅客鉄道網の掲載範囲はまだ一部に限られています。'
+};
 let LANG=RailMaps.languages[0].id,wanted=null,langHook=null;   // LANG is the language on screen, wanted the one the drop-down shows
 let asked=null,turn=0,textMap=map;   // the last language asked for, the number of that request, and the map whose text it needs
 let picked=false;   // true once the visitor has used the language drop-down: every later request is for a language they picked
@@ -282,6 +289,7 @@ window.__mapText=t=>tr('ui',t);
 function showText(){document.documentElement.lang=RailMaps.language(LANG).html;
   document.querySelectorAll('[data-u]').forEach(e=>{e.textContent=tr('ui',e.dataset.u)});
   document.querySelectorAll('[data-ua]').forEach(e=>e.setAttribute('aria-label',tr('ui',e.dataset.ua)));
+  if(map.preview===true){previewNotice.textContent=previewText[LANG]||previewText.en;previewNotice.hidden=false}
   if(langHook)langHook()}
 const setLangHook=fn=>{langHook=fn};
 // Shows a language whose files are loaded, and remembers it if the visitor picked it.
@@ -296,8 +304,9 @@ function notice(text){note.dataset.u=text;note.textContent=tr('ui',text);note.hi
 const chooseLang=id=>{asked=wanted=langSel.value=id;note.hidden=true;const mine=++turn,m=textMap;
   return loadRecord(RailMaps.filesFor(m,id),()=>RailMaps.language(id)&&(!m.languages.includes(id)||RailMaps.text(m.id,id))).then(()=>{if(mine===turn)applyLang(id)},
     ()=>{if(mine!==turn)return;wanted=langSel.value=LANG;notice('This language could not load. Check your connection and try again.')}).catch(__mapHit)};
-mapSel.innerHTML=RailMaps.maps.map(m=>`<option value="${esc(m.id)}" data-u="${esc(m.name)}">${esc(m.name)}</option>`).join('');
-mapSel.value=map.id;document.getElementById('mapPick').hidden=RailMaps.maps.length<2;document.querySelector('.lang').classList.toggle('two',RailMaps.maps.length>1);
+const mapChoices=RailMaps.visibleMaps(RailMaps.maps,map.id);
+mapSel.innerHTML=mapChoices.map(m=>`<option value="${esc(m.id)}" data-u="${esc(m.name)}">${esc(m.name)}</option>`).join('');
+mapSel.value=map.id;document.getElementById('mapPick').hidden=mapChoices.length<2;document.querySelector('.lang').classList.toggle('two',mapChoices.length>1);
 // The closed Map drop-down shows the short name, laid over the real drop-down; the open list shows the full names.
 const mapShort=document.querySelector('#mapShort span'),pressEnter='Press Enter to open this map.';
 function showShort(){mapShort.dataset.u=RailMaps.maps.find(m=>m.id===mapSel.value).short;mapShort.textContent=tr('ui',mapShort.dataset.u)}

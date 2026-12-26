@@ -29,6 +29,9 @@ const RailMaps = (() => {
     return list.find(m => m.id === id) || list[0];
   };
 
+  // Keep previews out of the selector unless the visitor is already viewing one.
+  const visibleMaps = (list, currentId) => list.filter(m => m.preview !== true || m.id === currentId);
+
   // The language named by ?lang=, or null.
   const languageIn = search => new URLSearchParams(search).get('lang') || null;
 
@@ -159,5 +162,5 @@ const RailMaps = (() => {
   // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
   const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
 
-  return { maps, languages, add, get, addRoutes, hasRoutes, addLanguage, language, addText, text, choose, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, pathError, makeTrack, piecesOf, trackIndexes, linesOnTrack, stopsOf, stopAt, isRecent, boxesTouch };
+  return { maps, languages, add, get, addRoutes, hasRoutes, addLanguage, language, addText, text, choose, visibleMaps, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, pathError, makeTrack, piecesOf, trackIndexes, linesOnTrack, stopsOf, stopAt, isRecent, boxesTouch };
 })();
