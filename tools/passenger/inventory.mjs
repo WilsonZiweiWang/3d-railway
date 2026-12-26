@@ -10,6 +10,12 @@ function hasText(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+// Adapters must first exclude seasonal, heritage-only, tourist-only and internal
+// airport-only shuttles. Mode and publicYearRound cannot identify those by themselves.
+export function isPassenger({ status, publicYearRound, mode }) {
+  return publicYearRound === true && passengerStatuses.has(status) && passengerModes.has(mode);
+}
+
 // The caller supplies only services that matched track. For suspended services
 // and construction, publicYearRound describes the intended passenger service.
 export function audit(expected, services, omissions = {}) {
@@ -30,8 +36,8 @@ export function audit(expected, services, omissions = {}) {
   }
 
   for (const service of services) {
-    const { inventoryIds, status, publicYearRound, mode, officialRef } = service;
-    if (publicYearRound !== true || !passengerStatuses.has(status) || !passengerModes.has(mode)) continue;
+    const { inventoryIds, status, officialRef } = service;
+    if (!isPassenger(service)) continue;
     if (!Array.isArray(inventoryIds) || inventoryIds.length === 0) {
       errors.push('Mapped service has no inventory IDs');
       continue;

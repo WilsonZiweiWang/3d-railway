@@ -233,7 +233,7 @@ function disagrees(a, b, tolerance) {
 const cross = (ax, ay, bx, by) => ax * by - ay * bx;
 
 // Index ring edges by latitude so a route need only inspect nearby boundary edges.
-function indexBoundary(polygons) {
+export function indexBoundary(polygons) {
   if (!polygons) return null;
   if (!boundaryCache.has(polygons)) boundaryCache.set(polygons, polygons.map(polygon => {
     const origin = polygon[0][0][0];
@@ -273,7 +273,7 @@ function ringInside([x, y], { bands, left, right }) {
   return inside;
 }
 
-const inPolygons = (point, polygons) => polygons.some(({ center, rings: [outer, ...holes] }) => {
+export const inPolygons = (point, polygons) => polygons.some(({ center, rings: [outer, ...holes] }) => {
   const shifted = near(point, center);
   return ringInside(shifted, outer) && !holes.some(ring => ringInside(shifted, ring));
 });
@@ -309,7 +309,7 @@ function intersections(a, b, { bands, left, right }, cuts) {
 // https://www.un.org/geospatial/en/mapsgeo/webservices
 // A country adapter supplies independently licensed polygons reviewed against that guidance.
 // Ambiguous territory is removed, and a boundary intersection only becomes a geometry vertex.
-function clip(line, domestic, ambiguous, issue) {
+export function clip(line, domestic, ambiguous, issue = () => {}) {
   if (!domestic && !ambiguous?.length) return [line];
   const inside = indexBoundary(domestic), excluded = indexBoundary(ambiguous);
   const polygons = [...inside ?? [], ...excluded ?? []];
