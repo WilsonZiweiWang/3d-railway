@@ -47,7 +47,7 @@ test('a stop pattern cannot reverse over the same track without a cited exceptio
   const exact = { ...rules, stopToleranceMetres: 0 };
   const result = match(pattern, ways, exact);
   assert.deepEqual(result.parts, []);
-  assert.equal(result.issues[0].code, 'DISCONNECTED_STOPS');
+  assert.equal(result.issues[0].code, 'UNDOCUMENTED_REVERSAL');
   assert.deepEqual(match(pattern, ways, {
     ...exact,
     exceptions: { s: { evidence: 'operator reversal instruction', reverseAtStopIds: ['1', '2'] } },
@@ -73,6 +73,25 @@ test('loops at stops cannot justify retracing a corridor in the wrong order', ()
   ], { ...rules, stopToleranceMetres: 0 });
   assert.deepEqual(result.parts, []);
   assert.ok(result.issues.some(issue => issue.code === 'UNDOCUMENTED_REVERSAL'));
+});
+
+test('an evidenced detour remains available when a shorter loop would retrace track', () => {
+  const middle = [0.04, 0], far = [0.07, 0], detour = [0.07, 0.06];
+  const result = match(service([a, far, middle]), [
+    way(1, [a, middle, far]),
+    way(2, [far, [0.071, 0.001], [0.072, 0.001], far]),
+    way(3, [far, detour, middle]),
+  ], { ...rules, stopToleranceMetres: 0 });
+  assert.deepEqual(result.parts, [[a, middle, far, detour, middle]]);
+});
+
+test('many stops on a simple line match without repeatedly searching the rest of the line', () => {
+  const points = Array.from({ length: 20_001 }, (_, i) => [i / 100_000, 0]);
+  const stops = points.filter((_, i) => i % 100 === 0);
+  const start = performance.now();
+  const result = match(service(stops), [way(1, points)], { ...rules, stopToleranceMetres: 0 });
+  assert.deepEqual(result.parts, [points]);
+  assert.ok(performance.now() - start < 2500, 'simple line matching exceeded 2.5 seconds');
 });
 
 test('a different branch and unreviewed ways are ineligible', () => {

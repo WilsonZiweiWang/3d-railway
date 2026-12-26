@@ -94,76 +94,66 @@ function passengerGraph(ways, stops, tolerance) {
   return { points, edges, spots };
 }
 
-// Follow the stop sequence with layered searches, retaining alternative snaps until the
-// next stop proves which ones can connect. Each leg follows graph edges exclusively.
+// Keep the least-cost trace to each snap. Each candidate carries the track
+// used since its last documented reversal so later legs can find a legal detour.
 function followStops({ points, edges, spots }, stops, exception) {
   const missing = spots.findIndex(candidates => !candidates.size);
   if (missing >= 0) return { failedAt: missing, code: 'UNMATCHED_STOP' };
-  // Keep each arrival direction as a separate state so the cheapest approach to
-  // a stop cannot hide another approach that lets the train continue forward.
-  const states = [], stateIds = new Map();
-  const stateOf = (node, behind) => {
-    const key = node + ',' + behind;
-    if (!stateIds.has(key)) stateIds.set(key, states.push({ node, behind }) - 1);
-    return stateIds.get(key);
-  };
-  let starts = new Map([...spots[0]].map(([node, error]) =>
-    [stateOf(node, null), { cost: error * END_COST, error, endpointError: error, stopError: error }]));
+  const edgeKey = (from, to) => from + ',' + to;
+  let starts = new Map([...spots[0]].map(([node, error]) => [node, {
+    cost: error * END_COST, error, endpointError: error, stopError: error, traversed: new Set(),
+  }]));
   for (let index = 1; index < stops.length; index++) {
-    const costs = new Map(), previous = new Map(), reached = new Map(), queue = heap();
+    const costs = new Map(), previous = new Map(), origins = new Map(), reached = new Map(), queue = heap();
     const targets = spots[index], last = index === stops.length - 1;
     const mayReverse = exception?.reverseAtStopIds?.includes(stops[index - 1].id);
-    const offer = (state, cost, from) => {
-      if (cost >= (costs.get(state) ?? Infinity)) return;
-      costs.set(state, cost);
-      previous.set(state, from);
-      queue.push([cost, state]);
+    const offer = (node, cost, from, origin) => {
+      if (cost >= (costs.get(node) ?? Infinity)) return;
+      costs.set(node, cost);
+      previous.set(node, from);
+      origins.set(node, origin);
+      queue.push([cost, node]);
     };
-    if (mayReverse) {
-      const reset = new Map();
-      for (const [state, start] of starts) {
-        const departure = stateOf(states[state].node, null);
-        if (start.cost < (reset.get(departure)?.cost ?? Infinity)) reset.set(departure, start);
-      }
-      starts = reset;
-    }
-    const arrivals = new Set();
-    for (const node of targets.keys()) {
-      for (const [behind] of edges[node]) arrivals.add(stateOf(node, behind));
-    }
-    for (const state of starts.keys()) {
-      if (targets.has(states[state].node)) arrivals.add(state);
-    }
-    for (const [state, start] of starts) offer(state, start.cost, null);
-    let bestEnd = Infinity;
-    for (let entry; arrivals.size && (entry = queue.pop()) && entry[0] <= bestEnd;) {
-      const [cost, state] = entry;
-      if (cost !== costs.get(state)) continue;
-      const { node, behind } = states[state];
+    for (const [node, start] of starts) offer(node, start.cost, null, node);
+    let bestEnd = Infinity, blocked = false;
+    for (let entry; reached.size < targets.size && (entry = queue.pop()) && entry[0] <= bestEnd;) {
+      const [cost, node] = entry;
+      if (cost !== costs.get(node)) continue;
+      const origin = origins.get(node), start = starts.get(origin);
       if (targets.has(node)) {
-        arrivals.delete(state);
-        const path = [node];
-        let first = state;
-        while (previous.get(first) !== null) {
-          first = previous.get(first);
-          path.push(states[first].node);
-        }
-        const start = starts.get(first), error = targets.get(node);
+        const path = [];
+        for (let step = node; previous.get(step) !== null; step = previous.get(step)) path.push(step);
+        const error = targets.get(node);
         const score = {
           cost: cost + error * END_COST, error: Math.max(start.error, error),
           endpointError: start.endpointError + (last ? error : 0),
           stopError: start.stopError + error,
-          path: path.reverse().slice(1), prior: start, first: states[first].node,
+          path: path.reverse(), prior: start, first: origin,
         };
-        reached.set(state, score);
+        reached.set(node, score);
         if (last) bestEnd = Math.min(bestEnd, score.cost);
       }
       for (const [next, distance] of edges[node]) {
-        if (next === behind) continue;
-        offer(stateOf(next, node), cost + distance, state);
+        if (!mayReverse && start.traversed.has(edgeKey(next, node))) {
+          blocked = true;
+          continue;
+        }
+        offer(next, cost + distance, node, origin);
       }
     }
-    if (!reached.size) return { failedAt: index, code: 'DISCONNECTED_STOPS' };
+    if (!reached.size) return {
+      failedAt: index, code: blocked ? 'UNDOCUMENTED_REVERSAL' : 'DISCONNECTED_STOPS',
+    };
+    for (const score of reached.values()) {
+      const prior = score.prior.traversed;
+      score.traversed = mayReverse ? new Set() : reached.size === 1 ? prior : new Set(prior);
+      let behind = score.first;
+      for (const node of score.path) {
+        score.traversed.add(edgeKey(behind, node));
+        behind = node;
+      }
+    }
+    for (const start of starts.values()) delete start.traversed;
     starts = reached;
   }
   const best = [...starts.values()].reduce((a, b) => a.cost <= b.cost ? a : b);
@@ -173,21 +163,7 @@ function followStops({ points, edges, spots }, stops, exception) {
     first = leg.first;
     legs.push(leg.path);
   }
-  const line = [points[first]], traversed = new Set();
-  let behind = first;
-  for (const [index, path] of legs.reverse().entries()) {
-    // A loop can change the arrival direction without reversing a single hop.
-    // Check the actual corridor traversal across the entire stopping pattern.
-    if (exception?.reverseAtStopIds?.includes(stops[index].id)) traversed.clear();
-    for (const node of path) {
-      if (traversed.has(node + ',' + behind)) {
-        return { failedAt: index + 1, code: 'UNDOCUMENTED_REVERSAL' };
-      }
-      traversed.add(behind + ',' + node);
-      line.push(points[node]);
-      behind = node;
-    }
-  }
+  const line = [first, ...legs.reverse().flat()].map(node => points[node]);
   return line.length > 1
     ? { points: line, error: best.error, endpointError: best.endpointError, stopError: best.stopError }
     : { failedAt: stops.length - 1, code: 'DISCONNECTED_STOPS' };
