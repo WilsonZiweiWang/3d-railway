@@ -40,6 +40,30 @@ test('a long relation follows intermediate geometry in either stop order', () =>
   assert.deepEqual(match(service([end, a]), ways, rules).parts, [[end, r, q, p, a]]);
 });
 
+test('a stop pattern cannot reverse over the same track without a cited exception', () => {
+  const c = [0.04, 0], d = [0.07, 0];
+  const pattern = service([a, d, c, b]);
+  const ways = [way(1, [a, c, d, b])];
+  const exact = { ...rules, stopToleranceMetres: 0 };
+  const result = match(pattern, ways, exact);
+  assert.deepEqual(result.parts, []);
+  assert.equal(result.issues[0].code, 'DISCONNECTED_STOPS');
+  assert.deepEqual(match(pattern, ways, {
+    ...exact,
+    exceptions: { s: { evidence: 'operator reversal instruction', reverseAtStopIds: ['1', '2'] } },
+  }).parts, [[a, c, d, c, d, b]]);
+});
+
+test('a documented shape wins with equal endpoint error and better intermediate stop alignment', () => {
+  const intermediate = [0.05, 0.00117];
+  const pattern = service([a, intermediate, b], {
+    officialShape: { points: [a, intermediate, b], evidence: 'operator shape' },
+  });
+  const result = match(pattern, [way(1, [a, [0.05, 0], b])], rules);
+  assert.equal(result.source, 'official');
+  assert.deepEqual(result.parts, [[a, intermediate, b]]);
+});
+
 test('a different branch and unreviewed ways are ineligible', () => {
   const p = [0.05, 0.05];
   const ways = [

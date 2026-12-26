@@ -96,39 +96,64 @@ function passengerGraph(ways, stops, tolerance) {
 
 // Follow the stop sequence with layered searches, retaining alternative snaps until the
 // next stop proves which ones can connect. Each leg follows graph edges exclusively.
-function followStops({ points, edges, spots }, stops) {
+function followStops({ points, edges, spots }, stops, exception) {
   const missing = spots.findIndex(candidates => !candidates.size);
   if (missing >= 0) return { failedAt: missing, code: 'UNMATCHED_STOP' };
+  // Keep each arrival direction as a separate state so the cheapest approach to
+  // a stop cannot hide another approach that lets the train continue forward.
+  const states = [], stateIds = new Map();
+  const stateOf = (node, behind) => {
+    const key = node + ',' + behind;
+    if (!stateIds.has(key)) stateIds.set(key, states.push({ node, behind }) - 1);
+    return stateIds.get(key);
+  };
   let starts = new Map([...spots[0]].map(([node, error]) =>
-    [node, { cost: error * END_COST, error, endpointError: error }]));
+    [stateOf(node, null), { cost: error * END_COST, error, endpointError: error, stopError: error }]));
   for (let index = 1; index < stops.length; index++) {
     const costs = new Map(), previous = new Map(), reached = new Map(), queue = heap();
-    const targets = spots[index];
-    const offer = (node, cost, from) => {
-      if (cost >= (costs.get(node) ?? Infinity)) return;
-      costs.set(node, cost);
-      previous.set(node, from);
-      queue.push([cost, node]);
+    const targets = spots[index], last = index === stops.length - 1;
+    const mayReverse = exception?.reverseAtStopIds?.includes(stops[index - 1].id);
+    const offer = (state, cost, from) => {
+      if (cost >= (costs.get(state) ?? Infinity)) return;
+      costs.set(state, cost);
+      previous.set(state, from);
+      queue.push([cost, state]);
     };
-    for (const [node, start] of starts) offer(node, start.cost, null);
-    for (let entry; reached.size < targets.size && (entry = queue.pop());) {
-      const [cost, node] = entry;
-      if (cost !== costs.get(node)) continue;
+    if (mayReverse) {
+      const reset = new Map();
+      for (const [state, start] of starts) {
+        const departure = stateOf(states[state].node, null);
+        if (start.cost < (reset.get(departure)?.cost ?? Infinity)) reset.set(departure, start);
+      }
+      starts = reset;
+    }
+    for (const [state, start] of starts) offer(state, start.cost, null);
+    let bestEnd = Infinity;
+    for (let entry; (entry = queue.pop()) && entry[0] <= bestEnd;) {
+      const [cost, state] = entry;
+      if (cost !== costs.get(state)) continue;
+      const { node, behind } = states[state];
       if (targets.has(node)) {
         const path = [node];
-        let first = node;
+        let first = state;
         while (previous.get(first) !== null) {
           first = previous.get(first);
-          path.push(first);
+          path.push(states[first].node);
         }
         const start = starts.get(first), error = targets.get(node);
-        reached.set(node, {
+        const score = {
           cost: cost + error * END_COST, error: Math.max(start.error, error),
-          endpointError: start.endpointError + (index === stops.length - 1 ? error : 0),
-          path: path.reverse().slice(1), prior: start, first,
-        });
+          endpointError: start.endpointError + (last ? error : 0),
+          stopError: start.stopError + error,
+          path: path.reverse().slice(1), prior: start, first: states[first].node,
+        };
+        reached.set(state, score);
+        if (last) bestEnd = Math.min(bestEnd, score.cost);
       }
-      for (const [next, distance] of edges[node]) offer(next, cost + distance, node);
+      for (const [next, distance] of edges[node]) {
+        if (next === behind) continue;
+        offer(stateOf(next, node), cost + distance, state);
+      }
     }
     if (!reached.size) return { failedAt: index, code: 'DISCONNECTED_STOPS' };
     starts = reached;
@@ -142,7 +167,7 @@ function followStops({ points, edges, spots }, stops) {
   }
   const line = [first, ...legs.reverse().flat()].map(node => points[node]);
   return line.length > 1
-    ? { points: line, error: best.error, endpointError: best.endpointError }
+    ? { points: line, error: best.error, endpointError: best.endpointError, stopError: best.stopError }
     : { failedAt: stops.length - 1, code: 'DISCONNECTED_STOPS' };
 }
 
@@ -338,7 +363,8 @@ function clip(line, domestic, ambiguous, issue) {
  * ways: [{id, points, serviceIds, nodeIds?, tags?, operator?, corridor?, branch?, layer?}].
  * nodeIds must parallel points when supplied. Use OSM node IDs for OSM topology.
  * rules: {stopToleranceMetres?, disagreementMetres?, boundaryPolygons?, ambiguousPolygons?,
- *         exceptions?: {[serviceId]: {evidence, allowWayIds?, excludeWayIds?, preferOfficial?}}}.
+ *         exceptions?: {[serviceId]: {evidence, allowWayIds?, excludeWayIds?, preferOfficial?,
+ *                                     reverseAtStopIds?}}}.
  * Polygons are GeoJSON MultiPolygon coordinate arrays. ID comparisons use strict equality.
  * source is 'osm', 'official' or null. Issues have {code, serviceId, stopId?, fromStopId?}.
  */
@@ -370,7 +396,7 @@ export function match(service, ways, rules = {}) {
   const reviewed = rules.exceptions?.[service.id];
   const exception = typeof reviewed?.evidence === 'string' && reviewed.evidence.trim() ? reviewed : null;
   const supported = ways.filter(way => eligible(way, service, exception));
-  const traced = followStops(passengerGraph(supported, stopSearch, stopToleranceMetres), stops);
+  const traced = followStops(passengerGraph(supported, stopSearch, stopToleranceMetres), stops, exception);
   if (traced.code) issue(traced.code, {
     stopId: stops[traced.failedAt].id,
     ...(traced.failedAt ? { fromStopId: stops[traced.failedAt - 1].id } : {}),
@@ -390,7 +416,8 @@ export function match(service, ways, rules = {}) {
     issue('GEOMETRY_DISAGREEMENT');
   }
   const useOfficial = !construction && official && (!traced.points || exception?.preferOfficial
-    || official.endpointError < traced.endpointError && official.error <= traced.error);
+    || official.error <= traced.error && (official.endpointError < traced.endpointError
+      || official.endpointError === traced.endpointError && official.cost < traced.stopError));
   const selected = useOfficial ? official : traced;
   if (!selected.points) return { parts: [], source: null, issues };
   const parts = clip(selected.points, rules.boundaryPolygons, rules.ambiguousPolygons, issue);
