@@ -271,7 +271,7 @@ export function compile(input) {
       const surviving = new Set(stops.flatMap(stop => [stationKey(stop), stop.id]));
       return { ...service, inventoryIds: service.inventoryIds.filter(id =>
         !stopRows.has(id) || surviving.has(stopRows.get(id))) };
-    });
+    }).filter(service => service.inventoryIds.length > 0);
     report.audit = audit(input.expected, covered, input.omissions);
     const blockers = new Set(input.expected.filter(e => ['system','corridor'].includes(e.kind))
       .map(e => 'Missing ' + e.kind + ': ' + e.id));

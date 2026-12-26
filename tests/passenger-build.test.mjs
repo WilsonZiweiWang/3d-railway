@@ -168,3 +168,14 @@ test('second asset replacement failure restores previous map and translations', 
   for (const name of Object.keys(files)) assert.equal(fs.readFileSync(path.join(dir,name),'utf8'), name);
   assert.deepEqual(fs.readdirSync(dir).sort(), Object.keys(files).sort());
 });
+
+test('documented loss of all stop-only references keeps surviving domestic track', () => {
+  const input = fixture();
+  input.rules.boundaryPolygons = input.regions[0].polygons;
+  input.expected[0] = { id: 'b', kind: 'stop' };
+  input.services[0].inventoryIds = ['b'];
+  input.omissions = { b: 'Foreign stop', paused: 'Offshore', future: 'Offshore' };
+  const result = compile(input);
+  assert.deepEqual(result.report.audit.missing, ['b','future','paused']);
+  assert.ok(load(result).lines.some(line => line.name === 'slow'));
+});
