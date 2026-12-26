@@ -94,14 +94,36 @@ function passengerGraph(ways, stops, tolerance) {
   return { points, edges, spots };
 }
 
-// Keep the least-cost trace to each snap. Each candidate carries the track
-// used since its last documented reversal so later legs can find a legal detour.
-function followStops({ points, edges, spots }, stops, exception) {
+// Retry only when an earlier approach prevents progress or costs an extra lap.
+// Exclude the conflicting edge on its original leg, leaving later legs free to
+// use it. Bound retries even when a relation has many overlapping branches.
+const MAX_RETRIES = 8;
+const edgeKey = (from, to) => from + ',' + to;
+function followStops(graph, stops, exception) {
+  const pending = [new Set()], seen = new Set();
+  let best;
+  for (const excluded of pending) {
+    const result = traceStops(graph, stops, exception, excluded);
+    if (!best || result.points && (!best.points || result.cost < best.cost)) best = result;
+    for (const conflict of result.conflicts ?? []) {
+      if (pending.length > MAX_RETRIES) break;
+      const next = new Set([...excluded, conflict]);
+      const key = [...next].sort().join('|');
+      if (!seen.has(key)) {
+        seen.add(key);
+        pending.push(next);
+      }
+    }
+  }
+  return best;
+}
+
+// Each candidate carries the track used since its last documented reversal.
+function traceStops({ points, edges, spots }, stops, exception, excluded) {
   const missing = spots.findIndex(candidates => !candidates.size);
   if (missing >= 0) return { failedAt: missing, code: 'UNMATCHED_STOP' };
-  const edgeKey = (from, to) => from + ',' + to;
   let starts = new Map([...spots[0]].map(([node, error]) => [node, {
-    cost: error * END_COST, error, endpointError: error, stopError: error, traversed: new Set(),
+    cost: error * END_COST, error, endpointError: error, stopError: error, traversed: new Map(),
   }]));
   for (let index = 1; index < stops.length; index++) {
     const costs = new Map(), previous = new Map(), origins = new Map(), reached = new Map(), queue = heap();
@@ -115,7 +137,8 @@ function followStops({ points, edges, spots }, stops, exception) {
       queue.push([cost, node]);
     };
     for (const [node, start] of starts) offer(node, start.cost, null, node);
-    let bestEnd = Infinity, blocked = false;
+    const blocked = new Set();
+    let bestEnd = Infinity;
     for (let entry; reached.size < targets.size && (entry = queue.pop()) && entry[0] <= bestEnd;) {
       const [cost, node] = entry;
       if (cost !== costs.get(node)) continue;
@@ -134,22 +157,30 @@ function followStops({ points, edges, spots }, stops, exception) {
         if (last) bestEnd = Math.min(bestEnd, score.cost);
       }
       for (const [next, distance] of edges[node]) {
-        if (!mayReverse && start.traversed.has(edgeKey(next, node))) {
-          blocked = true;
+        if (excluded.size && excluded.has(index + ':' + edgeKey(node, next))) continue;
+        const reverse = edgeKey(next, node);
+        if (!mayReverse && start.traversed.has(reverse)) {
+          if (blocked.size < MAX_RETRIES) blocked.add(start.traversed.get(reverse) + ':' + reverse);
           continue;
         }
         offer(next, cost + distance, node, origin);
       }
     }
     if (!reached.size) return {
-      failedAt: index, code: blocked ? 'UNDOCUMENTED_REVERSAL' : 'DISCONNECTED_STOPS',
+      failedAt: index, code: blocked.size ? 'UNDOCUMENTED_REVERSAL' : 'DISCONNECTED_STOPS',
+      conflicts: blocked,
     };
     for (const score of reached.values()) {
       const prior = score.prior.traversed;
-      score.traversed = mayReverse ? new Set() : reached.size === 1 ? prior : new Set(prior);
+      score.traversed = mayReverse ? new Map() : reached.size === 1 ? prior : new Map(prior);
+      score.conflicts = score.prior.conflicts ?? [];
       let behind = score.first;
       for (const node of score.path) {
-        score.traversed.add(edgeKey(behind, node));
+        const edge = edgeKey(behind, node);
+        if (score.traversed.has(edge) && score.conflicts.length < MAX_RETRIES) {
+          score.conflicts = [...score.conflicts, score.traversed.get(edge) + ':' + edge];
+        }
+        score.traversed.set(edge, index);
         behind = node;
       }
     }
@@ -165,7 +196,8 @@ function followStops({ points, edges, spots }, stops, exception) {
   }
   const line = [first, ...legs.reverse().flat()].map(node => points[node]);
   return line.length > 1
-    ? { points: line, error: best.error, endpointError: best.endpointError, stopError: best.stopError }
+    ? { points: line, error: best.error, endpointError: best.endpointError, stopError: best.stopError,
+      cost: best.cost, conflicts: best.conflicts }
     : { failedAt: stops.length - 1, code: 'DISCONNECTED_STOPS' };
 }
 

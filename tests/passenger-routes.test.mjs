@@ -85,6 +85,13 @@ test('an evidenced detour remains available when a shorter loop would retrace tr
   assert.deepEqual(result.parts, [[a, middle, far, detour, middle]]);
 });
 
+test('a cycle preserves the longer approach needed to finish in one circuit', () => {
+  const c = [0.1, 0.1], z = [0, 0.15];
+  const result = match(service([a, c, b, a]), [way(1, [a, b, c, z, a])], rules);
+  assert.deepEqual(result.parts, [[a, z, c, b, a]]);
+  assert.deepEqual(result.issues, []);
+});
+
 test('many stops on a simple line match without repeatedly searching the rest of the line', () => {
   const points = Array.from({ length: 20_001 }, (_, i) => [i / 100_000, 0]);
   const stops = points.filter((_, i) => i % 100 === 0);
