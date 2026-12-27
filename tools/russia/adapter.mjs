@@ -1,0 +1,197 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { metres, nearest } from '../routes/geo.mjs';
+import { expected, omissions, selection, stationTracks, manifest } from './tables.mjs';
+
+const areas = [
+  ['NW', 'Northwest','西北部','北西部',[34,61],1520],
+  ['C','Central','中部','中央部',[38,55],900],
+  ['S','South and North Caucasus','南部和北高加索','南部・北カフカス',[43,46],1200],
+  ['V','Volga','伏尔加河沿岸','沿ヴォルガ',[50,55],1150],
+  ['U','Urals','乌拉尔','ウラル',[62,58],1500],
+  ['SI','Siberia','西伯利亚','シベリア',[92,55],2450],
+  ['E','Far East','远东','極東',[129,54],3900],
+];
+const cities = [
+  ['mos','Moscow','莫斯科','モスクワ',[37.62,55.74],80],
+  ['spb','Saint Petersburg','圣彼得堡','サンクトペテルブルク',[30.32,59.94],50],
+  ['sam','Samara','萨马拉','サマーラ',[50.2,53.21],19],
+  ['niz','Nizhny Novgorod','下诺夫哥罗德','ニジニ・ノヴゴロド',[43.93,56.3],25],
+  ['kaz','Kazan','喀山','カザン',[49.15,55.79],24],
+  ['yek','Yekaterinburg','叶卡捷琳堡','エカテリンブルク',[60.6,56.84],19],
+  ['nsk','Novosibirsk','新西伯利亚','ノヴォシビルスク',[82.92,55.02],21],
+  ['vol','Volgograd','伏尔加格勒','ヴォルゴグラード',[44.53,48.73],30],
+  ['mtr','Moscow','莫斯科','モスクワ',[37.62,55.74],55],
+  ['str','Saint Petersburg','圣彼得堡','サンクトペテルブルク',[30.4,59.8],15],
+  ['ktr','Kaliningrad','加里宁格勒','カリーニングラード',[20.5,54.71],18],
+  ['etr','Verkhnyaya Pyshma','上皮什马','ヴェルフニャヤ・ピシュマ',[60.59,56.95],22],
+  ['kzt','Kazan','喀山','カザン',[49.14, 55.8],30],
+  ['nst','Novosibirsk','新西伯利亚','ノヴォシビルスク',[82.98, 55.04],19],
+  ['lit','Lipetsk','利佩茨克','リペツク',[39.56, 52.59],25],
+  ['prt','Perm','彼尔姆','ペルミ',[56.25, 58.0],26],
+  ['vot','Volgograd','伏尔加格勒','ヴォルゴグラード',[44.47, 48.61],57],
+  ['vla','Vladivostok','符拉迪沃斯托克','ウラジオストク',[131.899,43.116],2],
+];
+const modes = {
+  subway: [' Metro','地铁','地下鉄','#c84e77'],
+  light_rail: [' Metrotram','快速有轨电车','メトロトラム','#58aaf5'],
+  tram: [' Tram','有轨电车','路面電車','#42b19b'],
+  funicular: [' Funicular','地面缆车','ケーブルカー','#ec9354'],
+};
+const titles = ['Russia','俄罗斯','ロシア'];
+const descriptions = [
+  'Selected passenger routes',
+  '部分客运线路','主な旅客路線',
+];
+const scope = [
+  'Partial coverage of long-distance and suburban trains, seven metros and selected urban lines. Many regions, international services and construction projects are missing. Figures cover mapped operating tracks only. Parallel tracks count separately.',
+  '收录部分长途和市郊列车、七个城市的地铁及部分城市轨道交通。许多地区、跨境列车及在建工程尚未收录。数据仅统计图示运营轨道，平行轨道分别计算。',
+  '長距離・近郊列車の一部、7都市の地下鉄と一部の都市交通を収録。多くの地域や国際列車、建設区間が未収録です。集計は掲載した営業線のみで、並行する線路は別々に数えます。',
+];
+const evidence = [
+  'Operator maps and notices confirm corridors. Stops and tracks follow selected OpenStreetMap routes from 1 December. Individual calls may vary. Crimea and disputed areas are excluded.',
+  '线路依据运营方地图和公告，站点和轨道采用 12 月 1 日的 OpenStreetMap 数据。各班次停站可能不同。不含克里米亚和争议地区。',
+  '運行区間は事業者の路線図と発表、駅と線路は12月1日の OpenStreetMap に基づきます。停車駅は列車により異なります。クリミアと係争地は対象外です。',
+];
+const major = new Set(['Санкт-Петербург-Главный','Москва-Ярославская','Мурманск','Серов',
+  'Калининград-Пассажирский','Ростов-Пригородный','Волгоград','Махачкала','Самара',
+  'Екатеринбург-Пассажирский','Новосибирск-Главный','Красноярск','Иркутск-Пассажирский',
+  'Чита II','Хабаровск I','Владивосток']);
+const layers = {
+  icr: { name: 'Intercity rail', kind: 'Intercity rail' },
+  cr: { name: 'Regional & suburban rail', kind: 'Regional & suburban rail' },
+};
+const view = {
+  origin: [105,61.5], scale: [48,100], grid: [0,0], detail: .1, mobileSpan: 9300,
+  near: { r1: 9200, r2: 950, r3: 90, dots: 1250 },
+  whole: { at: [78,61.5], distance: 8950, tilt: .46 },
+  start: { height: 8050, back: 4000 },
+};
+const dates = ['26 December 2026','2026年12月26日','2026年12月26日'];
+const credits = '© OpenStreetMap contributors (ODbL 1.0) · Geofabrik · Natural Earth';
+function language(i, systems, modesByCity) {
+  const ui = {
+    [dates[0]]: dates[i],
+    [layers.icr.name]: ['Intercity rail','城际铁路','都市間鉄道'][i],
+    [layers.cr.name]: ['Regional & suburban rail','区域及市郊铁路','地域・近郊鉄道'][i],
+  }, places = {}, translated = {};
+  for (const row of areas) ui[row[1]] = row[i + 1];
+  for (const row of cities) {
+    const key = row[0];
+    places[row[1]] = row[i + 1];
+    translated[systems[key].name] = row[i + 1] + modes[modesByCity[key]][i];
+  }
+  return { title: titles[i], subtitle: descriptions[i], ui, places, systems: translated,
+    about: '<p>' + scope[i] + '</p>', footer: credits,
+    sources: '<p>' + scope[i] + '</p><p>' + evidence[i] + '</p>' +
+      '<p><a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href="https://transport.mos.ru/metro/map">Московский транспорт</a> · <a href="https://remote.ppk-piter.ru/passenger/schema/">СЗППК</a> · <a href="https://t.me/s/telerzd">РЖД</a></p>' };
+}
+
+export async function read(root) {
+  const { ways, nodes, routes, regions, boundary } = JSON.parse(await readFile(join(root,'selected.json')));
+  // Natural Earth land masks can omit coastal tunnels and causeways.
+  // Include only these domestic waters in matching, never in display land.
+  const exceptionsToLand = [];
+  for (const [region, west, south, east, north] of [
+    ['NW',30.17,59.94,30.28,60.01], // Saint Petersburg metro Line 3
+    ['NW',32.24,67.11,32.33,67.17], // Kandalaksha
+    ['NW',34.77,64.54,34.79,64.57], // Belomorsk
+    ['S',47.48,42.96,47.54,43.00], // Makhachkala waterfront
+    ['S',47.85,42.57,47.88,42.61], // Caspian coast
+  ]) {
+    const polygon = [[[west,south],[east,south],[east,north],[west,north],[west,south]]];
+    regions[region].push(polygon);
+    exceptionsToLand.push(polygon);
+  }
+  // Natural Earth's generalized boundary cuts through the approach to
+  // Chernyshevskoye. Both the carrier and Rosgranstroy list the domestic
+  // terminus. Cover its last track edges only, capped at the stop longitude.
+  const terminal = nodes[routes['17229801'].stops.at(-1)].point;
+  const approach = new Set([623801155,631349962,631349966,1235308775]);
+  for (const way of ways.filter(w => approach.has(w.id))) {
+    for (let i = 1; i < way.points.length; i++) {
+      const [x,y] = way.points[i - 1], [u,v] = way.points[i];
+      if (Math.max(x,u) < 22.70) continue;
+      if (Math.max(x,u) > terminal[0]) throw Error('Checkpoint approach exceeds reviewed limit');
+      const left = Math.min(x,u), right = Math.max(x,u);
+      const a = x < u ? y : v, b = x < u ? v : y;
+      const edge = [[[left,a-.0001],[right,b-.0001],[right,b+.0001],[left,a+.0001],[left,a-.0001]]];
+      regions.NW.push(edge);
+      exceptionsToLand.push(edge);
+    }
+  }
+  const places = {}, modesByCity = {}, exceptions = {}, aliases = new Map();
+  const services = selection.map(({ id, ref, lineId, source, layer }) => {
+    const { tags, stops: ids } = routes[id];
+    const works = source === 'works';
+    const mode = works ? 'high_speed' : tags.route;
+    if (mode in modes) modesByCity[layer] = mode;
+    const stops = [];
+    // Kaliningrad 5 has two stops out of sequence. Follow the track from
+    // Veterans Embankment via Dzerzhinskogo, then discharge at Dyunnaya.
+    if (id === '13118859') ids.splice(18, 0, ids.splice(20, 1)[0]);
+    // In Novosibirsk the first six stops follow the central section in
+    // the relation member list. Restore the east-to-west boarding order.
+    if (id === '161212') ids.unshift(...ids.splice(14,6));
+    for (const key of ids) {
+      const { name: raw, en, point } = nodes[key];
+      if (id === '252540' && raw === 'Парк Победы') continue;
+      const local = (key === 6967897651 ? 'Арсеньева' : raw).replace('Светлогорcк', 'Светлогорск');
+      const name = en && local !== en ? local + ' / ' + en : local;
+      const group = mode + '/' + local;
+      if (!aliases.has(group)) aliases.set(group, []);
+      const peers = aliases.get(group);
+      const stationId = peers.find(k => metres(point, places[k].point) < (mode === 'train' ? 350 : 120)) ?? 'n' + key;
+      if (!places[stationId]) {
+        peers.push(stationId);
+        places[stationId] = { name, point, rank: major.has(local) ? 1 :
+          mode === 'train' && (key === ids[0] || key === ids.at(-1)) ? 2 : 3 };
+      }
+      let trackPoint = point;
+      if (id === '161212' && [320717129,287665166,319899939,287665147,287665141].includes(key)) {
+        const [spot] = ways.filter(w => w.serviceIds.includes(id) && w.tags.railway === 'tram')
+          .map(w => nearest(point,w.points)).sort((a,b) => a.metres - b.metres);
+        if (spot.metres > 15) throw Error('Review tram platform ' + key);
+        trackPoint = spot.point;
+      }
+      stops.push({ id: String(key), stationId, point: trackPoint });
+      if (id === '13118859' && raw.includes('Дюнная')) break;
+    }
+    if (works) {
+      const way = ways.find(w => w.id === 1323883192);
+      for (const i of [0,12]) stops.push({ id: String(way.nodeIds[i]), point: way.points[i] });
+    }
+    const endpoints = tags.from ? tags.from + ' – ' + tags.to : tags.name.split(' (')[0].replace(/^1: /,'');
+    return { id, name: mode in modes ? ref + ' · ' + endpoints : ref,
+      lineId, mode, layer, stops, status: works ? 'construction' : 'open', publicYearRound: true,
+      operator: tags.operator ?? tags.network ?? source, officialRef: manifest.evidence[source][0], inventoryIds: [lineId] };
+  });
+  const byId = new Map(ways.map(way => [way.id, way]));
+  for (const [id, allowWayIds] of Object.entries(stationTracks)) {
+    for (const key of allowWayIds) {
+      const way = byId.get(key);
+      if (!way?.serviceIds.includes(id) || !['siding','spur','yard'].includes(way.tags.service))
+        throw Error('Review station track ' + key + ' for relation ' + id);
+    }
+    exceptions[id] = { evidence: 'Explicit passenger relation ' + id, allowWayIds };
+  }
+  // Each of these passenger relations explicitly traverses its station
+  // approach twice, once on arrival and once on departure.
+  for (const [id, stop] of [
+    ['19987648','3257814472'], ['3480534','3217018415'], ['19375737','2005933396'],
+    ['17280645','5882470467'], ['17252710','11643263572'], ['3255502','9815064398'], ['15446392','579941911'], ['18588598','3267387638'],
+    ['15457117','10604837678'], ['1758667','12141968176'], ['17639256','12092210077'],
+    ['15445085','1839652576'], ['17675557','11460639962'], ['17676204','11717581557'],
+  ]) {
+    exceptions[id] ??= { evidence: 'Repeated approach ways in relation ' + id };
+    exceptions[id].reverseAtStopIds = [stop];
+  }
+  const systems = Object.fromEntries(cities.map(([key,city,,,at,distance]) => {
+    const mode = modes[modesByCity[key]];
+    return [key, { name: city + mode[0], city, at, distance, color: mode[3] }];
+  }));
+  return { id: 'russia', services, ways, places, systems, expected, omissions, land: boundary, credits, layers, view, asOf: dates[0],
+    rules: { stopToleranceMetres: 1, exceptions, boundaryPolygons: [...boundary, ...exceptionsToLand] },
+    regions: areas.map(([id,name,,,at,distance]) => ({ id, name, at, distance, tilt: .5, polygons: regions[id] })),
+    text: Object.fromEntries(['en','zh','ja'].map((lang,i) => [lang,language(i,systems,modesByCity)])) };
+}

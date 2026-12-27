@@ -68,6 +68,7 @@ RailMaps.addLanguage('ja', {
     'Mainland China, Hong Kong, Macau and Taiwan': '中国本土・香港・マカオ・台湾',
     'Greater China': '中華圏',
     'Japan': '日本',
-    'United States': 'アメリカ合衆国'
+    'United States': 'アメリカ合衆国',
+    'Russia': 'ロシア'
   }
 });

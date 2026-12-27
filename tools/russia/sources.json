@@ -1,0 +1,705 @@
+{
+  "snapshot": "2026-12-26",
+  "downloads": [
+    {
+      "path": "russia/russia-261201.osm.pbf",
+      "url": "https://download.geofabrik.de/russia/russia-261201.osm.pbf",
+      "sha256": "F15A98F27AD5BB64B459E1DBAE334C7666D37038B24378C1CFE9D2978C894669",
+      "terms": "© OpenStreetMap contributors via Geofabrik, 2026-12-01. Derived database under ODbL 1.0 https://www.openstreetmap.org/copyright"
+    },
+    {
+      "path": "passenger/ne_10m_admin_1_states_provinces.zip",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip",
+      "sha256": "EFC59726337323058F9446210ADC96673179CD344E053666EE3D28CB58BA2B05",
+      "terms": "Natural Earth 1:10m first-order boundaries, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ],
+  "use": "Service evidence and discovery links checked as references only. No timetable or artwork copied. No bulk redistribution rights assumed.",
+  "evidence": {
+    "sam": [
+      "https://metrosamara.ru/about/scheme/"
+    ],
+    "niz": [
+      "https://metronn.ru/history",
+      "https://metronn.ru/limited-mobility"
+    ],
+    "kaz": [
+      "https://kazanmetro.ru/metro/",
+      "https://kazanmetro.ru/shemy/"
+    ],
+    "yek": [
+      "https://metro-ektb.ru/glavnaya/",
+      "https://metro-ektb.ru/skhemy-vyhoda-stanciy/"
+    ],
+    "nsk": [
+      "https://nsk-metro.ru/map",
+      "https://novosib-sport.ru/?menu=15384"
+    ],
+    "vol": [
+      "https://visitvlg.ru/?page=87",
+      "https://volgtrans.ru/index.php?id=ST2&start=tram",
+      "https://volganet.net/2026/81482/"
+    ],
+    "etr": [
+      "https://vptram.ru/",
+      "https://tramekb.ru/marshruty/tramvajnyj-marshrut-333/"
+    ],
+    "osk": [
+      "https://oskoltv.ru/news/konec-jepohi-skorostnoj-tramvaj-starogo-oskola-uhodit-v-istoriju/",
+      "https://poleznygorod.fonar.tv/news/2026/09/02/v-starom-oskole-snova-oprovergli-informaciyu-o-zakrytii-tramvaya"
+    ],
+    "vla": [
+      "https://visit-primorye.ru/what-to-do/funikulyor"
+    ],
+    "ktr": [
+      "https://www.gortrans39.ru/routes/"
+    ],
+    "mos": [
+      "https://transport.mos.ru/metro/map",
+      "https://transport.mos.ru/mostrans/all_news/131498",
+      "https://transport.mos.ru/mostrans/all_news/126335",
+      "https://transport.mos.ru/mostrans/all_news/125124",
+      "https://transport.mos.ru/metro/map",
+      "https://mcd.mosmetro.ru/",
+      "https://transport.mos.ru/mostrans/all_news/129244",
+      "https://transport.mos.ru/mostrans/all_news/131576"
+    ],
+    "spb": [
+      "https://metro.spb.ru/rejimrabotystancii.html?v=1",
+      "https://metro.spb.ru/map.html?v=1"
+    ],
+    "mtr": [
+      "https://transport.mos.ru/metro/trammap",
+      "https://transport.mos.ru/mostrans/all_news/132303",
+      "https://i.transport.mos.ru/mtd",
+      "https://transport.mos.ru/mostrans/all_news/132778",
+      "https://transport.mos.ru/mostrans/all_news/127341",
+      "https://base.garant.ru/415123909/",
+      "https://tr-moscow.ru/"
+    ],
+    "str": [
+      "https://orgp.spb.ru/tram/",
+      "https://electrotrans.spb.ru/passazhiram",
+      "https://orgp.spb.ru/2026-441/",
+      "https://www.gov.spb.ru/press/governor/309595/"
+    ],
+    "aero": [
+      "https://aeroexpress.ru/aero/route",
+      "https://transport.mos.ru/mostrans/all_news/129199"
+    ],
+    "mtppk": [
+      "https://mtppk.ru/passengers/raspis/",
+      "https://www.mtppk.ru/passengers/plot-scheme/",
+      "https://central-ppk.ru/"
+    ],
+    "szppk": [
+      "https://remote.ppk-piter.ru/passenger/schema/",
+      "https://metro.spb.ru/takt.html?v=1",
+      "https://www.gov.spb.ru/press/governor/314112/"
+    ],
+    "works": [
+      "https://www.mintrans.gov.ru/eye/press-center/news/13111"
+    ],
+    "sapsan": [
+      "https://max.ru/rzd/AaIRuBFmeC8",
+      "https://www.t.me/s/telerzd?before=3578",
+      "https://www.spbtrain.ru/marshrut-sledovanija"
+    ],
+    "kppk": [
+      "https://www.kppk39.ru/",
+      "https://www.kppk39.ru/raspisanie/",
+      "https://kppk39.ru/izmeneniya-v-raspisanii/novogodniy-ekspress-budet-kursirovat-na-kaliningradskoy-zheleznoy-doroge-v-prazdnichnye-dni/",
+      "https://kppk39.ru/raspisanie/kaliningrad-baltiysk/"
+    ],
+    "rossiya": [
+      "https://t.me/s/mzd_rzd?after=3916",
+      "https://t.me/s/dvgdrzd"
+    ],
+    "ocean": [
+      "https://t.me/s/telerzd?after=4128",
+      "https://t.me/s/fpcrussia/2786"
+    ],
+    "abakan": [
+      "https://t.me/s/telerzd?before=5514"
+    ],
+    "pskov": [
+      "https://t.me/s/telerzd?before=5680",
+      "https://rasp.yandex.ru/thread/R_070A_112?departure_from=2026-07-07+16%3A37%3A00&station_from=9602793&station_to=9603197&to_city=1",
+      "https://rasp.yandex.ru/thread/R_070A_112?departure_from=2026-12-12+14%3A00%3A00&station_from=9602722&station_to=9603189"
+    ],
+    "serov": [
+      "https://t.me/s/telerzd?before=5680",
+      "https://rasp.yandex.ru/thread/R_086E_112?departure_from=2026-07-31&station_from=9607543&station_to=9607774",
+      "https://rasp.yandex.ru/all-transport/serov--moscow"
+    ],
+    "burevestnik": [
+      "https://ar2025.fpc.ru/",
+      "https://t.me/s/fpcrussia?before=2798",
+      "https://t.me/s/tmh_global/6019"
+    ],
+    "demidov": [
+      "https://t.me/s/telerzd?before=8642"
+    ],
+    "kazan": [
+      "https://t.me/s/telerzd?after=8082"
+    ],
+    "arrow": [
+      "https://t.me/s/luchshepoezdom?before=4014"
+    ],
+    "novor": [
+      "https://ar2024.fpc.ru/ru/performance-review/key-projects-2024",
+      "https://t.me/s/telerzd?before=8120",
+      "https://rasp.yandex.ru/thread/R_266M_112?departure_from=2026-12-22+09%3A42%3A00&station_from=9613602",
+      "https://rasp.yandex.ru/all-transport/moscow-kazanskaya--novorossiysk-station"
+    ],
+    "voron": [
+      "https://t.me/s/telerzd?before=7052",
+      "https://www.train-voronezh.ru/",
+      "https://rasp.yandex.ru/all-transport/moscow--voronezh-1"
+    ],
+    "Новосибирск-Главный – Чулымская": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%B7%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D1%8B%D0%B9&date=04.12.2026&dispatch=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9"
+    ],
+    "Новосибирск-Главный – Татарская": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%B7%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D1%8B%D0%B9&date=04.12.2026&dispatch=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9"
+    ],
+    "Клюквенный – Пригородный Простор": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%B7%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D1%8B%D0%B9&date=04.12.2026&dispatch=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9"
+    ],
+    "Новосибирск-Главный – Черепаново": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D0%A7%D0%B5%D1%80%D0%B5%D0%BF%D0%B0%D0%BD%D0%BE%D0%B2%D0%BE&date=29.10.2026&dispatch=%D0%A0%D0%B5%D1%87%D0%BD%D0%BE%D0%B9%20%D0%B2%D0%BE%D0%BA%D0%B7%D0%B0%D0%BB"
+    ],
+    "Ояш – Новосибирск-Главный": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D1%82%D0%B0%D1%81%D0%B8%D0%BD%D0%BE&back=&date=&dispatch=%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B9"
+    ],
+    "Клюквенный – Ложок": [
+      "https://express-prigorod.ru/schedule-new/?arrival=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9&date=02.12.2026&dispatch=%D0%9D%D0%BE%D0%B2%D0%BE%D1%81%D0%B8%D0%B1%D0%B8%D1%80%D1%81%D0%BA-%D0%92%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B9"
+    ],
+    "Иркутск-Сортировочный – Слюдянка I": [
+      "https://irkppk.ru/passengers/timetable"
+    ],
+    "Слюдянка I – Байкал": [
+      "https://irkppk.ru/news/record/1093"
+    ],
+    "Красноярск – Дивногорск": [
+      "https://kraspg.ru/r?date=&from=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%8F%D1%80%D1%81%D0%BA&search=%D0%9D%D0%B0%D0%B9%D1%82%D0%B8&to=%D0%95%D0%BD%D0%B8%D1%81%D0%B5%D0%B9"
+    ],
+    "Красноярск – Мана": [
+      "https://kraspg.ru/r?date=&from=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%8F%D1%80%D1%81%D0%BA&search=%D0%9D%D0%B0%D0%B9%D1%82%D0%B8&to=%D0%95%D0%BD%D0%B8%D1%81%D0%B5%D0%B9"
+    ],
+    "Хабаровск I – Облучье": [
+      "https://expresspk.ru/schedule-changes/2344/"
+    ],
+    "Владивосток – Ружино": [
+      "https://expresspk.ru/schedule-changes/2297/"
+    ],
+    "Владивосток – Мыс Астафьева": [
+      "https://expresspk.ru/news/2378/"
+    ],
+    "Владивосток – Тихоокеанская": [
+      "https://expresspk.ru/news/2378/"
+    ],
+    "Екатеринбург-Пассажирский – Челябинск-Пригородный": [
+      "https://www.svrpk.ru/news/za-dva-goda-kursirovaniia-komfortnye-elektropoezda-finist-po-marsrutu-ekaterinburg-kamensk-uralskii-celiabinsk-perevezli-bolee-500-tysiac-passazirov/"
+    ],
+    "Екатеринбург-Пассажирский – Каменск-Уральский": [
+      "https://www.svrpk.ru/for-passengers/trains-and-routes/elektropoezd-finist/"
+    ],
+    "Ревда – Аэропорт Кольцово": [
+      "https://www.svrpk.ru/for-passengers/trains-and-routes/poezda-v-aeroport-kolcovo/"
+    ],
+    "Екатеринбург-Пассажирский – Шаля": [
+      "https://www.svrpk.ru/news/o-zamene-podviznogo-sostava-na-marsrutax-prigorodnyx-poezdov-v-sverdlovskoi-oblasti/"
+    ],
+    "Екатеринбург-Пассажирский – Бокситы": [
+      "https://www.svrpk.ru/about/general/history/"
+    ],
+    "Омск-Пассажирский – Называевская": [
+      "https://docs.cntd.ru/document/407849351"
+    ],
+    "Омск-Пассажирский – Татарская": [
+      "https://docs.cntd.ru/document/407849351"
+    ],
+    "Ростов-Пригородный – Таганрог-2 (старый вокзал)": [
+      "https://skppk.ru/spravochnik?s=9612913",
+      "https://skppk.ru/novosti-i-sobytiya/izmeneniya-v-raspisanii/izmenenie-raspisaniya-poezdov-s-26-oktyabrya-po-16-noyabrya-2026-goda"
+    ],
+    "Ростов-Пригородный – Азов": [
+      "https://skppk.ru/novosti/vecherniy-poezd-soobscheniem-rostov-azov-stanet-ezhednevnym",
+      "https://skppk.ru/spravochnik?s=9612913"
+    ],
+    "Ростов-Пригородный – Староминская-Тимашевская": [
+      "https://skppk.ru/passazhiram/chemy-obrascheniya-prigorodnyh-poezdov",
+      "https://skppk.ru/spravochnik?s=9612913"
+    ],
+    "Ростов-Пригородный – Кутейниково через Лихую": [
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/izmenenie-raspisaniya-poezdov-s-16-po-27-noyabrya-2026-goda"
+    ],
+    "Ростов-Пригородный – Зимовники": [
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/izmenenie-raspisaniya-poezdov-v-period-s-17-po-27-dekabrya-2026-goda"
+    ],
+    "Волгодонская – Ростов-Пригородный": [
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/izmenenie-raspisaniya-poezdov-v-period-s-17-po-27-dekabrya-2026-goda"
+    ],
+    "Сальск – Ростов-Пригородный": [
+      "https://skppk.ru/passazhiram/chemy-obrascheniya-prigorodnyh-poezdov",
+      "https://skppk.ru/spravochnik?s=9613017"
+    ],
+    "Глубокая – Лихая": [
+      "https://skppk.ru/novosti-i-sobytiya/izmeneniya-v-raspisanii"
+    ],
+    "Минеральные Воды – Кисловодск": [
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/izmenenie-raspisaniya-prigorodnyh-poezdov-s-15-iyunya-po-11-oktyabrya-2026-goda",
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/v-period-s-31-dekabrya-po-10-yanvarya-2027-goda-otmenyayutsya-prigorodnye-poezda"
+    ],
+    "Минеральные Воды – Будённовск": [
+      "https://skppk.ru/spravochnik?s=9613537",
+      "https://skppk.ru/passazhiram/chemy-obrascheniya-prigorodnyh-poezdov"
+    ],
+    "Минеральные Воды – Владикавказ": [
+      "https://skppk.ru/press-centr/blog-kompanii/izmeneniya-v-raspisanii/v-period-s-31-dekabrya-po-10-yanvarya-2027-goda-otmenyayutsya-prigorodnye-poezda",
+      "https://skppk.ru/passazhiram/chemy-obrascheniya-prigorodnyh-poezdov"
+    ],
+    "Махачкала – Дербент": [
+      "https://skppk.ru/novosti/kolichestvo-par-poezdov-v-dagestane-uvelichitsya-s-vvodom-novogo-grafika",
+      "https://skppk.ru/izmeneniya-v-raspisanii/izmenenie-raspisaniya-poezdov-s-04-po-23-oktyabrya-2026-goda"
+    ],
+    "Хасав-Юрт – Махачкала": [
+      "https://skppk.ru/novosti-i-sobytiya/izmeneniya-v-raspisanii",
+      "https://skppk.ru/"
+    ],
+    "Самара – Сызрань-1": [
+      "https://samppk.ru/all-news/izmeneniya-v-raspisanii/s-11-iyunya-2026-goda-na-poligone-ao-samarskaya-ppk-nachinaet-kursirovanie-novyy-podvizhnoy-sostav-s/",
+      "https://samppk.ru/"
+    ],
+    "Самара – Жигулёвск": [
+      "https://samppk.ru/all-news/izmeneniya-v-raspisanii/s-29-iyunya-2026-goda-vnosyatsya-izmeneniya-v-raspisanie-poezdov-na-uchastke-samara-zhigulevskoe-mor/",
+      "https://samppk.ru/passengers/traffic-scheme/"
+    ],
+    "Самара – Бузулук через Колтубанку": [
+      "https://samppk.ru/all-news/izmeneniya-v-raspisanii/poryadok-dvizheniya-prigorodnykh-poezdov-na-novogodnie-prazdnichnye-dni-s-30-dekabrya-2026g-po-11-ya/",
+      "https://samppk.ru/passengers/fare/"
+    ],
+    "Самара – Уфа через Похвистнево": [
+      "https://samppk.ru/all-news/izmeneniya-v-raspisanii/poryadok-dvizheniya-prigorodnykh-poezdov-na-novogodnie-prazdnichnye-dni-s-30-dekabrya-2026g-po-11-ya/",
+      "https://samppk.ru/passengers/fare/"
+    ],
+    "Нижний Новгород-Московский – Гороховец": [
+      "https://vvppk.ru/",
+      "https://vvppk.ru/passazhiram/skachat-raspisanie/"
+    ],
+    "Нижний Новгород-Московский – Урень": [
+      "https://vvppk.ru/novosti/novosti-i-sobytiya/raspisanie-dvizheniya-prigorodnykh-poezdov-izmenitsya-v-predprazdnichnye-i-prazdnichnye-dni-v-nizheg/",
+      "https://vvppk.ru/passazhiram/skachat-raspisanie/"
+    ],
+    "Фролищи – Нижний Новгород": [
+      "https://vvppk.ru/novosti/novosti-i-sobytiya/raspisanie-dvizheniya-prigorodnykh-poezdov-izmenitsya-v-predprazdnichnye-i-prazdnichnye-dni-v-nizheg/"
+    ],
+    "Киров – Светлополянск через Яр": [
+      "https://vvppk.ru/novosti/novosti-i-sobytiya/raspisanie-dvizheniya-prigorodnykh-poezdov-izmenitsya-v-predprazdnichnye-i-prazdnichnye-dni-v-nizheg/"
+    ],
+    "Луза – Христофорово": [
+      "https://vvppk.ru/novosti/novosti-i-sobytiya/raspisanie-dvizheniya-prigorodnykh-poezdov-izmenitsya-v-predprazdnichnye-i-prazdnichnye-dni-v-nizheg/"
+    ],
+    "Калининград-Южный – Зеленоградск-Новый": [
+      "https://kppk39.ru/raspisanie/kaliningrad-zelenogradsk-svetlogorsk/",
+      "https://www.kppk39.ru/izmeneniya-v-raspisanii/raspisanie-elektropoezdov-lastochka-na-primorskikh-napravleniyakh-kaliningradskoy-magistrali-izmenit/"
+    ],
+    "Калининград – Мамоново": [
+      "https://kppk39.ru/raspisanie/kaliningrad-mamonovo/",
+      "https://www.kppk39.ru/izmeneniya-v-raspisanii/prigorodnye-poezda-na-kaliningradskoy-magistrali-budut-kursirovat-po-raspisaniyu-vykhodnogo-i-prazdn/"
+    ],
+    "Калининград – Чернышевское через Черняховск": [
+      "https://kppk39.ru/raspisanie/kaliningrad-chernyakhovsk-chernyshevskoe/",
+      "https://rosgranstroy.ru/checkpoints/207"
+    ],
+    "Владивосток – Советская Гавань": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://t.me/s/telerzd?after=8018",
+      "https://rasp.yandex.ru/thread/R_351YE_112?departure_from=2026-07-23+16%3A03%3A00&station_from=9608404&station_to=9608536",
+      "https://rasp.yandex.ru/thread/R_351YE_112?departure_from=2026-12-22+16%3A47%3A00&station_from=9608641"
+    ],
+    "Владивосток – Благовещенск": [
+      "https://t.me/s/sovgavan?after=8959",
+      "https://rasp.yandex.ru/search/train/?fromId=c75&toId=c11456&when=16+%D0%B8%D1%8E%D0%BB%D1%8F",
+      "https://rasp.yandex.ru/thread/R_027YE_112?departure_from=2026-12-20+07%3A23%3A00&station_from=9608401",
+      "https://rasp.yandex.ru/all-transport/vladivostok-station--blagoveschensk-station"
+    ],
+    "Москва – Владивосток": [
+      "https://t.me/s/sovgavan?after=8959",
+      "https://rasp.yandex.ru/thread/R_010N_112?departure_from=2026-07-26+02%3A53%3A00&station_from=9607195",
+      "https://rasp.yandex.ru/train/moscow--vladivostok"
+    ],
+    "Комсомольск-на-Амуре – Тында": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://rasp.yandex.ru/train/3700-km--tynda-station",
+      "https://www.tutu.ru/poezda/Tynda/Komsomolsk-Na-Amure/",
+      "https://rasp.yandex.ru/thread/R_363YE_112?departure_from=2026-11-22+12%3A01%3A00&station_from=9610801&station_to=9610882"
+    ],
+    "Хабаровск – Чегдомын": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://rasp.yandex.kz/search/train/?fromId=s9608407&toId=s9610899&when=31+%D0%B8%D1%8E%D0%BB%D1%8F",
+      "https://rasp.yandex.ru/thread/R_373YE_112?departure_from=2026-12-18+16%3A40%3A00&station_from=9608401"
+    ],
+    "Иркутск – Наушки": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://rasp.yandex.ru/thread/R_362I_112?departure=2026-07-14",
+      "https://rasp.yandex.ru/thread/R_362I_112?departure_from=2026-12-26+00%3A47%3A00&station_from=9611630&station_to=9611729"
+    ],
+    "Красноярск – Абакан": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://rasp.yandex.ru/train/zlobino-station--abakan-station",
+      "https://rasp.yandex.ru/thread/R_124QI_112?departure_from=2026-12-27&station_from=9608984"
+    ],
+    "Москва – Абакан": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets",
+      "https://rasp.yandex.ru/thread/R_068QI_112?departure_from=2026-07-26+10%3A08%3A00&station_from=9604171",
+      "https://rasp.yandex.ru/thread/R_068QI_112?departure_from=2026-12-26&station_from=9607503&station_to=9607676&to_city=1",
+      "https://rasp.yandex.ru/thread/R_078QI_112?departure_from=2026-07-18+08%3A31%3A00&station_from=9607686&station_to=9607503",
+      "https://rasp.yandex.ru/thread/R_078QI_112?departure_from=2026-12-01&station_from=2000002&station_to=9612402&to_city=1"
+    ],
+    "Югра": [
+      "https://t.me/s/telerzd?before=7052",
+      "https://rasp.yandex.ru/thread/R_049E_112?departure_from=2027-06-13+17%3A40%3A00&station_from=9607928&station_to=9607404",
+      "https://rasp.yandex.ru/thread/R_049E_112?departure_from=2026-12-27+19%3A20%3A00&station_from=9607935&station_to=9607503"
+    ],
+    "Сургут – Москва": [
+      "https://t.me/s/telerzd?before=7052",
+      "https://rasp.yandex.ru/thread/R_059E_112?departure_from=2026-07-26&station_from=9607928",
+      "https://rasp.yandex.ru/thread/R_059E_112?departure_from=2026-12-07&station_from=9612431&station_to=2000003&to_city=1"
+    ],
+    "Тамбов": [
+      "https://t.me/s/telerzd?before=7052",
+      "https://rasp.yandex.kz/thread/R_031V_112?departure_from=2026-07-31&station_from=9605291",
+      "https://rasp.yandex.ru/thread/R_031V_112?departure_from=2026-12-25+21%3A45%3A00&station_from=9605291&station_to=9605076"
+    ],
+    "Курский Соловей": [
+      "https://t.me/s/telerzd?before=7052",
+      "https://rasp.yandex.by/train/vostochny-vokzal--glazunovka",
+      "https://rasp.yandex.ru/thread/R_105M_112?departure_from=2026-12-22+01%3A25%3A00&station_from=9623131"
+    ],
+    "Аврора": [
+      "https://ar2024.fpc.ru/ru/performance-review/key-projects-2024",
+      "https://rasp.yandex.ru/thread/R_741U_112?departure_from=2026-07-27&station_from=9603153&station_to=9603093&to_city=1",
+      "https://rasp.yandex.ru/thread/R_743U_112?departure_from=2026-08-18+18%3A13%3A00&station_from=9603093&station_to=2006004",
+      "https://rasp.yandex.ru/all-transport/sankt-peterburg-moskovskiy--moscow-yaroslavskaya?trainType%5B0%5D=highSpeed",
+      "https://rasp.yandex.ru/thread/R_743U_112?departure_from=2026-12-03+13%3A50%3A00&station_from=9602494&station_to=2006004"
+    ],
+    "Москва – Климов": [
+      "https://t.me/s/luchshepoezdom?before=4014",
+      "https://rasp.msk.ru/poezda/085-moskva-klimov",
+      "https://povagonam.ru/index.php/routes/moskva/klimov/",
+      "https://poezda.biletyplus.ru/poezd-085-ch"
+    ],
+    "kzt": [
+      "https://kazantransport.ru/electric_transport/shedule/"
+    ],
+    "nst": [
+      "https://m.nskgortrans.ru/index.php?m=0013&p=1&r=B&s=1036&t=1&tt=3"
+    ],
+    "lit": [
+      "https://www.lipetskcity.ru/press-center/news/novosti/tramvaynye-marshruty-1k-i-2-prodleny-do-tsentralnogo-rynka-/"
+    ],
+    "irt": [
+      "https://www.irkget.ru/routes/index.htm"
+    ],
+    "prt": [
+      "https://m.gortransperm.ru/routes-list/2/"
+    ],
+    "vot": [
+      "https://www.volgadmin.ru/d/list/news/admvlg/i29770",
+      "https://volgtrans.ru/"
+    ]
+  },
+  "pending": {
+    "Tram · Stary Oskol": [
+      "https://oskoltv.ru/news/konec-jepohi-skorostnoj-tramvaj-starogo-oskola-uhodit-v-istoriju/",
+      "https://poleznygorod.fonar.tv/news/2026/09/02/v-starom-oskole-snova-oprovergli-informaciyu-o-zakrytii-tramvaya"
+    ],
+    "Tram · Achinsk": [
+      "https://mupaget.ru/",
+      "https://base.garant.ru/414797365/3d3a9e2eb4f30c73ea6671464e2a54b5/"
+    ],
+    "Tram · Angarsk": [
+      "https://angarsk-adm.ru/upload/iblock/a5e/krk53lk94tk2893rz91lbhy11h5xzspx/_115.pdf#page=9"
+    ],
+    "Tram · Barnaul": [
+      "https://aviaf.ru/tramvay-4/"
+    ],
+    "Tram · Biysk": [
+      "https://web.lifelines.name/news/2026/9/7/v-biiske-na-osushchestvlenie-tramvainykh-perevozok-napraviat-bolee-44-mln-rublei"
+    ],
+    "Tram · Chelyabinsk": [],
+    "Tram · Izhevsk": [
+      "https://igis-transport.ru/izh/tram"
+    ],
+    "Tram · Kemerovo": [],
+    "Tram · Khabarovsk": [
+      "https://mupget.ru/"
+    ],
+    "Tram · Kolomna": [
+      "https://kolomnagrad.ru/vse-novosti/55840-s-26-oktjabrja-mup-kolomenskij-tramvaj-pristupit-k-kapitalnomu-remontu-puti.html",
+      "https://kolomna-trams.ru/about/"
+    ],
+    "Tram · Krasnodar": [
+      "https://kttu.ru/tram_kttu",
+      "https://proezd.kttu.ru/schedule"
+    ],
+    "Tram · Krasnoyarsk": [
+      "https://mp.mu-kgt.ru/informing/wap/rasp/?rd=1796860800&tt_id=1"
+    ],
+    "Tram · Kursk": [
+      "https://kursk.ru/news/448635-v-kurske-vremenno-izmenitsya-skhema-dvizheniya-tramvaev-na-marshrute-1/"
+    ],
+    "Tram · Magnitogorsk": [
+      "https://www.maggortrans.ru/shedul.html"
+    ],
+    "Tram · Naberezhnye Chelny": [
+      "https://nabchelny.ru/company/page/35/3392",
+      "https://nabchelny.ru/news/62954"
+    ],
+    "Tram · Nizhnekamsk": [
+      "https://www.getnk.ru/"
+    ],
+    "Tram · Nizhny Novgorod": [
+      "https://ecopronn.ru/passengers",
+      "https://asip.cds-nnov.ru/wap/map"
+    ],
+    "Tram · Nizhny Tagil": [
+      "https://tagiltram.ru/raspisanie-tramvaev",
+      "https://ntagil.org/potrebitel/spravka.php?SECTION_ID=4348"
+    ],
+    "Tram · Novocherkassk": [
+      "https://nweek.ru/archives/13326.html"
+    ],
+    "Tram · Novokuznetsk": [],
+    "Tram · Novotroitsk": [
+      "https://ntsk.ru/news/65190"
+    ],
+    "Tram · Omsk": [
+      "https://admomsk.ru/web/guest/services/transport"
+    ],
+    "Tram · Oryol": [
+      "https://muttp.ru/passazhiram/tarify/"
+    ],
+    "Tram · Orsk": [],
+    "Tram · Osinniki": [
+      "https://ru.wikipedia.org/wiki/%D0%9E%D1%81%D0%B8%D0%BD%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
+    ],
+    "Tram · Prokopyevsk": [
+      "https://kuzpress.ru/old/city/17-06-2026/111386.html"
+    ],
+    "Tram · Pyatigorsk": [],
+    "Tram · Rostov-on-Don": [
+      "https://muprtk.ru/marshruts/"
+    ],
+    "Tram · Salavat": [],
+    "Tram · Samara": [
+      "https://sgpress.ru/wp-content/uploads/2026/04/58_30042026.pdf#page=21"
+    ],
+    "Tram · Saratov": [
+      "https://xn--c1a1ae7b.xn--p1ai/",
+      "https://www.vzsar.ru/news/2026/11/30/skorostnoy-tramvay-11-nazvan-veroyatnyy-pobeditel-aykciona-na-45-mlrd.html"
+    ],
+    "Tram · Smolensk": [
+      "https://www.smoladmin.ru/napravleniya-raboty/transport/raspisaniya-dvizheniya/"
+    ],
+    "Tram · Taganrog": [
+      "https://taganrogtram.ru/",
+      "https://tagancity.ru/documents/postanovleniya/2026/2026-02-05_p_308.pdf#page=2"
+    ],
+    "Tram · Tomsk": [
+      "https://www.ttu.tomsk.ru/upload/medialibrary/cdd/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B5%D0%B2%20%D1%81%202019%D0%B3/%E2%84%96%205.pdf#page=1"
+    ],
+    "Tram · Tula": [
+      "https://tula-avtotrans.ru/schedule.html"
+    ],
+    "Tram · Ufa": [],
+    "Tram · Ulan-Ude": [
+      "https://www.tram03.ru/"
+    ],
+    "Tram · Ulyanovsk": [
+      "https://www.transport73.ru/index.php/marshruty-perevozchiki-raspisanie"
+    ],
+    "Tram · Usolye-Sibirskoye": [
+      "https://usolie-citi.ru/news/29246-marshrutnaya-reforma-v-usole-sibirskom-menyaetsya-obschestvennyy-transport.html"
+    ],
+    "Tram · Vladivostok tram": [
+      "https://bigbusroute.com/marshrut/vladivostok-tram-6"
+    ],
+    "Tram · Volzhsky": [],
+    "Tram · Volchansk": [
+      "https://mupvaet.ru/uk/",
+      "https://new.provolchansk.ru/novosti/mer-volchanska-prinyala-uchastie-v-programme-na-oblastnom-televidenii/"
+    ],
+    "Tram · Yaroslavl": [
+      "https://vesti-yaroslavl.ru/novosti/item/106939-v-yaroslavle-tramvaj-1-mogut-zapustit-uzhe-vesnoj"
+    ],
+    "Tram · Yekaterinburg": [
+      "https://ekatgortrans.ru/",
+      "https://www.ekarta-ek.ru/obshchie-razdely/marshruty/"
+    ],
+    "Tram · Zlatoust": [
+      "https://www.zlat-go.ru/news/?ELEMENT_ID=74867"
+    ],
+    "Suburban · АО «ЦППК»": [
+      "https://central-ppk.ru/"
+    ],
+    "Suburban · АО «СЗППК»": [
+      "https://ppk-piter.ru/about/activities/",
+      "https://ppk-piter.ru/new-design-version/files/%D0%A1%D1%85%D0%B5%D0%BC%D0%B0%20%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%BD%D1%8B%D1%85%20%D0%BF%D0%BE%D0%B5%D0%B7%D0%B4%D0%BE%D0%B2%20%D0%90%D0%9E%20%D0%A1%D0%97%D0%9F%D0%9F%D0%9A.pdf",
+      "https://pda.ppk-piter.ru/passenger/lastochka/"
+    ],
+    "Suburban · АО «СППК»": [
+      "https://sevppk.ru/passengers/calc/",
+      "https://sevppk.ru/passengers/schedule/"
+    ],
+    "Suburban · АО «Экспресс-пригород»": [
+      "https://express-prigorod.ru/passazhiram/scheme/",
+      "https://express-prigorod.ru/"
+    ],
+    "Suburban · АО «ВВППК»": [
+      "https://vvppk.ru/passazhiram/skachat-raspisanie/",
+      "https://vvppk.ru/"
+    ],
+    "Suburban · АО «ППК «Черноземье»": [
+      "https://ppkch.ru/",
+      "https://ppkch.ru/page/161"
+    ],
+    "Suburban · АО «Свердловская пригородная компания»": [
+      "https://www.svrpk.ru/for-passengers/trains-and-routes/traffic-scheme/",
+      "https://www.svrpk.ru/about/general/"
+    ],
+    "Suburban · АО «Экспресс Приморья»": [
+      "https://www.expresspk.ru/",
+      "https://expresspk.ru/information/1382"
+    ],
+    "Suburban · АО ППК «Содружество»": [
+      "https://sodruzhestvoppk.ru/kompaniya/o-nas",
+      "https://sodruzhestvoppk.ru/passazhiram/shema-dvizheniya-poezdov",
+      "https://sodruzhestvoppk.ru/files/docs/official/shema2024-1.pdf",
+      "https://sodruzhestvoppk.ru/passazhiram/raspisanie-elektrichek"
+    ],
+    "Suburban · АО «СКППК»": [
+      "https://skppk.ru/o-kompanii",
+      "https://skppk.ru/passazhiram/chemy-obrascheniya-prigorodnyh-poezdov",
+      "https://skppk.ru/"
+    ],
+    "Suburban · АО Пассажирская компания «Сахалин»": [
+      "https://pk-sakhalin.ru/passazhiram/deystvuyuschee-raspisanie-v-faylah",
+      "https://pk-sakhalin.ru/images/docs/tarify/2026/01/stoimost-proezda-v-passazhirskom-poezde-304-i-302-po-stancii-nogliki-klass-obsluzhivaniya-2k-3b-1e-1-1.pdf"
+    ],
+    "Suburban · АО «Байкальская пригородная пассажирская компания»": [
+      "https://irkppk.ru/"
+    ],
+    "Suburban · АО «Пермская пригородная компания»": [
+      "https://ppk59.ru/map/",
+      "https://ppk59.ru/stantions/",
+      "https://ppk59.ru/about/info/"
+    ],
+    "Suburban · АО «Алтай-Пригород»": [
+      "https://altayprigorod.ru/station/",
+      "https://altayprigorod.ru/"
+    ],
+    "Suburban · АО «МТППК»": [
+      "https://mtppk.ru/passengers/raspis/",
+      "https://mtppk.ru/company/about/"
+    ],
+    "Suburban · АО «БППК»": [
+      "https://bppc.ru/"
+    ],
+    "Suburban · АО «Кубань Экспресс-Пригород»": [
+      "https://kep23.ru/prigorodnye-napravleniya",
+      "https://kep23.ru/"
+    ],
+    "Suburban · АО «Кузбасс-пригород»": [
+      "https://kuzbass-prigorod.ru/",
+      "https://mtk42.ru/ru/org/chief/podvedomstvennye-predpriyatiya/"
+    ],
+    "Suburban · ОАО «Волгоградтранспригород»": [
+      "https://volgogradtransprigorod.ru/"
+    ],
+    "Suburban · АО «Саратовская пригородная пассажирская компания»": [
+      "https://sarppk.ru/"
+    ],
+    "Suburban · АО «КППК»": [
+      "https://www.kppk39.ru/"
+    ],
+    "Suburban · АО «Самарская ППК»": [
+      "https://samppk.ru/passengers/traffic-scheme/",
+      "https://samppk.ru/schedule/",
+      "https://samppk.ru/"
+    ],
+    "Suburban · АО «Забайкальская пригородная пассажирская компания»": [
+      "https://zppk.ru/",
+      "https://www.zppk.ru/passazhiram/raspisanie/"
+    ],
+    "Suburban · АО «КрасПригород»": [
+      "https://www.kraspg.ru/",
+      "https://www.kraspg.ru/r"
+    ],
+    "Suburban · АО «Омск-пригород»": [
+      "https://omsk-prigorod.ru/contacts/",
+      "https://newsomsk.ru/news/166950-s_1_yanvarya_izmenitsya_raspisanie_prigorodnx_poez/"
+    ],
+    "Samara–Novy Urengoy 143/144": [
+      "https://t.me/s/telerzd?before=8785"
+    ],
+    "Samara–Adler 337/338": [
+      "https://t.me/s/telerzd?before=8785"
+    ],
+    "Kazan–Adler 385/386": [
+      "https://t.me/s/telerzd?before=8785"
+    ],
+    "Moscow–Saint Petersburg 61/62": [
+      "https://ar2024.fpc.ru/ru/performance-review/key-projects-2024"
+    ],
+    "Saint Petersburg–Samara 63/64": [
+      "https://ar2024.fpc.ru/ru/performance-review/key-projects-2024"
+    ],
+    "Moscow–Chelyabinsk 391/392": [
+      "https://ar2024.fpc.ru/ru/performance-review/key-projects-2024"
+    ],
+    "Khabarovsk–Neryungri 325/326": [
+      "https://ar2024.fpc.ru/ru/appendices/company-assets"
+    ],
+    "Grozny–Volgograd 301/302": [
+      "https://finolive.ru/docs/83/annual_report_2025.pdf#page=103",
+      "https://t.me/s/telerzd/8094"
+    ],
+    "Vorkuta–Labytnangi 643": [
+      "https://t.me/s/newsvorkuta/30494"
+    ],
+    "Nizhny Novgorod–Kazan Regional express": [
+      "https://t.me/s/pro_gzd/5409"
+    ],
+    "Moscow–Adler 83/84": [
+      "https://t.me/s/luchshepoezdom?before=4014"
+    ],
+    "Moscow–Makhachkala 85/86": [
+      "https://t.me/s/luchshepoezdom?before=4014"
+    ],
+    "Moscow–Saint Petersburg 745/746, 749/750 Aurora": [
+      "https://ar2025.fpc.ru/"
+    ],
+    "Tram · Kazan remaining branches": [
+      "https://kazanmetro.ru/shemy/"
+    ],
+    "Tram · Novosibirsk remaining branches": [
+      "https://get-nsk.ru/%D0%BE-%D0%BF%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D0%B8/%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F/"
+    ],
+    "Tram · Lipetsk remaining branches": [
+      "https://www.lipetskcity.ru/press-center/news/novosti/tramvaynye-marshruty-1k-i-2-prodleny-do-tsentralnogo-rynka-/",
+      "https://lipetskcity.ru/press-center/news/novosti/v-raspisanie-tramvaev-2-i-15-vneseny-korrektirovki/"
+    ],
+    "Tram · Irkutsk remaining branches": [
+      "https://www.irkget.ru/routes/index.htm"
+    ],
+    "Tram · Perm remaining branches": [
+      "https://www.gortransperm.ru/"
+    ],
+    "Tram · Volgograd surface remaining branches": [
+      "https://visitvlg.ru/?page=87"
+    ]
+  }
+}

@@ -72,7 +72,7 @@ test('lines, places, stops and cameras of an inset move with it, and lengths are
 const context = vm.createContext({ URLSearchParams });
 vm.runInContext(fs.readFileSync(new URL('../js/maps.js', import.meta.url), 'utf8') + ';globalThis.R = RailMaps', context);
 test('the map is third in the list, and its files load', () => {
-  assert.deepEqual([...context.R.maps].map(m => m.id), ['china', 'japan', 'us']);
+  assert.deepEqual([...context.R.maps].slice(0, 3).map(m => m.id), ['china', 'japan', 'us']);
   assert.equal(loadMap(context.R.maps[2]), null);
   const { map } = read({ map: fs.readFileSync(new URL('../data/us/map.js', import.meta.url), 'utf8') }), used = new Set(map.lines.flatMap(l => [l.path].flat().filter(p => typeof p === 'number')));
   assert.ok(map.tracks.length > 0 && map.tracks.every((_, i) => used.has(i)));

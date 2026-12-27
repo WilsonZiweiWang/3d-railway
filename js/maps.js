@@ -4,7 +4,8 @@ const RailMaps = (() => {
   const maps = [
     { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
     { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] },
-    { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] }
+    { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] },
+    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'], preview: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },
@@ -162,5 +163,16 @@ const RailMaps = (() => {
   // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
   const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
 
-  return { maps, languages, add, get, addRoutes, hasRoutes, addLanguage, language, addText, text, choose, visibleMaps, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, pathError, makeTrack, piecesOf, trackIndexes, linesOnTrack, stopsOf, stopAt, isRecent, boxesTouch };
+  // At the 45° field of view, leave room below a wide map for the figures.
+  function frame(view, width, height) {
+    if (!view.mobileSpan || !width || width >= 640) return view;
+    const tilt = view.whole.tilt;
+    const distance = Math.max(12000, view.mobileSpan * height / width / (2 * Math.tan(Math.PI / 8)));
+    const [lon, lat] = view.origin;
+    const at = [lon, lat - 85 * distance * 2 * Math.tan(Math.PI / 8) / height / view.scale[1] / Math.cos(tilt)];
+    return { ...view, whole: { at, distance, tilt },
+      start: { height: distance * Math.cos(tilt), back: distance * Math.sin(tilt) } };
+  }
+
+  return { maps, languages, add, get, addRoutes, hasRoutes, addLanguage, language, addText, text, choose, visibleMaps, chooseLanguage, filesFor, mapLink, languageIn, decodeBorder, decodePath, pathError, makeTrack, piecesOf, trackIndexes, linesOnTrack, stopsOf, stopAt, isRecent, boxesTouch, frame };
 })();

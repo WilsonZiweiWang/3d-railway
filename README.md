@@ -50,6 +50,13 @@ Rico are drawn in frames beside the mainland. The map is made
 [offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
 directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
 
+## Russia preview
+
+Open [Russia](index.html?map=russia) directly for selected passenger trains,
+seven metro networks and a sample of other urban routes. The preview stays
+out of the regular selector while coverage is incomplete. See the
+[coverage report](tools/russia/coverage.md) and [build instructions](tools/russia/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
@@ -118,7 +125,7 @@ For the United States:
   finished map, but not every line.
 
 The sources for each map are listed under **Sources** at the bottom of that
-map. All three maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+map. All maps use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 available under the [Open Database Licence (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 The United States map also uses data from Amtrak, the Bureau of Transportation
 Statistics, the Federal Railroad Administration and the U.S. Census Bureau, and

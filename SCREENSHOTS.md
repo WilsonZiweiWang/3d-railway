@@ -23,3 +23,7 @@
 ## United States
 
 ![The United States railway network, layers and key figures](screenshots/us.png)
+
+## Russia preview
+
+![Selected Russian passenger routes, layers and mapped operating figures](screenshots/russia.png)
