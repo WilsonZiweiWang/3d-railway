@@ -154,6 +154,12 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:0}
 #note{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(440px,calc(100% - 32px));background:rgba(7,32,58,.96);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;text-align:center}
 #hint{position:absolute;right:12px;top:10px;font-size:12px;color:var(--mut);pointer-events:none}
 @media(max-width:640px){#panel{width:auto;right:12px;max-height:calc(100% - 24px)}#hint{display:none}}
+@media(min-width:641px) and (max-width:900px){
+  .wide-panel #figs,.wide-panel #hint{left:314px}
+  .wide-panel #hint{text-align:right}
+  .wide-panel #zoombar{left:calc(50% + 151px)}
+  .wide-panel .fig{flex-basis:50%;min-width:0;padding-inline:10px}
+}
 </style>
 <section id="stage" aria-label="Interactive 3D rail map" data-ua="Interactive 3D rail map">
 <canvas id="cv"></canvas>
@@ -675,9 +681,13 @@ R.domElement.addEventListener('dblclick',e=>{const r=R.domElement.getBoundingCli
 R.domElement.addEventListener('pointerleave',()=>{if(!menuOpen())tip.style.display='none'});
 
 const panel=document.getElementById('panel'),show=document.getElementById('show');
-document.getElementById('hide').onclick=()=>{panel.style.display='none';show.style.display='block'};
-show.onclick=()=>{panel.style.display='';show.style.display='none'};
-if(innerWidth<640||(M.view.mobileSpan&&innerWidth===640)){panel.style.display='none';show.style.display='block'}
+function setPanel(open){
+  panel.style.display=open?'':'none';show.style.display=open?'none':'block';
+  stage.classList.toggle('wide-panel',open&&!!M.view.mobileSpan);
+}
+document.getElementById('hide').onclick=()=>setPanel(false);
+show.onclick=()=>setPanel(true);
+setPanel(innerWidth>640||(innerWidth===640&&!M.view.mobileSpan));
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   if(M.view.mobileSpan){
