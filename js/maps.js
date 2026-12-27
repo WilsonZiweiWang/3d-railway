@@ -165,9 +165,9 @@ const RailMaps = (() => {
 
   // At the 45° field of view, reserve the control panel and bottom figures
   // before fitting a wide map. The start and whole-map cameras must agree.
-  function frame(view, width, height) {
+  function frame(view, width, height, panel = width > 640 ? 302 : 0) {
     if (!view.mobileSpan || !width || !height) return view;
-    const panel = width > 640 ? 302 : 0;
+    if (panel >= width) return view;
     const focal = height / (2 * Math.tan(Math.PI / 8));
     const fit = view.mobileSpan * focal / (width - panel);
     const west = view.mobileSpan / 2 + (view.whole.at[0] - view.origin[0]) * view.scale[0];

@@ -416,7 +416,10 @@ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();__mapErr
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 // The map's scale for sizes and heights in map units, and the distances below which labels of rank 1 to 3 and small dots show.
 const detail=M.view.detail||1,near={r1:2900,r2:420,r3:150,dots:Infinity,...M.view.near};
-const mapFrame=()=>RailMaps.frame(M.view,stage.clientWidth,stage.clientHeight);
+const panel=document.getElementById('panel'),show=document.getElementById('show');
+const compactPanel=matchMedia('(max-width:640px)');
+const mapFrame=()=>RailMaps.frame(M.view,stage.clientWidth,stage.clientHeight,
+  M.view.mobileSpan&&!compactPanel.matches&&panel.offsetWidth ? panel.offsetLeft+panel.offsetWidth : 0);
 const maxDistance=Math.max(9000,mapFrame().whole.distance);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#07203a');scene.fog=new THREE.Fog('#07203a',maxDistance,maxDistance+17000);
 const cam=new THREE.PerspectiveCamera(45,1,1,Math.max(40000,maxDistance+10000));
@@ -588,12 +591,15 @@ document.getElementById('panel').addEventListener('change',e=>{if(e.target!==all
 let runTrains=!matchMedia('(prefers-reduced-motion: reduce)').matches;const trEl=document.getElementById('trains');trEl.checked=runTrains;
 trEl.addEventListener('change',e=>{trainMesh.visible=runTrains=e.target.checked});trainMesh.visible=runTrains;
 
-let fly=null;
+let fly=null,wholeView=true;
+function manualCamera(){if(M.view.mobileSpan){wholeView=false;fly=null}}
+ctl.addEventListener('start',manualCamera);
 function flyTo(tx,tz,dist,pol=.85,az=0,dur=900){if(window.__tip)__tip.style.display='none';const tg=new THREE.Vector3(tx,0,tz);
+  wholeView=false;
   const pos=new THREE.Vector3(tx+dist*Math.sin(pol)*Math.sin(az),dist*Math.cos(pol),tz+dist*Math.sin(pol)*Math.cos(az));
   fly={t0:performance.now(),dur:dist>2000||cam.position.distanceTo(pos)>3000?1400:dur,p0:cam.position.clone(),q0:ctl.target.clone(),p1:pos,q1:tg};}
 const flyView=v=>flyTo(X(v.at[0]),Z(v.at[1]),v.distance,v.tilt);
-const VIEWS={all:()=>flyView(mapFrame().whole),
+const VIEWS={all:()=>{flyView(mapFrame().whole);wholeView=true},
   stack:()=>{sepEl.value=30;setSepK();applySep();const t=ctl.target;flyTo(t.x,t.z,Math.max(330*detail,cam.position.distanceTo(t)),1.25,.55)}};
 M.regions.forEach(r=>{VIEWS[r.id]=()=>flyView(r)});
 areas.forEach(p=>{const[a,b,c,d]=p.box;VIEWS['p-'+p.name]=()=>flyTo(X((a+c)/2),Z((b+d)/2),Math.min(4200,Math.max(140*detail,Math.max((c-a)*perLon,(d-b)*perLat)*1.35)),.7)});
@@ -606,7 +612,8 @@ function choose(v,label,src){document.querySelectorAll('#pre button').forEach(x=
   if(VIEWS[v]){VIEWS[v]();showFigs(v,label)}}
 document.getElementById('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(b.dataset.v,b.textContent,b)});
 [selP,selC].forEach(s=>s.addEventListener('change',()=>{if(s.value)choose(s.value,s.options[s.selectedIndex].text,s)}));
-{const v=mapFrame(),x=X(v.whole.at[0]),z=Z(v.whole.at[1]);cam.position.set(x,v.start.height,z+v.start.back);ctl.target.set(x,0,z)}ctl.update();
+function positionWhole(v){const x=X(v.whole.at[0]),z=Z(v.whole.at[1]);cam.position.set(x,v.start.height,z+v.start.back);ctl.target.set(x,0,z);ctl.update()}
+positionWhole(mapFrame());
 
 let hl=null,hlTimer=0,blink=null;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -680,18 +687,20 @@ R.domElement.addEventListener('dblclick',e=>{const r=R.domElement.getBoundingCli
   flyTo(hitPt.x,hitPt.z,d>200*detail?Math.max(120*detail,d*.45):d,pol,az,700);choose(null,'',null);showFigs(null)});
 R.domElement.addEventListener('pointerleave',()=>{if(!menuOpen())tip.style.display='none'});
 
-const panel=document.getElementById('panel'),show=document.getElementById('show');
 function setPanel(open){
   panel.style.display=open?'':'none';show.style.display=open?'none':'block';
   stage.classList.toggle('wide-panel',open&&!!M.view.mobileSpan);
 }
-document.getElementById('hide').onclick=()=>setPanel(false);
-show.onclick=()=>setPanel(true);
-setPanel(innerWidth>640||(innerWidth===640&&!M.view.mobileSpan));
+document.getElementById('hide').onclick=()=>{setPanel(false);if(M.view.mobileSpan)size()};
+show.onclick=()=>{setPanel(true);if(M.view.mobileSpan)size()};
+setPanel(M.view.mobileSpan?!compactPanel.matches:innerWidth>=640);
+if(M.view.mobileSpan)compactPanel.addEventListener('change',()=>{setPanel(!compactPanel.matches);size()});
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   if(M.view.mobileSpan){
-    ctl.maxDistance=Math.max(9000,mapFrame().whole.distance);
+    const v=mapFrame();
+    ctl.maxDistance=Math.max(9000,v.whole.distance,wholeView?0:cam.position.distanceTo(ctl.target));
+    if(wholeView){fly=null;positionWhole(v)}
     scene.fog.near=ctl.maxDistance;scene.fog.far=ctl.maxDistance+17000;
     cam.far=Math.max(40000,ctl.maxDistance+10000);
   }
@@ -701,6 +710,7 @@ VIEWS.all();showFigs('all','Whole map');
 
 let last=performance.now();const boxes=[];
 const zoomEl=document.getElementById('zoom'),zL=()=>Math.log(ctl.maxDistance/ctl.minDistance);
+zoomEl.addEventListener('input',manualCamera);
 const d2v=d=>100*(1-Math.log(d/ctl.minDistance)/zL()),v2d=v=>ctl.minDistance*Math.exp((1-v/100)*zL());let zoomDrag=false;
 zoomEl.addEventListener('input',()=>{zoomDrag=true;const dir=cam.position.clone().sub(ctl.target).normalize();cam.position.copy(ctl.target).addScaledVector(dir,v2d(+zoomEl.value));ctl.update()});
 ['change','pointerup','blur'].forEach(ev=>zoomEl.addEventListener(ev,()=>{zoomDrag=false}));

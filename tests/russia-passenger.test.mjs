@@ -42,6 +42,12 @@ test('Russia published branches, operating stops and exclusions survive compilat
   assert(compact.whole.distance > map.view.near.r1);
   assert(compact.whole.distance * 2 * Math.tan(Math.PI / 8) * 390 / 538 > 8200);
   assert.equal(maps.frame(map.view, 1440, 780), map.view);
+  // A 650px viewport can have only 635px of stage width after scrollbar layout.
+  const open = maps.frame(map.view, 635, 830, 302);
+  const hidden = maps.frame(map.view, 635, 830, 0);
+  assert(open.whole.distance > hidden.whole.distance);
+  assert.equal(hidden.whole.at[0], map.view.origin[0]);
+  assert(open.whole.at[0] < hidden.whole.at[0]);
   for (const [width, height] of [[768,1024],[768,656],[1024,1024],[390,538],[901,460],[1024,550]]) {
     const { whole, start, scale } = maps.frame(map.view, width, height);
     const focal = height / (2 * Math.tan(Math.PI / 8));

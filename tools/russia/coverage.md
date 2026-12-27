@@ -24,6 +24,9 @@ operator and corridor links, including unrepresented suburban operators,
 municipal tram networks and long-distance services still awaiting checks.
 The inventory also omits international train segments pending boundary
 and service review. The preview must stay hidden from the normal selector.
+The manually maintained branch inventory detects lost selections during a
+rebuild. It cannot establish national completeness or detect services that
+were never recorded there.
 
 Samara–Adler 337/338, Kazan–Adler 385/386 and Samara–Novy Urengoy 143/144 lack
 matching service paths. Both Vladivostok–Sovetskaya Gavan relations
@@ -44,7 +47,11 @@ airport-internal shuttles and proposed lines.
   Same-name stops within a mode share a key below 350 m for trains or 120 m
   for urban modes. These thresholds can still split or merge interchanges.
   Local station names and available Latin labels stay fixed across languages.
-  Latin spellings from OSM have incomplete operator verification.
+  Of 2,460 station labels, 399 have a separate Latin-script name and 2,061
+  lack one. Of the latter, 2,041 contain no Latin letters and 20 contain
+  isolated Latin letters or Roman numerals. Two slash-separated labels
+  contain only Cyrillic alternatives. Latin spellings from OSM have
+  incomplete operator verification.
 - Each track exception in the stationTracks table is limited to its listed
   passenger relation. The through or terminal tracks tagged yard at Tver,
   Podolsk, Yekaterinburg, Omsk, Yaroslavl, Belogorsk and around Ulan-Ude
