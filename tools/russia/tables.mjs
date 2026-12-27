@@ -280,7 +280,9 @@ export const omissions = {
   'Vladivostok–Sovetskaya Gavan': 'Both directional relations use freight-tagged tracks 755406383 and 997213836.',
   'Irkutsk trams 1 and 3': 'Some platform nodes need review before they can be matched to the track.',
   ...Object.fromEntries(Object.keys(manifest.pending).filter(id => !/^(Samara–|Kazan–Adler)/.test(id)).map(id =>
-    [id, id.startsWith('Tram') ? 'Current tram patterns pending verification.' :
+    [id, ['Tram · Angarsk', 'Tram · Taganrog', 'Tram · Tomsk', 'Tram · Ulan-Ude'].includes(id)
+      ? 'Some routes are mapped. Remaining patterns need current operating evidence or continuous track and stops.' :
+      id.startsWith('Tram') ? 'Current tram patterns pending verification.' :
       id.startsWith('Suburban') ? 'Full operator timetable and branch comparison pending.' :
       'Current calendar and corresponding alignment unconfirmed.'])),
   'Samara–Adler': '337/338 lacks matching geometry. 117/118 is a separate service.',

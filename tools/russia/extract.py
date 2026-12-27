@@ -35,7 +35,8 @@ for r in osmium.FileProcessor(str(cache), osmium.osm.RELATION):
         if m.type == "w" and not m.role.startswith("platform"):
             links.setdefault(m.ref, []).append(str(r.id))
     if not members and r.id in platform_routes:
-        members = [m.ref for m in r.members if m.type == "n" and m.role == "platform"]
+        boarding_roles = ("platform", "platform_entry_only", "platform_exit_only")
+        members = [m.ref for m in r.members if m.type == "n" and m.role in boarding_roles]
         stops.update(members)
     routes[r.id] = dict(tags=dict(r.tags), stops=members)
 

@@ -29,7 +29,16 @@ test('Russia published branches, operating stops and exclusions survive compilat
   assert.equal(names(line('hsr','Сапсан')).length, 9);
   assert(names(line('vlt','6 ·')).some(name => name.includes('Сахалинская')));
   assert.equal(map.lines.filter(l => l.type === 'kdt').length, 16);
-  assert(names(line('ikt','4 ·')).length >= 10);
+  assert.equal(names(line('ikt','4 ·')).at(-1), 'Братская');
+  assert(names(line('cr','Холмск – Томари')).includes('Холмск'));
+  const sestroretsk = names(line('cr','Санкт-Петербург-Финляндский – Сестрорецк'));
+  assert(sestroretsk.includes('Лахта') && sestroretsk.includes('Ольгино'));
+  assert(names(line('tgt','2 ·')).includes('Университет'));
+  const ulan = names(line('uut','1 ·'));
+  assert(ulan.indexOf('Аквабур') < ulan.indexOf('Банк ВТБ'));
+  assert.notEqual(ulan.at(-1), 'Аквабур');
+  assert.equal(ulan[0], 'Шишковка');
+  assert.equal(names(line('uut','4 ·')).at(-1), 'Мелькомбинат');
   assert(names(line('icr','Москва-Пассажирская-Смоленская – Смоленск-Центральный')).length === 4);
   assert(!map.lines.some(l => l.name.includes('undefined')));
   assert(!names(line('spb','2 ·')).includes('Парк Победы'));
@@ -100,6 +109,7 @@ test('Russia sampleRoute, urbanSystem, excluded services and territories', { ski
   for (const [id, end] of [['302148','Кунцевская'],['302147','Москва-Сити'],['17275074','Владивосток']])
     assert(places[find(id).stops.at(-1).stationId].name.startsWith(end));
   assert(!services.some(s => s.mode === 'monorail'));
+  assert.equal(find('4520665').stops.filter(p => p.id === '11572394120').length, 1);
   assert(!find('252540').stops.some(p => places[p.stationId].name.startsWith('Парк Победы')));
   assert(find('17249200').stops.every(p => p.point[0] < 22));
   assert(rules.boundaryPolygons.some(([ring]) => ring.some(([x]) => x < -169)));

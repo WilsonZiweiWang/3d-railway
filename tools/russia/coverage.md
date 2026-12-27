@@ -1,7 +1,7 @@
 # Russia coverage on 27 December 2026
 
-This direct-link preview contains **51,942.2 km** of mapped operating track
-and **3,931 operating stations**. These figures cover 310 matched patterns
+This direct-link preview contains **51,975.9 km** of mapped operating track
+and **3,944 operating stations**. These figures cover 310 matched patterns
 grouped into 303 lines including one construction section. Opposite tracks
 with distinct alignments count separately. Shared geometric edges count once.
 
@@ -37,6 +37,9 @@ contain freight-tagged ways 755406383 and 997213836. Irkutsk tram 4 is mapped
 from the relation's boarding platforms. Other Irkutsk tram patterns still
 need stop or alignment checks. Kazan tram 1 has an endpoint discrepancy.
 Saint Petersburg tram 22 opened after the extract.
+Novocherkassk routes 1 and 3 stopped operating in 2025. [Local report](https://donday.ru/obshhestvo/139048-v-tretij-raz-vozbudili-ugolovnoe-delo-iz-za-ostanovki-tramvaev-v-novocherkasske.html)
+Pyatigorsk 6 is inactive. [Current operator routes](https://www.trampark.ru/passengers/routes/) · [Route record](https://ru.wikiroutes.info/pyatigorsk?routes=22209)
+Volchansk service is suspended during track reconstruction. [Mayor’s update](https://provolchansk.ru/amp/novosti/mer-volchanska-prinyala-uchastie-v-programme-na-oblastnom-televidenii/)
 Moscow Lines 16 and 17 and Saint Petersburg Line 6 extensions need separate
 alignment review. Saint Petersburg Line 2 passes through closed Парк Победы
 without a recorded boarding stop. Exclusions include the closed Moscow
@@ -54,9 +57,14 @@ airport-internal shuttles and proposed lines.
   Local station names and available Latin labels stay fixed across languages.
   For the explicitly listed Ulan-Ude lines and Irkutsk tram 4, platform
   members provide boarding points when the relation lists no stop nodes.
-  Their matching points are projected onto the same relation's tram track
-  within 15 m. Of 3,931 station labels, 461 have a separate Latin-script
-  name. Latin spellings from OSM have incomplete operator verification.
+  Entry-only and exit-only platform members are retained. Their matching
+  points are projected onto the same relation's tram track within 15 m.
+  The Аквабур platform on Ulan-Ude tram 1 was moved from the end of the
+  relation's member list to its position on the loop. The duplicate
+  inbound Баня member is kept only on the return leg.
+  [Boarding direction](https://ru.wikiroutes.info/stops/263978)
+  Of 3,944 station labels, 463 have a separate Latin-script name.
+  Latin spellings from OSM have incomplete operator verification.
 - Each track exception in the stationTracks table is limited to its listed
   passenger relation. The through or terminal tracks tagged yard at Tver,
   Podolsk, Yekaterinburg, Omsk, Yaroslavl, Belogorsk and around Ulan-Ude
@@ -78,5 +86,10 @@ airport-internal shuttles and proposed lines.
   operator's domestic stop is admitted. Display land remains unchanged.
   Kaliningrad retains its geographic location. The compiler places the
   longitude seam away from Chukotka after calculating geographic totals.
-  The generalized outline trims short coastal sections around Kholmsk,
-  Taganrog and Sestroretsk.
+  Coastal allowances restore stops and tracks around Kholmsk, Taganrog,
+  Lakhta and Olgino, including the line toward Sestroretsk.
+
+  The Kholmsk–Tomari relation carries a winter tag in OpenStreetMap. The
+  operator's March and August notices and current timetable establish
+  regular service outside winter. The source register documents that
+  specific exception.

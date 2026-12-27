@@ -504,6 +504,8 @@
       "https://pk-sakhalin.ru/passazhiram/deystvuyuschee-raspisanie-v-faylah"
     ],
     "supplement-4609464": [
+      "https://pk-sakhalin.ru/izmeneniya-v-raspisanii/poezda-prigorodnogo-soobscheniya-s-01-marta-2026-g-menyayut-raspisanie",
+      "https://pk-sakhalin.ru/izmeneniya-v-raspisanii/28-29-30-avgusta-na-uchastke-holmsk-chehov-tomari-sokraschaetsya-dvizhenie-prigorodnyh-poezdov-do-stancii-chehov",
       "https://pk-sakhalin.ru/passazhiram/deystvuyuschee-raspisanie-v-faylah"
     ],
     "supplement-5873779": [
@@ -1170,6 +1172,9 @@
       "first": 10675026534,
       "last": 938204194
     }
+  },
+  "seasonalTagOverrides": {
+    "4609464": "winter"
   },
   "platformStops": [
     4520665,

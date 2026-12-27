@@ -112,6 +112,9 @@ export async function read(root) {
     ['NW',34.77,64.54,34.79,64.57], // Belomorsk
     ['S',47.48,42.96,47.54,43.00], // Makhachkala waterfront
     ['S',47.85,42.57,47.88,42.61], // Caspian coast
+    ['E',141.962,47.041,142.064,47.765], // Western Sakhalin, Kholmsk–Tomari
+    ['S',38.933,47.203,38.939,47.210], // Taganrog tram track by the bay
+    ['NW',30.022,59.989,30.171,60.012], // Lakhta and Olgino embankment
   ]) {
     const polygon = [[[west,south],[east,south],[east,north],[west,north],[west,south]]];
     regions[region].push(polygon);
@@ -139,6 +142,8 @@ export async function read(root) {
   const platformRoutes = new Set((manifest.platformStops ?? []).map(String));
   const services = selection.map(({ id, ref, lineId, source, layer }) => {
     const { tags, stops: routeStops } = routes[id];
+    if (tags.seasonal && tags.seasonal !== 'no' && manifest.seasonalTagOverrides?.[id] !== tags.seasonal)
+      throw Error('Review seasonal tag for relation ' + id);
     // The national extract can lack foreign members of international routes.
     // Select only observed domestic stops for these explicitly reviewed patterns.
     const section = manifest.domesticSections?.[id];
@@ -157,6 +162,20 @@ export async function read(root) {
     // In Novosibirsk the first six stops follow the central section in
     // the relation member list. Restore the east-to-west boarding order.
     if (id === '161212') ids.unshift(...ids.splice(14,6));
+    if (id === '4520665') {
+      // Akvabur is on the loop between the LVRZ entrance and VTB.
+      // Its source member was appended after the return to Shishkovka.
+      const misplaced = ids.indexOf(11572409583);
+      const before = ids.findIndex(key => nodes[key].name === 'Банк ВТБ');
+      if (misplaced <= before || before < 0) throw Error('Review Ulan-Ude tram 1 stop order');
+      ids.splice(before, 0, ...ids.splice(misplaced, 1));
+      // This inbound platform also appears beside its outbound counterpart.
+      // Keep the inbound call in its proper position on the return leg.
+      const inbound = ids.indexOf(11572394120);
+      if (ids[inbound - 1] !== 11572394119 || ids.lastIndexOf(11572394120) === inbound)
+        throw Error('Review Ulan-Ude tram 1 Banʹya platforms');
+      ids.splice(inbound, 1);
+    }
     for (const key of ids) {
       const { name: raw, en, point } = nodes[key];
       if (id === '252540' && raw === 'Парк Победы') continue;
