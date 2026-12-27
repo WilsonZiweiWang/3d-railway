@@ -1,17 +1,17 @@
-# Russia coverage on 26 December 2026
+# Russia coverage on 27 December 2026
 
-This direct-link preview contains **38,397.8 km** of mapped operating track
-and **2,460 operating stations**. These figures cover 150 matched patterns
-grouped into 144 lines including one construction section. Opposite tracks
+This direct-link preview contains **51,942.2 km** of mapped operating track
+and **3,931 operating stations**. These figures cover 310 matched patterns
+grouped into 303 lines including one construction section. Opposite tracks
 with distinct alignments count separately. Shared geometric edges count once.
 
 | Layer | Lines | Comparison with service evidence |
 | --- | ---: | --- |
 | High speed | 1 | Five southbound Sapsan patterns cover nine distinct calls between Санкт-Петербург-Главный and Москва-Октябрьская. Holiday extras 763/764 are excluded. |
-| Intercity | 25 | Includes 136 calls on eastbound Rossiya from Москва-Ярославская to Владивосток. Burevestnik has separate Moscow terminal branches. RZD announced 627 long-distance pairs in the 2024–27 timetable. This sample does not represent that national inventory. |
-| Regional and suburban | 62 | Includes all four Moscow diameters, the 31-stop central circle, city-to-airport trains, both Светлогорск approaches, and selected services from the Caucasus through Siberia and Primorye. |
+| Intercity | 40 | Includes Rossiya, Burevestnik and additional services to Arkhangelsk, Petrozavodsk, the Urals and Zabaykalsk. RZD announced 627 long-distance pairs in the 2024–27 timetable. The mapped patterns cover part of that inventory. |
+| Regional and suburban | 150 | Includes all four Moscow diameters, the 31-stop central circle, city-to-airport trains, and expanded coverage around Saint Petersburg, Sakhalin, Bashkortostan, Altai, Perm, Kuban, Astrakhan, Saratov and the Central Black Earth region. |
 | Metro | 30 | Moscow 17 including branches 4/4А and the five open Line 17 stations, Saint Petersburg 6, Samara 1, Nizhny Novgorod 2, Kazan 1, Yekaterinburg 1, Novosibirsk 2. |
-| Other urban | 25 | Two Volgograd Metrotram branches, selected trams in Moscow, Saint Petersburg, Kaliningrad, Verkhnyaya Pyshma, Kazan, Novosibirsk, Lipetsk, Perm and Volgograd, and the Vladivostok public funicular. |
+| Other urban | 81 | Two Volgograd Metrotram branches, tram lines including Krasnodar, Achinsk, Krasnoyarsk, Pyatigorsk and Ufa, and the Vladivostok public funicular. Tomsk, Taganrog, Angarsk, Irkutsk and Ulan-Ude have partial tram coverage. |
 | Construction | 1 | Ministry-confirmed works near Саблино toward Тосно. Only the initial contiguous part of construction way 1323883192 through node index 12 is shown. It contributes no stops or distance. |
 
 ## Known gaps
@@ -20,18 +20,23 @@ Operator maps, notices and published schedules establish corridors. The
 1 December 2026 OSM snapshot supplies representative directional stop lists
 and geometry. Individual calls, days of operation and all variants have not
 been independently verified. See [the source register](sources.json) for
-operator and corridor links, including unrepresented suburban operators,
-municipal tram networks and long-distance services still awaiting checks.
-The inventory also omits international train segments pending boundary
-and service review. The preview must stay hidden from the normal selector.
+operator and corridor links. The build reports **87 unresolved inventory
+entries**, including city systems and operator-wide checks that remain
+open even where some routes are mapped. The preview stays hidden from the
+normal selector while these major gaps remain.
+Selected services to Minsk, Vitebsk, Ulaanbaatar and Dushanbe are mapped
+between their first and last matched stops in Russia. Track beyond those
+stops and other international services still need coverage review.
 The manually maintained branch inventory detects lost selections during a
 rebuild. It cannot establish national completeness or detect services that
 were never recorded there.
 
 Samara–Adler 337/338, Kazan–Adler 385/386 and Samara–Novy Urengoy 143/144 lack
 matching service paths. Both Vladivostok–Sovetskaya Gavan relations
-contain freight-tagged ways 755406383 and 997213836. Irkutsk tram relations
-have incomplete boarding points. Kazan tram 1 has an endpoint discrepancy. Saint Petersburg tram 22 opened after the extract.
+contain freight-tagged ways 755406383 and 997213836. Irkutsk tram 4 is mapped
+from the relation's boarding platforms. Other Irkutsk tram patterns still
+need stop or alignment checks. Kazan tram 1 has an endpoint discrepancy.
+Saint Petersburg tram 22 opened after the extract.
 Moscow Lines 16 and 17 and Saint Petersburg Line 6 extensions need separate
 alignment review. Saint Petersburg Line 2 passes through closed Парк Победы
 without a recorded boarding stop. Exclusions include the closed Moscow
@@ -47,11 +52,11 @@ airport-internal shuttles and proposed lines.
   Same-name stops within a mode share a key below 350 m for trains or 120 m
   for urban modes. These thresholds can still split or merge interchanges.
   Local station names and available Latin labels stay fixed across languages.
-  Of 2,460 station labels, 399 have a separate Latin-script name and 2,061
-  lack one. Of the latter, 2,041 contain no Latin letters and 20 contain
-  isolated Latin letters or Roman numerals. Two slash-separated labels
-  contain only Cyrillic alternatives. Latin spellings from OSM have
-  incomplete operator verification.
+  For the explicitly listed Ulan-Ude lines and Irkutsk tram 4, platform
+  members provide boarding points when the relation lists no stop nodes.
+  Their matching points are projected onto the same relation's tram track
+  within 15 m. Of 3,931 station labels, 461 have a separate Latin-script
+  name. Latin spellings from OSM have incomplete operator verification.
 - Each track exception in the stationTracks table is limited to its listed
   passenger relation. The through or terminal tracks tagged yard at Tver,
   Podolsk, Yekaterinburg, Omsk, Yaroslavl, Belogorsk and around Ulan-Ude
@@ -73,3 +78,5 @@ airport-internal shuttles and proposed lines.
   operator's domestic stop is admitted. Display land remains unchanged.
   Kaliningrad retains its geographic location. The compiler places the
   longitude seam away from Chukotka after calculating geographic totals.
+  The generalized outline trims short coastal sections around Kholmsk,
+  Taganrog and Sestroretsk.

@@ -18,5 +18,6 @@ for (const { path, url, sha256 } of manifest.downloads) {
   if (file !== target) renameSync(file, target);
   console.log('Verified', path);
 }
-execFileSync('python', [join(dir,'extract.py'), join(base,'russia'), JSON.stringify(selection.map(s => +s.id))],
+execFileSync('python', [join(dir,'extract.py'), join(base,'russia'), JSON.stringify(selection.map(s => +s.id)),
+  JSON.stringify(manifest.platformStops ?? [])],
   { stdio: 'inherit' });

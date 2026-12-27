@@ -10,6 +10,7 @@ from shapely.ops import unary_union
 
 root = Path(sys.argv[1])
 ids = set(json.loads(sys.argv[2]))
+platform_routes = set(json.loads(sys.argv[3])) if len(sys.argv) > 3 else set()
 source = root / "russia-261201.osm.pbf"
 cache = root / "rail-relations.osm.pbf"
 if not cache.exists():
@@ -33,6 +34,9 @@ for r in osmium.FileProcessor(str(cache), osmium.osm.RELATION):
             members.append(m.ref)
         if m.type == "w" and not m.role.startswith("platform"):
             links.setdefault(m.ref, []).append(str(r.id))
+    if not members and r.id in platform_routes:
+        members = [m.ref for m in r.members if m.type == "n" and m.role == "platform"]
+        stops.update(members)
     routes[r.id] = dict(tags=dict(r.tags), stops=members)
 
 nodes, ways = {}, []

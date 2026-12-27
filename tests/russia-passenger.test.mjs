@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { read } from '../tools/russia/adapter.mjs';
-import { expected, selection, omissions } from '../tools/russia/tables.mjs';
+import { expected, selection, omissions, manifest } from '../tools/russia/tables.mjs';
 import { audit } from '../tools/passenger/inventory.mjs';
+import { indexBoundary, inPolygons } from '../tools/passenger/routes.mjs';
 
 const records = JSON.parse(readFileSync(new URL('./fixtures/russia.json', import.meta.url)));
-const skip = !existsSync('downloads/russia/selected.json');
+const cache = new URL('../downloads/russia/selected.json', import.meta.url);
+const skip = !existsSync(cache);
 test('Russia published branches, operating stops and exclusions survive compilation', () => {
   let map;
   runInNewContext(readFileSync(new URL('../data/russia/map.js', import.meta.url), 'utf8'),
@@ -24,6 +27,11 @@ test('Russia published branches, operating stops and exclusions survive compilat
   assert.equal(names(line('icr','Россия')).at(-1), 'Владивосток');
   assert.equal(names(line('cr','МЦК')).length, 31);
   assert.equal(names(line('hsr','Сапсан')).length, 9);
+  assert(names(line('vlt','6 ·')).some(name => name.includes('Сахалинская')));
+  assert.equal(map.lines.filter(l => l.type === 'kdt').length, 16);
+  assert(names(line('ikt','4 ·')).length >= 10);
+  assert(names(line('icr','Москва-Пассажирская-Смоленская – Смоленск-Центральный')).length === 4);
+  assert(!map.lines.some(l => l.name.includes('undefined')));
   assert(!names(line('spb','2 ·')).includes('Парк Победы'));
   assert(!map.lines.some(l => l.name.includes('Ейск') || l.name.includes('монорельс')));
   assert.equal(line('uc','ВСМ').stops.length, 0);
@@ -81,7 +89,7 @@ test('Russia independent inventory includes metro branches and missing corridors
   }
 });
 test('Russia sampleRoute, urbanSystem, excluded services and territories', { skip }, async () => {
-  const { services, places, rules } = await read('downloads/russia');
+  const { services, places, rules } = await read(fileURLToPath(new URL('.', cache)));
   const find = id => services.find(s => s.id === id);
   for (const [id, layer, stops] of Object.values(records)) {
     const s = find(id);
@@ -95,4 +103,16 @@ test('Russia sampleRoute, urbanSystem, excluded services and territories', { ski
   assert(!find('252540').stops.some(p => places[p.stationId].name.startsWith('Парк Победы')));
   assert(find('17249200').stops.every(p => p.point[0] < 22));
   assert(rules.boundaryPolygons.some(([ring]) => ring.some(([x]) => x < -169)));
+});
+
+test('reviewed international patterns keep only domestic stops', { skip }, async () => {
+  const { services, land } = await read(fileURLToPath(new URL('.', cache)));
+  const boundary = indexBoundary(land);
+  assert(Object.keys(manifest.domesticSections).length >= 4);
+  for (const [id, section] of Object.entries(manifest.domesticSections)) {
+    const { stops } = services.find(s => s.id === id);
+    assert.equal(stops[0].id, String(section.first));
+    assert.equal(stops.at(-1).id, String(section.last));
+    assert(stops.every(({ point }) => inPolygons(point, boundary)));
+  }
 });

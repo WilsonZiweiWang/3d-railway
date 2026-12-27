@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { metres, nearest } from '../routes/geo.mjs';
+import { indexBoundary, inPolygons } from '../passenger/routes.mjs';
 import { expected, omissions, selection, stationTracks, manifest } from './tables.mjs';
 
 const areas = [
@@ -31,6 +32,18 @@ const cities = [
   ['prt','Perm','彼尔姆','ペルミ',[56.25, 58.0],26],
   ['vot','Volgograd','伏尔加格勒','ヴォルゴグラード',[44.47, 48.61],57],
   ['vla','Vladivostok','符拉迪沃斯托克','ウラジオストク',[131.899,43.116],2],
+  ['vlt','Vladivostok','符拉迪沃斯托克','ウラジオストク',[131.93,43.10],15],
+  ['act','Achinsk','阿钦斯克','アチンスク',[90.51,56.27],24],
+  ['kdt','Krasnodar','克拉斯诺达尔','クラスノダール',[39.00,45.05],40],
+  ['uut','Ulan-Ude','乌兰乌德','ウラン・ウデ',[107.61,51.83],25],
+  ['tmt','Tomsk','托木斯克','トムスク',[84.98,56.48],23],
+  ['kst','Krasnoyarsk','克拉斯诺亚尔斯克','クラスノヤルスク',[92.94,56.01],23],
+  ['tgt','Taganrog','塔甘罗格','タガンログ',[38.90,47.23],24],
+  ['pyt','Pyatigorsk','皮亚季戈尔斯克','ピャチゴルスク',[43.06,44.04],19],
+  ['uft','Ufa','乌法','ウファ',[56.03,54.77],40],
+  ['nct','Novocherkassk','新切尔卡斯克','ノヴォチェルカッスク',[40.09,47.42],16],
+  ['ikt','Irkutsk','伊尔库茨克','イルクーツク',[104.31,52.28],25],
+  ['agt','Angarsk','安加尔斯克','アンガルスク',[103.88,52.53],24],
 ];
 const modes = {
   subway: [' Metro','地铁','地下鉄','#c84e77'],
@@ -44,9 +57,9 @@ const descriptions = [
   '部分客运线路','主な旅客路線',
 ];
 const scope = [
-  'Partial coverage of long-distance and suburban trains, seven metros and selected urban lines. Many regions, international services and construction projects are missing. Figures cover mapped operating tracks only. Parallel tracks count separately.',
-  '收录部分长途和市郊列车、七个城市的地铁及部分城市轨道交通。许多地区、跨境列车及在建工程尚未收录。数据仅统计图示运营轨道，平行轨道分别计算。',
-  '長距離・近郊列車の一部、7都市の地下鉄と一部の都市交通を収録。多くの地域や国際列車、建設区間が未収録です。集計は掲載した営業線のみで、並行する線路は別々に数えます。',
+  'Partial coverage of intercity and suburban trains, seven metro networks and selected urban rail systems. Some international services are shown between their last mapped stops in Russia. Figures cover mapped operating tracks. Parallel tracks count separately.',
+  '收录部分城际和市郊列车、七个城市的地铁及部分城市轨道交通。部分国际列车仅显示俄罗斯境内已绘制的站点之间的区段。数据统计图示运营轨道，平行轨道分别计算。',
+  '都市間・近郊列車の一部、7都市の地下鉄と一部の都市交通を収録。国際列車の一部はロシア国内の掲載駅間を表示します。集計は掲載した営業線が対象で、並行する線路は別々に数えます。',
 ];
 const evidence = [
   'Operator maps and notices confirm corridors. Stops and tracks follow selected OpenStreetMap routes from 1 December. Individual calls may vary. Crimea and disputed areas are excluded.',
@@ -67,7 +80,7 @@ const view = {
   whole: { at: [78,61.5], distance: 8950, tilt: .46 },
   start: { height: 8050, back: 4000 },
 };
-const dates = ['26 December 2026','2026年12月26日','2026年12月26日'];
+const dates = ['27 December 2026','2026年12月27日','2026年12月27日'];
 const credits = '© OpenStreetMap contributors (ODbL 1.0) · Geofabrik · Natural Earth';
 function language(i, systems, modesByCity) {
   const ui = {
@@ -78,6 +91,7 @@ function language(i, systems, modesByCity) {
   for (const row of areas) ui[row[1]] = row[i + 1];
   for (const row of cities) {
     const key = row[0];
+    if (!systems[key]) continue;
     places[row[1]] = row[i + 1];
     translated[systems[key].name] = row[i + 1] + modes[modesByCity[key]][i];
   }
@@ -121,8 +135,18 @@ export async function read(root) {
     }
   }
   const places = {}, modesByCity = {}, exceptions = {}, aliases = new Map();
+  const domestic = indexBoundary(boundary);
+  const platformRoutes = new Set((manifest.platformStops ?? []).map(String));
   const services = selection.map(({ id, ref, lineId, source, layer }) => {
-    const { tags, stops: ids } = routes[id];
+    const { tags, stops: routeStops } = routes[id];
+    // The national extract can lack foreign members of international routes.
+    // Select only observed domestic stops for these explicitly reviewed patterns.
+    const section = manifest.domesticSections?.[id];
+    const ids = section
+      ? routeStops.filter(key => nodes[key]?.point && inPolygons(nodes[key].point, domestic))
+      : [...routeStops];
+    if (section && (ids[0] !== section.first || ids.at(-1) !== section.last))
+      throw Error('Review domestic endpoints for relation ' + id);
     const works = source === 'works';
     const mode = works ? 'high_speed' : tags.route;
     if (mode in modes) modesByCity[layer] = mode;
@@ -148,10 +172,11 @@ export async function read(root) {
           mode === 'train' && (key === ids[0] || key === ids.at(-1)) ? 2 : 3 };
       }
       let trackPoint = point;
-      if (id === '161212' && [320717129,287665166,319899939,287665147,287665141].includes(key)) {
+      if (platformRoutes.has(id) ||
+          (id === '161212' && [320717129,287665166,319899939,287665147,287665141].includes(key))) {
         const [spot] = ways.filter(w => w.serviceIds.includes(id) && w.tags.railway === 'tram')
           .map(w => nearest(point,w.points)).sort((a,b) => a.metres - b.metres);
-        if (spot.metres > 15) throw Error('Review tram platform ' + key);
+        if (!spot || spot.metres > 15) throw Error('Review tram platform ' + key);
         trackPoint = spot.point;
       }
       stops.push({ id: String(key), stationId, point: trackPoint });
@@ -161,8 +186,11 @@ export async function read(root) {
       const way = ways.find(w => w.id === 1323883192);
       for (const i of [0,12]) stops.push({ id: String(way.nodeIds[i]), point: way.points[i] });
     }
-    const endpoints = tags.from ? tags.from + ' – ' + tags.to : tags.name.split(' (')[0].replace(/^1: /,'');
-    return { id, name: mode in modes ? ref + ' · ' + endpoints : ref,
+    const endpoints = tags.from && tags.to ? tags.from + ' – ' + tags.to :
+      [ids[0],ids.at(-1)].map(key => nodes[key]?.name).filter(Boolean).join(' – ');
+    const name = layer === 'kdt' && ref === '12' ? '12 · Кольцевой маршрут' :
+      mode in modes ? ref + ' · ' + endpoints : ref;
+    return { id, name,
       lineId, mode, layer, stops, status: works ? 'construction' : 'open', publicYearRound: true,
       operator: tags.operator ?? tags.network ?? source, officialRef: manifest.evidence[source][0], inventoryIds: [lineId] };
   });
@@ -186,7 +214,7 @@ export async function read(root) {
     exceptions[id] ??= { evidence: 'Repeated approach ways in relation ' + id };
     exceptions[id].reverseAtStopIds = [stop];
   }
-  const systems = Object.fromEntries(cities.map(([key,city,,,at,distance]) => {
+  const systems = Object.fromEntries(cities.filter(([key]) => modesByCity[key]).map(([key,city,,,at,distance]) => {
     const mode = modes[modesByCity[key]];
     return [key, { name: city + mode[0], city, at, distance, color: mode[3] }];
   }));
