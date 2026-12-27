@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { read } from '../tools/russia/adapter.mjs';
-import { expected } from '../tools/russia/tables.mjs';
+import { expected, selection, omissions } from '../tools/russia/tables.mjs';
+import { audit } from '../tools/passenger/inventory.mjs';
 
 const records = JSON.parse(readFileSync(new URL('./fixtures/russia.json', import.meta.url)));
 const skip = !existsSync('downloads/russia/selected.json');
@@ -41,12 +42,37 @@ test('Russia published branches, operating stops and exclusions survive compilat
   assert(compact.whole.distance > map.view.near.r1);
   assert(compact.whole.distance * 2 * Math.tan(Math.PI / 8) * 390 / 538 > 8200);
   assert.equal(maps.frame(map.view, 1440, 780), map.view);
+  for (const [width, height] of [[768,1024],[768,656],[1024,1024],[390,538],[901,460],[1024,550]]) {
+    const { whole, start, scale } = maps.frame(map.view, width, height);
+    const focal = height / (2 * Math.tan(Math.PI / 8));
+    assert(Math.abs(Math.hypot(start.height,start.back) - whole.distance) < 1e-6);
+    const places = Object.values(map.places);
+    for (const name of ['Балтийск','Комсомольск-на-Амуре'])
+      assert(places.some(([, , label]) => label.startsWith(name)));
+    for (const [lon, lat, label] of places) {
+      const depth = whole.distance + (lat - whole.at[1]) * scale[1] * Math.sin(whole.tilt);
+      const x = width / 2 + (lon - whole.at[0]) * scale[0] * focal / depth;
+      assert(x > (width > 640 ? 302 : 0) && x < width, label + ' outside visible width at ' + width);
+    }
+  }
   const ordinary = { whole: map.view.whole };
   assert.equal(maps.frame(ordinary, 390, 538), ordinary);
 });
 test('Russia independent inventory includes metro branches and missing corridors', () => {
   for (const id of ['4', '4А']) assert(expected.some(row => row.id === 'mos-' + id));
   assert(expected.some(row => row.id === 'Samara–Adler'));
+  const patterns = selection.map(({lineId,source}) => ({
+    inventoryIds: [lineId], officialRef: source, publicYearRound: true, mode: 'rail',
+    status: source === 'works' ? 'construction' : 'open',
+  }));
+  const original = audit(expected, patterns, omissions);
+  assert.deepEqual(original.missing.sort(), Object.keys(omissions).sort());
+  for (const branch of ['mos-4А','icr-Москва – Абакан через Барнаул','hsr-Сапсан']) {
+    const reduced = patterns.filter(p => !p.inventoryIds.includes(branch));
+    const result = audit(expected, reduced, omissions);
+    assert(result.missing.includes(branch));
+    assert(result.errors.includes('Undocumented omission: ' + branch));
+  }
 });
 test('Russia sampleRoute, urbanSystem, excluded services and territories', { skip }, async () => {
   const { services, places, rules } = await read('downloads/russia');

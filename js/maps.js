@@ -163,13 +163,21 @@ const RailMaps = (() => {
   // Whether two [x0, z0, x1, z1] boxes overlap or touch, or are no more than margin apart in x and in z.
   const boxesTouch = (a, b, margin = 0) => a[0] <= b[2] + margin && b[0] <= a[2] + margin && a[1] <= b[3] + margin && b[1] <= a[3] + margin;
 
-  // At the 45° field of view, leave room below a wide map for the figures.
+  // At the 45° field of view, reserve the control panel and bottom figures
+  // before fitting a wide map. The start and whole-map cameras must agree.
   function frame(view, width, height) {
-    if (!view.mobileSpan || !width || width >= 640) return view;
+    if (!view.mobileSpan || !width || !height) return view;
+    const panel = width > 640 ? 302 : 0;
+    const focal = height / (2 * Math.tan(Math.PI / 8));
+    const fit = view.mobileSpan * focal / (width - panel);
+    const west = view.mobileSpan / 2 + (view.whole.at[0] - view.origin[0]) * view.scale[0];
+    const left = width / 2 - west * focal / view.whole.distance;
+    if (fit <= view.whole.distance && width > 900 && left > panel) return view;
     const tilt = view.whole.tilt;
-    const distance = Math.max(12000, view.mobileSpan * height / width / (2 * Math.tan(Math.PI / 8)));
+    const distance = Math.max(12000, fit);
     const [lon, lat] = view.origin;
-    const at = [lon, lat - 85 * distance * 2 * Math.tan(Math.PI / 8) / height / view.scale[1] / Math.cos(tilt)];
+    const at = [lon - panel * distance / (2 * focal * view.scale[0]),
+      lat - 85 * distance / focal / view.scale[1] / Math.cos(tilt)];
     return { ...view, whole: { at, distance, tilt },
       start: { height: distance * Math.cos(tilt), back: distance * Math.sin(tilt) } };
   }

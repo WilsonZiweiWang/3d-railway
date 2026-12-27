@@ -677,7 +677,7 @@ R.domElement.addEventListener('pointerleave',()=>{if(!menuOpen())tip.style.displ
 const panel=document.getElementById('panel'),show=document.getElementById('show');
 document.getElementById('hide').onclick=()=>{panel.style.display='none';show.style.display='block'};
 show.onclick=()=>{panel.style.display='';show.style.display='none'};
-if(innerWidth<640){panel.style.display='none';show.style.display='block'}
+if(innerWidth<640||(M.view.mobileSpan&&innerWidth===640)){panel.style.display='none';show.style.display='block'}
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   if(M.view.mobileSpan){
