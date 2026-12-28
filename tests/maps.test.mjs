@@ -16,6 +16,8 @@ test('previewSwitch', () => {
   assert.equal(R.choose('?map=russia&lang=ja', list).id, 'russia');
   assert.deepEqual(plain(R.visibleMaps(list, 'russia')), list);
   assert.equal(R.choose('?map=unknown', list).id, 'china');
+  const listed = [list[0], { ...list[1], listed: true }];
+  assert.deepEqual(plain(R.visibleMaps(listed, 'china')), listed);
 });
 test('get ignores inherited names', () => assert.equal(R.get('constructor'), undefined));
 test('chooseLanguage', () => {

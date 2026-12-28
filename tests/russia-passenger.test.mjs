@@ -50,9 +50,8 @@ test('Russia published branches, operating stops and exclusions survive compilat
   const maps = runInNewContext(readFileSync(new URL('../js/maps.js', import.meta.url), 'utf8') + '\nRailMaps');
   const ids = list => Array.from(list, m => m.id);
   assert.deepEqual(ids(maps.maps).slice(0,4), ['china','japan','us','russia']);
-  assert.deepEqual(ids(maps.visibleMaps(maps.maps, 'china')), ids(maps.maps.filter(m => !m.preview)));
-  assert.deepEqual(ids(maps.visibleMaps(maps.maps, 'russia')),
-    ids(maps.maps.filter(m => !m.preview || m.id === 'russia')));
+  // Russia is listed in the selector and still marked as a preview.
+  assert.deepEqual(ids(maps.visibleMaps(maps.maps, 'china')), ids(maps.maps));
   assert.equal(maps.maps[3].preview, true);
   const compact = maps.frame(map.view, 390, 538);
   assert.equal(compact.whole.at[0], map.view.origin[0]);

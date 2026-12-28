@@ -5,7 +5,7 @@ const RailMaps = (() => {
     { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
     { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] },
     { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] },
-    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'], preview: true }
+    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },
@@ -30,8 +30,8 @@ const RailMaps = (() => {
     return list.find(m => m.id === id) || list[0];
   };
 
-  // Keep previews out of the selector unless the visitor is already viewing one.
-  const visibleMaps = (list, currentId) => list.filter(m => m.preview !== true || m.id === currentId);
+  // Keep previews out of the selector unless they are listed or the visitor is already viewing one.
+  const visibleMaps = (list, currentId) => list.filter(m => m.preview !== true || m.listed === true || m.id === currentId);
 
   // The language named by ?lang=, or null.
   const languageIn = search => new URLSearchParams(search).get('lang') || null;
