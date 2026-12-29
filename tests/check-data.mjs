@@ -95,6 +95,12 @@ export function checkMap(country, id, texts) {
   }
   (country.land || []).forEach((s, i) => encoded('land ' + (i + 1), s));
   (country.borders || []).forEach((s, i) => encoded('border ' + (i + 1), s));
+  for (const overlay of country.landOverlays ?? []) {
+    named('land overlay name', overlay.name);
+    coord('land overlay label', overlay.at);
+    if (!hex(overlay.color)) err('land overlay color is not a hex colour');
+    encoded('land overlay ring', overlay.ring);
+  }
 
   // One encoded path: whole numbers that decode to at least two different points in range.
   const route = (at, piece) => {
@@ -208,6 +214,7 @@ export function checkMap(country, id, texts) {
   for (const p of Object.values(places)) needPlace(p && p[2]);
   for (const [, s] of systemList) { need('systems', s.name, 'system'); need('places', s.city, 'place'); }
   for (const x of insets) need('ui', x.name, 'inset name');
+  for (const x of country.landOverlays ?? []) need('ui', x.name, 'land overlay name');
   for (const [, l] of lines) {
     need('lines', l.name, 'line'); need('notes', l.note, 'note');
     if (l.building) { need('ui', l.building.kind, 'kind'); need('short', l.building.short, 'short label'); }

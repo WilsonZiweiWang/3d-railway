@@ -129,12 +129,21 @@ test('Lesotho is outside the domestic boundary', () => {
   assert.ok(inPolygons([26.2, -29.1], domestic));
 });
 
-test('the drawn map outlines Lesotho and names main cities in the whole view', () => {
+test('the drawn map shades and labels Lesotho inside its outline', () => {
   let map;
   runInNewContext(files['map.js'], { RailMaps: { add(data) { map = data; } } });
   const holes = input.rules.boundaryPolygons.flatMap(polygon => polygon.slice(1));
   assert.ok(holes.length > 0);
   assert.equal(map.borders.length, holes.length);
+  const [lesotho] = map.landOverlays;
+  assert.equal(lesotho.ring, map.borders[0]);
+  assert.ok(inPolygons(lesotho.at, indexBoundary([[holes[0]]])));
+  assert.equal(input.text.en.ui[lesotho.name], 'Lesotho');
+  for (const lang of ['zh', 'ja']) {
+    let text;
+    runInNewContext(files[lang + '.js'], { RailMaps: { addText(_id, _lang, data) { text = data; } } });
+    assert.ok(text.ui[lesotho.name] && text.ui[lesotho.name] !== lesotho.name);
+  }
   assert.ok(map.view.near.r1 > map.view.whole.distance);
 });
 

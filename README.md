@@ -1,7 +1,8 @@
 # 3D Railway Maps
 
-Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
-Taiwan, Japan, the United States and Russia. Choose a map from the selector.
+Interactive 3D railway maps of Greater China (mainland China, Hong Kong, Macau
+and Taiwan), Japan, the United States, Russia, India (preview), Canada, Germany,
+South Africa (preview) and Australia. Choose a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 

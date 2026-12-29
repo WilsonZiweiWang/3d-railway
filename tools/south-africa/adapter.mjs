@@ -23,6 +23,7 @@ const spelling = {
 };
 const unnamed = { 7046074683: 'Marlboro' };
 const major = new Set(['Johannesburg', 'Pretoria', 'Cape Town', 'Durban', 'KuGompo City (East London)']);
+const lesotho = ['Lesotho', '莱索托', 'レソト'];
 
 const dates = ['29 December 2026', '2026年12月29日', '2026年12月29日'];
 const layers = {
@@ -57,7 +58,7 @@ const links = [['Gautrain', 'gautrain'], ['Gauteng', 'gauteng'], ['Cape Town', '
 
 function language(i) {
   const list = links.map(([name, key]) => '<a href="' + sources.evidence[key].url + '">' + name + '</a>').join(' · ');
-  const ui = { [dates[0]]: dates[i],
+  const ui = { [dates[0]]: dates[i], [lesotho[0]]: lesotho[i],
     Gautrain: 'Gautrain', Metrorail: ['Metrorail', 'Metrorail 通勤铁路', 'メトロレール'][i],
     'Rapid rail': ['Rapid rail', '快速铁路', '高速通勤鉄道'][i],
     'Commuter rail': ['Commuter rail', '通勤铁路', '通勤鉄道'][i] };
@@ -71,6 +72,9 @@ function language(i) {
 // The reviewed snapshot is committed, so this needs nothing from the downloads folder.
 export async function read() {
   const { stops: nodes, ways, boundary, regions } = await json('./selected.json');
+  // The reviewed Natural Earth boundary has one interior ring, around Lesotho.
+  const borders = boundary.flatMap(polygon => polygon.slice(1));
+  if (borders.length !== 1) throw Error('Review the Lesotho boundary in selected.json');
   const places = {}, peers = new Map();
   const services = patterns.map(({ stops: ids, evidenceId, ...pattern }) => {
     const stops = ids.map((id, i) => {
@@ -108,8 +112,8 @@ export async function read() {
   const needed = inventory.filter(row => row.status !== 'excluded');
   return {
     id: 'south-africa', asOf: dates[0], credits, layers, services, ways, places, land: boundary,
-    // The renderer fills outer rings only, so draw enclaves (Lesotho) as borders.
-    borders: boundary.flatMap(polygon => polygon.slice(1)),
+    borders,
+    landOverlays: [{ name: lesotho[0], at: [28.24, -29.54], color: '#285574', ring: borders[0] }],
     expected: needed.map(({ id, kind }) => ({ id, kind })),
     omissions: Object.fromEntries(needed.filter(row => row.reason).map(row => [row.id, row.reason])),
     rules: { stopToleranceMetres: 5, exceptions, boundaryPolygons: boundary },

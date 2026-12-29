@@ -73,6 +73,11 @@ function validate(input) {
     }
   }
   for (const line of input.borders ?? []) line.forEach(coordinate);
+  for (const { at, ring } of input.landOverlays ?? []) {
+    coordinate(at);
+    requireValue(ring.length >= 3, 'Invalid land overlay ring');
+    ring.forEach(coordinate);
+  }
   for (const { box, offset } of input.insets ?? []) {
     coordinate(box.slice(0,2)); coordinate(box.slice(2));
     requireValue(offset.length === 2 && offset.every(Number.isFinite), 'Invalid inset offset');
@@ -148,6 +153,8 @@ function display(input, tracks) {
   const outline = points => encode(points.map(move), outlineUnit);
   return { move, data: {
     view, outlineUnit, land: rings.map(outline), borders: borders.map(outline),
+    ...(input.landOverlays?.length ? { landOverlays: input.landOverlays.map(({ at, ring, ...overlay }) =>
+      ({ ...overlay, at: move(at), ring: outline(ring) })) } : {}),
     insets: insets.map(({ name, box }) => ({ name, box: [...move(box.slice(0,2)), ...move(box.slice(2))] })),
     regions: input.regions.map(({ polygons, at, ...region }) => ({ ...region, at: move(at) })),
     systems: Object.fromEntries(Object.entries(input.systems ?? {}).map(([k,s]) => [k, { ...s, at: move(s.at) }])),
