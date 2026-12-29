@@ -58,6 +58,12 @@ seven metro networks and a sample of other urban routes. Coverage is
 incomplete, so the map is marked as a preview. See the
 [coverage report](tools/russia/coverage.md) and [build instructions](tools/russia/README.md).
 
+## India preview
+
+Open [India](index.html?map=india) for selected intercity and suburban trains,
+metros and the Delhi–Meerut rapid rail line. Coverage is incomplete. See the
+[coverage report](tools/india/coverage.md) and [build instructions](tools/india/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.

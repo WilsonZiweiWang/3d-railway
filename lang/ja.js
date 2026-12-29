@@ -69,6 +69,7 @@ RailMaps.addLanguage('ja', {
     'Greater China': '中華圏',
     'Japan': '日本',
     'United States': 'アメリカ合衆国',
-    'Russia': 'ロシア'
+    'Russia': 'ロシア',
+    'India': 'インド'
   }
 });

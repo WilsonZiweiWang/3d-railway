@@ -10,5 +10,5 @@ RailMaps.addLanguage('en', {
   lineCount: n => n + (n === 1 ? ' line' : ' lines'),
   systemCount: n => n + (n === 1 ? ' system' : ' systems'),
 
-  ui: { 'Russia': 'Russia' }
+  ui: { 'Russia': 'Russia', 'India': 'India' }
 });

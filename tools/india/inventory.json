@@ -1,0 +1,177 @@
+{
+  "asOf": "2026-12-29",
+  "entries": [
+    {
+      "id": "delhi-metro",
+      "kind": "system",
+      "name": "Delhi Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "gurugram-metro",
+      "kind": "system",
+      "name": "Rapid Metro Gurugram",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "noida-metro",
+      "kind": "system",
+      "name": "Noida Metro",
+      "status": "mapped",
+      "source": "https://www.nmrcnoida.com/"
+    },
+    {
+      "id": "namo-bharat",
+      "kind": "system",
+      "name": "Namo Bharat rapid rail, Delhi–Meerut",
+      "status": "partial",
+      "source": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-indias-first-namo-bharat-rrts-and-dedicates-delhi-meerut-namo-bharat-corridor-to-the-nation/",
+      "reason": "The Duhai Depot branch is not mapped because its current service was not confirmed."
+    },
+    {
+      "id": "meerut-metro",
+      "kind": "system",
+      "name": "Meerut Metro",
+      "status": "partial",
+      "source": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-indias-first-namo-bharat-rrts-and-dedicates-delhi-meerut-namo-bharat-corridor-to-the-nation/",
+      "reason": "Reports count 13 stations. The OpenStreetMap route lists 12 and ends at Modipuram."
+    },
+    {
+      "id": "mumbai-metro",
+      "kind": "system",
+      "name": "Mumbai Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "navi-mumbai-metro",
+      "kind": "system",
+      "name": "Navi Mumbai Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "bengaluru-metro",
+      "kind": "system",
+      "name": "Namma Metro, Bengaluru",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kolkata-metro",
+      "kind": "system",
+      "name": "Kolkata Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "chennai-metro",
+      "kind": "system",
+      "name": "Chennai Metro",
+      "status": "mapped",
+      "source": "https://chennaimetrorail.org/"
+    },
+    {
+      "id": "hyderabad-metro",
+      "kind": "system",
+      "name": "Hyderabad Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "ahmedabad-metro",
+      "kind": "system",
+      "name": "Ahmedabad and Gandhinagar Metro",
+      "status": "mapped",
+      "source": "https://www.gujaratmetrorail.com/"
+    },
+    {
+      "id": "pune-metro",
+      "kind": "system",
+      "name": "Pune Metro",
+      "status": "mapped",
+      "source": "https://www.punemetrorail.org/"
+    },
+    {
+      "id": "nagpur-metro",
+      "kind": "system",
+      "name": "Nagpur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kochi-metro",
+      "kind": "system",
+      "name": "Kochi Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "lucknow-metro",
+      "kind": "system",
+      "name": "Lucknow Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kanpur-metro",
+      "kind": "system",
+      "name": "Kanpur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "jaipur-metro",
+      "kind": "system",
+      "name": "Jaipur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "agra-metro",
+      "kind": "system",
+      "name": "Agra Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "indore-metro",
+      "kind": "system",
+      "name": "Indore Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "bhopal-metro",
+      "kind": "system",
+      "name": "Bhopal Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "patna-metro",
+      "kind": "system",
+      "name": "Patna Metro",
+      "status": "mapped",
+      "source": "https://patnametrorail.com/"
+    },
+    {
+      "id": "mumbai-monorail",
+      "kind": "system",
+      "name": "Mumbai Monorail",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mumbai_Monorail",
+      "reason": "Service has been suspended since 20 September 2025 for modernization. No reopening was confirmed."
+    },
+    {
+      "id": "kolkata-tram",
+      "kind": "system",
+      "name": "Kolkata Tramways",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Trams_in_Kolkata",
+      "reason": "Most routes are suspended, and the OpenStreetMap routes lack ordered stops. The routes still running need review."
+    }
+  ]
+}
