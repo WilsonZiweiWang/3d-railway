@@ -59,12 +59,12 @@ export const layers = {
 export const view = {
   origin: [82.8, 22.5], scale: [92, 100], grid: [0, 0], detail: .1, mobileSpan: 2900,
   near: { r1: 3600, r2: 700, r3: 60, dots: 320 },
-  whole: { at: [81, 21.6], distance: 3900, tilt: .46 },
-  start: { height: 3495, back: 1731 },
+  whole: { at: [81, 20.4], distance: 4100, tilt: .46 },
+  start: { height: 3674, back: 1820 },
 };
 
 const titles = ['India · Passenger rail preview', '印度 · 客运铁路预览', 'インド · 旅客鉄道プレビュー'];
-const subtitles = ['Selected passenger services on 29 December 2026', '2026年12月29日的部分客运服务', '2026年12月29日時点の主な旅客列車'];
+const subtitles = ['Selected passenger services', '部分客运服务', '主な旅客列車'];
 export const date = ['29 December 2026', '2026年12月29日', '2026年12月29日'];
 const scope = [
   'This preview shows selected, regularly scheduled public passenger services: intercity, regional and suburban trains, metros and rapid rail. It includes track shared with freight where a mapped passenger service uses it. Freight-only, closed, planned, tourist and seasonal lines are left out. Figures cover the mapped services only, not all of Indian Railways. Each line is drawn in one direction, shared track counts once, and an interchange counts as one station per network.',
