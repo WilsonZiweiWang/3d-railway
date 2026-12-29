@@ -24,6 +24,6 @@
 
 ![The United States railway network, layers and key figures](screenshots/us.png)
 
-## Russia preview
+## Russia
 
-![Selected Russian passenger routes, layers and mapped operating figures](screenshots/russia.png)
+![Russia's main intercity corridors, layers and key figures](screenshots/russia.png)

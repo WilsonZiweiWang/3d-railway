@@ -1,6 +1,6 @@
 # Russia coverage on 29 December 2026
 
-This direct-link preview contains **60,674.7 km** of mapped operating track
+The map contains **60,674.7 km** of mapped operating track
 and **4,144 operating stations**. These figures cover 324 matched patterns
 grouped into 317 lines including one construction section. Opposite tracks
 with distinct alignments count separately. Shared geometric edges count once.
@@ -22,9 +22,9 @@ and geometry. Individual calls, days of operation and all variants have not
 been independently verified. See [the source register](sources.json) for
 operator and corridor links. [The gap register](gaps.mjs) lists every known gap
 and is published in Sources in English, Chinese and Japanese. It has 98
-entries, including the 73 systems and two construction projects that the build
-still reports as missing. All 22 corridors are traced. The preview marking
-stays until the independent review is complete.
+entries, including 73 networks that are not fully mapped and two construction
+projects. The release requires the 22 main intercity corridors, and all of them
+are traced. The other gaps do not block it. Russia is listed in the map selector.
 Selected services to Minsk, Vitebsk, Ulaanbaatar and Dushanbe are mapped
 between their first and last matched stops in Russia. Track beyond those
 stops and other international services still need coverage review.

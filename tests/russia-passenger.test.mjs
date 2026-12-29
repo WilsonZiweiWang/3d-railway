@@ -51,9 +51,16 @@ test('Russia published branches, operating stops and exclusions survive compilat
   const maps = runInNewContext(readFileSync(new URL('../js/maps.js', import.meta.url), 'utf8') + '\nRailMaps');
   const ids = list => Array.from(list, m => m.id);
   assert.deepEqual(ids(maps.maps).slice(0,4), ['china','japan','us','russia']);
-  // Russia is listed in the selector and still marked as a preview.
+  // Russia is an ordinary map in the selector.
   assert.deepEqual(ids(maps.visibleMaps(maps.maps, 'china')), ids(maps.maps));
-  assert.equal(maps.maps[3].preview, true);
+  assert(!('preview' in maps.maps[3]) && !('listed' in maps.maps[3]));
+  const texts = {};
+  for (const lang of ['zh','ja']) runInNewContext(readFileSync(new URL(`../data/russia/${lang}.js`, import.meta.url), 'utf8'),
+    { RailMaps: { addText(id, language, text) { texts[language] = text; } } });
+  for (const subtitle of [map.subtitle, texts.zh.ui[map.subtitle], texts.ja.ui[map.subtitle]]) {
+    assert(subtitle?.trim());
+    assert.doesNotMatch(subtitle, /Preview|预览|プレビュー/);
+  }
   const compact = maps.frame(map.view, 390, 538);
   assert.equal(compact.whole.at[0], map.view.origin[0]);
   assert(compact.whole.distance > map.view.near.r1);
@@ -90,6 +97,16 @@ test('Russia independent inventory includes metro branches and missing corridors
   }));
   const original = audit(expected, patterns, omissions);
   assert.deepEqual(original.missing.sort(), Object.keys(omissions).sort());
+  assert.equal(original.eligible, true);
+  assert(!expected.some(row => row.kind === 'system'));
+  assert.equal(corridors.length, 22);
+  for (const { id } of corridors) {
+    const key = 'corridor-' + id;
+    const reduced = patterns.map(p => ({ ...p, inventoryIds: p.inventoryIds.filter(i => i !== key) }));
+    const result = audit(expected, reduced, { ...omissions, [key]: 'Not traced' });
+    assert(result.missing.includes(key));
+    assert.equal(result.eligible, false, key);
+  }
   for (const branch of ['mos-4А','icr-Москва – Абакан через Барнаул','hsr-Сапсан']) {
     const reduced = patterns.filter(p => !p.inventoryIds.includes(branch));
     const result = audit(expected, reduced, omissions);

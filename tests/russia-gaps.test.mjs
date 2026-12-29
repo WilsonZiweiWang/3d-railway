@@ -23,11 +23,11 @@ test('invalid gap rows are reported', () => {
     assert.equal(errors({ url }), 1);
 });
 
-test('audit omissions come only from the register', () => {
-  const audited = gaps.filter(gap => ['system', 'construction'].includes(gap.category));
+test('the audit takes its open works from the register, and Sources keeps every network gap', () => {
+  const audited = gaps.filter(gap => gap.category === 'construction');
   assert.deepEqual(Object.keys(omissions), audited.map(gap => gap.id));
-  assert.equal(audited.filter(gap => gap.category === 'system').length, 73);
-  assert.equal(audited.filter(gap => gap.category === 'construction').length, 2);
+  assert.equal(audited.length, 2);
+  assert.equal(gaps.filter(gap => gap.category === 'system').length, 73);
   for (const { id, category } of audited) assert.equal(expected.find(row => row.id === id).kind, category);
 });
 

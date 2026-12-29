@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-// Known gaps, published in Sources in three languages. This register is also the only
-// source of the audit's omissions: every system and construction row is one of them.
+// Known gaps, published in Sources in three languages. The construction rows are also the
+// audit's omissions. The other rows are outside the 22 corridors that the audit requires.
 // url defaults to the first link recorded for the same ID in sources.json.
 const { pending } = JSON.parse(readFileSync(new URL('./sources.json', import.meta.url)));
 const languages = ['en', 'zh', 'ja'];

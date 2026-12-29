@@ -1,6 +1,7 @@
-# Russia passenger preview
+# Russia passenger map
 
-Open [the preview](../../index.html?map=russia) locally or add
+The map covers 22 main intercity corridors and selected other passenger routes.
+Open [the map](../../index.html?map=russia) locally or add
 `?map=russia&lang=zh` or `?map=russia&lang=ja` to the served page.
 See [coverage and exclusions](coverage.md) before interpreting the figures.
 
@@ -11,8 +12,8 @@ Run from the repository root with several GB available in downloads and temporar
 
 ```sh
 node tools/russia/fetch.mjs
-node --test tests/russia-passenger.test.mjs
 node tools/passenger/build.mjs russia
+node --test tests/russia-gaps.test.mjs tests/russia-corridors.test.mjs tests/russia-passenger.test.mjs
 node tests/check-data.mjs
 ```
 
@@ -29,7 +30,8 @@ operator gaps and branch IDs. The manifest distinguishes route evidence from
 unresolved leads. Edit these inputs and rerun fetch when changing selections.
 [corridors.mjs](corridors.mjs) lists the 22 main intercity corridors required
 for release. The compiler credits a corridor only when the named service's
-matched track passes its anchor stops in order.
+matched track passes its anchor stops in order. [gaps.mjs](gaps.mjs) lists the
+known gaps published in Sources.
 [routes.json](routes.json) adds reviewed ways to a relation (`connectors`) and
 assembles services that have no relation from the ways of donor relations
 (`composed`). Freight and `passenger=no` ways are rejected.

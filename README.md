@@ -1,8 +1,7 @@
 # 3D Railway Maps
 
 Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
-Taiwan, Japan and the United States, with a preview of Russia. Choose a map
-from the selector.
+Taiwan, Japan, the United States and Russia. Choose a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
@@ -51,11 +50,12 @@ Rico are drawn in frames beside the mainland. The map is made
 [offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
 directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
 
-## Russia preview
+## Russia
 
-Open [Russia](index.html?map=russia) directly for selected passenger trains,
-seven metro networks and a sample of other urban routes. Coverage is
-incomplete, so the map is marked as a preview. See the
+The Russia map covers 22 main intercity corridors, seven metro networks and
+selected suburban and tram routes. Other passenger rail coverage varies. Known
+gaps are listed in Sources on the map. Open it directly with
+[`?map=russia`](https://wilsonziweiwang.github.io/3d-railway/?map=russia). See the
 [coverage report](tools/russia/coverage.md) and [build instructions](tools/russia/README.md).
 
 ## Using the map

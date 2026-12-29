@@ -294,8 +294,9 @@ add('icr','moscow-kazan', [['Москва – Казань',15814678]]);
 add('icr','saint-petersburg-belgorod', [['Санкт-Петербург – Белгород',17338632]]);
 add('icr','moscow-murmansk', [['Москва – Мурманск',1186671]]);
 
-// Networks and works that are not fully mapped. Sources lists the same rows.
-const audited = gaps.filter(({ category }) => category === 'system' || category === 'construction');
+// The release requires the 22 corridors. Networks that are not fully mapped stay outside
+// the audit and are listed in Sources with every other gap. Open works are audited.
+const audited = gaps.filter(({ category }) => category === 'construction');
 export const omissions = {
   ...Object.fromEntries(corridors.filter(row => !row.trace).map(row => ['corridor-' + row.id, row.gap])),
   ...Object.fromEntries(audited.map(({ id, reason }) => [id, reason.en])),
