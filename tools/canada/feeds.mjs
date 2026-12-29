@@ -11,14 +11,14 @@ const without = pattern => name => name.replace(pattern, '');
 const renamed = { Bloor: 'Bloor-Yonge', Yonge: 'Bloor-Yonge', Dundas: 'TMU', 'Eglinton West': 'Cedarvale' };
 const ttc = name => {
   const platform = name.match(/^(.*?)(?: Station)? - .*Platform\b/);
-  return platform ? renamed[platform[1]] ?? platform[1] : name.replace(/ (?:East|West|North|South) Side(?: - .*)?$/, '');
+  return platform ? renamed[platform[1]] ?? platform[1] : name.replace(/ (?:East|West|North|South) Side(?: - .*)?$/, '').replace(/ (?:Outer|Inner) Platform$/, ' Station').replace(/- Dundas Station$/, '- TMU Station');
 };
 const calgary = name => name.replace(/^[SNEW]B /, '').replace(/ ?\(TD Free Fare Zone\)$/, '').replace(/ (?:CTrain )?(?:Station|Staion|Stn)$/, '').replace('Downtown-West Kerby', 'Downtown West-Kerby');
 const edmonton = { 'Metro Line JTTl Track': 'Health Sciences/Jubilee', 'Health Sciences Jubilee': 'Health Sciences/Jubilee', Government: 'Government Centre', 'Kingsway RAH': 'Kingsway/Royal Alex', 'South Campus Ft Edmonton': 'South Campus/Fort Edmonton Park' };
 
 // types: GTFS route types that are rail in that feed. Waterloo Region publishes ION as type 2.
 export const feeds = {
-  via: { zip: 'via.zip', start: '20261228', end: '20270131', types: ['2'], clean: name => name },
+  via: { zip: 'via.zip', start: '20261228', end: '20270131', types: ['2'], clean: without(/ \(EXO\)$/) },
   calgary: { agency: 'calgary_transit', start: '20250113', end: '20250119', types: ['0'], clean: calgary },
   edmonton: { agency: 'edmonton_transit_service', start: '20250113', end: '20250119', types: ['0'],
     clean: name => { const short = name.replace(/\s+/g, ' ').replace(/( Station)? ?$/, ''); return edmonton[short] ?? short; },

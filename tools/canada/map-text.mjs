@@ -61,12 +61,13 @@ export const figureText = {
 // The same station under the names of different operators.
 export const stationAliases = {
   'via/Toronto': 'Toronto Union Station', 'go/Union Station': 'Toronto Union Station', 'up/Union Station': 'Toronto Union Station', 'osm/Toronto Union Station': 'Toronto Union Station',
-  'via/Montréal': 'Gare Centrale', 'osm/Gare centrale de Montréal': 'Gare Centrale', 'osm/Gare Centrale': 'Gare Centrale',
-  'via/Vancouver': 'Pacific Central Station', 'osm/Vancouver Pacific Central': 'Pacific Central Station',
+  'via/Montréal': 'Montréal (Gare Centrale)', 'osm/Gare centrale de Montréal': 'Montréal (Gare Centrale)', 'osm/Gare Centrale': 'Montréal (Gare Centrale)',
+  'exo/Gare Centrale': 'Montréal (Gare Centrale)',
+  'via/Vancouver': 'Vancouver (Pacific Central)', 'osm/Vancouver Pacific Central': 'Vancouver (Pacific Central)',
   'via/Niagara Falls': 'Niagara Falls', 'up/Pearson Airport': 'Toronto Pearson Airport', 'osm/Saint-Lambert': 'Saint-Lambert',
 };
-// Labelled from afar.
-export const major = new Set(['Toronto Union Station', 'Gare Centrale', 'Pacific Central Station', 'Ottawa', 'Québec', 'Halifax', 'Winnipeg', 'Edmonton', 'Jasper', 'Prince Rupert',
+// Stations of long-distance trains labelled from afar.
+export const major = new Set(['Toronto Union Station', 'Montréal (Gare Centrale)', 'Vancouver (Pacific Central)', 'Ottawa', 'Québec', 'Halifax', 'Winnipeg', 'Edmonton', 'Jasper', 'Prince Rupert',
   'Churchill', 'Windsor', 'Moosonee', 'Schefferville', 'Sept-Îles', 'Moncton', 'Saskatoon', 'Senneterre', 'Jonquière', 'White River', 'Cochrane']);
 
 export const view = {

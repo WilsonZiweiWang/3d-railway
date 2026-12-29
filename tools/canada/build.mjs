@@ -144,7 +144,7 @@ function alignmentsOf(row, patterns, correction) {
  */
 export function buildCanada({ inventory, patterns, boundary, land, corrections = {}, asOf }) {
   const services = [], ways = [], places = {}, byName = new Map(), coverage = [], exceptions = {};
-  const station = (stop, feed, rank) => {
+  const station = (stop, feed, rank, far) => {
     const name = stationAliases[`${feed}/${stop.name}`] ?? stop.name, same = byName.get(name) ?? [];
     let id = same.find(k => metres(places[k].point, stop.point) <= SAME_STATION);
     if (!id) {
@@ -152,7 +152,7 @@ export function buildCanada({ inventory, patterns, boundary, land, corrections =
       places[id] = { name, point: stop.point, rank: 3 };
       byName.set(name, [...same, id]);
     }
-    places[id].rank = Math.min(places[id].rank, major.has(name) ? 1 : rank);
+    places[id].rank = Math.min(places[id].rank, far && major.has(name) ? 1 : rank);
     return id;
   };
   for (const row of inventory.services) {
@@ -171,7 +171,7 @@ export function buildCanada({ inventory, patterns, boundary, land, corrections =
         ...(correction.allTracks ? { allowWayIds: correction.ways.map(w => `${row.id}/${w.id}`) } : {}) };
       services.push({ id, lineId: row.id, name: row.name[0], note: row.note[0], mode: row.mode, layer: row.layer, status: 'open', publicYearRound: true,
         operator: row.operator, officialRef: row.officialRef, inventoryIds: [row.id],
-        stops: stops.map((s, k) => ({ id: s.id, point: s.point, stationId: station(s, feed ?? 'osm', row.layer === 'icr' && (k === 0 || k === stops.length - 1) ? 2 : 3) })),
+        stops: stops.map((s, k) => ({ id: s.id, point: s.point, stationId: station(s, feed ?? 'osm', row.layer === 'icr' && (k === 0 || k === stops.length - 1) ? 2 : 3, row.layer === 'icr') })),
         ...(shape ? { officialShape: { points: shape, evidence: row.officialRef } } : {}) });
     });
     coverage.push({ id: row.id, operator: row.operator, mode: row.mode, name: row.name[0], evidence: row.officialRef,

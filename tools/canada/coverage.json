@@ -18,7 +18,7 @@
         "GTFS via"
       ],
       "stations": 72,
-      "first": "Pacific Central Station",
+      "first": "Vancouver (Pacific Central)",
       "last": "Toronto Union Station",
       "km": 4798
     },
@@ -36,7 +36,7 @@
         "GTFS via"
       ],
       "stations": 28,
-      "first": "Gare Centrale",
+      "first": "Montréal (Gare Centrale)",
       "last": "Halifax",
       "km": 1345
     },
@@ -109,7 +109,7 @@
       ],
       "stations": 43,
       "first": "Jonquière",
-      "last": "Gare Centrale",
+      "last": "Montréal (Gare Centrale)",
       "km": 504
     },
     {
@@ -126,7 +126,7 @@
         "GTFS via"
       ],
       "stations": 59,
-      "first": "Gare Centrale",
+      "first": "Montréal (Gare Centrale)",
       "last": "Senneterre",
       "km": 712
     },
@@ -162,7 +162,7 @@
         "GTFS via"
       ],
       "stations": 10,
-      "first": "Gare Centrale",
+      "first": "Montréal (Gare Centrale)",
       "last": "Toronto Union Station",
       "km": 537
     },
@@ -251,7 +251,7 @@
       ],
       "stations": 2,
       "first": "Saint-Lambert",
-      "last": "Gare Centrale",
+      "last": "Montréal (Gare Centrale)",
       "km": 77
     },
     {
@@ -266,8 +266,8 @@
         "OpenStreetMap relation 10945392"
       ],
       "stations": 1,
-      "first": "Pacific Central Station",
-      "last": "Pacific Central Station",
+      "first": "Vancouver (Pacific Central)",
+      "last": "Vancouver (Pacific Central)",
       "km": 57
     },
     {
@@ -542,7 +542,7 @@
         "GTFS exo"
       ],
       "stations": 7,
-      "first": "Gare Centrale",
+      "first": "Montréal (Gare Centrale)",
       "last": "Mont-Saint-Hilaire",
       "km": 35
     },
@@ -689,18 +689,18 @@
       "operator": "Toronto Transit Commission",
       "mode": "tram",
       "name": "501 Queen",
-      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "evidence": "https://www.ttc.ca/service-advisories/Service-Changes/501-301-507-508-Route-change-due-to-construction-ending",
       "feeds": [
         "ttc"
       ],
-      "patterns": 6,
+      "patterns": 9,
       "geometry": [
         "GTFS ttc"
       ],
-      "stations": 63,
+      "stations": 89,
       "first": "Queen St East at Neville Park Blvd",
-      "last": "Humber Loop at The Queensway",
-      "km": 17
+      "last": "Long Branch Loop",
+      "km": 24
     },
     {
       "id": "ttc-504",
@@ -1287,8 +1287,8 @@
       "note": "Only the Canadian part is drawn, up to the border."
     },
     {
-      "services": "go-stouffville",
-      "note": "The January 2025 feed has trains call at Danforth. This was not confirmed with a current GO Transit timetable."
+      "services": "ttc-501, ttc-504, ttc-505, ttc-506, ttc-510, ttc-512",
+      "note": "Where the two directions of a streetcar run on different streets, one direction is drawn. About ten stops served only by the other are not listed, among them King at University (504) and those of the 501 diversion on Adelaide and York."
     },
     {
       "services": "keewatin, tshiuetin",

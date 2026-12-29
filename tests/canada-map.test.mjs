@@ -129,7 +129,7 @@ test('every service and urban area that the map must have is there', () => {
 
 test('stations follow each other as in the timetables', () => {
   const ends = id => { const s = stopsOf(id); return [s[0], s.at(-1)].sort(); };
-  assert.deepEqual(ends('via-canadian'), ['Pacific Central Station', 'Toronto Union Station']);
+  assert.deepEqual(ends('via-canadian'), ['Toronto Union Station', 'Vancouver (Pacific Central)']);
   assert.deepEqual(ends('on-polar-bear'), ['Cochrane', 'Moosonee']);
   const inOrder = (id, expected) => {
     const at = expected.map(name => stopsOf(id).findIndex(s => s.includes(name)));
@@ -167,4 +167,21 @@ test('thousands are written alike in every figure', () => {
 
 test('the names of the main stations show while the whole map is in view', () => {
   assert.ok(canada.view.near.r1 > canada.view.whole.distance);
+});
+
+test('the 501 reaches Long Branch, as it does late in the evening', () => {
+  const stops = stopsOf('ttc-501');
+  assert.ok(stops.some(s => /Long Branch/.test(s)) && stops.some(s => /Humber/.test(s)), stops.join(' | '));
+});
+
+test('station names carry their city or their present name, without the notes of a feed', () => {
+  const all = Object.values(canada.places).map(p => p[2]);
+  assert.ok(all.includes('Vancouver (Pacific Central)') && all.includes('Montréal (Gare Centrale)'));
+  assert.deepEqual(all.filter(n => /\(EXO\)|Platform|Dundas Station|Pacific Central Station|^Gare Centrale$/.test(n)), []);
+});
+
+test('only stations of long-distance trains are named from afar', () => {
+  const first = Object.entries(canada.places).filter(([, p]) => p[3] === 1), served = new Set(canada.lines.filter(l => l.type === 'icr').flatMap(l => l.stops.map(s => Array.isArray(s) ? s[0] : s)));
+  assert.equal(first.filter(([, p]) => p[2] === 'Churchill').length, 1);
+  assert.ok(first.length > 15 && first.every(([id]) => served.has(id)));
 });
