@@ -160,3 +160,7 @@ test('Canada opens from its address and is listed in the selector in every langu
   for (const id of ['en', 'zh', 'ja']) vm.runInContext(fs.readFileSync(new URL(`lang/${id}.js`, root), 'utf8'), loaded);
   assert.deepEqual(['en', 'zh', 'ja'].map(id => vm.runInContext(`RailMaps.language("${id}").ui["Canada"] ?? "Canada"`, loaded)), ['Canada', '加拿大', 'カナダ']);
 });
+
+test('thousands are written alike in every figure', () => {
+  assert.ok(canada.figures.all.every(f => !/\d{4}/.test(f[0])));
+});

@@ -211,7 +211,7 @@ export function buildCanada({ inventory, patterns, boundary, land, corrections =
   const provinceOf = p => { if (!inPolygons(p, last.index)) last = domestic.find(d => inPolygons(p, d.index)) ?? last; return last; };
   const total = corridorLength(map.lines.flatMap(piecesOf), (p, share) => { provinceOf(p).metres += share; });
   const stationsOf = lines => distinctStations([...new Set(lines.flatMap(l => l.stops.map(keyOf)))].map(k => map.places[k]));
-  const figure = (length, stations, lines) => [[Math.round(length / 1000).toLocaleString('en') + ' km', 'sky', figureText.length[0]], [String(stations.length), 'pink', figureText.stations[0]], [String(lines), 'pink', figureText.lines[0]]];
+  const figure = (length, stations, lines) => [[Math.round(length / 1000).toLocaleString('en') + ' km', 'sky', figureText.length[0]], [stations.length.toLocaleString('en'), 'pink', figureText.stations[0]], [String(lines), 'pink', figureText.lines[0]]];
   const all = stationsOf(map.lines), reach = new Map(domestic.map(d => [d.name, new Set()]));
   for (const line of map.lines) for (const piece of piecesOf(line)) for (const p of [piece[0], piece[piece.length >> 1], piece.at(-1)]) reach.get(provinceOf(p).name).add(line.name);
   map.figures = { all: figure(total, all, map.lines.length) };
