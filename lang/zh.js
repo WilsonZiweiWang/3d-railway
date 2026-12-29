@@ -75,6 +75,7 @@ RailMaps.addLanguage('zh', {
     'United States': '美国',
     'Russia': '俄罗斯',
     'Canada': '加拿大',
-    'Germany': '德国'
+    'Germany': '德国',
+    'South Africa': '南非'
   }
 });

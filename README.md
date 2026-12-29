@@ -71,6 +71,15 @@ gaps are listed in Sources on the map. Open it directly with
 [`?map=russia`](https://wilsonziweiwang.github.io/3d-railway/?map=russia). See the
 [coverage report](tools/russia/coverage.md) and [build instructions](tools/russia/README.md).
 
+## South Africa preview
+
+Open [South Africa](index.html?map=south-africa) for the Gautrain and PRASA's
+Metrorail commuter lines around Johannesburg, Pretoria, Cape Town, Durban and
+East London. It shows passenger trains only, so its figures leave out most of the
+national network. Three running lines are not mapped yet. See the
+[coverage report](tools/south-africa/coverage.md) and
+[build instructions](tools/south-africa/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.

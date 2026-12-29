@@ -8,7 +8,8 @@ const RailMaps = (() => {
     { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'] },
     { id: 'australia', name: 'Australia', short: 'Australia', folder: 'data/australia', languages: ['ja', 'zh'] },
     { id: 'canada', name: 'Canada', short: 'Canada', folder: 'data/canada', languages: ['zh', 'ja'] },
-    { id: 'germany', name: 'Germany', short: 'Germany', folder: 'data/germany', languages: ['zh', 'ja'] }
+    { id: 'germany', name: 'Germany', short: 'Germany', folder: 'data/germany', languages: ['zh', 'ja'] },
+    { id: 'south-africa', name: 'South Africa', short: 'South Africa', folder: 'data/south-africa', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },
