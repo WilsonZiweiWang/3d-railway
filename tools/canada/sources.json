@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "file": "via.zip",
+      "publisher": "VIA Rail Canada",
+      "url": "https://www.viarail.ca/sites/all/files/gtfs/viarail.zip",
+      "page": "https://www.viarail.ca/en/developer-resources",
+      "edition": "valid 2 November 2026 – 3 March 2027",
+      "fetched": "2026-12-29",
+      "licence": "Open Government Licence – Canada",
+      "use": "VIA Rail trains, stations and track",
+      "sha256": "495cf169e6061ed4c1d823ec0c0824938efe2f04d8732291aac7bf41e5e426c5"
+    },
+    {
+      "file": "statcan.zip",
+      "publisher": "Statistics Canada",
+      "url": "https://www150.statcan.gc.ca/n1/pub/23-26-0003/2025001/zip/canadian_public_transit_network_database.zip",
+      "page": "https://www150.statcan.gc.ca/n1/pub/23-26-0003/232600032025001-eng.htm",
+      "edition": "Canadian Public Transit Network Database 2025, corrected May 2025, with feeds of January 2025",
+      "fetched": "2026-12-29",
+      "licence": "Open Government Licence – Canada",
+      "use": "City and commuter lines",
+      "sha256": "1befd038dd9d5b45d3efb5d09190778173d8526b76a5ee0f119a1dde7d7496e3"
+    },
+    {
+      "file": "clipping.geojson",
+      "publisher": "Statistics Canada",
+      "url": "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Digital_boundary_files/MapServer/0/query?where=1%3D1&outFields=PRUID,PRNAME&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0005&f=geojson",
+      "page": "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Digital_boundary_files/MapServer",
+      "edition": "2021 digital boundary file, provinces and territories",
+      "fetched": "2026-12-29",
+      "licence": "Open Government Licence – Canada",
+      "use": "Cuts trains at the border and measures route length by province",
+      "sha256": "073eb5faf880e9ead0eb7c7deea62ac9545c6bea4601e0c757bc317d4a5b1eb0"
+    },
+    {
+      "file": "land.geojson",
+      "publisher": "Statistics Canada",
+      "url": "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/0/query?where=1%3D1&outFields=PRUID,PRNAME&outSR=4326&geometryPrecision=3&maxAllowableOffset=0.01&f=geojson",
+      "page": "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer",
+      "edition": "2021 cartographic boundary file, provinces and territories",
+      "fetched": "2026-12-29",
+      "licence": "Open Government Licence – Canada",
+      "use": "Coast and provincial outlines",
+      "sha256": "b40033cd2e48078a43522a0e426350e386eea6487f45037982fe770f34f22fcd"
+    }
+  ],
+  "openStreetMap": {
+    "publisher": "OpenStreetMap contributors",
+    "page": "https://www.openstreetmap.org/copyright",
+    "licence": "Open Database License 1.0",
+    "use": "Track and stops of services the feeds lack, and stations opened since January 2025. The queries are in osm.mjs; coverage.json records the date of the data."
+  }
+}
