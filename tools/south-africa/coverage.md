@@ -54,6 +54,7 @@ Current operating limits shown on the map:
 - PRASA's timetables were read through independent mirrors (prasaai.co.za and Next Train), because no
   complete operator copy was found. The Gauteng edition dates from March 2026, KwaZulu-Natal from
   April and East London from February. Later notices override them where they conflict.
+  The owner accepted these mirrors as the source of stop lists for this preview on 29 December 2026.
 - The Lenasia and Kariega reports are ministerial replies read through the same mirror.
 - Cape Town was checked during the reduced summer timetable of 14 December to 10 January. The June
   2026 government notice confirms the regular lines.
