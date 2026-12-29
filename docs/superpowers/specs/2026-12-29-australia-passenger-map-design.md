@@ -1,0 +1,25 @@
+# Australia passenger railway map
+
+## Goal and coverage
+
+Add Australia to the existing 3D railway map selector. The country ranking used total railway kilometres, including freight. The owner chose passenger service as the map's coverage, so the map will show track only where it carries an included passenger service. The Sources panel will explain the difference.
+
+The proposed service rule includes scheduled trains open to the public with advertised boarding and alighting, including reservation-only and seasonal intercity trains such as the Ghan, Indian Pacific and Great Southern. It also covers regional rail, suburban rail, metros and trams. It excludes freight-only and industrial rail, closed lines, construction, coach replacements, private shuttles and heritage or sightseeing excursions, including trips that return to their starting station. A temporarily replaced train counts only where the operator confirms the underlying passenger train service is still in scope. Use one dated service snapshot. Document the search across every state and territory, including places where no services meet the rule.
+
+## Approaches
+
+- Use public timetables and GTFS shapes alone. This keeps the map close to publisher data for covered networks, but leaves gaps for services whose timetables lack usable geometry.
+- **Proposed.** Use operator timetables or static GTFS to decide which services and stops exist. Prefer verified timetable shapes where available. For gaps, trace routes on Geoscience Australia's rail geometry between verified stops. This allows a service to be verified independently of the track data and uses the same map structure as the existing countries.
+- Trace an independently curated list of routes entirely against the national track data. This simplifies geometry sourcing but requires rebuilding urban service patterns and checking them separately against a large set of published timetables.
+
+## Data and integration
+
+Start from official sources including [Transport NSW](https://opendata.transport.nsw.gov.au/developers/documentation), [Transport Victoria](https://opendata.transport.vic.gov.au/dataset/gtfs-schedule), [Queensland Translink](https://www.data.qld.gov.au/dataset/general-transit-feed-specification-gtfs-translink), [Adelaide Metro](https://www.adelaidemetro.com.au/developer-info), [Transport Canberra](https://www.transport.act.gov.au/contact-us/information-for-developers), [Transwa](https://www.transwa.wa.gov.au/tickets-times/train-timetables) and [Journey Beyond](https://greatsouthernrail.com.au/guest-information/timetables/). Check WA metro and Queensland long-distance operator feeds as part of the inventory. The [Geoscience Australia Foundation Rail Infrastructure dataset](https://services.ga.gov.au/gis/rest/services/Foundation_Rail_Infrastructure/MapServer/1) is CC BY 4.0. Use each source only for purposes its terms allow, record the license and attribution for redistributed data, and ask about unclear terms before incorporating that data.
+
+Reuse the repository's Node tools and map format. Keep Australia source tables or generation scripts and generated data in country-specific directories. Add one selector entry and map names in the shared language catalogs where needed. Use the existing Australian English service and station names, translate shared UI labels, and use the existing name fallback for country-specific names with no translation. Use the existing renderer, show separate intercity and regional, suburban, and metro or tram controls, and start with a view of the whole country. Add Australia source and coverage notes through the existing Sources panel. Work stays in this worktree and is committed locally. Adding dependencies or spending money requires separate approval.
+
+## Acceptance criteria
+
+1. **Passenger coverage.** A dated source inventory covers each state and territory and reconciles the generated lines by operator and mode. It accounts for every eligible service found, including representative routes such as the Indian Pacific, a NSW TrainLink interstate route, Queensland Rail regional trains, Sydney Metro and Melbourne trams. The generated dataset contains no freight-only or bus-replacement service. Any unresolved discrepancy is listed with the affected service and source.
+2. **Data validity.** `node tests/check-data.mjs` and `node --test tests/*.test.mjs` pass. Repeatable Australia-specific verification checks line and stop totals against the inventory, route continuity, and the distance from stations to their rendered paths using the repository's 50-metre station tolerance. The source list records the date, license or timetable reference, and attribution for each input used.
+3. **Browser use and regression.** On an unused local port, capture evidence that Australia loads by direct URL and from the selector, the three service groups are present, and toggling groups and selecting an intercity route work. Confirm Greater China, Japan, United States and Russia still load from the selector with no map or data loading errors.

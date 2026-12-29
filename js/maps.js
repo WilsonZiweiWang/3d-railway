@@ -5,7 +5,8 @@ const RailMaps = (() => {
     { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
     { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] },
     { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] },
-    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'] }
+    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'] },
+    { id: 'australia', name: 'Australia', short: 'Australia', folder: 'data/australia', languages: ['ja', 'zh'] }
   ];
   const languages = [
     { id: 'en', name: 'English' },
