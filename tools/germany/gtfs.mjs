@@ -123,7 +123,8 @@ export function classify(route, agency) {
   if (/\b(?:SEV|Ersatzbus|Schienenersatzverkehr)\b/i.test(`${raw} ${route.route_long_name}`)) return { excluded: 'Rail replacement bus' };
   const left = LEFT_OUT.find(([operator, names]) => operator.test(agency) && names.test(raw));
   if (left) return { excluded: left[2] };
-  if (urban) return { category: urban, label: raw || route.route_id, highSpeed: false };
+  // Some operators file their U-Bahn lines as trams.
+  if (urban) return { category: /^U\d/.test(raw) ? 'metro' : urban, label: raw || route.route_id, highSpeed: false };
   const name = numbered(raw.replace(/^IC (?=RE\d)/, ''), agency);
   const suburban = /^S(?:-Bahn)?\s*(\d.*)?$/.exec(name);
   if (type === 109 || suburban) return { category: 'sbahn', label: suburban ? 'S' + (suburban[1] ?? '') : name, highSpeed: false };

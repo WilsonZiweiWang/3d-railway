@@ -93,6 +93,7 @@ test('sorts basic rail routes by name into the five categories', () => {
   assert.deepEqual(of(2, 'SAB'), ['regional', 'SAB', false]);
   assert.deepEqual(of(1, 'U6'), ['metro', 'U6', false]);
   assert.deepEqual(of(0, 'M10'), ['tram', 'M10', false]);
+  assert.deepEqual(of(0, 'U3', 'VerkehrsAG Nürnberg'), ['metro', 'U3', false]);
   assert.deepEqual(of(109, 'S 3'), ['sbahn', 'S3', false]);
 });
 

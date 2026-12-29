@@ -10,7 +10,8 @@ const HOP = 150, LONGEST = 12000;       // real track has points closer than LON
 const BEND = 45, BOTH = 25, BACK = 150; // degrees; past BACK the train reverses
 const DEGREE = 111195;
 
-const MARKER = /\((?:Gr|fr)\)$/;        // the feed's border points, such as "Horka(Gr)"
+// The feed's border points, such as "Horka(Gr)", and the station for Ostritz, which is across the river in Poland.
+const MARKER = /\((?:Gr|fr)\)$|^Krzewina Zgorzelecka/;
 const cellOf = (x, y) => Math.floor(x / CELL) * 100000 + Math.floor(y / CELL);
 
 // The polygons of a boundary relation that Overpass gives with its geometry.
