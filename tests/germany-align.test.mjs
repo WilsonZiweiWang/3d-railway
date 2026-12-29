@@ -80,3 +80,20 @@ test('places a stop in the country of its station, whatever its platform says', 
   feed.stops.get('p').parent = 'station';
   assert.deepEqual(align(pattern, feed, border).stops.map(stop => stop.id), ['b', 'c']);
 });
+
+test('takes the candidate shape without a long straight end, when another serves the same stops', () => {
+  const good = line([8.2, 51], [8.3, 51.02], 60).concat(line([8.3, 51.02], [8.5, 51.02], 60).slice(1)), bad = [[8.203, 51.0005], ...good.slice(50)];
+  const { feed, pattern } = feedOf(bad, { a: ['A', [8.2, 51]], b: ['B', [8.5, 51.02]] });
+  feed.shapes.set('t', good);
+  pattern.shapeIds.push('t');
+  pattern.candidates.set('t', pattern.candidates.get('s'));
+  const found = align(pattern, feed, border);
+  assert.equal(found.reason, null);
+  assert.equal(found.shapeId, 't');
+});
+
+test('sees a hop that crosses the border by its bend abroad', () => {
+  const found = run([[7.9, 51.1], [7.95, 51], [8.05, 51.002], ...line([8.06, 51.004], [8.3, 51.05])], { a: ['A', [8.06, 51.004]], b: ['B', [8.3, 51.05]] });
+  assert.match(found.reason ?? '', /gap/i);
+  assert.ok(found.parts.flat().every(([x]) => x >= 8.05));
+});

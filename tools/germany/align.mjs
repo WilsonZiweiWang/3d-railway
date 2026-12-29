@@ -157,19 +157,21 @@ function fit(parts, stops) {
 
 // {eligible, parts, stops, shapeId, reason}. `parts` is the sourced track inside Germany, `stops` the German stations served, in order.
 // `reason` tells why the pattern isn't fully represented, or is null. What the shape does support is still returned.
+// Of the shapes that fit, the one whose longest edge is shortest is taken: a jump at the end of a shape has no bend to tell it by.
 export function align(pattern, { stops, shapes }, border) {
   const calls = platforms => platforms.map(id => {
     const stop = stops.get(id), parent = stop?.parent || id;
     return { id: parent, name: stop?.name, point: stop?.point, home: stops.get(parent)?.point ?? stop?.point };
   }).filter(({ name, home }) => !MARKER.test(name ?? '') && (!home || border.inside(home))).map(({ home, ...stop }) => stop);
-  let best = null;
+  let best = null, chosen = null;
   for (const id of pattern.shapeIds) {
     const shape = shapes.get(id);
     if (!shape || shape.length < 2) continue;
+    const whole = splitHops(shape), domestic = border.clip(shape), parts = whole.parts.flatMap(part => border.clip(part));
+    const hops = whole.hops.flatMap(hop => border.clip(hop)).map(part => [part[0], part.at(-1)]);
     for (const platforms of pattern.candidates.get(id).values()) {
-      const domestic = border.clip(shape), served = calls(platforms);
+      const served = calls(platforms);
       if (!served.length && domestic.reduce((sum, part) => sum + lengthOf(part), 0) < CROSSING) continue;
-      const split = domestic.map(splitHops), parts = split.flatMap(({ parts }) => parts), hops = split.flatMap(({ hops }) => hops);
       const lost = served.find(({ point }) => !point), miss = lost ? null : fit(domestic, served);
       let reason = null;
       if (lost) reason = `No position for ${lost.name ?? lost.id}`;
@@ -179,11 +181,13 @@ export function align(pattern, { stops, shapes }, border) {
       else if (hops.length) reason = `Gap of ${Math.round(hops.reduce((sum, [a, b]) => sum + metres(a, b), 0))} m in the shape near ${hops[0][0].join(', ')}`;
       const found = { eligible: true, shapeId: id, parts, reason,
         stops: served.filter(stop => stop.point && (!reason || parts.length && !fit(parts, [stop]))) };
-      if (!reason) return found;
-      if (!best || lengthOf(parts.flat()) > lengthOf(best.parts.flat())) best = found;
+      if (!reason) {
+        const longest = Math.max(...parts.map(part => part.reduce((most, p, i) => i ? Math.max(most, metres(part[i - 1], p)) : 0, 0)));
+        if (!chosen || longest < chosen.longest) chosen = { found, longest };
+      } else if (!best || lengthOf(parts.flat()) > lengthOf(best.parts.flat())) best = found;
     }
   }
-  if (best) return best;
+  if (chosen ?? best) return chosen?.found ?? best;
   const eligible = calls(pattern.stopIds).length > 0;
   const missing = !pattern.shapeIds.some(id => shapes.get(id)?.length > 1);
   return { eligible: eligible && missing, parts: [], stops: [], shapeId: null, reason: eligible && missing ? 'No shape in the feed' : null };

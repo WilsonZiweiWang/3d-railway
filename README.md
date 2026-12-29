@@ -60,7 +60,7 @@ directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
 The map draws the routes of the nationwide timetable of 26 December 2026
 ([GTFS.DE](https://www.gtfs.de/en/feeds/)), for services running until 25 January
 2027. Tracks used only by freight are left out, and international trains stop at
-the border. It shows 1,336 lines and 11,837 stations and stops. Coverage of each
+the border. It shows 1,335 lines and 11,837 stations and stops. Coverage of each
 type of train and the known gaps are in the Sources panel and in the
 [build notes](tools/germany/README.md).
 

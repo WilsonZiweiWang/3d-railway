@@ -47,7 +47,7 @@ and the map passes the validator of `js/maps.js`.
 | Category | Eligible | Represented | Share | Lines |
 | --- | ---: | ---: | ---: | ---: |
 | Long-distance | 1,243 | 1,242 | 99.92% | 82 |
-| Regional | 4,627 | 4,627 | 100% | 650 |
+| Regional | 4,627 | 4,627 | 100% | 649 |
 | S-Bahn | 1,770 | 1,770 | 100% | 157 |
 | U-Bahn and Stadtbahn | 668 | 668 | 100% | 103 |
 | Tram and light rail | 2,479 | 2,420 | 97.62% | 344 |
@@ -68,13 +68,14 @@ Their other track is drawn; nothing is drawn across a gap.
 
 ## Left out
 
-- Buses, ferries, the Wuppertal suspension railway, funiculars and airport
-  people movers (route types 3, 4, 6 and 7).
+- Buses, ferries, the Wuppertal suspension railway, funiculars, airport
+  people movers, the Dortmund H-Bahn and the Stuttgart rack railway, line 10
+  (route types 3, 4, 6 and 7).
 - Buses filed as trams or trains: most "tram" lines of VAG Nuremberg, RNV 77 and
   685, Dresden 98B and a few others. `LEFT_OUT` in `gtfs.mjs` lists them.
 - Excursion trains and car shuttle trains.
-- Not in the timetable at all: the trams of Schöneiche (88) and Woltersdorf (87),
-  and trains that do not run in these weeks.
+- Not in the timetable at all, as far as we found: the trams of Schöneiche (88)
+  and Woltersdorf (87), Basel tram 8 to Weil am Rhein, and trains that do not run in these weeks.
 
 ## How it works
 
@@ -87,10 +88,20 @@ Their other track is drawn; nothing is drawn across a gap.
 - Routes are cut at the national border, which can leave several pieces. No
   station is invented there. A train that only passes through without a stop
   counts from 2 km of track.
+- Several shapes can fit one pattern. The one whose longest straight edge is
+  shortest is drawn, since a jump at the end of a shape cannot be told by a bend.
 - A stop must be within 300 m of its shape; the drawn stop sits on the line.
 - Track within 30 m side by side is merged, once per layer (`tracks.mjs`).
 - A station takes the name and position its trains use most, without platform
   notes. Entries with the same name within 400 m are one station.
+
+## Known faults
+
+- The feed files some lines twice, so they are listed and counted twice: Cologne
+  and Bonn 16 and 18 (tram and Stadtbahn), Karlsruhe S2 (S-Bahn and tram), and
+  Saarbrücken 1 and S1.
+- A few stop names keep a platform or bus note, such as "Oberursel Hohemark
+  Bussteig 2".
 
 ## Spot checks
 
