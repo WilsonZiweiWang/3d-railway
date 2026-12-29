@@ -1,0 +1,3690 @@
+{
+  "asOf": {
+    "iso": "2026-12-29",
+    "label": "29 December 2026"
+  },
+  "osm": {
+    "date": "2026-12-29T00:00:00Z",
+    "server": "https://overpass-api.de/api/interpreter",
+    "terms": "© OpenStreetMap contributors, Open Database License 1.0 https://www.openstreetmap.org/copyright",
+    "sha256": "F5CA9051DFE4A7E593500DB2F06297A1FCC5242A9B8CC877722AEE494C5A526C"
+  },
+  "downloads": [
+    {
+      "path": "india/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239EEC57AC17F100A11E2536CFFC56752C318B50AE765B0918FF7AAB4CE8F255",
+      "terms": "Natural Earth 1:10m v5.1.2, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "path": "india/ne_10m_admin_1_states_provinces.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+      "sha256": "22D0E3AD85EB3E27F17CABF8BA2D50E554FBC27A87796FF891D958185DA62FB5",
+      "terms": "Natural Earth 1:10m v5.1.2, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "path": "india/ne_10m_admin_1_states_provinces_lines.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces_lines.geojson",
+      "sha256": "1A1F30CCAAF4CC9C4BDE34266F0B8CBB955D3A4CF254B756912255F2EC7C75B6",
+      "terms": "Natural Earth 1:10m v5.1.2, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ],
+  "use": "Evidence pages were read for reference. No timetable or artwork is copied.",
+  "evidence": {
+    "pib-metro": {
+      "title": "Metro rail network across the country, Ministry of Housing and Urban Affairs, 28 December 2026",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48",
+      "type": "ministry"
+    },
+    "pmo-delhi": {
+      "title": "Prime Minister's Office on the Delhi Metro sections of 8 March 2026",
+      "url": "https://www.pmindia.gov.in/en/news_updates/pm-to-inaugurate-and-lay-the-foundation-stone-of-multiple-development-projects-worth-around-%E2%82%B933500-crore-in-delhi-on-8th-march/",
+      "type": "government"
+    },
+    "nmrc": {
+      "title": "Noida Metro Rail Corporation",
+      "url": "https://www.nmrcnoida.com/",
+      "type": "operator"
+    },
+    "pmo-meerut": {
+      "title": "Prime Minister's Office on Namo Bharat and Meerut Metro, 22 February 2026",
+      "url": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-indias-first-namo-bharat-rrts-and-dedicates-delhi-meerut-namo-bharat-corridor-to-the-nation/",
+      "type": "government"
+    },
+    "mum-chembur": {
+      "title": "List of Mumbai Metro stations",
+      "url": "https://en.wikipedia.org/wiki/List_of_Mumbai_Metro_stations",
+      "type": "secondary"
+    },
+    "pmo-kolkata": {
+      "title": "Prime Minister's Office on the Kolkata Metro sections of 22 August 2025",
+      "url": "https://www.pmindia.gov.in/en/news_updates/pm-lays-foundation-stone-inaugurates-multiple-development-projects-worth-over-rs-5200/",
+      "type": "government"
+    },
+    "cmrl": {
+      "title": "Chennai Metro Rail Limited",
+      "url": "https://chennaimetrorail.org/",
+      "type": "operator"
+    },
+    "gmrc": {
+      "title": "Gujarat Metro Rail Corporation",
+      "url": "https://www.gujaratmetrorail.com/",
+      "type": "operator"
+    },
+    "pune": {
+      "title": "Pune Metro, Maharashtra Metro Rail Corporation",
+      "url": "https://www.punemetrorail.org/",
+      "type": "operator"
+    },
+    "patna": {
+      "title": "Patna Metro rail guide, checked 20 December 2026",
+      "url": "https://patnametrorail.com/",
+      "type": "secondary"
+    },
+    "openings-2026": {
+      "title": "Metro rail in 2026: new lines open in nine Indian cities, Propnewstime, 22 December 2026",
+      "url": "https://propnewstime.com/latestnewsstories/NDMzNDQ=/metro-rail-in-2026-new-lines-open-in-nine-indian-cities",
+      "type": "press"
+    },
+    "train-12302": {
+      "title": "Train 12302 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12302",
+      "type": "timetable site"
+    },
+    "train-12306": {
+      "title": "Train 12306 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12306",
+      "type": "timetable site"
+    },
+    "train-12952": {
+      "title": "Train 12952 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12952",
+      "type": "timetable site"
+    },
+    "train-22221": {
+      "title": "Train 22221 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22221",
+      "type": "timetable site"
+    },
+    "train-15017": {
+      "title": "Train 15017 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/15017",
+      "type": "timetable site"
+    },
+    "train-12425": {
+      "title": "Train 12425 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12425",
+      "type": "timetable site"
+    },
+    "train-12584": {
+      "title": "Train 12584 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12584",
+      "type": "timetable site"
+    },
+    "train-12004": {
+      "title": "Train 12004 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12004",
+      "type": "timetable site"
+    },
+    "train-12001": {
+      "title": "Train 12001 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12001",
+      "type": "timetable site"
+    },
+    "train-12957": {
+      "title": "Train 12957 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12957",
+      "type": "timetable site"
+    },
+    "train-12985": {
+      "title": "Train 12985 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12985",
+      "type": "timetable site"
+    },
+    "train-20408": {
+      "title": "Train 20408 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20408",
+      "type": "timetable site"
+    },
+    "train-20840": {
+      "title": "Train 20840 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20840",
+      "type": "timetable site"
+    },
+    "train-22812": {
+      "title": "Train 22812 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22812",
+      "type": "timetable site"
+    },
+    "train-22824": {
+      "title": "Train 22824 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22824",
+      "type": "timetable site"
+    },
+    "train-20818": {
+      "title": "Train 20818 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20818",
+      "type": "timetable site"
+    },
+    "train-12441": {
+      "title": "Train 12441 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12441",
+      "type": "timetable site"
+    },
+    "train-20502": {
+      "title": "Train 20502 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20502",
+      "type": "timetable site"
+    },
+    "train-22414": {
+      "title": "Train 22414 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22414",
+      "type": "timetable site"
+    },
+    "train-12432": {
+      "title": "Train 12432 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12432",
+      "type": "timetable site"
+    },
+    "train-22691": {
+      "title": "Train 22691 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22691",
+      "type": "timetable site"
+    },
+    "train-12841": {
+      "title": "Train 12841 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12841",
+      "type": "timetable site"
+    },
+    "train-12008": {
+      "title": "Train 12008 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12008",
+      "type": "timetable site"
+    },
+    "train-12127": {
+      "title": "Train 12127 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/12127",
+      "type": "timetable site"
+    },
+    "train-26651": {
+      "title": "Train 26651 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/26651",
+      "type": "timetable site"
+    },
+    "train-20641": {
+      "title": "Train 20641 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20641",
+      "type": "timetable site"
+    },
+    "train-20672": {
+      "title": "Train 20672 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20672",
+      "type": "timetable site"
+    },
+    "train-26752": {
+      "title": "Train 26752 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/26752",
+      "type": "timetable site"
+    },
+    "train-22232": {
+      "title": "Train 22232 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/22232",
+      "type": "timetable site"
+    },
+    "train-20704": {
+      "title": "Train 20704 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/20704",
+      "type": "timetable site"
+    },
+    "train-16604": {
+      "title": "Train 16604 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/16604",
+      "type": "timetable site"
+    },
+    "train-90777": {
+      "title": "Train 90777 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/90777",
+      "type": "timetable site"
+    },
+    "train-97041": {
+      "title": "Train 97041 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/97041",
+      "type": "timetable site"
+    },
+    "train-95403": {
+      "title": "Train 95403 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/95403",
+      "type": "timetable site"
+    },
+    "train-95011": {
+      "title": "Train 95011 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/95011",
+      "type": "timetable site"
+    },
+    "train-98002": {
+      "title": "Train 98002 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/98002",
+      "type": "timetable site"
+    },
+    "train-98701": {
+      "title": "Train 98701 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/98701",
+      "type": "timetable site"
+    },
+    "train-99010": {
+      "title": "Train 99010 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/99010",
+      "type": "timetable site"
+    },
+    "train-61021": {
+      "title": "Train 61021 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/61021",
+      "type": "timetable site"
+    },
+    "train-61015": {
+      "title": "Train 61015 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/61015",
+      "type": "timetable site"
+    },
+    "train-99801": {
+      "title": "Train 99801 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/99801",
+      "type": "timetable site"
+    },
+    "train-40001": {
+      "title": "Train 40001 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/40001",
+      "type": "timetable site"
+    },
+    "train-41001": {
+      "title": "Train 41001 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/41001",
+      "type": "timetable site"
+    },
+    "train-47201": {
+      "title": "Train 47201 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/47201",
+      "type": "timetable site"
+    },
+    "train-47151": {
+      "title": "Train 47151 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/47151",
+      "type": "timetable site"
+    },
+    "train-47233": {
+      "title": "Train 47233 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/47233",
+      "type": "timetable site"
+    },
+    "train-66585": {
+      "title": "Train 66585 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/66585",
+      "type": "timetable site"
+    }
+  },
+  "largeStations": [
+    {
+      "family": "rail",
+      "name": "Mumbai CSMT"
+    },
+    {
+      "family": "rail",
+      "name": "Jogeshwari"
+    }
+  ],
+  "major": [
+    "New Delhi",
+    "Mumbai Central",
+    "Howrah Junction",
+    "Guwahati",
+    "Chennai Central",
+    "KSR Bengaluru",
+    "Thiruvananthapuram Central",
+    "Jammu Tawi",
+    "Ranchi",
+    "Bhubaneswar",
+    "Lucknow",
+    "Nagpur Junction",
+    "Bhopal Junction",
+    "Varanasi Junction",
+    "Patna Junction",
+    "Agartala",
+    "Mangaluru Central"
+  ],
+  "services": [
+    {
+      "relation": 447214,
+      "line": "del-1",
+      "name": "Red Line · Rithala – Shaheed Sthal",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Rithala",
+        "Rohini West",
+        "Rohini East",
+        "Madhuban Chowk",
+        "Kohat Enclave",
+        "Netaji Subhash Place",
+        "Keshav Puram",
+        "Kanhaiya Nagar",
+        "Inderlok",
+        "Shastri Nagar",
+        "Pratap Nagar",
+        "Pul Bangash",
+        "Tis Hazari",
+        "Kashmere Gate",
+        "Shastri Park",
+        "Seelampur",
+        "Welcome",
+        "Shahdara",
+        "Mansarovar Park",
+        "Jhilmil",
+        "Dilshad Garden",
+        "Shaheed Nagar",
+        "Raj Bagh",
+        "Rajendra Nagar",
+        "Shyam Park",
+        "Mohan Nagar",
+        "Arthala",
+        "Hindon River",
+        "Shaheed Sthal"
+      ]
+    },
+    {
+      "relation": 447210,
+      "line": "del-2",
+      "name": "Yellow Line · Samaypur Badli – Millennium City Centre",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Samaypur Badli",
+        "Rohini Sector 18, 19",
+        "Haiderpur Badli Mor",
+        "Jahangirpuri",
+        "Adarsh Nagar",
+        "Azadpur",
+        "Model Town",
+        "GTB Nagar",
+        "Vishwa Vidyalaya",
+        "Vidhan Sabha",
+        "Civil Lines",
+        "Kashmere Gate",
+        "Chandni Chowk",
+        "Chawri Bazaar",
+        "New Delhi",
+        "Rajiv Chowk",
+        "Patel Chowk",
+        "Central Secretariat",
+        "Seva Teerth",
+        "Lok Kalyan Marg",
+        "Jor Bagh",
+        "Dilli Haat - INA",
+        "A.I.I.M.S.",
+        "Green Park",
+        "Hauz Khas",
+        "Malviya Nagar",
+        "Saket",
+        "Qutab Minar",
+        "Chhatarpur",
+        "Sultanpur",
+        "Ghitorni",
+        "Arjan Garh",
+        "Guru Dronacharya",
+        "Sikanderpur",
+        "M G Road",
+        "IFFCO Chowk",
+        "Millennium City Centre Gurugram"
+      ]
+    },
+    {
+      "relation": 8037669,
+      "line": "del-3",
+      "name": "Blue Line · Dwarka Sector 21 – Noida Electronic City",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Dwarka Sector 21",
+        "Dwarka Sector 8",
+        "Dwarka Sector 9",
+        "Dwarka Sector 10",
+        "Dwarka Sector 11",
+        "Dwarka Sector 12",
+        "Dwarka Sector 13",
+        "Dwarka Sector 14",
+        "Dwarka - Kakrola",
+        "Dwarka Mor",
+        "Nawada",
+        "Uttam Nagar West",
+        "Uttam Nagar East",
+        "Janakpuri West",
+        "Janakpuri East",
+        "Tilak Nagar",
+        "Subhash Nagar",
+        "Tagore Garden",
+        "Rajouri Garden",
+        "Ramesh Nagar",
+        "Moti Nagar",
+        "Kirti Nagar",
+        "Shadipur",
+        "Patel Nagar",
+        "Rajendra Place",
+        "Karol Bagh",
+        "Jhandewalan",
+        "Ramakrishna Ashram Marg",
+        "Rajiv Chowk",
+        "Barakhambha Road",
+        "Mandi House",
+        "Supreme Court",
+        "Indraprastha",
+        "Yamuna Bank",
+        "Akshardham",
+        "Mayur Vihar - I",
+        "Mayur Vihar Extension",
+        "New Ashok Nagar",
+        "Noida Sector 15",
+        "Noida Sector 16",
+        "Noida Sector 18",
+        "Botanical Garden",
+        "Noida Golf Course",
+        "Noida City Centre",
+        "Noida Sector 34",
+        "Noida Sector 52",
+        "Noida Sector 61",
+        "Noida Sector 59",
+        "Noida Sector 62",
+        "Noida Electronic City"
+      ]
+    },
+    {
+      "relation": 2535795,
+      "line": "del-4",
+      "name": "Blue Line branch · Yamuna Bank – Vaishali",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Yamuna Bank",
+        "Laxmi Nagar",
+        "Nirman Vihar",
+        "Preet Vihar",
+        "Karkarduma",
+        "Anand Vihar",
+        "Kaushambi",
+        "Vaishali"
+      ]
+    },
+    {
+      "relation": 8037666,
+      "line": "del-5",
+      "name": "Green Line · Inderlok – Brigadier Hoshiyar Singh",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Inderlok",
+        "Ashok Park Main",
+        "Punjabi Bagh",
+        "Punjabi Bagh West",
+        "Shivaji Park",
+        "Madipur",
+        "Paschim Vihar East",
+        "Paschim Vihar West",
+        "Peeragarhi",
+        "Udyog Nagar",
+        "Surajmal Stadium",
+        "Nangloi",
+        "Nangloi Railway Station",
+        "Rajdhani Park",
+        "Mundka",
+        "Mundka Industrial Area",
+        "Ghevra",
+        "Tikri Kalan",
+        "Tikri Border",
+        "Pandit Shree Ram Sharma",
+        "Bahadurgarh City",
+        "Brigadier Hoshiyar Singh"
+      ]
+    },
+    {
+      "relation": 2535796,
+      "line": "del-5b",
+      "name": "Green Line branch · Kirti Nagar – Ashok Park Main",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Kirti Nagar",
+        "Satguru Ramsingh Marg",
+        "Ashok Park Main"
+      ]
+    },
+    {
+      "relation": 2535797,
+      "line": "del-6",
+      "name": "Violet Line · Kashmere Gate – Raja Nahar Singh",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Kashmere Gate",
+        "Lal Quila",
+        "Jama Masjid",
+        "Delhi Gate",
+        "ITO",
+        "Mandi House",
+        "Janpath",
+        "Central Secretariat",
+        "Khan Market",
+        "Jawaharlal Nehru Stadium",
+        "Jangpura",
+        "Lajpat Nagar",
+        "Moolchand",
+        "Kailash Colony",
+        "Nehru Place",
+        "Kalkaji Mandir",
+        "Govind Puri",
+        "Harkesh Nagar Okhla",
+        "Jasola Apollo",
+        "Sarita Vihar",
+        "Mohan Estate",
+        "Tughlakabad",
+        "Badarpur",
+        "Sarai",
+        "N.H.P.C. Chowk",
+        "Mewala Maharajpur",
+        "Sector 28",
+        "Badhkal Mor",
+        "Old Faridabad",
+        "Neelam Chowk Ajronda",
+        "Bata Chowk",
+        "Escorts Mujesar",
+        "Sant Surdas (Sihi)",
+        "Raja Nahar Singh"
+      ]
+    },
+    {
+      "relation": 8241298,
+      "line": "del-7",
+      "name": "Pink Line · Shiv Vihar – Majlis Park – Maujpur-Babarpur",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pmo-delhi",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Shiv Vihar",
+        "Johri Enclave",
+        "Gokulpuri",
+        "Maujpur-Babarpur",
+        "Jaffrabad",
+        "Welcome",
+        "East Azad Nagar",
+        "Krishna Nagar",
+        "Karkarduma Court",
+        "Karkarduma",
+        "Anand Vihar",
+        "IP Extension",
+        "Mandawali - West Vinod Nagar",
+        "East Vinod Nagar - Mayur Vihar - II",
+        "Trilokpuri Sanjay Lake",
+        "Shree Ram Mandir Mayur Vihar",
+        "Mayur Vihar - I",
+        "Sarai Kale Khan - Nizamuddin",
+        "Ashram",
+        "Vinobapuri",
+        "Lajpat Nagar",
+        "South Extension",
+        "Dilli Haat - INA",
+        "Sarojini Nagar",
+        "Bhikaji Cama Place",
+        "Sir M. Vishweshwaraiah Moti Bagh",
+        "Durgabai Deshmukh South Campus",
+        "Delhi Cantt",
+        "Naraina Vihar",
+        "Mayapuri",
+        "Rajouri Garden",
+        "ESI - Basaidarapur",
+        "Punjabi Bagh West",
+        "Shakurpur",
+        "Netaji Subhash Place",
+        "Shalimar Bagh",
+        "Azadpur",
+        "Majlis Park",
+        "Burari",
+        "Jharoda Majra",
+        "Jagatpur - Wazirabad",
+        "Soorghat",
+        "Nanaksar - Sonia Vihar",
+        "Khajuri Khas",
+        "Bhajanpura",
+        "Yamuna Vihar",
+        "Maujpur-Babarpur"
+      ]
+    },
+    {
+      "relation": 8385429,
+      "line": "del-8",
+      "name": "Magenta Line · Botanical Garden – Krishna Park Extension",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Botanical Garden",
+        "Okhla Bird Sanctuary",
+        "Kalindi Kunj",
+        "Jasola Vihar Shaheen Bagh",
+        "Okhla Vihar",
+        "Jamia Millia Islamia",
+        "Sukhdev Vihar",
+        "Okhla NSIC",
+        "Kalkaji Mandir",
+        "Nehru Enclave",
+        "Greater Kailash",
+        "Chirag Delhi",
+        "Panchsheel Park",
+        "Hauz Khas",
+        "IIT Delhi",
+        "R. K. Puram",
+        "Munirka",
+        "Vasant Vihar",
+        "Shankar Vihar",
+        "Terminal 1 IGI Airport",
+        "Sadar Bazar Cantonment",
+        "Palam",
+        "Dashrath Puri",
+        "Dabri Mor - Janakpuri South",
+        "Janakpuri West",
+        "Krishna Park Extension"
+      ]
+    },
+    {
+      "relation": 20300114,
+      "line": "del-8n",
+      "name": "Magenta Line · Majlis Park – Deepali Chowk",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pmo-delhi",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Majlis Park",
+        "Bhalaswa",
+        "Haiderpur Badli Mor",
+        "Haiderpur Village",
+        "North Pitampura - Prashant Vihar",
+        "Madhuban Chowk",
+        "Deepali Chowk"
+      ]
+    },
+    {
+      "relation": 3537978,
+      "line": "del-9",
+      "name": "Grey Line · Dwarka – Dhansa Bus Stand",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Dwarka - Kakrola",
+        "Nangli",
+        "Najafgarh",
+        "Dhansa Bus Stand"
+      ]
+    },
+    {
+      "relation": 2535798,
+      "line": "del-a",
+      "name": "Airport Express Line · Dwarka Sector 25 – New Delhi",
+      "layer": "del",
+      "mode": "subway",
+      "operator": "Delhi Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "delhi-metro",
+      "stops": [
+        "Yashobhoomi Dwarka Sector 25",
+        "Dwarka Sector 21",
+        "IGI Airport",
+        "Delhi Aerocity",
+        "Dhaula Kuan",
+        "Shivaji Stadium",
+        "New Delhi Airport Express Terminal"
+      ]
+    },
+    {
+      "relation": 4481323,
+      "line": "gur-1",
+      "name": "Rapid Metro · Sector 55–56 – Sikandarpur",
+      "layer": "gur",
+      "mode": "subway",
+      "operator": "Rapid Metro Gurgaon",
+      "evidence": "pib-metro",
+      "inventory": "gurugram-metro",
+      "stops": [
+        "Sector 55–56",
+        "Sector 54 Chowk",
+        "Sector 53-54",
+        "Sector 42-43",
+        "DLF Phase 1",
+        "Sikanderpur",
+        "DLF Phase 2",
+        "Belvedere Towers",
+        "Cyber City",
+        "Moulsari Avenue Station",
+        "Phase 3 Station",
+        "DLF Phase 2",
+        "Sikanderpur"
+      ]
+    },
+    {
+      "relation": 9268568,
+      "line": "noi-1",
+      "name": "Aqua Line · Depot – Noida Sector 51",
+      "layer": "noi",
+      "mode": "subway",
+      "operator": "Noida Metro Rail Corporation",
+      "evidence": "nmrc",
+      "inventory": "noida-metro",
+      "stops": [
+        "Depot Station",
+        "GNIDA Office",
+        "Delta 1",
+        "Alpha 1",
+        "Pari Chowk",
+        "Knowledge Park II",
+        "Noida Sector 148",
+        "Noida Sector 147",
+        "Noida Sector 146",
+        "Noida Sector 145",
+        "Noida Sector 144",
+        "Noida Sector 143",
+        "Noida Sector 142",
+        "Noida Sector 137",
+        "Noida Sector 83",
+        "NSEZ",
+        "Noida Sector 81",
+        "Noida Sector 101",
+        "Noida Sector 76",
+        "Rainbow Metro Station",
+        "Noida Sector 51"
+      ]
+    },
+    {
+      "relation": 17337287,
+      "line": "rrts-1",
+      "name": "Namo Bharat · Sarai Kale Khan – Modipuram",
+      "layer": "rrts",
+      "mode": "regional",
+      "operator": "National Capital Region Transport Corporation",
+      "evidence": "pmo-meerut",
+      "inventory": "namo-bharat",
+      "stops": [
+        "Sarai Kale Khan",
+        "New Ashok Nagar",
+        "Anand Vihar",
+        "Sahibabad",
+        "Ghaziabad",
+        "Guldhar",
+        "Duhai",
+        "Murad Nagar",
+        "Modinagar South",
+        "Modinagar North",
+        "Meerut South",
+        "Shatabdi Nagar",
+        "Begumpul",
+        "Modipuram"
+      ]
+    },
+    {
+      "relation": 16661918,
+      "line": "mee-1",
+      "name": "Meerut Metro · Meerut South – Modipuram",
+      "layer": "mee",
+      "mode": "subway",
+      "operator": "National Capital Region Transport Corporation",
+      "evidence": "pmo-meerut",
+      "inventory": "meerut-metro",
+      "stops": [
+        "Meerut South",
+        "Partapur",
+        "Rithani",
+        "Shatabdi Nagar",
+        "Brahmapuri",
+        "Meerut Central",
+        "Bhainsali",
+        "Begumpul",
+        "MES Colony",
+        "Daurli",
+        "Meerut North",
+        "Modipuram"
+      ]
+    },
+    {
+      "relation": 3808111,
+      "line": "mum-1",
+      "name": "Line 1 · Versova – Ghatkopar",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "pib-metro",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Versova",
+        "D. N. Nagar",
+        "Azad Nagar",
+        "Andheri",
+        "Western Express Highway (eastbound)",
+        "Chakala - J.B. Nagar",
+        "Airport Road",
+        "Marol Naka",
+        "Saki Naka",
+        "Asalpha",
+        "Jagruti Nagar",
+        "Ghatkopar"
+      ]
+    },
+    {
+      "relation": 13989912,
+      "line": "mum-2a",
+      "name": "Line 2A · Andheri West – Dahisar East",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "pib-metro",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Andheri (West)",
+        "Lower Oshiwara",
+        "Oshiwara",
+        "Goregaon (West)",
+        "Bangur Nagar",
+        "Lower Malad",
+        "Malad West",
+        "Valnai-Meeth Chowky",
+        "Dahanukarwadi",
+        "Kandivali (West)",
+        "Shimpoli",
+        "Borivali (West)",
+        "Eksar",
+        "Mandapeshwar - I.C. Colony",
+        "Rushi Sankul",
+        "Anand Nagar",
+        "Dahisar (East)"
+      ]
+    },
+    {
+      "relation": 20403808,
+      "line": "mum-2b",
+      "name": "Line 2B · Mandale – Chembur",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "mum-chembur",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Mandale",
+        "Mankhurd",
+        "Deonar",
+        "Shivaji Chowk (Chembur)",
+        "Diamond Garden",
+        "Chembur"
+      ]
+    },
+    {
+      "relation": 17876723,
+      "line": "mum-3",
+      "name": "Line 3 · Cuffe Parade – Aarey JVLR",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "pib-metro",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Cuffe Parade",
+        "Vidhan Bhavan",
+        "Churchgate",
+        "Hutatma Chowk",
+        "Chhatrapati Shivaji Maharaj Terminus",
+        "Kalbadevi",
+        "Girgaon",
+        "Grant Road",
+        "Jagannath Shankar Sheth Metro",
+        "Mahalaxmi",
+        "Science Museum",
+        "Acharya Atre Chowk",
+        "Worli",
+        "Siddhivinayak Temple",
+        "Dadar",
+        "Shitala Devi Mandir",
+        "Dharavi",
+        "Bandra Kurla Complex (BKC)",
+        "Bandra Colony",
+        "Santacruz",
+        "CSMIA Domestic",
+        "Sahar Road",
+        "CSMIA International T2",
+        "Marol Naka",
+        "MIDC - Andheri",
+        "SEEPZ",
+        "Aarey JVLR"
+      ]
+    },
+    {
+      "relation": 13989914,
+      "line": "mum-7",
+      "name": "Line 7 · Gundavali – Dahisar East",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "pib-metro",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Gundavali",
+        "Mogra",
+        "Jogeshwari (East)",
+        "Goregaon (East)",
+        "Aarey",
+        "Dindoshi",
+        "Kurar",
+        "Akurli",
+        "Mahindra & Mahindra",
+        "Magathane",
+        "Devipada",
+        "Rashtriya Udyan",
+        "Ovaripada",
+        "Dahisar (East)"
+      ]
+    },
+    {
+      "relation": 20403864,
+      "line": "mum-9",
+      "name": "Line 9 · Kashigaon – Dahisar East",
+      "layer": "mum",
+      "mode": "subway",
+      "operator": "Mumbai Metro operators (MMOPL, MMMOCL, MMRC)",
+      "evidence": "openings-2026",
+      "inventory": "mumbai-metro",
+      "stops": [
+        "Kashigaon",
+        "Miragaon",
+        "Penkarpada Gaon",
+        "Dahisar (East)"
+      ]
+    },
+    {
+      "relation": 16533435,
+      "line": "nmu-1",
+      "name": "Line 1 · Pendhar – CBD Belapur",
+      "layer": "nmu",
+      "mode": "subway",
+      "operator": "City and Industrial Development Corporation (CIDCO)",
+      "evidence": "pib-metro",
+      "inventory": "navi-mumbai-metro",
+      "stops": [
+        "Pendhar",
+        "Panchanand",
+        "Sector 34",
+        "Pethpada",
+        "Central Park",
+        "Khargar Village",
+        "Kendriya Vihar",
+        "Utsav Chowk",
+        "Belpada",
+        "RBI Colony",
+        "CBD Belapur"
+      ]
+    },
+    {
+      "relation": 1798771,
+      "line": "blr-p",
+      "name": "Purple Line · Whitefield (Kadugodi) – Challaghatta",
+      "layer": "blr",
+      "mode": "subway",
+      "operator": "Bangalore Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "bengaluru-metro",
+      "stops": [
+        "Whitefield (Kadugodi)",
+        "Hopefarm Channasandra",
+        "Kadugodi Tree Park",
+        "Pattandur Agrahara",
+        "Sri Sathya Sai Hospital",
+        "Nallurahalli",
+        "Kundalahalli",
+        "Seetharampalya",
+        "Hoodi",
+        "Garudacharpalya",
+        "Singayyanapalya",
+        "Krishnarajapura",
+        "Benniganahalli",
+        "Baiyappanahalli",
+        "Swami Vivekananda Road",
+        "Indiranagar",
+        "Halasuru",
+        "Trinity",
+        "Mahatma Gandhi Road",
+        "Cubbon Park",
+        "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+        "Sir M. Visvesvaraya Stn., Central College",
+        "Nadaprabhu Kempegowda Station, Majestic",
+        "Krantivira Sangolli Rayanna Railway Station",
+        "Magadi Road",
+        "Sri Balagangadharanatha Swamiji Stn., Hosahalli",
+        "Vijayanagara",
+        "Attiguppe",
+        "Deepanjali Nagar",
+        "Mysore Road",
+        "Pantharapalya - Nayandahalli",
+        "Rajarajeshwari Nagar",
+        "Jnanabharathi",
+        "Pattanagere",
+        "Kengeri Bus Terminal",
+        "Kengeri",
+        "Challaghatta"
+      ]
+    },
+    {
+      "relation": 1798772,
+      "line": "blr-g",
+      "name": "Green Line · Silk Institute – Madavara",
+      "layer": "blr",
+      "mode": "subway",
+      "operator": "Bangalore Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "bengaluru-metro",
+      "stops": [
+        "Silk Institute",
+        "Thalaghattapura",
+        "Vajarahalli",
+        "Doddakallasandra",
+        "Konanakunte Cross",
+        "Yelachenahalli",
+        "Jaya Prakash Nagar",
+        "Banashankari",
+        "Rashtreeya Vidyalaya Road",
+        "Jayanagar",
+        "South End Circle",
+        "Lalbagh",
+        "National College",
+        "Krishna Rajendra Market",
+        "Chickpete",
+        "Nadaprabhu Kempegowda Station, Majestic",
+        "Mantri Square Sampige Road",
+        "Srirampura",
+        "Mahakavi Kuvempu Road",
+        "Rajajinagar",
+        "Mahalakshmi",
+        "Sandal Soap Factory",
+        "Yeshwantpur",
+        "Goraguntepalya",
+        "Peenya",
+        "Peenya Industry",
+        "Jalahalli",
+        "Dasarahalli",
+        "Nagasandra",
+        "Manjunathanagara",
+        "Chikkabidarakallu",
+        "Madavara"
+      ]
+    },
+    {
+      "relation": 19421944,
+      "line": "blr-y",
+      "name": "Yellow Line · Rashtreeya Vidyalaya Road – Bommasandra",
+      "layer": "blr",
+      "mode": "subway",
+      "operator": "Bangalore Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "bengaluru-metro",
+      "stops": [
+        "Rashtreeya Vidyalaya Road",
+        "Ragigudda",
+        "Jayadeva Hospital",
+        "BTM Layout",
+        "Central Silk Board",
+        "Bommanahalli",
+        "Hongasandra",
+        "Kudlu Gate",
+        "Singasandra",
+        "Hosa Road",
+        "Beratena Agrahara",
+        "Electronic City",
+        "Infosys Foundation Konappana Agrahara",
+        "Huskur Road",
+        "Biocon Hebbagodi",
+        "Delta Electronics Bommasandra"
+      ]
+    },
+    {
+      "relation": 21817259,
+      "line": "blr-k",
+      "name": "Pink Line · Tavarekere (S.G. Palya) – Kalena Agrahara",
+      "layer": "blr",
+      "mode": "subway",
+      "operator": "Bangalore Metro Rail Corporation",
+      "evidence": "openings-2026",
+      "inventory": "bengaluru-metro",
+      "stops": [
+        "S.G. Palya (Suddagunte Palya)",
+        "Jayadeva Hospital",
+        "N.S. Palya - J.P. Nagar 4th Phase",
+        "Bilekahalli-I.I.M.B",
+        "Hulimavu",
+        "Kalena Agrahara"
+      ]
+    },
+    {
+      "relation": 8034180,
+      "line": "kol-b",
+      "name": "Blue Line · Dakshineshwar – Shahid Khudiram",
+      "layer": "kol",
+      "mode": "subway",
+      "operator": "Metro Railway, Kolkata",
+      "evidence": "pib-metro",
+      "inventory": "kolkata-metro",
+      "stops": [
+        "Dakshineshwar",
+        "Baranagar",
+        "Noapara",
+        "Dum Dum",
+        "Belgachia",
+        "Shyambazar",
+        "Shobhabazar Sutanuti",
+        "Girish Park",
+        "Mahatma Gandhi Road",
+        "Central",
+        "Chandni Chowk",
+        "Esplanade",
+        "Park Street",
+        "Maidan",
+        "Rabindra Sadan",
+        "Netaji Bhavan",
+        "Jatin Das Park",
+        "Kalighat",
+        "Rabindra Sarobar",
+        "Mahanayak Uttam Kumar",
+        "Netaji",
+        "Masterda Surya Sen",
+        "Gitanjali",
+        "Kavi Nazrul",
+        "Shahid Khudiram"
+      ]
+    },
+    {
+      "relation": 11720071,
+      "line": "kol-g",
+      "name": "Green Line · Howrah Maidan – Salt Lake Sector V",
+      "layer": "kol",
+      "mode": "subway",
+      "operator": "Metro Railway, Kolkata",
+      "evidence": "pmo-kolkata",
+      "inventory": "kolkata-metro",
+      "stops": [
+        "Howrah Maidan",
+        "Howrah",
+        "Mahakaran",
+        "Esplanade",
+        "Sealdah",
+        "Phoolbagan",
+        "Salt Lake Stadium",
+        "Bengal Chemical",
+        "City Centre",
+        "Central Park",
+        "Karunamoyee",
+        "Salt Lake Sector V"
+      ]
+    },
+    {
+      "relation": 19508978,
+      "line": "kol-y",
+      "name": "Yellow Line · Jai Hind – Noapara",
+      "layer": "kol",
+      "mode": "subway",
+      "operator": "Metro Railway, Kolkata",
+      "evidence": "pmo-kolkata",
+      "inventory": "kolkata-metro",
+      "stops": [
+        "Jai Hind",
+        "Jessore Road",
+        "Dum Dum Cantonment",
+        "Noapara"
+      ]
+    },
+    {
+      "relation": 17320237,
+      "line": "kol-o",
+      "name": "Orange Line · Beleghata – Kavi Subhash",
+      "layer": "kol",
+      "mode": "subway",
+      "operator": "Metro Railway, Kolkata",
+      "evidence": "pmo-kolkata",
+      "inventory": "kolkata-metro",
+      "stops": [
+        "Beleghata",
+        "Barun Sengupta",
+        "Ritwik Ghatak",
+        "VIP Bazar",
+        "Hemanta Mukhopadhyay",
+        "Kavi Sukanta",
+        "Jyotirindra Nandi",
+        "Satyajit Roy",
+        "Kavi Subhash"
+      ]
+    },
+    {
+      "relation": 15068961,
+      "line": "kol-p",
+      "name": "Purple Line · Majerhat – Joka",
+      "layer": "kol",
+      "mode": "subway",
+      "operator": "Metro Railway, Kolkata",
+      "evidence": "pib-metro",
+      "inventory": "kolkata-metro",
+      "stops": [
+        "Majerhat",
+        "Taratala",
+        "Behala Bazar",
+        "Behala Chowrasta",
+        "Sakherbazar",
+        "Thakurpukur",
+        "Joka"
+      ]
+    },
+    {
+      "relation": 7845610,
+      "line": "che-1",
+      "name": "Blue Line · Airport – Wimco Nagar Depot",
+      "layer": "che",
+      "mode": "subway",
+      "operator": "Chennai Metro Rail Limited",
+      "evidence": "cmrl",
+      "inventory": "chennai-metro",
+      "stops": [
+        "Chennai International Airport",
+        "Meenambakkam",
+        "Nanganallur Road",
+        "Alandur",
+        "Guindy",
+        "Little Mount",
+        "Saidapet",
+        "Nandanam",
+        "Teynampet",
+        "AG-DMS",
+        "Thousand Lights",
+        "LIC",
+        "Government Estate",
+        "Central Metro",
+        "High Court",
+        "Mannadi",
+        "Washermanpet",
+        "Sir Theagaraya College",
+        "Tondiarpet",
+        "New Washermanpet",
+        "Tollgate",
+        "Kaladipet",
+        "Thiruvottiyur Theradi",
+        "Thiruvottriyur",
+        "Wimco Nagar",
+        "Wimco Nagar Depot"
+      ]
+    },
+    {
+      "relation": 7845612,
+      "line": "che-2",
+      "name": "Green Line · St. Thomas Mount – Chennai Central",
+      "layer": "che",
+      "mode": "subway",
+      "operator": "Chennai Metro Rail Limited",
+      "evidence": "cmrl",
+      "inventory": "chennai-metro",
+      "stops": [
+        "St. Thomas Mount",
+        "Alandur",
+        "Ekkattuthangal",
+        "Ashok Nagar",
+        "Vadapalani",
+        "Arumbakkam",
+        "CMBT",
+        "Koyambedu",
+        "Thirumangalam",
+        "Anna Nagar Tower",
+        "Anna Nagar East",
+        "Shenoy Nagar",
+        "Pachaiyappa's College",
+        "Kilpauk",
+        "Nehru Park",
+        "Egmore Metro",
+        "Central Metro"
+      ]
+    },
+    {
+      "relation": 12824987,
+      "line": "che-4",
+      "name": "Yellow Line · Vadapalani – Poonamallee Bypass",
+      "layer": "che",
+      "mode": "subway",
+      "operator": "Chennai Metro Rail Limited",
+      "evidence": "openings-2026",
+      "inventory": "chennai-metro",
+      "stops": [
+        "Vadapalani",
+        "Porur Junction",
+        "Porur Bypass",
+        "Thelliyaragaram",
+        "Iyappanthangal",
+        "Kattupakkam",
+        "Kumananchavadi",
+        "Karayanchavadi",
+        "Poonamallee Government Hospital",
+        "Poonamallee Bus Stand",
+        "Poonamallee Bypass"
+      ]
+    },
+    {
+      "relation": 8297636,
+      "line": "hyd-1",
+      "name": "Red Line · Miyapur – L. B. Nagar",
+      "layer": "hyd",
+      "mode": "subway",
+      "operator": "Hyderabad Metro Rail",
+      "evidence": "pib-metro",
+      "inventory": "hyderabad-metro",
+      "stops": [
+        "Miyapur",
+        "JNTU College",
+        "KPHB Colony",
+        "Kukatpally",
+        "Balanagar",
+        "Moosapet",
+        "Bharat Nagar",
+        "Erragadda",
+        "ESI Hospital",
+        "S. R. Nagar",
+        "Ameerpet",
+        "Panjagutta",
+        "Irrum Manzil",
+        "Khairatabad",
+        "Lakdi-ka-pul",
+        "Assembly",
+        "Nampally",
+        "Gandhi Bhavan",
+        "Osmania Medical College",
+        "Mahatma Gandhi Bus Station",
+        "Malakpet",
+        "New Market",
+        "Musarambagh",
+        "Dilsukh Nagar",
+        "Chaitanyapuri",
+        "Victoria Memorial",
+        "L. B. Nagar"
+      ]
+    },
+    {
+      "relation": 10692234,
+      "line": "hyd-2",
+      "name": "Green Line · MGBS – JBS",
+      "layer": "hyd",
+      "mode": "subway",
+      "operator": "Hyderabad Metro Rail",
+      "evidence": "pib-metro",
+      "inventory": "hyderabad-metro",
+      "stops": [
+        "Mahatma Gandhi Bus Station",
+        "Sultan Bazar",
+        "Narayanaguda",
+        "Chikkadpally",
+        "RTC Cross Roads",
+        "Musheerabad",
+        "Gandhi Hospital",
+        "Secunderabad West",
+        "Parade Grounds",
+        "JBS"
+      ]
+    },
+    {
+      "relation": 5468841,
+      "line": "hyd-3",
+      "name": "Blue Line · Raidurg – Nagole",
+      "layer": "hyd",
+      "mode": "subway",
+      "operator": "Hyderabad Metro Rail",
+      "evidence": "pib-metro",
+      "inventory": "hyderabad-metro",
+      "stops": [
+        "Raidurg",
+        "HITEC City",
+        "Durgam Cheruvu",
+        "Madhapur",
+        "Peddamma Gudi",
+        "Jubilee Hills Checkpost",
+        "Road No 5 Jubilee Hills",
+        "Yusufguda",
+        "Madhura Nagar",
+        "Ameerpet",
+        "Begumpet",
+        "Prakash Nagar",
+        "Rasoolpura",
+        "Paradise",
+        "Parade Grounds",
+        "Secunderabad East",
+        "Mettuguda",
+        "Tarnaka",
+        "Habsiguda",
+        "NGRI",
+        "Stadium",
+        "Uppal",
+        "Nagole"
+      ]
+    },
+    {
+      "relation": 8312433,
+      "line": "ahm-1",
+      "name": "Blue Line · Vastral Gam – Thaltej Gam",
+      "layer": "ahm",
+      "mode": "subway",
+      "operator": "Gujarat Metro Rail Corporation",
+      "evidence": "gmrc",
+      "inventory": "ahmedabad-metro",
+      "stops": [
+        "Vastral Gam",
+        "Nirant Cross Roads",
+        "Vastral",
+        "Rabari Colony",
+        "Amraiwadi",
+        "Apparel Park",
+        "Kankaria East",
+        "Kalupur Railway Station",
+        "Gheekanta",
+        "Shahpur Station",
+        "Old High Court",
+        "Stadium",
+        "Commerce Six Roads",
+        "Gujarat University Station",
+        "Gurukul Road",
+        "Doordarshan Kendra",
+        "Thaltej",
+        "Thaltej Gam"
+      ]
+    },
+    {
+      "relation": 14658372,
+      "line": "ahm-2",
+      "name": "Red Line · Motera Stadium – APMC",
+      "layer": "ahm",
+      "mode": "subway",
+      "operator": "Gujarat Metro Rail Corporation",
+      "evidence": "gmrc",
+      "inventory": "ahmedabad-metro",
+      "stops": [
+        "Motera Stadium",
+        "Sabarmati",
+        "AEC",
+        "Ranip",
+        "Vadaj",
+        "Vijay Nagar",
+        "Usmanpura",
+        "Old High Court",
+        "Gandhigram",
+        "Paldi",
+        "Shreyas",
+        "Rajiv Nagar",
+        "Jivraj Park",
+        "APMC"
+      ]
+    },
+    {
+      "relation": 18391194,
+      "line": "ahm-3",
+      "name": "Yellow Line · Mahatma Mandir – Motera Stadium",
+      "layer": "ahm",
+      "mode": "subway",
+      "operator": "Gujarat Metro Rail Corporation",
+      "evidence": "gmrc",
+      "inventory": "ahmedabad-metro",
+      "stops": [
+        "Mahatma Mandir",
+        "Sector-24",
+        "Sector-16",
+        "Juna Sachivalaya",
+        "Akshardham",
+        "Sachivalaya",
+        "Sector-10A",
+        "Sector-1",
+        "Infocity",
+        "Dholakuva Circle",
+        "Randesan",
+        "Raysan",
+        "GNLU",
+        "Koba Gam",
+        "Juna Koba",
+        "Koba Circle",
+        "Narmada Canal",
+        "Tapovan Circle",
+        "Vishwakarma College",
+        "Koteshwar Road",
+        "Motera Stadium"
+      ]
+    },
+    {
+      "relation": 18084555,
+      "line": "ahm-4",
+      "name": "Violet Line · GNLU – GIFT City",
+      "layer": "ahm",
+      "mode": "subway",
+      "operator": "Gujarat Metro Rail Corporation",
+      "evidence": "gmrc",
+      "inventory": "ahmedabad-metro",
+      "stops": [
+        "GIFT City",
+        "PDPU",
+        "GNLU"
+      ]
+    },
+    {
+      "relation": 13917122,
+      "line": "pun-1",
+      "name": "Purple Line · Swargate – PCMC Bhavan",
+      "layer": "pun",
+      "mode": "subway",
+      "operator": "Maharashtra Metro Rail Corporation",
+      "evidence": "pune",
+      "inventory": "pune-metro",
+      "stops": [
+        "Swargate",
+        "Mahatma Phule Mandai",
+        "Kasba Peth",
+        "District Court",
+        "Shivaji Nagar",
+        "Khadki",
+        "Bopodi",
+        "Dapodi",
+        "Phugewadi",
+        "Kasarwadi",
+        "Nashik Phata",
+        "Sant Tukaram Nagar",
+        "PCMC Bhavan"
+      ]
+    },
+    {
+      "relation": 13916704,
+      "line": "pun-2",
+      "name": "Aqua Line · Ramwadi – Vanaz",
+      "layer": "pun",
+      "mode": "subway",
+      "operator": "Maharashtra Metro Rail Corporation",
+      "evidence": "pune",
+      "inventory": "pune-metro",
+      "stops": [
+        "Ramwadi",
+        "Kalyani Nagar",
+        "Yerwada",
+        "Bund Garden",
+        "Ruby Hall Clinic",
+        "Pune Railway Station",
+        "Mangalwar Peth",
+        "District Court",
+        "PMC Bhavan",
+        "Chhatrapati Sambhaji Udyan",
+        "Deccan Gymkhana",
+        "Garware College",
+        "SNDT College",
+        "Paud Phata",
+        "Anandnagar",
+        "Vanaz"
+      ]
+    },
+    {
+      "relation": 21871930,
+      "line": "pun-3",
+      "name": "Pink Line · District Court – Maan",
+      "layer": "pun",
+      "mode": "subway",
+      "operator": "Pune Metropolitan Region Development Authority",
+      "evidence": "openings-2026",
+      "inventory": "pune-metro",
+      "notOpen": {
+        "Balewadi Phata": "Not among the 17 stations opened on 4 November 2026",
+        "Balewadi High Street": "Not among the 17 stations opened on 4 November 2026"
+      },
+      "stops": [
+        "District Court",
+        "Agriculture College",
+        "Savitribai Phule Pune University",
+        "Sakal Nagar",
+        "Aundh",
+        "R K Laxman Museum Balewadi",
+        "Mitcon Balewadi",
+        "Shree Shiv Chhatrapati Sports Complex Mahalunge",
+        "Wakad Chowk",
+        "Hinjawadi Phase 1",
+        "Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi",
+        "Padmabhushan Chowk",
+        "Hinjawadi Phase 2 Circle 1",
+        "Hinjawadi Phase 2 Circle 2",
+        "Maan Bus Depot",
+        "Maan MIDC Circle - Phase 2",
+        "Maan"
+      ]
+    },
+    {
+      "relation": 9565725,
+      "line": "nag-o",
+      "name": "Orange Line · Khapri – Automotive Square",
+      "layer": "nag",
+      "mode": "subway",
+      "operator": "Maharashtra Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "nagpur-metro",
+      "stops": [
+        "Khapri",
+        "New Airport",
+        "Airport South",
+        "Airport",
+        "Ujjwal Nagar",
+        "Jaiprakash Nagar",
+        "Chhatrapati Square",
+        "Ajni Square",
+        "Rahate Colony",
+        "Congress Nagar",
+        "Sitabuldi",
+        "Zero Mile",
+        "Kasturchand Park",
+        "Gaddi Godam Square",
+        "Kadvi Square",
+        "Indora Square",
+        "Nari Road",
+        "Automotive Square"
+      ]
+    },
+    {
+      "relation": 10659361,
+      "line": "nag-a",
+      "name": "Aqua Line · Prajapati Nagar – Lokmanya Nagar",
+      "layer": "nag",
+      "mode": "subway",
+      "operator": "Maharashtra Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "nagpur-metro",
+      "stops": [
+        "Prajapati Nagar",
+        "Vaishnodevi Square",
+        "Ambedkar Square",
+        "Telephone Exchange",
+        "Chitroli Square",
+        "Agrasen Square",
+        "Dosar Vaisya Square",
+        "Nagpur Railway Station",
+        "Cotton Market",
+        "Sitabuldi",
+        "Jhasi Rani Square",
+        "Institute of Engineers",
+        "Shankar Nagar Square",
+        "LAD College",
+        "Ambazari Lake",
+        "Subhash Nagar",
+        "Rachna Ring Road",
+        "Vasudev Nagar",
+        "Bansi Nagar",
+        "Lokmanya Nagar"
+      ]
+    },
+    {
+      "relation": 7752157,
+      "line": "koc-1",
+      "name": "Line 1 · Aluva – Thrippunithura Terminal",
+      "layer": "koc",
+      "mode": "subway",
+      "operator": "Kochi Metro Rail Limited",
+      "evidence": "pib-metro",
+      "inventory": "kochi-metro",
+      "stops": [
+        "Aluva",
+        "Pulinchodu",
+        "Companypady",
+        "Ambattukavu",
+        "Muttom",
+        "Kalamassery Town",
+        "Cochin University",
+        "Pathadipalam",
+        "Edappally",
+        "Changampuzha Park",
+        "Palarivattom",
+        "JLN Stadium",
+        "Kaloor",
+        "Town Hall",
+        "M. G. Road",
+        "Maharaja's College",
+        "Ernakulam South",
+        "Kadavanthra",
+        "Elamkulam",
+        "Vyttila",
+        "Thykoodam",
+        "Petta",
+        "Vadakkekotta",
+        "SN Junction",
+        "Thrippunithura Terminal"
+      ]
+    },
+    {
+      "relation": 8299495,
+      "line": "luc-1",
+      "name": "Red Line · Airport – Munshipulia",
+      "layer": "luc",
+      "mode": "subway",
+      "operator": "Uttar Pradesh Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "lucknow-metro",
+      "stops": [
+        "Chaudhary Charan Singh International Airport",
+        "Amausi",
+        "Transport Nagar",
+        "Krishna Nagar",
+        "Singar Nagar",
+        "Alambagh",
+        "Alambagh Bus Station",
+        "Mawaiya",
+        "Durgapuri",
+        "Charbagh Railway Station",
+        "Hussainganj",
+        "Sachivalaya",
+        "Hazratganj",
+        "KD Singh Babu Stadium",
+        "Vishwavidyalaya",
+        "IT College",
+        "Badshah Nagar",
+        "Lekhraj Market",
+        "Bhootnath Market",
+        "Indira Nagar",
+        "Munshipulia"
+      ]
+    },
+    {
+      "relation": 13615304,
+      "line": "kan-1",
+      "name": "Orange Line · IIT Kanpur – Kanpur Central",
+      "layer": "kan",
+      "mode": "subway",
+      "operator": "Uttar Pradesh Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "kanpur-metro",
+      "stops": [
+        "IIT Kanpur",
+        "Kalyanpur",
+        "SPM Hospital",
+        "Vishwavidyalaya",
+        "Gurudev Chauraha",
+        "Geeta Nagar",
+        "Rawatpur",
+        "LLR Hospital",
+        "Moti Jheel",
+        "Chunniganj",
+        "Naveen Market",
+        "Bada Chauraha",
+        "Nayaganj",
+        "Kanpur Central"
+      ]
+    },
+    {
+      "relation": 5250264,
+      "line": "jai-1",
+      "name": "Pink Line · Mansarovar – Badi Chaupar",
+      "layer": "jai",
+      "mode": "subway",
+      "operator": "Jaipur Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "jaipur-metro",
+      "stops": [
+        "Manasarovar",
+        "New Aatish Market",
+        "Vivek Vihar",
+        "Shyam Nagar",
+        "Ram Nagar",
+        "Civil Lines",
+        "Railway Station",
+        "Sindhi Camp",
+        "Chandpole",
+        "Choti Chaupar",
+        "Badi Chaupar"
+      ]
+    },
+    {
+      "relation": 16087452,
+      "line": "agr-1",
+      "name": "Yellow Line · Mankameshwar Mandir – Taj East Gate",
+      "layer": "agr",
+      "mode": "subway",
+      "operator": "Uttar Pradesh Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "agra-metro",
+      "stops": [
+        "Mankameshwar Mandir",
+        "Dr. Ambedkar Chowk Station",
+        "Taj Mahal",
+        "Fatehabad Road",
+        "Shaheed Captain Shubham Gupta",
+        "Taj East Gate"
+      ]
+    },
+    {
+      "relation": 19218605,
+      "line": "ind-1",
+      "name": "Yellow Line · Radisson Square – Gandhi Nagar",
+      "layer": "ind",
+      "mode": "subway",
+      "operator": "Madhya Pradesh Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "indore-metro",
+      "stops": [
+        "Radisson Square",
+        "Vijay Nagar Square",
+        "Meghdhoot Garden",
+        "Bapat Square",
+        "Hira Nagar",
+        "Chandragupta Square",
+        "ISBT / MR 10 Flyover",
+        "MR 10 Road",
+        "Bhawarsala Square",
+        "Super Corridor 1",
+        "Super Corridor 2",
+        "Veerangana Jhalkari Bai",
+        "Super Corridor 4",
+        "Rani Avanti Bai Lodhi",
+        "Maharani Lakshmi Bai",
+        "Gandhi Nagar"
+      ]
+    },
+    {
+      "relation": 19986926,
+      "line": "bho-1",
+      "name": "Orange Line · AIIMS – Subhash Nagar",
+      "layer": "bho",
+      "mode": "subway",
+      "operator": "Madhya Pradesh Metro Rail Corporation",
+      "evidence": "pib-metro",
+      "inventory": "bhopal-metro",
+      "stops": [
+        "AIIMS",
+        "Alkapuri",
+        "DRM Office",
+        "Rani Kamalapati Railway Station",
+        "MP Nagar",
+        "Board Office Chauraha",
+        "Kendriya Vidyalaya",
+        "Subhash Nagar"
+      ]
+    },
+    {
+      "relation": 19717508,
+      "line": "pat-1",
+      "name": "Blue Line · Patliputra Bus Terminal – Malahi Pakri",
+      "layer": "pat",
+      "mode": "subway",
+      "operator": "Patna Metro Rail Corporation",
+      "evidence": "patna",
+      "inventory": "patna-metro",
+      "notOpen": {
+        "Khemnichak": "Trains pass without stopping. Opening is expected by the end of January 2027"
+      },
+      "stops": [
+        "Patliputra Bus Terminal",
+        "Zero Mile",
+        "Bhootnath",
+        "Malahi Pakri"
+      ]
+    },
+    {
+      "relation": 17977458,
+      "line": "icr-12302",
+      "train": "12302",
+      "name": "12302 New Delhi – Howrah via Gaya",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12302",
+      "inventory": "delhi-kolkata",
+      "scheduleStops": 9,
+      "rename": {
+        "7642503966": "Prayagraj Junction"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Gaya Junction",
+        "Parasnath",
+        "Dhanbad Junction",
+        "Asansol Junction",
+        "Howrah Junction"
+      ]
+    },
+    {
+      "relation": 11160449,
+      "line": "icr-12306",
+      "train": "12306",
+      "name": "12306 New Delhi – Howrah via Patna",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12306",
+      "inventory": "delhi-kolkata",
+      "scheduleStops": 9,
+      "rename": {
+        "7642503966": "Prayagraj Junction"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Patna Junction",
+        "Jasidih Junction",
+        "Madhupur Junction",
+        "Barddhaman Junction",
+        "Howrah Junction"
+      ]
+    },
+    {
+      "relation": 11137260,
+      "line": "icr-12952",
+      "train": "12952",
+      "name": "12952 New Delhi – Mumbai Central",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12952",
+      "inventory": "delhi-mumbai-west",
+      "scheduleStops": 8,
+      "stops": [
+        "New Delhi",
+        "Kota Junction",
+        "Nagda Junction",
+        "Ratlam Junction",
+        "Vadodara Junction",
+        "Surat",
+        "Borivali",
+        "Mumbai Central"
+      ]
+    },
+    {
+      "relation": 11137908,
+      "line": "icr-22221",
+      "train": "22221",
+      "name": "22221 Mumbai CSMT – Hazrat Nizamuddin via Bhopal",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22221",
+      "inventory": "delhi-mumbai-central",
+      "scheduleStops": 10,
+      "missingStops": [
+        "Bhusaval"
+      ],
+      "connect": [
+        [
+          75.7785,
+          21.0432,
+          75.7877,
+          21.0513
+        ],
+        [
+          75.5638,
+          21.0151,
+          75.5762,
+          21.0238
+        ],
+        [
+          75.521,
+          20.961,
+          75.5368,
+          20.9964
+        ],
+        [
+          78.5124,
+          25.373,
+          78.5626,
+          25.4513
+        ],
+        [
+          78.1805,
+          25.9521,
+          78.2829,
+          26.1108
+        ]
+      ],
+      "rename": {
+        "2175658439": "Mumbai CSMT"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Kalyan Junction",
+        "Nashik Road",
+        "Jalgaon Junction",
+        "Bhopal Junction",
+        "Virangana Lakshmibai Jhansi Junction",
+        "Gwalior Junction",
+        "Agra Cantonment",
+        "Hazrat Nizamuddin Junction"
+      ]
+    },
+    {
+      "relation": 11205340,
+      "line": "icr-15017",
+      "train": "15017",
+      "name": "15017 Mumbai LTT – Varanasi – Gorakhpur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-15017",
+      "inventory": "mumbai-gorakhpur",
+      "scheduleStops": 69,
+      "connect": [
+        [
+          82.9778,
+          25.3211,
+          82.9858,
+          25.3294
+        ],
+        [
+          82.9781,
+          25.3216,
+          82.9869,
+          25.3296
+        ],
+        [
+          82.989,
+          25.3273,
+          82.9978,
+          25.3357
+        ],
+        [
+          82.9907,
+          25.3284,
+          82.9991,
+          25.3364
+        ],
+        [
+          75.7785,
+          21.0432,
+          75.7877,
+          21.0513
+        ],
+        [
+          75.5638,
+          21.0151,
+          75.5762,
+          21.0238
+        ],
+        [
+          75.521,
+          20.961,
+          75.5368,
+          20.9964
+        ]
+      ],
+      "reverseAt": [
+        "Prayagraj Junction"
+      ],
+      "rename": {
+        "2149839664": "Prayagraj Junction",
+        "7620685590": "Varanasi Junction"
+      },
+      "stops": [
+        "Lokmanya Tilak Terminus",
+        "Thane",
+        "Kalyan Junction",
+        "Igatpuri",
+        "Nashik Road",
+        "Lasalgaon",
+        "Manmad Junction",
+        "Nandgaon",
+        "Chalisgaon Junction",
+        "Pachora Junction",
+        "Jalgaon Junction",
+        "Bhusaval Junction",
+        "Raver",
+        "Burhanpur",
+        "Nepanagar",
+        "Khandwa Junction",
+        "Talvadiya Junction",
+        "Chhanera",
+        "Khirkiya",
+        "Harda",
+        "Timarni",
+        "Banapura",
+        "Itarsi Junction",
+        "Sohagpur",
+        "Pipariya",
+        "Gadarwara",
+        "Kareli",
+        "Narsinghpur",
+        "Shridham",
+        "Madan Mahal",
+        "Jabalpur",
+        "Sihora Road",
+        "Katni Junction",
+        "Maihar",
+        "Satna Junction",
+        "Jaitwar",
+        "Manikpur Junction",
+        "Dabhaura",
+        "Shankargarh",
+        "Naini Junction",
+        "Prayagraj Junction",
+        "Prayag Junction",
+        "Phaphamau Junction",
+        "Sarai Chandi",
+        "Phulpur",
+        "Ugrasenpur",
+        "Janghai Junction",
+        "Sarai Kansrai",
+        "Suriawan",
+        "Mondh",
+        "Bhadohi",
+        "Parsipur",
+        "Kapsethi",
+        "Sewapuri",
+        "Varanasi Junction",
+        "Varanasi City",
+        "Aunrihar Junction",
+        "Sadat",
+        "Jakhanian",
+        "Dullahapur",
+        "Mau Junction",
+        "Indara Junction",
+        "Belthara Road",
+        "Lar Road",
+        "Salempur Junction",
+        "Bhatni Junction",
+        "Deoria Sadar",
+        "Chauri Chaura",
+        "Gorakhpur Junction"
+      ]
+    },
+    {
+      "relation": 18089726,
+      "line": "icr-12425",
+      "train": "12425",
+      "name": "12425 New Delhi – Jammu Tawi",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12425",
+      "inventory": "delhi-jammu",
+      "scheduleStops": 5,
+      "stops": [
+        "New Delhi",
+        "Ludhiana Junction",
+        "Pathankot Cantonment",
+        "Kathua",
+        "Jammu Tawi"
+      ]
+    },
+    {
+      "relation": 18068180,
+      "line": "icr-12584",
+      "train": "12584",
+      "name": "12584 Anand Vihar – Lucknow via Moradabad",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12584",
+      "inventory": "delhi-lucknow-north",
+      "scheduleStops": 5,
+      "stops": [
+        "Anand Vihar Terminal",
+        "Ghaziabad",
+        "Moradabad Junction",
+        "Bareilly Junction",
+        "Lucknow Junction"
+      ]
+    },
+    {
+      "relation": 18056863,
+      "line": "icr-12004",
+      "train": "12004",
+      "name": "12004 New Delhi – Lucknow via Kanpur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12004",
+      "inventory": "delhi-lucknow-south",
+      "scheduleStops": 9,
+      "missingStops": [
+        "Unnao"
+      ],
+      "stops": [
+        "New Delhi",
+        "Ghaziabad",
+        "Aligarh Junction",
+        "Tundla Junction",
+        "Etawah Junction",
+        "Phaphund",
+        "Kanpur Central",
+        "Lucknow Junction"
+      ]
+    },
+    {
+      "relation": 17903309,
+      "line": "icr-12001",
+      "train": "12001",
+      "name": "12001 Rani Kamlapati – New Delhi",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12001",
+      "inventory": "delhi-bhopal",
+      "scheduleStops": 11,
+      "connect": [
+        [
+          78.5124,
+          25.373,
+          78.5626,
+          25.4513
+        ]
+      ],
+      "stops": [
+        "Rani Kamlapati",
+        "Bhopal Junction",
+        "Bina Junction",
+        "Lalitpur Junction",
+        "Virangana Lakshmibai Jhansi Junction",
+        "Gwalior Junction",
+        "Morena",
+        "Dholpur Junction",
+        "Agra Cantonment",
+        "Mathura Junction",
+        "New Delhi"
+      ]
+    },
+    {
+      "relation": 11141871,
+      "line": "icr-12957",
+      "train": "12957",
+      "name": "12957 Sabarmati – New Delhi via Jaipur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12957",
+      "inventory": "delhi-ahmedabad",
+      "scheduleStops": 10,
+      "connect": [
+        [
+          72.5791,
+          23.0803,
+          72.5875,
+          23.0886
+        ]
+      ],
+      "stops": [
+        "Sabarmati Junction",
+        "Mahesana Junction",
+        "Palanpur Junction",
+        "Abu Road",
+        "Falna",
+        "Ajmer Junction",
+        "Jaipur Junction",
+        "Gurgaon",
+        "Delhi Cantonment",
+        "New Delhi"
+      ]
+    },
+    {
+      "relation": 10463647,
+      "line": "icr-12985",
+      "train": "12985",
+      "name": "12985 Jaipur – Delhi Sarai Rohilla via Alwar",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12985",
+      "inventory": "delhi-jaipur",
+      "scheduleStops": 7,
+      "rename": {
+        "8044325756": "Alwar Junction"
+      },
+      "stops": [
+        "Jaipur Junction",
+        "Gandhi Nagar Jaipur",
+        "Dausa",
+        "Alwar Junction",
+        "Gurgaon",
+        "Delhi Cantonment",
+        "Sarai Rohilla"
+      ]
+    },
+    {
+      "relation": 18082495,
+      "line": "icr-20408",
+      "train": "20408",
+      "name": "20408 New Delhi – Ranchi via Daltonganj",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20408",
+      "inventory": "delhi-ranchi",
+      "scheduleStops": 8,
+      "rename": {
+        "7642503966": "Prayagraj Junction"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Garhwa Road",
+        "Daltonganj",
+        "Lohardaga",
+        "Ranchi"
+      ]
+    },
+    {
+      "relation": 18082494,
+      "line": "icr-20840",
+      "train": "20840",
+      "name": "20840 New Delhi – Ranchi via Bokaro",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20840",
+      "inventory": "delhi-ranchi",
+      "scheduleStops": 8,
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Deen Dayal Upadhyaya Junction",
+        "Dehri on Sone",
+        "Gaya Junction",
+        "Koderma Junction",
+        "Bokaro Steel City",
+        "Ranchi"
+      ]
+    },
+    {
+      "relation": 18084236,
+      "line": "icr-22812",
+      "train": "22812",
+      "name": "22812 New Delhi – Bhubaneswar via Adra",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22812",
+      "inventory": "delhi-bhubaneswar",
+      "scheduleStops": 15,
+      "rename": {
+        "7642503966": "Prayagraj Junction",
+        "12196567524": "Bhubaneswar"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Gaya Junction",
+        "Koderma Junction",
+        "Netaji SC Bose Junction Gomoh",
+        "Adra Junction",
+        "Bankura Junction",
+        "Hijli",
+        "Baleshwar",
+        "Bhadrak Junction",
+        "Jajpur Keonjhar Road Junction",
+        "Cuttack Junction",
+        "Bhubaneswar"
+      ]
+    },
+    {
+      "relation": 18084235,
+      "line": "icr-22824",
+      "train": "22824",
+      "name": "22824 New Delhi – Bhubaneswar via Tatanagar",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22824",
+      "inventory": "delhi-bhubaneswar",
+      "scheduleStops": 15,
+      "rename": {
+        "7642503966": "Prayagraj Junction",
+        "12196567524": "Bhubaneswar"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Gaya Junction",
+        "Koderma Junction",
+        "Netaji SC Bose Junction Gomoh",
+        "Bokaro Steel City",
+        "Muri Junction",
+        "Tatanagar",
+        "Hijli",
+        "Baleshwar",
+        "Bhadrak Junction",
+        "Cuttack Junction",
+        "Bhubaneswar"
+      ]
+    },
+    {
+      "relation": 18084237,
+      "line": "icr-20818",
+      "train": "20818",
+      "name": "20818 New Delhi – Bhubaneswar via Sambalpur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20818",
+      "inventory": "delhi-bhubaneswar-sambalpur",
+      "scheduleStops": 17,
+      "missingStops": [
+        "Purulia"
+      ],
+      "connect": [
+        [
+          85.0914,
+          20.8542,
+          85.1105,
+          20.8661
+        ]
+      ],
+      "allowTrack": {
+        "150139496": "Tagged for freight trains, but a member of the passenger relation near Rourkela. The train has no other mapped track there.",
+        "1317800314": "Tagged for freight trains, but a member of the passenger relation near Rourkela. The train has no other mapped track there."
+      },
+      "rename": {
+        "7642503966": "Prayagraj Junction",
+        "12196567531": "Bhubaneswar"
+      },
+      "stops": [
+        "New Delhi",
+        "Kanpur Central",
+        "Prayagraj Junction",
+        "Deen Dayal Upadhyaya Junction",
+        "Gaya Junction",
+        "Koderma Junction",
+        "Netaji SC Bose Junction Gomoh",
+        "Anara",
+        "Chakradharpur",
+        "Rourkela Junction",
+        "Jharsuguda Junction",
+        "Sambalpur City",
+        "Angul",
+        "Dhenkanal",
+        "Cuttack Junction",
+        "Bhubaneswar"
+      ]
+    },
+    {
+      "relation": 13014373,
+      "line": "icr-12441",
+      "train": "12441",
+      "name": "12441 Bilaspur – New Delhi via Nagpur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12441",
+      "inventory": "delhi-bilaspur",
+      "scheduleStops": 10,
+      "connect": [
+        [
+          78.5124,
+          25.373,
+          78.5626,
+          25.4513
+        ]
+      ],
+      "reverseAt": [
+        "Nagpur Junction"
+      ],
+      "stops": [
+        "Bilaspur Junction",
+        "Raipur Junction",
+        "Durg",
+        "Rajnandgaon",
+        "Gondia Junction",
+        "Nagpur Junction",
+        "Bhopal Junction",
+        "Virangana Lakshmibai Jhansi Junction",
+        "Gwalior Junction",
+        "New Delhi"
+      ]
+    },
+    {
+      "relation": 18087010,
+      "line": "icr-20502",
+      "train": "20502",
+      "name": "20502 Anand Vihar – Guwahati – Agartala",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20502",
+      "inventory": "delhi-northeast",
+      "scheduleStops": 22,
+      "missingStops": [
+        "Sahibganj",
+        "Kishanganj",
+        "New Cooch Behar",
+        "Maibong",
+        "New Haflong"
+      ],
+      "connect": [
+        [
+          88.4352,
+          26.6783,
+          88.4473,
+          26.6868
+        ],
+        [
+          88.5046,
+          26.6332,
+          88.5189,
+          26.6471
+        ],
+        [
+          90.6145,
+          26.4898,
+          90.6225,
+          26.4978
+        ],
+        [
+          90.6909,
+          26.4928,
+          90.7225,
+          26.5021
+        ]
+      ],
+      "stops": [
+        "Anand Vihar Terminal",
+        "Kanpur Central",
+        "Deen Dayal Upadhyaya Junction",
+        "Patna Junction",
+        "Jamalpur Junction",
+        "Bhagalpur Junction",
+        "Malda Town",
+        "New Jalpaiguri Junction",
+        "Barpeta Road",
+        "Rangiya Junction",
+        "Guwahati",
+        "Hojai",
+        "Badarpur Junction",
+        "New Karimganj Junction",
+        "Dharmanagar",
+        "Ambassa",
+        "Agartala"
+      ]
+    },
+    {
+      "relation": 17978266,
+      "line": "icr-22414",
+      "train": "22414",
+      "name": "22414 Hazrat Nizamuddin – Madgaon",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22414",
+      "inventory": "delhi-goa",
+      "scheduleStops": 11,
+      "connect": [
+        [
+          72.9987,
+          19.2869,
+          73.0067,
+          19.2949
+        ],
+        [
+          73.0355,
+          19.2671,
+          73.0435,
+          19.2751
+        ]
+      ],
+      "stops": [
+        "Hazrat Nizamuddin Junction",
+        "Kota Junction",
+        "Ratlam Junction",
+        "Vadodara Junction",
+        "Surat",
+        "Vasai Road",
+        "Panvel",
+        "Ratnagiri",
+        "Kudal",
+        "Thivim",
+        "Madgaon Junction"
+      ]
+    },
+    {
+      "relation": 11319036,
+      "line": "icr-12432",
+      "train": "12432",
+      "name": "12432 Hazrat Nizamuddin – Thiruvananthapuram",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12432",
+      "inventory": "delhi-kerala",
+      "scheduleStops": 22,
+      "missingStops": [
+        "Sawantwadi Road"
+      ],
+      "connect": [
+        [
+          74.7648,
+          13.3238,
+          74.7731,
+          13.3322
+        ],
+        [
+          72.8448,
+          21.2219,
+          72.8533,
+          21.2305
+        ],
+        [
+          74.7992,
+          13.0602,
+          74.8098,
+          13.0771
+        ],
+        [
+          74.8725,
+          12.9229,
+          74.8806,
+          12.9309
+        ],
+        [
+          74.8521,
+          12.8314,
+          74.878,
+          12.8682
+        ],
+        [
+          76.2856,
+          9.9709,
+          76.2941,
+          9.9809
+        ]
+      ],
+      "rename": {
+        "7727187581": "Mangaluru Junction",
+        "7728526922": "Thiruvananthapuram Central"
+      },
+      "stops": [
+        "Hazrat Nizamuddin Junction",
+        "Kota Junction",
+        "Ratlam Junction",
+        "Vadodara Junction",
+        "Surat",
+        "Vasai Road",
+        "Panvel",
+        "Ratnagiri",
+        "Madgaon Junction",
+        "Karwar",
+        "Udupi",
+        "Mangaluru Junction",
+        "Kasaragod",
+        "Kannur",
+        "Kozhikode",
+        "Shoranur Junction",
+        "Thrissur",
+        "Ernakulam Junction",
+        "Alappuzha",
+        "Kollam Junction",
+        "Thiruvananthapuram Central"
+      ]
+    },
+    {
+      "relation": 11302587,
+      "line": "icr-22691",
+      "train": "22691",
+      "name": "22691 KSR Bengaluru – Hazrat Nizamuddin",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22691",
+      "inventory": "delhi-bengaluru",
+      "scheduleStops": 16,
+      "missingStops": [
+        "Yadgir",
+        "Secunderabad"
+      ],
+      "connect": [
+        [
+          78.4984,
+          17.4297,
+          78.5073,
+          17.4379
+        ],
+        [
+          78.5124,
+          25.373,
+          78.5626,
+          25.4513
+        ]
+      ],
+      "rename": {
+        "806588796": "KSR Bengaluru"
+      },
+      "stops": [
+        "KSR Bengaluru",
+        "Sri Satya Sai Prashanthi Nilayam",
+        "Guntakal Junction",
+        "Raichur",
+        "Sedam",
+        "Kazipet Junction",
+        "Balharshah",
+        "Nagpur Junction",
+        "Itarsi Junction",
+        "Bhopal Junction",
+        "Virangana Lakshmibai Jhansi Junction",
+        "Gwalior Junction",
+        "Agra Cantonment",
+        "Hazrat Nizamuddin Junction"
+      ]
+    },
+    {
+      "relation": 11299100,
+      "line": "icr-12841",
+      "train": "12841",
+      "name": "12841 Howrah – Chennai Central",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12841",
+      "inventory": "chennai-kolkata",
+      "scheduleStops": 16,
+      "missingStops": [
+        "Santragachi",
+        "Kharagpur",
+        "Balasore",
+        "Bhadrak",
+        "Jajpur Keonjhar Road",
+        "Cuttack",
+        "Bhubaneswar",
+        "Khurda Road",
+        "Brahmapur",
+        "Visakhapatnam",
+        "Rajahmundry",
+        "Tadepalligudem",
+        "Eluru"
+      ],
+      "connect": [
+        [
+          87.6903,
+          22.3702,
+          87.7138,
+          22.3863
+        ]
+      ],
+      "rename": {
+        "7710665291": "Chennai Central"
+      },
+      "stops": [
+        "Howrah Junction",
+        "Vijayawada Junction",
+        "Chennai Central"
+      ]
+    },
+    {
+      "relation": 11300237,
+      "line": "icr-12008",
+      "train": "12008",
+      "name": "12008 Mysuru – Chennai Central",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12008",
+      "inventory": "chennai-mysuru",
+      "scheduleStops": 4,
+      "connect": [
+        [
+          77.4789,
+          12.9112,
+          77.4878,
+          12.9213
+        ]
+      ],
+      "rename": {
+        "312565912": "Mysuru Junction",
+        "806588782": "KSR Bengaluru",
+        "7711861256": "Katpadi Junction",
+        "7636804605": "Chennai Central"
+      },
+      "stops": [
+        "Mysuru Junction",
+        "KSR Bengaluru",
+        "Katpadi Junction",
+        "Chennai Central"
+      ]
+    },
+    {
+      "relation": 18029246,
+      "line": "icr-12127",
+      "train": "12127",
+      "name": "12127 Mumbai CSMT – Pune",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-12127",
+      "inventory": "mumbai-pune",
+      "scheduleStops": 6,
+      "rename": {
+        "631525227": "Dadar",
+        "1234805948": "Mumbai CSMT"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Dadar",
+        "Thane",
+        "Lonavala",
+        "Shivajinagar",
+        "Pune Junction"
+      ]
+    },
+    {
+      "relation": 19874759,
+      "line": "icr-26651",
+      "train": "26651",
+      "name": "26651 KSR Bengaluru – Ernakulam",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-26651",
+      "inventory": "bengaluru-kerala",
+      "scheduleStops": 9,
+      "rename": {
+        "806588782": "KSR Bengaluru"
+      },
+      "stops": [
+        "KSR Bengaluru",
+        "Krishnarajapuram",
+        "Salem",
+        "Erode",
+        "Tiruppur",
+        "Coimbatore Junction",
+        "Palakkad",
+        "Thrissur",
+        "Ernakulam Junction"
+      ]
+    },
+    {
+      "relation": 19877994,
+      "line": "icr-20641",
+      "train": "20641",
+      "name": "20641 Bengaluru Cantonment – Coimbatore via Hosur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20641",
+      "inventory": "bengaluru-coimbatore",
+      "scheduleStops": 7,
+      "rename": {
+        "1175640226": "Bengaluru Cantonment"
+      },
+      "stops": [
+        "Bengaluru Cantonment",
+        "Hosur",
+        "Dharmapuri",
+        "Salem",
+        "Erode",
+        "Tiruppur",
+        "Coimbatore Junction"
+      ]
+    },
+    {
+      "relation": 19906194,
+      "line": "icr-20672",
+      "train": "20672",
+      "name": "20672 Bengaluru Cantonment – Madurai",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20672",
+      "inventory": "bengaluru-madurai",
+      "scheduleStops": 8,
+      "rename": {
+        "1175640226": "Bengaluru Cantonment"
+      },
+      "stops": [
+        "Bengaluru Cantonment",
+        "Krishnarajapuram",
+        "Salem",
+        "Namakkal",
+        "Karur Junction",
+        "Tiruchchirappalli Junction",
+        "Dindigul Junction",
+        "Madurai Junction"
+      ]
+    },
+    {
+      "relation": 19877907,
+      "line": "icr-26752",
+      "train": "26752",
+      "name": "26752 KSR Bengaluru – Belagavi",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-26752",
+      "inventory": "bengaluru-belagavi",
+      "scheduleStops": 8,
+      "rename": {
+        "806588796": "KSR Bengaluru"
+      },
+      "stops": [
+        "KSR Bengaluru",
+        "Yesvantpur Junction",
+        "Tumakuru",
+        "Davanagere",
+        "Haveri",
+        "Hubballi",
+        "Dharwad",
+        "Belagavi"
+      ]
+    },
+    {
+      "relation": 19877944,
+      "line": "icr-22232",
+      "train": "22232",
+      "name": "22232 SMVT Bengaluru – Kalaburagi",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-22232",
+      "inventory": "bengaluru-kalaburagi",
+      "scheduleStops": 9,
+      "missingStops": [
+        "Sathya Sai Prasanthi Nilayam"
+      ],
+      "stops": [
+        "Sir M Visvesvaraya Terminal",
+        "Yelahanka Junction",
+        "Anantapur",
+        "Guntakal Junction",
+        "Mantralayam Road",
+        "Raichur",
+        "Yadgir",
+        "Kalaburagi Junction"
+      ]
+    },
+    {
+      "relation": 19906299,
+      "line": "icr-20704",
+      "train": "20704",
+      "name": "20704 Yesvantpur – Kacheguda",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-20704",
+      "inventory": "bengaluru-hyderabad",
+      "scheduleStops": 7,
+      "missingStops": [
+        "Hindupur"
+      ],
+      "stops": [
+        "Yesvantpur Junction",
+        "Dharmavaram Junction",
+        "Anantapur",
+        "Kurnool City",
+        "Mahbubnagar",
+        "Kacheguda"
+      ]
+    },
+    {
+      "relation": 19876644,
+      "line": "icr-16604",
+      "train": "16604",
+      "name": "16604 Thiruvananthapuram – Mangaluru",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-16604",
+      "inventory": "kerala-coast",
+      "scheduleStops": 31,
+      "rename": {
+        "7728526921": "Thiruvananthapuram Central"
+      },
+      "stops": [
+        "Thiruvananthapuram Central",
+        "Varkala Sivagiri",
+        "Paravur",
+        "Kollam Junction",
+        "Karunagapalli",
+        "Kayamkulam Junction",
+        "Haripad",
+        "Ambalappuzha",
+        "Alappuzha",
+        "Mararikulam",
+        "Cherthala",
+        "Turavur",
+        "Ernakulam Junction",
+        "Aluva",
+        "Thrissur",
+        "Shoranur Junction",
+        "Kuttippuram",
+        "Tirur",
+        "Kozhikode",
+        "Quilandi",
+        "Vadakara",
+        "Mahé",
+        "Thalassery",
+        "Kannur",
+        "Payangadi",
+        "Payyanur",
+        "Cheruvattur",
+        "Nileshwar",
+        "Kanhangad",
+        "Kasaragod",
+        "Mangaluru Central"
+      ]
+    },
+    {
+      "relation": 11511060,
+      "line": "cr-90777",
+      "train": "90777",
+      "name": "Mumbai Western Line · Churchgate – Virar",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-90777",
+      "inventory": "mumbai-western",
+      "scheduleStops": 29,
+      "rename": {
+        "631525335": "Matunga Road",
+        "6166727726": "Mumbai Central",
+        "7510862084": "Santa Cruz"
+      },
+      "stops": [
+        "Churchgate",
+        "Marine Lines",
+        "Charni Road",
+        "Grant Road",
+        "Mumbai Central",
+        "Mahalaxmi",
+        "Lower Parel",
+        "Prabhadevi",
+        "Dadar",
+        "Matunga Road",
+        "Mahim Junction",
+        "Bandra",
+        "Khar Road",
+        "Santa Cruz",
+        "Vile Parle",
+        "Andheri",
+        "Jogeshwari",
+        "Ram Mandir",
+        "Goregaon",
+        "Malad",
+        "Kandivali",
+        "Borivali",
+        "Dahisar",
+        "Mira Road",
+        "Bhayandar",
+        "Naigaon",
+        "Vasai Road",
+        "Nalla Sopara",
+        "Virar"
+      ]
+    },
+    {
+      "relation": 11491271,
+      "line": "cr-97041",
+      "train": "97041",
+      "name": "Mumbai Central Line · CSMT – Kalyan",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-97041",
+      "inventory": "mumbai-central",
+      "scheduleStops": 26,
+      "rename": {
+        "1234823928": "Mumbai CSMT",
+        "12171153821": "Dadar"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Masjid",
+        "Sandhurst Road",
+        "Byculla",
+        "Chinchpokli",
+        "Currey Road",
+        "Parel",
+        "Dadar",
+        "Matunga",
+        "Sion",
+        "Kurla",
+        "Vidyavihar",
+        "Ghatkopar",
+        "Vikhroli",
+        "Kanjur Marg",
+        "Bhandup",
+        "Nahur",
+        "Mulund",
+        "Thane",
+        "Kalva",
+        "Mumbra",
+        "Diva Junction",
+        "Kopar",
+        "Dombivli",
+        "Thakurli",
+        "Kalyan Junction"
+      ]
+    },
+    {
+      "relation": 11514142,
+      "line": "cr-95403",
+      "train": "95403",
+      "name": "Mumbai Central Line · CSMT – Kasara",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-95403",
+      "inventory": "mumbai-central",
+      "scheduleStops": 20,
+      "missingStops": [
+        "Mulund"
+      ],
+      "rename": {
+        "2163597903": "Dadar",
+        "2166817451": "Mumbai CSMT"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Byculla",
+        "Dadar",
+        "Kurla",
+        "Ghatkopar",
+        "Thane",
+        "Dombivli",
+        "Kalyan Junction",
+        "Shahad",
+        "Ambivli",
+        "Titwala",
+        "Khadavli",
+        "Vasind",
+        "Asangaon",
+        "Atgaon",
+        "Thansit",
+        "Khardi",
+        "Umbermali",
+        "Kasara"
+      ]
+    },
+    {
+      "relation": 11514143,
+      "line": "cr-95011",
+      "train": "95011",
+      "name": "Mumbai Central Line · CSMT – Khopoli",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-95011",
+      "inventory": "mumbai-central",
+      "scheduleStops": 24,
+      "missingStops": [
+        "Mulund",
+        "Diva",
+        "Badlapur"
+      ],
+      "rename": {
+        "2163597903": "Dadar",
+        "2166817451": "Mumbai CSMT"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Byculla",
+        "Dadar",
+        "Kurla",
+        "Ghatkopar",
+        "Thane",
+        "Dombivli",
+        "Kalyan Junction",
+        "Vithalwadi",
+        "Ulhasnagar",
+        "Ambarnath",
+        "Vangani",
+        "Shelu",
+        "Neral Junction",
+        "Bhivpuri Road",
+        "Karjat",
+        "Palasdhari",
+        "Kelavli",
+        "Dolavli",
+        "Lowjee",
+        "Khopoli"
+      ]
+    },
+    {
+      "relation": 9622461,
+      "line": "cr-98002",
+      "train": "98002",
+      "name": "Mumbai Harbour Line · Panvel – CSMT",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-98002",
+      "inventory": "mumbai-harbour",
+      "scheduleStops": 25,
+      "rename": {
+        "2166817452": "Mumbai CSMT"
+      },
+      "stops": [
+        "Panvel",
+        "Khandeshwar",
+        "Mansarovar",
+        "Kharghar",
+        "CBD Belapur",
+        "Seawoods",
+        "Nerul",
+        "Juinagar",
+        "Sanpada",
+        "Vashi",
+        "Mankhurd",
+        "Govandi",
+        "Chembur",
+        "Tilak Nagar",
+        "Kurla",
+        "Chuna Bhatti",
+        "Guru Tegh Bahadur Nagar",
+        "Vadala Road",
+        "Sewri",
+        "Cotton Green",
+        "Reay Road",
+        "Dockyard Road",
+        "Sandhurst Road",
+        "Masjid",
+        "Mumbai CSMT"
+      ]
+    },
+    {
+      "relation": 9623798,
+      "line": "cr-98701",
+      "train": "98701",
+      "name": "Mumbai Harbour Line · CSMT – Goregaon",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-98701",
+      "inventory": "mumbai-harbour",
+      "scheduleStops": 18,
+      "rename": {
+        "316306549": "Mumbai CSMT",
+        "7510862785": "Santa Cruz"
+      },
+      "stops": [
+        "Mumbai CSMT",
+        "Masjid",
+        "Sandhurst Road",
+        "Dockyard Road",
+        "Reay Road",
+        "Cotton Green",
+        "Sewri",
+        "Vadala Road",
+        "King's Circle",
+        "Mahim Junction",
+        "Bandra",
+        "Khar Road",
+        "Santa Cruz",
+        "Vile Parle",
+        "Andheri",
+        "Jogeshwari",
+        "Ram Mandir",
+        "Goregaon"
+      ]
+    },
+    {
+      "relation": 11511951,
+      "line": "cr-99010",
+      "train": "99010",
+      "name": "Mumbai Trans-Harbour Line · Panvel – Thane",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-99010",
+      "inventory": "mumbai-trans-harbour",
+      "scheduleStops": 15,
+      "stops": [
+        "Panvel",
+        "Khandeshwar",
+        "Mansarovar",
+        "Kharghar",
+        "CBD Belapur",
+        "Seawoods",
+        "Nerul",
+        "Juinagar",
+        "Turbhe",
+        "Koparkhairne",
+        "Ghansoli",
+        "Rabale",
+        "Airoli",
+        "Digha Gaon",
+        "Thane"
+      ]
+    },
+    {
+      "relation": 11491143,
+      "line": "cr-61021",
+      "train": "61021",
+      "name": "Vasai Road – Diva",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-61021",
+      "inventory": "mumbai-outer",
+      "scheduleStops": 7,
+      "stops": [
+        "Vasai Road",
+        "Juichandra",
+        "Kaman Road",
+        "Kharbhav",
+        "Bhivandi Road",
+        "Kopar",
+        "Diva Junction"
+      ]
+    },
+    {
+      "relation": 19872862,
+      "line": "cr-61015",
+      "train": "61015",
+      "name": "Diva – Roha",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-61015",
+      "inventory": "mumbai-outer",
+      "scheduleStops": 17,
+      "stops": [
+        "Diva Junction",
+        "Dativali",
+        "Nilaje",
+        "Taloja Panchand",
+        "Navade Road",
+        "Kalamboli",
+        "Panvel",
+        "Somatne",
+        "Rasayani",
+        "Apta",
+        "Jite",
+        "Hamarapur",
+        "Pen",
+        "Kasu",
+        "Nagothane",
+        "Nidi",
+        "Roha"
+      ]
+    },
+    {
+      "relation": 2309707,
+      "line": "cr-99801",
+      "train": "99801",
+      "name": "Pune Suburban · Lonavala – Pune",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-99801",
+      "inventory": "pune-suburban",
+      "scheduleStops": 17,
+      "stops": [
+        "Lonavala",
+        "Malavli",
+        "Kamshet",
+        "Kanhe",
+        "Vadgaon",
+        "Talegaon",
+        "Ghorawadi",
+        "Begdewadi",
+        "Dehu Road",
+        "Akurdi",
+        "Chinchwad",
+        "Pimpri",
+        "Kasarwadi",
+        "Dapodi",
+        "Khadki",
+        "Shivajinagar",
+        "Pune Junction"
+      ]
+    },
+    {
+      "relation": 1289050,
+      "line": "cr-40001",
+      "train": "40001",
+      "name": "Chennai Suburban · Beach – Tambaram",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-40001",
+      "inventory": "chennai-suburban",
+      "scheduleStops": 18,
+      "stops": [
+        "Chennai Beach",
+        "Chennai Fort",
+        "Chennai Park",
+        "Chennai Egmore",
+        "Chennai Chetpet",
+        "Nungambakkam",
+        "Kodambakkam",
+        "Mambalam",
+        "Saidapet",
+        "Guindy",
+        "Saint Thomas Mount",
+        "Palavanthangal",
+        "Meenambakkam",
+        "Tirusulam",
+        "Pallavaram",
+        "Chromepet",
+        "Tambaram Sanatorium",
+        "Tambaram"
+      ]
+    },
+    {
+      "relation": 7849319,
+      "line": "cr-41001",
+      "train": "41001",
+      "name": "Chennai MRTS · Beach – St. Thomas Mount",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-41001",
+      "inventory": "chennai-mrts",
+      "scheduleStops": 20,
+      "rename": {
+        "9902231102": "Puzhudivakkam"
+      },
+      "stops": [
+        "Chennai Beach",
+        "Chennai Fort",
+        "Chennai Park Town",
+        "Chintadaripet",
+        "Chepauk",
+        "Thiruvallikeni",
+        "Light House",
+        "Mundakakanni Amman Koil",
+        "Thirumayilai",
+        "Mandaveli",
+        "Greenways Road",
+        "Kotturpuram",
+        "Kasturiba Nagar",
+        "Indira Nagar",
+        "Tiruvanmiyur",
+        "Taramani",
+        "Perungudi",
+        "Velachery",
+        "Puzhudivakkam",
+        "Saint Thomas Mount"
+      ]
+    },
+    {
+      "relation": 17941857,
+      "line": "cr-47201",
+      "train": "47201",
+      "name": "Hyderabad MMTS · Falaknuma – Hyderabad",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-47201",
+      "inventory": "hyderabad-mmts",
+      "scheduleStops": 17,
+      "rename": {
+        "7635652756": "Hyderabad Deccan"
+      },
+      "stops": [
+        "Falaknuma",
+        "Huppuguda",
+        "Yakutpura",
+        "Dabirpura",
+        "Malakpet",
+        "Kacheguda",
+        "Vidyanagar",
+        "Jamai Osmania",
+        "Arts College",
+        "Sitafalmandi",
+        "Secunderabad Junction",
+        "James Street",
+        "Sanjeevaiah Park",
+        "Necklace Road",
+        "Khairatabad",
+        "Lakdi-ka-pul",
+        "Hyderabad Deccan"
+      ]
+    },
+    {
+      "relation": 11218414,
+      "line": "cr-47151",
+      "train": "47151",
+      "name": "Hyderabad MMTS · Umdanagar – Lingampalli",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-47151",
+      "inventory": "hyderabad-mmts",
+      "scheduleStops": 25,
+      "connect": [
+        [
+          78.4731,
+          17.3311,
+          78.4813,
+          17.3394
+        ],
+        [
+          78.3781,
+          17.4675,
+          78.3883,
+          17.4783
+        ]
+      ],
+      "stops": [
+        "Umdanagar",
+        "Budvel",
+        "NPA Shivaram Pally",
+        "Falaknuma",
+        "Huppuguda",
+        "Yakutpura",
+        "Dabirpura",
+        "Malakpet",
+        "Kacheguda",
+        "Vidyanagar",
+        "Jamai Osmania",
+        "Arts College",
+        "Sitafalmandi",
+        "Secunderabad Junction",
+        "James Street",
+        "Sanjeevaiah Park",
+        "Begumpet",
+        "Nature Cure Hospital",
+        "Fateh Nagar",
+        "Bharath Nagar",
+        "Borabanda",
+        "Hitech City",
+        "Hafeezpet",
+        "Chandanagar",
+        "Lingampalli"
+      ]
+    },
+    {
+      "relation": 17942354,
+      "line": "cr-47233",
+      "train": "47233",
+      "name": "Hyderabad MMTS · Medchal – Hyderabad",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-47233",
+      "inventory": "hyderabad-mmts",
+      "scheduleStops": 20,
+      "rename": {
+        "7635652756": "Hyderabad Deccan"
+      },
+      "stops": [
+        "Medchal",
+        "Gowdavalli",
+        "Gundla Pochampally",
+        "Bolarum",
+        "Bolarum Bazaar",
+        "Alwal",
+        "Cavalry Barracks",
+        "Ammuguda",
+        "Ramakistapuram Gate",
+        "Safilguda",
+        "Dayanand Nagar",
+        "Malkajgiri",
+        "Lalaguda Gate",
+        "Secunderabad Junction",
+        "James Street",
+        "Sanjeevaiah Park",
+        "Necklace Road",
+        "Khairatabad",
+        "Lakdi-ka-pul",
+        "Hyderabad Deccan"
+      ]
+    },
+    {
+      "relation": 19877890,
+      "line": "cr-66585",
+      "train": "66585",
+      "name": "Yesvantpur – Hosur",
+      "layer": "cr",
+      "mode": "commuter",
+      "operator": "Indian Railways",
+      "evidence": "train-66585",
+      "inventory": "bengaluru-hosur",
+      "scheduleStops": 9,
+      "connect": [
+        [
+          77.6169,
+          13.0035,
+          77.6286,
+          13.0137
+        ]
+      ],
+      "stops": [
+        "Yesvantpur Junction",
+        "Lottegollahalli",
+        "Hebbal",
+        "Banaswadi",
+        "Belandur Road",
+        "Carmelaram",
+        "Heelalige",
+        "Anekal Road",
+        "Hosur"
+      ]
+    }
+  ]
+}

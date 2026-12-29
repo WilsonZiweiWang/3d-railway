@@ -73,6 +73,7 @@ RailMaps.addLanguage('ja', {
     'Russia': 'ロシア',
     'Canada': 'カナダ',
     'Germany': 'ドイツ',
-    'South Africa': '南アフリカ'
+    'South Africa': '南アフリカ',
+    'India': 'インド'
   }
 });
