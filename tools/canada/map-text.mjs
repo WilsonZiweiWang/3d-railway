@@ -70,7 +70,7 @@ export const major = new Set(['Toronto Union Station', 'Gare Centrale', 'Pacific
   'Churchill', 'Windsor', 'Moosonee', 'Schefferville', 'Sept-Îles', 'Moncton', 'Saskatoon', 'Senneterre', 'Jonquière', 'White River', 'Cochrane']);
 
 export const view = {
-  origin: [-97, 55], scale: [62, 100], grid: [0, 0], detail: 0.1, mobileSpan: 4700, near: { r1: 3400, r2: 700, r3: 90, dots: 300 },
+  origin: [-97, 55], scale: [62, 100], grid: [0, 0], detail: 0.1, mobileSpan: 4700, near: { r1: 6000, r2: 700, r3: 90, dots: 300 },
   whole: { at: [-101, 50], distance: 4900, tilt: 0.5 }, start: { height: 4300, back: 2350 },
 };
 

@@ -164,3 +164,7 @@ test('Canada opens from its address and is listed in the selector in every langu
 test('thousands are written alike in every figure', () => {
   assert.ok(canada.figures.all.every(f => !/\d{4}/.test(f[0])));
 });
+
+test('the names of the main stations show while the whole map is in view', () => {
+  assert.ok(canada.view.near.r1 > canada.view.whole.distance);
+});
