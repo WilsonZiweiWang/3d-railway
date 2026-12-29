@@ -86,16 +86,16 @@ const rows = {
        6628609246, 6628609249, 822138044, 6628609252, 6628609251, 6628609254, 614712887, 6628609260]],
     ['chris-hani', 'chris-hani', 'Cape Town – Chris Hani', 952471,
       [6629401904, 6665216207, 6637164075, 1509127923, 6665216206, 6665216203, 339370354,
-       7301429674, 7301446788, 4293190808, 125366195, 125367184, 125367019, 7035268824, 7035268832,
+       7301429674, 7301446788, 7035268819, 125366195, 125367184, 125367019, 7035268824, 7035268832,
        7035268830, 6637164041], 'western-central'],
     ['nolungile', 'nolungile', 'Cape Town – Nolungile via Pinelands', 1112509,
       [6629401926, 4265475413, 4267071588, 6629401930, 6629401927, 7401035572, 4236721882,
-       6665216205, 7374437429, 56360099, 4239779816, 4239698072, 7035268819, 125366195, 125367184,
-       125367019]],
+       6665216205, 6665216203, 339370354, 7301429674, 7301446788, 7035268819,
+       125366195, 125367184, 125367019]],
     ['kapteinsklip', 'kapteinsklip', 'Cape Town – Kapteinsklip', 952470,
       [6629401926, 4265475413, 4267071588, 6629401930, 6629401927, 7401035572, 4236721882,
-       6665216205, 7374437429, 56360099, 4239779816, 4239698072, 4293190822, 125365367, 125365006,
-       125365555], 'western-central'],
+       6665216205, 6665216203, 339370354, 7301429674, 7301446788, 7035268819,
+       125365367, 125365006, 125365555], 'western-central'],
     ['lavistown', 'lavistown', 'Mutual – Bellville via Lavistown', 952469,
       [6637164044, 1514583879, 6665216203, 56364140, 56332055, 56332050, 56332043, 7334761215,
        1509277928]],
@@ -143,10 +143,44 @@ const rows = {
   ],
 };
 
+// Track missing from the route relations, checked piece by piece against the same extract.
+// Trains that reach Langa via Pinelands cross to the Chris Hani line's track there.
+const langaNyanga = [
+  138166181, 931023413, 138169732, 138166187, 138166186, 151167648, 790315394, 138169730, 138169737,
+  30689015, 791643340, 424577051, 424577048, 26348904, 151171602, 791643335, 435072290,
+];
+const nyangaPhilippi = [688202113, 688202112, 424559320, 424559382, 424559400];
+const connectors = {
+  elandsfontein: [537301844, 537301845, 1435680437, 537300914, 542185481, 840261373, 833962222],
+  mabopane: [1435651342],
+  'chris-hani': [...nyangaPhilippi, 990876817, 430059472, 61350097, 791637465, 430059477, 430059473],
+  nolungile: [...langaNyanga, ...nyangaPhilippi],
+  kapteinsklip: [...langaNyanga, ...nyangaPhilippi,
+    990876817, 430059472, 61350097, 791637465, 430059477, 430059476],
+};
+
+// Passenger platform and loop tracks that OpenStreetMap tags as sidings or yard track.
+// Every other siding stays unusable, even when a route relation includes it.
+const pretoriaWest = [537306094, 542185486, 755846244, 755846259, 1231569956, 1435620386, 1435620394, 1435651342];
+export const stationTracks = {
+  midway: [875560128],
+  randfontein: [61239784],
+  elandsfontein: [542185482, 537301844, 1435680437, 537300914, 542185481],
+  mabopane: pretoriaWest,
+  rosslyn: pretoriaWest,
+  saulsville: [537306095, 537307122, 755846259, 1435620386, 1435620394, 1435623350, 1435651342],
+  koedoespoort: [542185483, 688736175],
+  'new-main': [31334241, 31334243, 31334248, 31334250, 31334253, 31334256, 31334268, 31334272,
+    31334676, 31334679, 31334683],
+};
+// Both Gautrain platforms at Pretoria are dead ends. Trains leave the way they came.
+export const reversals = { 'gautrain-north-south': [326085019] };
+
 export const patterns = systems.flatMap(([system]) =>
   rows[system].map(([id, lineId, name, track, stops, evidenceId = system]) => ({
     id, lineId, name, evidenceId, stops, inventoryIds: [system, lineId],
     ...(Array.isArray(track) ? { wayIds: track } : { relationId: track }),
+    ...(connectors[id] ? { connectorIds: connectors[id] } : {}),
     operator: system === 'gautrain' ? 'Gautrain' : 'PRASA Metrorail',
     mode: 'commuter', layer: system === 'gautrain' ? 'icr' : 'cr',
   })));
