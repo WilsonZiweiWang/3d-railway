@@ -1,8 +1,8 @@
 # 3D Railway Maps
 
 Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
-Taiwan, Japan and the United States, with a preview of Russia. Choose a map
-from the selector.
+Taiwan, Japan, the United States and Germany, with a preview of Russia. Choose
+a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
@@ -50,6 +50,19 @@ lines and 4,986 stations, as of 22 December 2026. Alaska, Hawaii and Puerto
 Rico are drawn in frames beside the mainland. The map is made
 [offline](tools/us/README.md) from the downloads and hand-kept tables. Open it
 directly with [`?map=us`](https://wilsonziweiwang.github.io/3d-railway/?map=us).
+
+## Germany
+
+- ICE and other long-distance trains
+- Regional trains and S-Bahn
+- U-Bahn, Stadtbahn and trams
+
+The map draws the routes of the nationwide timetable of 26 December 2026
+([GTFS.DE](https://www.gtfs.de/en/feeds/)), for services running until 25 January
+2027. Tracks used only by freight are left out, and international trains stop at
+the border. It shows 1,336 lines and 11,837 stations and stops. Coverage of each
+type of train and the known gaps are in the Sources panel and in the
+[build notes](tools/germany/README.md).
 
 ## Russia preview
 

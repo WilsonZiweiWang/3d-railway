@@ -725,7 +725,7 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);const a=trainAt.array;
     for(let i=0;i<trains.length;i++){const d=trains[i],k=i*16;let size=0;
       if(vis(d.grp)){d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));
-        if(u===u){const p=d.track.at(u);a[k+12]=p[0];a[k+13]=d.layer.position.y;a[k+14]=p[1];size=Math.max(d.r,3*wpp)}}
+        if(u===u){const p=d.track.at(u);a[k+12]=p[0];a[k+13]=d.layer.position.y;a[k+14]=p[1];size=Math.max(d.r,(M.view.trainPixels??3)*wpp)}}
       a[k]=a[k+5]=a[k+10]=size}
     trainAt.needsUpdate=true}
   R.render(scene,cam);
