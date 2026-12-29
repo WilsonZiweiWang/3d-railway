@@ -1,0 +1,128 @@
+{
+  "asOf": "2026-12-29",
+  "downloads": [
+    {
+      "path": "south-africa/south-africa-261201.osm.pbf",
+      "url": "https://download.geofabrik.de/africa/south-africa/south-africa-261201.osm.pbf",
+      "sha256": "1E19966F00E6869C38F0946D84AE25B93A50F81FA4527B0925932030D863843A",
+      "terms": "© OpenStreetMap contributors via Geofabrik, 2026-12-01. Derived database under ODbL 1.0 https://www.openstreetmap.org/copyright"
+    },
+    {
+      "path": "south-africa/ne_10m_admin_1_states_provinces.zip",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip",
+      "sha256": "EFC59726337323058F9446210ADC96673179CD344E053666EE3D28CB58BA2B05",
+      "terms": "Natural Earth 1:10m first-order boundaries, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ],
+  "use": "Timetables, notices and reports were consulted as service evidence only. None is redistributed.",
+  "evidence": {
+    "gautrain": {
+      "date": "2026-12-29",
+      "url": "https://www.gautrain.co.za/commuter/generalinformation",
+      "operating": true,
+      "scope": "Operator page naming the airport, east-west and north-south services and their stations, read on the map date. The page is undated."
+    },
+    "gauteng": {
+      "date": "2026-03-13",
+      "url": "https://prasaai.co.za/gauteng/timetable",
+      "operating": true,
+      "scope": "Independent mirror of PRASA's Gauteng timetable of 13 March 2026, with dated notes on closed lines, read 29 December 2026."
+    },
+    "gauteng-notice": {
+      "date": "2026-11-26",
+      "url": "https://www.jacarandafm.com/news/news/metrorail-adjusts-train-services-following-heavy-rains/",
+      "operating": true,
+      "scope": "PRASA notice, until further notice: Roodepoort trains turn at Langlaagte, shuttles run Pretoria–Koedoespoort and Hercules–Koedoespoort, nothing runs beyond Koedoespoort."
+    },
+    "mabopane": {
+      "date": "2026-10-15",
+      "url": "https://www.gov.za/news/speeches/minister-barbara-creecy-mabopane-rail-service-recovery-visit-15-oct-2026",
+      "operating": true,
+      "scope": "Transport minister: 57 daily trips Mabopane–Pretoria and 24 Mabopane–Belle Ombre. Soshanguve and Wonderboom need work before trains call."
+    },
+    "lenasia": {
+      "date": "2026-08-28",
+      "url": "https://prasaai.co.za/gauteng/timetable",
+      "operating": true,
+      "scope": "Mirror's summary of a ministerial reply: limited Lenasia–Johannesburg service since 30 May 2026, no timetable published."
+    },
+    "western-cape": {
+      "date": "2026-12-11",
+      "url": "https://prasaai.co.za/cape-town/timetable",
+      "operating": true,
+      "scope": "Independent mirror of PRASA's Cape Town timetable, updated 11 December 2026. Weekday times are the reduced summer times."
+    },
+    "western-timetable": {
+      "date": "2026-12-14",
+      "url": "https://nexttrain.co.za/documents/wc-festive-14-dec-2026-10-jan-2027.pdf",
+      "operating": true,
+      "scope": "PRASA summer timetable for the Northern Line, 14 December 2026 to 10 January 2027, mirrored by Next Train. Supports the regular lines during a reduced period."
+    },
+    "western-central": {
+      "date": "2026-02-24",
+      "url": "https://www.westerncape.gov.za/mobility/article/minister-sileku-welcomes-reopening-mitchells-plain-rail-corridor",
+      "operating": true,
+      "scope": "Provincial government: Kapteinsklip service from 23 February 2026 with all corridor stations open, and Chris Hani from May 2025."
+    },
+    "western-june": {
+      "date": "2026-06-11",
+      "url": "https://www.westerncape.gov.za/article/minister-sileku-welcomes-updated-prasa-western-cape-train-timetables",
+      "operating": true,
+      "scope": "Provincial government: regular timetables for the Northern, Central, Cape Flats and Southern lines from 8 June 2026."
+    },
+    "kwazulu-natal": {
+      "date": "2026-04-29",
+      "url": "https://prasaai.co.za/durban/timetable",
+      "operating": true,
+      "scope": "Independent mirror of PRASA's KwaZulu-Natal timetable of 29 April 2026, read 29 December 2026."
+    },
+    "durban": {
+      "date": "2026-09-01",
+      "url": "https://groundup.org.za/article/durbans-metrorail-recovery-hits-wall/",
+      "operating": true,
+      "scope": "PRASA spokesperson: South Coast trains end at Winklespruit and the Bluff line is closed."
+    },
+    "old-main": {
+      "date": "2026-11-25",
+      "url": "https://groundup.org.za/article/repairs-to-durban-metrorail-lines-delayed/",
+      "operating": true,
+      "scope": "PRASA: single-track operation Rossburgh–Pinetown and Merebank–Crossmoor. The reporter travelled on the Old Main line."
+    },
+    "kwamashu": {
+      "date": "2025-03-19",
+      "url": "https://groundup.org.za/article/prasa-cannot-say-when-durbans-northern-coast-line-will-reopen/",
+      "operating": true,
+      "scope": "PRASA: Durban–KwaMashu runs via Greenwood Park, a shuttle runs Duff's Road–Bridge City, and the Effingham and North Coast tracks are closed. The April 2026 timetable and November 2026 report agree."
+    },
+    "umlazi": {
+      "date": "2026-12-10",
+      "url": "https://www.citizen.co.za/news/prasa-suspends-trains-on-the-umlazi-corridors-due-to-repairs/",
+      "operating": false,
+      "scope": "PRASA: no trains Reunion–Umlazi from 1 December 2026."
+    },
+    "crossmoor": {
+      "date": "2026-12-07",
+      "url": "https://www.sanews.gov.za/south-africa/prasa-installs-signalling-kzn-paving-way-more-frequent-trains",
+      "operating": true,
+      "scope": "Government news: 16 trains a day at present and new signalling Crossmoor–Havenside. No list of stops."
+    },
+    "eastern-cape": {
+      "date": "2026-10-28",
+      "url": "https://www.sanews.gov.za/node/85258",
+      "operating": true,
+      "scope": "Transport minister: trains run Berlin–East London. The 18 timetabled stops are from the 10 February 2026 PRASA timetable at https://prasaai.co.za/east-london/timetable."
+    },
+    "kariega": {
+      "date": "2026-05-11",
+      "url": "https://prasaai.co.za/east-london/timetable",
+      "operating": true,
+      "scope": "Mirror's summary of a ministerial reply: three trains a day Gqeberha–Kariega, no timetable published."
+    },
+    "intercity": {
+      "date": "2026-12-15",
+      "url": "https://prasaai.co.za/long-distance-trains",
+      "operating": false,
+      "scope": "No Shosholoza Meyl train or timetable found on 15 December 2026. The transport minister said on 7 July 2026 that no mainline service ran: https://www.moneyweb.co.za/news/economy/prasa-receives-unaffordable-proposals-for-mainline-passenger-services/"
+    }
+  }
+}
