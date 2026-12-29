@@ -61,9 +61,9 @@ export function sourcesFor(lang, report) {
       '时刻表把纽伦堡的许多公交线路以及其他地方的少数公交线路归为有轨电车或火车，这些已排除。时刻表归入地铁类的轻轨，本图也列入“地铁和轻轨”。',
       '時刻表ではニュルンベルクの多くのバス路線と他地域の一部のバスが路面電車や鉄道に分類されているため、除外しました。時刻表が地下鉄に分類するライトレールは「Uバーン・シュタットバーン」に入れています。')}</p>`,
     `<h3>${say('How routes are drawn', '线路绘制方式', '経路の描き方')}</h3>`,
-    `<p>${say('Each route follows the shape that the source gives for that train. Tracks side by side are drawn as one line and slightly simplified. Stops sit on the drawn line, up to 300 m from the published station point. Near the border, track can pass the simplified country outline. Station names are as published.',
-      '每条线路采用来源为该班次提供的线形。并行轨道合并为一条线并略作简化。车站标在绘出的线路上，与公布的站点位置最多相差300米。边境附近的轨道可能略微超出简化的国界轮廓。站名按原文显示。',
-      '各経路は、元データがその列車に与える線形に従います。並行する線路は1本にまとめ、少し簡略化しています。駅は描いた線の上に置き、公表された駅の位置から最大300 m離れます。国境付近では、簡略化した国の輪郭を線路が越えることがあります。駅名は公表どおりです。')}</p>`,
+    `<p>${say('Each route follows the shape that the source gives for that train. Tracks side by side are drawn as one line and slightly simplified. Stops sit on the drawn line, up to 300 m from the published station point. Near the border, track can pass the simplified country outline. Station names are as published, without notes about platforms.',
+      '每条线路采用来源为该班次提供的线形。并行轨道合并为一条线并略作简化。车站标在绘出的线路上，与公布的站点位置最多相差300米。边境附近的轨道可能略微超出简化的国界轮廓。站名按原文显示，省略站台说明。',
+      '各経路は、元データがその列車に与える線形に従います。並行する線路は1本にまとめ、少し簡略化しています。駅は描いた線の上に置き、公表された駅の位置から最大300 m離れます。国境付近では、簡略化した国の輪郭を線路が越えることがあります。駅名は公表どおりで、のりばの注記は省いています。')}</p>`,
     `<h3>${say('Credits', '数据来源', '出典')}</h3>`,
     `<ul><li>${say('Timetable: DELFI e.V. via ', '时刻表：DELFI e.V.，经', '時刻表：DELFI e.V.、')}${gtfs}, ${ccby}${say('; filtered and regrouped', '；经筛选和重新归类', '；抽出・再分類')}</li>`
       + `<li>${say('Route shapes and national border: © ', '线形和国界：© ', '線形と国境：© ')}${osm} contributors${say(', shapes via GTFS.DE', '，线形经GTFS.DE', '、線形はGTFS.DE経由')}, ${odbl}</li>`

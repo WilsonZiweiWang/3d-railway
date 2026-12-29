@@ -52,13 +52,23 @@ function statesFrom({ features }) {
   return { list, stateOf };
 }
 
+// Notes that the feed adds to a platform's name: its number, the way its trains go, or that it is only for getting on or off.
+const NOTES = [/\s+Gl\.\s?\d.*$/, /,?\s*(?:[A-Z]?\d+(?:\+[A-Z]?\d+)*\s*)?-?>.*$/, /[\s,]+Ri(?:\.|\s).*$/, /[\s,]+(?:Aus- und |Links)?(?:Ausstieg|Einstieg|ausstieg|Aussetzhaltestelle)\b.*$/,
+  /[\s,]*(?:\(?Bushaltestelle\)?|\(Steig \w+\)|\s(?:Haltestelle|Mast) \d+|\s(?:Gl\.|Gleis|Bstggl\.|Bstg\.|Bahnsteig|Steig)\s?[\w.,/+-]*(?: \(U\d+\))?)$/];
+const NO_TOWN = /^(?:(?:S|U|S\+U) )?(?:Hauptbahnhof|Hbf|Bahnhof|Bf)(?![\p{L}])/u;
+
+// The name of a station from the name of a platform and that of the stop group round it. The group can be named after a bus stop.
+export function stationName(platform, group) {
+  const text = platform.replace(/\s+/g, ' ').trim(), plain = NOTES.reduce((name, note) => name.replace(note, ''), text) || text;
+  return NO_TOWN.test(plain) && group ? group.replace(/\s+/g, ' ').replace(/ (?:\[.*\]|\(Tram\/Bus\))$/, '').trim() : plain;
+}
+
 // The name and position of each station, by the platforms its trains use most: the feed's own station may be the bus stops around it.
-const PLATFORM = /[\s,]+(?:\(?Bushaltestelle\)?|(?:Gl\.|Gleis|Bstggl\.|Bstg\.|Bahnsteig|Steig)\s?[\w.,/+-]*)$/;
-function stationsOf(patterns) {
+function stationsOf(patterns, groupName) {
   const found = new Map();
   for (const { stops, trips } of patterns) for (const { id, name, point } of stops) {
     if (!found.has(id)) found.set(id, { names: new Map(), points: new Map() });
-    const { names, points } = found.get(id), text = name.replace(/\s+/g, ' ').trim(), plain = text.replace(PLATFORM, '') || text;
+    const { names, points } = found.get(id), plain = stationName(name, groupName(id));
     names.set(plain, (names.get(plain) ?? 0) + trips);
     points.set(point.join(), { point, trips: (points.get(point.join())?.trips ?? 0) + trips });
   }
@@ -154,7 +164,7 @@ export async function compileGermany(feed, boundaries, snapshot) {
     }
   }
 
-  const stations = stationsOf(drawn), lines = groupLines(drawn, id => stations.get(id).name);
+  const stations = stationsOf(drawn, id => feed.stops.get(id)?.name), lines = groupLines(drawn, id => stations.get(id).name);
   const { keyOf, places } = placesFrom(lines, stations);
   const partsOf = list => list.flatMap(({ patterns }) => patterns.flatMap(({ parts }) => parts));
   // ICE and other long-distance trains share much of their track, but are drawn apart. A layer of both, not drawn, gives their common length.
@@ -221,8 +231,8 @@ export async function compileGermany(feed, boundaries, snapshot) {
   const notes = new Map(byLine.map(line => [line.id, operatorsOf(line.patterns)]));
   const data = {
     id: 'germany', title: words.title[0], subtitle: words.subtitle[0], asOf: words.asOf[0], outlineUnit: OUTLINE_UNIT, stationNames: 'en',
-    view: { origin: [10.4, 51.2], scale: SCALE, grid: [0, 0], detail: .2, near: { r1: 2600, r2: 420, r3: 60, dots: 200 },
-      whole: { at: [9.3, 50.75], distance: 2150, tilt: .45 }, start: { height: 1936, back: 935 } },
+    view: { origin: [10.4, 51.2], scale: SCALE, grid: [0, 0], detail: .2, trainPixels: 1.2, near: { r1: 2600, r2: 420, r3: 60, dots: 200 },
+      whole: { at: [10.8, 50.6], distance: 2250, tilt: .45 }, start: { height: 2026, back: 979 } },
     regions: regions.map(({ name, ...region }) => ({ ...region, name: name[0] })),
     areas: { label: words.areaWords.label[0], aria: words.areaWords.aria[0], list: outline.areas.map(({ area, box, rings }) => ({ name: area, box, outlines: rings.map(drawnOutline) })) },
     land: outline.areas.flatMap(({ rings }) => rings.map(drawnOutline)), borders: outline.borders.map(drawnOutline),

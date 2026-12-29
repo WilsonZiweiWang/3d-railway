@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import { compileGermany, gate } from '../tools/germany/build.mjs';
+import { compileGermany, gate, stationName } from '../tools/germany/build.mjs';
 import { groupLines } from '../tools/germany/lines.mjs';
 import { nodedEdges, tracksOf } from '../tools/germany/tracks.mjs';
 import { lengthOf, nearest } from '../tools/routes/geo.mjs';
@@ -140,4 +140,27 @@ test('puts a stop on a line by the platform that line uses, however far the stat
   const { map, R } = load(files);
   const heights = map.lines.map(l => R.stopAt(l.stops.find(stop => (Array.isArray(stop) ? stop[0] : stop) === 'sgroup'), map.places)[1]);
   assert.deepEqual([...heights].sort(), [51, 51.006]);
+});
+
+test('drops platform notes from station names, and takes the name of the stop group where the platform does not say which town', () => {
+  const named = (platform, group) => stationName(platform, group);
+  for (const [platform, group, name] of [
+    ['Prenzlauer Allee/Danziger Str., M10 -> Warsch.Str.', 'Berlin, Prenzlauer Allee/Danziger Str.', 'Prenzlauer Allee/Danziger Str.'],
+    ['Landsberger Allee/Petersburger Str., M5+M6+M8 -> Stadt', '', 'Landsberger Allee/Petersburger Str.'],
+    ['Alt-Marzahn, M8->Stadt', '', 'Alt-Marzahn'], ['U Alexanderplatz > Hack', '', 'U Alexanderplatz'],
+    ['Marktstr., Linksausstieg>UFT', '', 'Marktstr.'], ['Hirtestr., Ausstieg nach', '', 'Hirtestr.'],
+    ['Grünberger Str./Warschauer Str.->S Warschauer, Linksausstieg', '', 'Grünberger Str./Warschauer Str.'],
+    ['BH Weißensee Einstieg', '', 'BH Weißensee'], ['Rahnsdorf, Aus- und Einstieg', '', 'Rahnsdorf'], ['U Turmstr., Ausstieg', '', 'U Turmstr.'],
+    ['Virchowstraße, Ausstieg Gl. 4 + 5', '', 'Virchowstraße'], ['Allee der Kosmonauten/Rhinstr., Aussetzhaltestelle -> Lich', '', 'Allee der Kosmonauten/Rhinstr.'],
+    ['Querallee Ri. Annastraße', '', 'Querallee'], ['Calden-Fürstenwald Gl.1 Ri.Wolfhagen', '', 'Calden-Fürstenwald'], ['Vel-Niedervellmar, Festplatz Ri Dörnbergstraße', '', 'Vel-Niedervellmar, Festplatz'],
+    ['Goerdelerring (Steig B)', '', 'Goerdelerring'], ['U Unter den Linden Bstggl.1 (U5)', '', 'U Unter den Linden'],
+    ['Darmstadt Willy-Brandt-Platz Haltestelle 0', '', 'Darmstadt Willy-Brandt-Platz'], ['Neu-Isenburg Stadtgrenze Mast 42', '', 'Neu-Isenburg Stadtgrenze'],
+    ['Minden(Westf) Gl. 11', 'Minden, Kaiserstraße', 'Minden(Westf)'],
+    ['Hauptbahnhof', 'Erfurt, Hauptbahnhof', 'Erfurt, Hauptbahnhof'], ['Hauptbahnhof', 'Halle (Saale), Hauptbahnhof (Tram/Bus)', 'Halle (Saale), Hauptbahnhof'],
+    ['Hauptbahnhof A1', 'Kiel Hauptbahnhof', 'Kiel Hauptbahnhof'], ['Bf Walle', 'Bremen Bahnhof Walle', 'Bremen Bahnhof Walle'],
+    ['S+U Hauptbahnhof', 'Berlin Hauptbahnhof', 'Berlin Hauptbahnhof'], ['S Hauptbahnhof', 'S Potsdam Hauptbahnhof', 'S Potsdam Hauptbahnhof'],
+    ['Melsungen Gl.1 Ankunft von KS', '', 'Melsungen'], ['S+U Alexanderplatz/Dircksenstr. Gl.2 Stumpfgleis', '', 'S+U Alexanderplatz/Dircksenstr.'],
+    ['Hauptbahnhof Süd', null, 'Hauptbahnhof Süd'], ['Bahnhofstraße', 'Gotha, Bahnhofstraße', 'Bahnhofstraße'],
+    ['Oberschweinstiege', '', 'Oberschweinstiege'], ['Am Gasteig', '', 'Am Gasteig'], ['Ernstthal am Rennsteig', '', 'Ernstthal am Rennsteig'], ['Riedwiesen', '', 'Riedwiesen'],
+  ]) assert.equal(named(platform, group), name);
 });
