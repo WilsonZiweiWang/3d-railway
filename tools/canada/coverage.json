@@ -1,0 +1,1328 @@
+{
+  "asOf": "29 December 2026",
+  "routeKm": 14420,
+  "stations": 1198,
+  "lines": 65,
+  "services": [
+    {
+      "id": "via-canadian",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "The Canadian: Toronto – Vancouver",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 72,
+      "first": "Pacific Central Station",
+      "last": "Toronto Union Station",
+      "km": 4798
+    },
+    {
+      "id": "via-ocean",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "The Ocean: Montréal – Halifax",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 28,
+      "first": "Gare Centrale",
+      "last": "Halifax",
+      "km": 1345
+    },
+    {
+      "id": "via-churchill",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Winnipeg – Churchill",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 71,
+      "first": "Winnipeg",
+      "last": "Churchill",
+      "km": 1643
+    },
+    {
+      "id": "via-prince-rupert",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Jasper – Prince Rupert",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 34,
+      "first": "Prince Rupert",
+      "last": "Jasper",
+      "km": 1175
+    },
+    {
+      "id": "via-white-river",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Sudbury – White River",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 36,
+      "first": "Sudbury",
+      "last": "White River",
+      "km": 482
+    },
+    {
+      "id": "via-jonquiere",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Montréal – Jonquière",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 43,
+      "first": "Jonquière",
+      "last": "Gare Centrale",
+      "km": 504
+    },
+    {
+      "id": "via-senneterre",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Montréal – Senneterre",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 59,
+      "first": "Gare Centrale",
+      "last": "Senneterre",
+      "km": 712
+    },
+    {
+      "id": "via-quebec-ottawa",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Corridor: Québec City – Montréal – Ottawa",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 12,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 12,
+      "first": "Québec",
+      "last": "Ottawa",
+      "km": 452
+    },
+    {
+      "id": "via-montreal-toronto",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Corridor: Montréal – Toronto",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 9,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 10,
+      "first": "Gare Centrale",
+      "last": "Toronto Union Station",
+      "km": 537
+    },
+    {
+      "id": "via-ottawa-toronto",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Corridor: Ottawa – Toronto",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 17,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 14,
+      "first": "Toronto Union Station",
+      "last": "Ottawa",
+      "km": 443
+    },
+    {
+      "id": "via-toronto-windsor",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Corridor: Toronto – London – Windsor",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 6,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 10,
+      "first": "Windsor",
+      "last": "Toronto Union Station",
+      "km": 358
+    },
+    {
+      "id": "via-toronto-sarnia",
+      "operator": "VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Corridor: Toronto – Kitchener – Sarnia",
+      "evidence": "https://www.viarail.ca/en/plan/train-schedules",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 11,
+      "first": "Toronto Union Station",
+      "last": "Sarnia",
+      "km": 289
+    },
+    {
+      "id": "amtrak-maple-leaf",
+      "operator": "Amtrak and VIA Rail Canada",
+      "mode": "intercity",
+      "name": "Maple Leaf: Toronto – Niagara Falls – New York",
+      "evidence": "https://content.amtrak.com/content/timetable/Maple%20Leaf.pdf",
+      "feeds": [
+        "via"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS via"
+      ],
+      "stations": 6,
+      "first": "Toronto Union Station",
+      "last": "Niagara Falls",
+      "km": 133
+    },
+    {
+      "id": "amtrak-adirondack",
+      "operator": "Amtrak",
+      "mode": "intercity",
+      "name": "Adirondack: Montréal – New York",
+      "evidence": "https://content.amtrak.com/content/timetable/Adirondack.pdf",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 4073816"
+      ],
+      "stations": 2,
+      "first": "Saint-Lambert",
+      "last": "Gare Centrale",
+      "km": 77
+    },
+    {
+      "id": "amtrak-cascades",
+      "operator": "Amtrak",
+      "mode": "intercity",
+      "name": "Amtrak Cascades: Vancouver – Seattle",
+      "evidence": "https://content.amtrak.com/content/timetable/Amtrak%20Cascades.pdf",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 10945392"
+      ],
+      "stations": 1,
+      "first": "Pacific Central Station",
+      "last": "Pacific Central Station",
+      "km": 57
+    },
+    {
+      "id": "on-polar-bear",
+      "operator": "Ontario Northland",
+      "mode": "intercity",
+      "name": "Polar Bear Express: Cochrane – Moosonee",
+      "evidence": "https://www.ontarionorthland.ca/en/travel/polar-bear-express-passenger-train",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 6578291"
+      ],
+      "stations": 14,
+      "first": "Cochrane",
+      "last": "Moosonee",
+      "km": 299
+    },
+    {
+      "id": "on-northlander",
+      "operator": "Ontario Northland",
+      "mode": "intercity",
+      "name": "Northlander: Toronto – North Bay – Timmins – Cochrane",
+      "evidence": "https://ontarionorthland.ca/sites/default/files/2026-11/Northlander_Backgrounder_Nov19.pdf",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 23123602 (stops) and OpenStreetMap railway=rail ways between Toronto and Cochrane (track)"
+      ],
+      "stations": 16,
+      "first": "Toronto Union Station",
+      "last": "Cochrane",
+      "km": 792
+    },
+    {
+      "id": "tshiuetin",
+      "operator": "Tshiuetin Rail Transportation",
+      "mode": "intercity",
+      "name": "Tshiuetin: Sept-Îles – Schefferville",
+      "evidence": "https://www.tshiuetin.net/schedule/?lang=en",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 8244925"
+      ],
+      "stations": 33,
+      "first": "Sept-Îles",
+      "last": "Schefferville",
+      "km": 574
+    },
+    {
+      "id": "keewatin",
+      "operator": "Keewatin Railway Company",
+      "mode": "intercity",
+      "name": "Keewatin Railway: The Pas – Pukatawagan",
+      "evidence": "https://www.krcrail.ca/train-schedules",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 8242888"
+      ],
+      "stations": 13,
+      "first": "The Pas",
+      "last": "Pukatawagan",
+      "km": 251
+    },
+    {
+      "id": "go-lakeshore-west",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Lakeshore West: Toronto – Hamilton – Niagara Falls",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 8,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stationsAdded": [
+        "Confederation"
+      ],
+      "stationSource": "OpenStreetMap relation 19763278",
+      "stations": 16,
+      "first": "Niagara Falls",
+      "last": "Hamilton GO Centre",
+      "km": 136
+    },
+    {
+      "id": "go-lakeshore-east",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Lakeshore East: Toronto – Oshawa",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stations": 10,
+      "first": "Durham College Oshawa",
+      "last": "Toronto Union Station",
+      "km": 51
+    },
+    {
+      "id": "go-milton",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Milton: Toronto – Milton",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stations": 9,
+      "first": "Toronto Union Station",
+      "last": "Milton",
+      "km": 50
+    },
+    {
+      "id": "go-kitchener",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Kitchener: Toronto – Kitchener – Stratford",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go",
+        "via"
+      ],
+      "patterns": 11,
+      "geometry": [
+        "GTFS go",
+        "GTFS via"
+      ],
+      "stationsAdded": [
+        "Mount Dennis"
+      ],
+      "stationSource": "OpenStreetMap relation 7641341",
+      "stations": 14,
+      "first": "Toronto Union Station",
+      "last": "Stratford",
+      "km": 142
+    },
+    {
+      "id": "go-barrie",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Barrie: Toronto – Barrie",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 3,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stations": 11,
+      "first": "Allandale Waterfront",
+      "last": "Toronto Union Station",
+      "km": 101
+    },
+    {
+      "id": "go-richmond-hill",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Richmond Hill: Toronto – Bloomington",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stations": 7,
+      "first": "Bloomington",
+      "last": "Toronto Union Station",
+      "km": 46
+    },
+    {
+      "id": "go-stouffville",
+      "operator": "GO Transit",
+      "mode": "commuter",
+      "name": "GO Stouffville: Toronto – Old Elm",
+      "evidence": "https://www.gotransit.com/en/find-out/schedules",
+      "feeds": [
+        "go"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS go"
+      ],
+      "stations": 10,
+      "first": "Toronto Union Station",
+      "last": "Old Elm",
+      "km": 48
+    },
+    {
+      "id": "up-express",
+      "operator": "Metrolinx",
+      "mode": "commuter",
+      "name": "UP Express: Toronto Union – Pearson Airport",
+      "evidence": "https://www.upexpress.com/en/schedules",
+      "feeds": [
+        "up"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "GTFS up"
+      ],
+      "stationsAdded": [
+        "Mount Dennis"
+      ],
+      "stationSource": "OpenStreetMap relation 7641341",
+      "stations": 5,
+      "first": "Toronto Union Station",
+      "last": "Toronto Pearson Airport",
+      "km": 24
+    },
+    {
+      "id": "exo-11",
+      "operator": "exo",
+      "mode": "commuter",
+      "name": "exo 11: Montréal – Vaudreuil / Hudson",
+      "evidence": "https://exo.quebec/en/trip-planner/train",
+      "feeds": [
+        "exo"
+      ],
+      "patterns": 8,
+      "geometry": [
+        "GTFS exo"
+      ],
+      "stations": 18,
+      "first": "Hudson",
+      "last": "Lucien-L'Allier",
+      "km": 51
+    },
+    {
+      "id": "exo-12",
+      "operator": "exo",
+      "mode": "commuter",
+      "name": "exo 12: Montréal – Saint-Jérôme",
+      "evidence": "https://exo.quebec/en/trip-planner/train",
+      "feeds": [
+        "exo"
+      ],
+      "patterns": 7,
+      "geometry": [
+        "GTFS exo"
+      ],
+      "stations": 14,
+      "first": "Saint-Jérôme",
+      "last": "Lucien-L'Allier",
+      "km": 62
+    },
+    {
+      "id": "exo-13",
+      "operator": "exo",
+      "mode": "commuter",
+      "name": "exo 13: Montréal – Mont-Saint-Hilaire",
+      "evidence": "https://exo.quebec/en/trip-planner/train",
+      "feeds": [
+        "exo"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS exo"
+      ],
+      "stations": 7,
+      "first": "Gare Centrale",
+      "last": "Mont-Saint-Hilaire",
+      "km": 35
+    },
+    {
+      "id": "exo-14",
+      "operator": "exo",
+      "mode": "commuter",
+      "name": "exo 14: Montréal – Candiac",
+      "evidence": "https://exo.quebec/en/trip-planner/train",
+      "feeds": [
+        "exo"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS exo"
+      ],
+      "stations": 9,
+      "first": "Candiac",
+      "last": "Lucien-L'Allier",
+      "km": 26
+    },
+    {
+      "id": "exo-15",
+      "operator": "exo",
+      "mode": "commuter",
+      "name": "exo 15: Côte-de-Liesse – Mascouche",
+      "evidence": "https://exo.quebec/fr/planifier-trajet/train/mascouche",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 2710825"
+      ],
+      "stations": 11,
+      "first": "Côte-de-Liesse",
+      "last": "Mascouche",
+      "km": 42
+    },
+    {
+      "id": "west-coast-express",
+      "operator": "TransLink",
+      "mode": "commuter",
+      "name": "West Coast Express: Vancouver – Mission",
+      "evidence": "https://www.translink.ca/schedules-and-maps",
+      "feeds": [
+        "translink"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS translink"
+      ],
+      "stations": 8,
+      "first": "Waterfront",
+      "last": "Mission City",
+      "km": 67
+    },
+    {
+      "id": "ttc-1",
+      "operator": "Toronto Transit Commission",
+      "mode": "subway",
+      "name": "Line 1 Yonge–University",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 13,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 38,
+      "first": "Finch",
+      "last": "Vaughan Metropolitan Centre",
+      "km": 38
+    },
+    {
+      "id": "ttc-2",
+      "operator": "Toronto Transit Commission",
+      "mode": "subway",
+      "name": "Line 2 Bloor–Danforth",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 8,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 31,
+      "first": "Kipling",
+      "last": "Kennedy",
+      "km": 26
+    },
+    {
+      "id": "ttc-4",
+      "operator": "Toronto Transit Commission",
+      "mode": "subway",
+      "name": "Line 4 Sheppard",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 4,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 5,
+      "first": "Sheppard-Yonge",
+      "last": "Don Mills",
+      "km": 5
+    },
+    {
+      "id": "ttc-5",
+      "operator": "Toronto Transit Commission",
+      "mode": "light_rail",
+      "name": "Line 5 Eglinton",
+      "evidence": "https://news.ontario.ca/en/release/1007010/ontario-marks-opening-of-the-eglinton-crosstown-lrt",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 6549497"
+      ],
+      "stations": 25,
+      "first": "Mount Dennis",
+      "last": "Kennedy",
+      "km": 19
+    },
+    {
+      "id": "ttc-6",
+      "operator": "Toronto Transit Commission",
+      "mode": "light_rail",
+      "name": "Line 6 Finch West",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 19932000"
+      ],
+      "stations": 18,
+      "first": "Finch West",
+      "last": "Humber College",
+      "km": 10
+    },
+    {
+      "id": "ttc-501",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "501 Queen",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 6,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 63,
+      "first": "Queen St East at Neville Park Blvd",
+      "last": "Humber Loop at The Queensway",
+      "km": 17
+    },
+    {
+      "id": "ttc-504",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "504 King",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 9,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 52,
+      "first": "Broadview Station",
+      "last": "Dundas West Station",
+      "km": 12
+    },
+    {
+      "id": "ttc-505",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "505 Dundas",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 12,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 46,
+      "first": "Broadview Station",
+      "last": "Dundas West Station",
+      "km": 11
+    },
+    {
+      "id": "ttc-506",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "506 Carlton",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 7,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 59,
+      "first": "High Park Loop",
+      "last": "Main Street Station",
+      "km": 15
+    },
+    {
+      "id": "ttc-507",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "507 Long Branch",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 27,
+      "first": "Humber Loop at The Queensway",
+      "last": "Long Branch Loop",
+      "km": 8
+    },
+    {
+      "id": "ttc-509",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "509 Harbourfront",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 4,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 13,
+      "first": "Union Station",
+      "last": "Exhibition Loop at Manitoba Dr",
+      "km": 4
+    },
+    {
+      "id": "ttc-510",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "510 Spadina",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 15,
+      "first": "Spadina Station",
+      "last": "Queens Quay Loop at Lower Spadina Ave",
+      "km": 4
+    },
+    {
+      "id": "ttc-511",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "511 Bathurst",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 9,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 17,
+      "first": "Bathurst Station",
+      "last": "Exhibition Loop",
+      "km": 5
+    },
+    {
+      "id": "ttc-512",
+      "operator": "Toronto Transit Commission",
+      "mode": "tram",
+      "name": "512 St. Clair",
+      "evidence": "https://www.ttc.ca/routes-and-schedules",
+      "feeds": [
+        "ttc"
+      ],
+      "patterns": 6,
+      "geometry": [
+        "GTFS ttc"
+      ],
+      "stations": 27,
+      "first": "Gunns Loop at St Clair Ave West",
+      "last": "St Clair Station",
+      "km": 7
+    },
+    {
+      "id": "stm-1",
+      "operator": "Société de transport de Montréal",
+      "mode": "subway",
+      "name": "Green Line: Angrignon – Honoré-Beaugrand",
+      "evidence": "https://www.stm.info/en/info/networks/metro",
+      "feeds": [
+        "stm"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "OpenStreetMap relation 58433"
+      ],
+      "stations": 27,
+      "first": "Angrignon",
+      "last": "Honoré-Beaugrand",
+      "km": 22
+    },
+    {
+      "id": "stm-2",
+      "operator": "Société de transport de Montréal",
+      "mode": "subway",
+      "name": "Orange Line: Côte-Vertu – Montmorency",
+      "evidence": "https://www.stm.info/en/info/networks/metro",
+      "feeds": [
+        "stm"
+      ],
+      "patterns": 3,
+      "geometry": [
+        "OpenStreetMap relation 3228499"
+      ],
+      "stations": 31,
+      "first": "Montmorency",
+      "last": "Côte-Vertu",
+      "km": 29
+    },
+    {
+      "id": "stm-4",
+      "operator": "Société de transport de Montréal",
+      "mode": "subway",
+      "name": "Yellow Line: Berri-UQAM – Longueuil",
+      "evidence": "https://www.stm.info/en/info/networks/metro",
+      "feeds": [
+        "stm"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "OpenStreetMap relation 270252"
+      ],
+      "stations": 3,
+      "first": "Berri-UQAM",
+      "last": "Longueuil-Université de Sherbrooke",
+      "km": 4
+    },
+    {
+      "id": "stm-5",
+      "operator": "Société de transport de Montréal",
+      "mode": "subway",
+      "name": "Blue Line: Snowdon – Saint-Michel",
+      "evidence": "https://www.stm.info/en/info/networks/metro",
+      "feeds": [
+        "stm"
+      ],
+      "patterns": 1,
+      "geometry": [
+        "OpenStreetMap relation 270255"
+      ],
+      "stations": 12,
+      "first": "Snowdon",
+      "last": "Saint-Michel",
+      "km": 10
+    },
+    {
+      "id": "rem-deux-montagnes",
+      "operator": "Réseau express métropolitain",
+      "mode": "light_rail",
+      "name": "REM: Brossard – Deux-Montagnes",
+      "evidence": "https://rem.info/en",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 19668643"
+      ],
+      "stations": 19,
+      "first": "Deux-Montagnes",
+      "last": "Brossard",
+      "km": 46
+    },
+    {
+      "id": "rem-anse-a-lorme",
+      "operator": "Réseau express métropolitain",
+      "mode": "light_rail",
+      "name": "REM: Brossard – Anse-à-l'Orme",
+      "evidence": "https://rem.info/en/news/may-18-2026-scheduled-opening-date-anse-lorme-branch",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 19668926"
+      ],
+      "stations": 17,
+      "first": "Anse-à-l'Orme",
+      "last": "Brossard",
+      "km": 47
+    },
+    {
+      "id": "van-expo",
+      "operator": "TransLink",
+      "mode": "subway",
+      "name": "Expo Line",
+      "evidence": "https://www.translink.ca/schedules-and-maps",
+      "feeds": [
+        "translink"
+      ],
+      "patterns": 24,
+      "geometry": [
+        "GTFS translink"
+      ],
+      "stations": 24,
+      "first": "Waterfront",
+      "last": "King George",
+      "km": 35
+    },
+    {
+      "id": "van-millennium",
+      "operator": "TransLink",
+      "mode": "subway",
+      "name": "Millennium Line",
+      "evidence": "https://www.translink.ca/schedules-and-maps",
+      "feeds": [
+        "translink"
+      ],
+      "patterns": 6,
+      "geometry": [
+        "GTFS translink"
+      ],
+      "stations": 17,
+      "first": "VCC-Clark",
+      "last": "Lafarge Lake-Douglas",
+      "km": 25
+    },
+    {
+      "id": "van-canada",
+      "operator": "TransLink",
+      "mode": "subway",
+      "name": "Canada Line",
+      "evidence": "https://www.translink.ca/schedules-and-maps",
+      "feeds": [
+        "translink"
+      ],
+      "patterns": 8,
+      "geometry": [
+        "GTFS translink"
+      ],
+      "stations": 17,
+      "first": "YVR-Airport",
+      "last": "Capstan",
+      "km": 18
+    },
+    {
+      "id": "cal-red",
+      "operator": "Calgary Transit",
+      "mode": "light_rail",
+      "name": "Red Line: Tuscany – Somerset-Bridlewood",
+      "evidence": "https://www.calgarytransit.com/rider-information/ctrain.html",
+      "feeds": [
+        "calgary"
+      ],
+      "patterns": 6,
+      "geometry": [
+        "GTFS calgary"
+      ],
+      "stations": 28,
+      "first": "Somerset - Bridlewood",
+      "last": "Tuscany",
+      "km": 34
+    },
+    {
+      "id": "cal-blue",
+      "operator": "Calgary Transit",
+      "mode": "light_rail",
+      "name": "Blue Line: Saddletowne – 69 Street",
+      "evidence": "https://www.calgarytransit.com/rider-information/ctrain.html",
+      "feeds": [
+        "calgary"
+      ],
+      "patterns": 4,
+      "geometry": [
+        "GTFS calgary"
+      ],
+      "stations": 25,
+      "first": "Saddletowne",
+      "last": "69 Street",
+      "km": 25
+    },
+    {
+      "id": "edm-capital",
+      "operator": "Edmonton Transit Service",
+      "mode": "light_rail",
+      "name": "Capital Line: Clareview – Century Park",
+      "evidence": "https://www.edmonton.ca/ets/lrt",
+      "feeds": [
+        "edmonton"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS edmonton"
+      ],
+      "stations": 15,
+      "first": "Century Park",
+      "last": "Clareview",
+      "km": 20
+    },
+    {
+      "id": "edm-metro",
+      "operator": "Edmonton Transit Service",
+      "mode": "light_rail",
+      "name": "Metro Line: NAIT – Health Sciences",
+      "evidence": "https://www.edmonton.ca/ets/lrt",
+      "feeds": [
+        "edmonton"
+      ],
+      "patterns": 2,
+      "geometry": [
+        "GTFS edmonton"
+      ],
+      "stations": 10,
+      "first": "Health Sciences/Jubilee",
+      "last": "NAIT Blatchford Market",
+      "km": 8
+    },
+    {
+      "id": "edm-valley",
+      "operator": "Edmonton Transit Service",
+      "mode": "light_rail",
+      "name": "Valley Line: 102 Street – Mill Woods",
+      "evidence": "https://www.edmonton.ca/ets/lrt",
+      "feeds": [],
+      "patterns": 0,
+      "geometry": [
+        "OpenStreetMap relation 16653794"
+      ],
+      "stations": 12,
+      "first": "102 Street",
+      "last": "Mill Woods",
+      "km": 13
+    },
+    {
+      "id": "ott-1",
+      "operator": "OC Transpo",
+      "mode": "light_rail",
+      "name": "Line 1: Tunney's Pasture – Blair",
+      "evidence": "https://www.octranspo.com/en/plan-your-trip/schedules-maps/",
+      "feeds": [
+        "otrain"
+      ],
+      "patterns": 9,
+      "geometry": [
+        "GTFS otrain"
+      ],
+      "stations": 13,
+      "first": "Tunney's Pasture",
+      "last": "Blair",
+      "km": 12
+    },
+    {
+      "id": "ott-2",
+      "operator": "OC Transpo",
+      "mode": "light_rail",
+      "name": "Line 2: Bayview – Limebank",
+      "evidence": "https://www.octranspo.com/en/plan-your-trip/schedules-maps/",
+      "feeds": [
+        "otrain"
+      ],
+      "patterns": 9,
+      "geometry": [
+        "GTFS otrain"
+      ],
+      "stations": 11,
+      "first": "Bayview",
+      "last": "Limebank",
+      "km": 19
+    },
+    {
+      "id": "ott-4",
+      "operator": "OC Transpo",
+      "mode": "light_rail",
+      "name": "Line 4: South Keys – Airport",
+      "evidence": "https://www.octranspo.com/en/plan-your-trip/schedules-maps/",
+      "feeds": [
+        "otrain"
+      ],
+      "patterns": 4,
+      "geometry": [
+        "GTFS otrain"
+      ],
+      "stations": 3,
+      "first": "South Keys",
+      "last": "Airport / Aéroport",
+      "km": 4
+    },
+    {
+      "id": "ion-301",
+      "operator": "Grand River Transit",
+      "mode": "light_rail",
+      "name": "ION: Conestoga – Fairway",
+      "evidence": "https://www.grt.ca/en/schedules-maps/schedules.aspx",
+      "feeds": [
+        "ion"
+      ],
+      "patterns": 3,
+      "geometry": [
+        "GTFS ion"
+      ],
+      "stations": 19,
+      "first": "Conestoga",
+      "last": "Fairway",
+      "km": 19
+    }
+  ],
+  "omissions": [
+    {
+      "name": "503 Kingston Rd",
+      "operator": "Toronto Transit Commission",
+      "reason": "Buses run this route in December 2026.",
+      "source": "https://stevemunro.ca/where-is-my-streetcar-fall-winter-2026-edition/"
+    },
+    {
+      "name": "508 Lake Shore",
+      "operator": "Toronto Transit Commission",
+      "reason": "Suspended since 1 November 2026 for King Street construction.",
+      "source": "https://stevemunro.ca/where-is-my-streetcar-fall-winter-2026-edition/"
+    },
+    {
+      "name": "504 King, Distillery branch",
+      "operator": "Toronto Transit Commission",
+      "reason": "Replaced by buses (504C) in December 2026.",
+      "source": "https://nowtoronto.com/news/toronto-ttc-service-changes-in-effect-november-2026/"
+    },
+    {
+      "name": "301, 304, 306, 310 and 312 Blue Night streetcars",
+      "operator": "Toronto Transit Commission",
+      "reason": "Night service on track of the day routes.",
+      "source": "https://www.ttc.ca/routes-and-schedules"
+    },
+    {
+      "name": "Tsal'alh Seton Train: Lillooet – Seton Portage",
+      "operator": "Tsal'alh Development Corporation",
+      "reason": "Run with a road-rail bus; no operator timetable could be read to confirm the schedule.",
+      "source": "https://en.wikipedia.org/wiki/Tsal'alh_Seton_Train"
+    },
+    {
+      "name": "Train de Charlevoix",
+      "operator": "Réseau Charlevoix",
+      "reason": "Seasonal tourist train sold as round trips and packages.",
+      "source": "https://traindecharlevoix.com/en/"
+    },
+    {
+      "name": "Rocky Mountaineer",
+      "operator": "Rocky Mountaineer",
+      "reason": "Excursion train.",
+      "source": "https://www.rockymountaineer.com/"
+    },
+    {
+      "name": "White Pass & Yukon Route",
+      "operator": "White Pass & Yukon Route",
+      "reason": "Excursion railway.",
+      "source": "https://wpyr.com/"
+    },
+    {
+      "name": "Heritage and park railways and streetcars",
+      "operator": "Various",
+      "reason": "Excursion or museum rides, such as the High Level Bridge Streetcar in Edmonton.",
+      "source": "https://www.openstreetmap.org/"
+    },
+    {
+      "name": "Terminal Link",
+      "operator": "Greater Toronto Airports Authority",
+      "reason": "People mover inside the airport, not a railway line of the city network.",
+      "source": "https://www.torontopearson.com/"
+    },
+    {
+      "name": "O-Train Line 1 to Trim",
+      "operator": "OC Transpo",
+      "reason": "Not open: no opening date announced as of late 2026.",
+      "source": "https://www.cbc.ca/news/canada/ottawa/simple-math-suggests-lrt-east-extension-can-t-open-before-2027-9.7413059"
+    },
+    {
+      "name": "REM airport branch",
+      "operator": "Réseau express métropolitain",
+      "reason": "Not open: planned for 2027.",
+      "source": "https://en.wikipedia.org/wiki/R%C3%A9seau_express_m%C3%A9tropolitain"
+    },
+    {
+      "name": "Millennium Line to Arbutus",
+      "operator": "TransLink",
+      "reason": "Not open: planned for autumn 2027.",
+      "source": "https://dailyhive.com/vancouver/broadway-subway-skytrain-opening-delayed-2027"
+    },
+    {
+      "name": "Hazel McCallion Line",
+      "operator": "Metrolinx",
+      "reason": "Not open: under construction.",
+      "source": "https://en.wikipedia.org/wiki/Hurontario_LRT"
+    },
+    {
+      "name": "Valley Line West",
+      "operator": "Edmonton Transit Service",
+      "reason": "Not open: construction due to finish in 2028.",
+      "source": "https://www.edmonton.ca/projects_plans/transit/project-history"
+    }
+  ],
+  "geometryNotes": [
+    {
+      "services": "All city and commuter lines except those listed below",
+      "note": "Station lists and track are of January 2025. Later openings and renamed stations found by comparing every line with OpenStreetMap on 29 December 2026 were corrected; smaller changes may be missing."
+    },
+    {
+      "services": "ttc-5, ttc-6, edm-valley, rem-deux-montagnes, rem-anse-a-lorme, exo-15",
+      "note": "Newer than the feeds, or changed since. Track and stops are from OpenStreetMap."
+    },
+    {
+      "services": "go-kitchener, up-express, go-lakeshore-west",
+      "note": "Mount Dennis and Confederation GO opened after the feeds were made. Their positions are from OpenStreetMap; the track is the feed's."
+    },
+    {
+      "services": "stm-1, stm-2, stm-4, stm-5",
+      "note": "The feed draws the métro as straight lines between stations. The track is from OpenStreetMap. Its Green Line relation misses a tunnel section near Charlevoix, filled with OpenStreetMap subway ways there."
+    },
+    {
+      "services": "tshiuetin",
+      "note": "The OpenStreetMap relation misses a piece of track near Shabo, filled with OpenStreetMap railway ways there."
+    },
+    {
+      "services": "on-northlander",
+      "note": "The OpenStreetMap relation lists stops without track. The track is the Richmond Hill and Canadian route to Washago and the main railway north of it. Trains reverse at Timmins (Porcupine)."
+    },
+    {
+      "services": "amtrak-adirondack, amtrak-cascades, amtrak-maple-leaf",
+      "note": "Only the Canadian part is drawn, up to the border."
+    },
+    {
+      "services": "go-stouffville",
+      "note": "The January 2025 feed has trains call at Danforth. This was not confirmed with a current GO Transit timetable."
+    },
+    {
+      "services": "keewatin, tshiuetin",
+      "note": "The operators' timetables could not be read in full. Keewatin rests on its schedules page and Transport Canada's remote passenger rail programme; Tshiuetin's timetable is an image, so its days of running are not recorded."
+    },
+    {
+      "services": "Outlines",
+      "note": "The federal cartographic file crosses itself in places after simplification. The build repairs those loops and leaves out islands under 150 km² without a station."
+    }
+  ],
+  "inputs": [
+    {
+      "file": "via.zip",
+      "edition": "valid 2 November 2026 – 3 March 2027",
+      "sha256": "495cf169e6061ed4c1d823ec0c0824938efe2f04d8732291aac7bf41e5e426c5"
+    },
+    {
+      "file": "statcan.zip",
+      "edition": "Canadian Public Transit Network Database 2025, corrected May 2025, with feeds of January 2025",
+      "sha256": "1befd038dd9d5b45d3efb5d09190778173d8526b76a5ee0f119a1dde7d7496e3"
+    },
+    {
+      "file": "clipping.geojson",
+      "edition": "2021 digital boundary file, provinces and territories",
+      "sha256": "073eb5faf880e9ead0eb7c7deea62ac9545c6bea4601e0c757bc317d4a5b1eb0"
+    },
+    {
+      "file": "land.geojson",
+      "edition": "2021 cartographic boundary file, provinces and territories",
+      "sha256": "b40033cd2e48078a43522a0e426350e386eea6487f45037982fe770f34f22fcd"
+    },
+    {
+      "file": "OpenStreetMap",
+      "edition": "2026-12-29T13:39:02Z"
+    }
+  ]
+}
