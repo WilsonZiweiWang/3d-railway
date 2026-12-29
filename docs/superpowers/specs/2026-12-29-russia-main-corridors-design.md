@@ -28,6 +28,15 @@ A longer service can represent a pair between two stops on that service. Its con
 
 Moscow–Saint Petersburg needs one representative, such as the existing Red Arrow or Aurora alignment, so 61/62 and separate Aurora departures 745/746 and 749/750 need no individual entries. Moscow–Chelyabinsk can use 013У without 391/392. Vorkuta–Labytnangi must be present as a corridor, and its historic 643 label need not appear. Use a current operating pattern such as the dated 353Я listing and verify any reuse of the legacy relation. Moscow–Makhachkala can be the verified subpath of a Moscow–Derbent service through Makhachkala.
 
+### Owner decision: border gaps on Moscow–Makhachkala
+
+Decided 29 December 2026. The year-round Moscow–Derbent service 085В crosses about 95 km of Kazakhstan, so its track inside Russia is in three pieces. The owner approved crediting this pair with exactly two declared border gaps:
+
+1. between Кайсацкая and Эльтон
+2. between Эльтон and Верхний Баскунчак
+
+Draw only the Russian pieces, leave both gaps empty, and explain them in Sources in English, Simplified Chinese and Japanese. The full track, including the part abroad, must still trace without a break. The pieces inside Russia must break at those two places and nowhere else, so an undeclared, extra, missing or moved break gives no credit. This is an exception to “one continuous, published intercity alignment” for this pair only. The rules for the other 21 pairs and for other maps are unchanged.
+
 ## Required pairs and current evidence
 
 Baseline is `c256244` and the pinned 1 December 2026 OSM snapshot. Eight pairs currently have a representative or a plausible trace on existing published through-service track. Fourteen are missing or partial. In the evidence column, candidate IDs indicate where to investigate. A candidate still needs matching and validation, including the existing eight. The rows and evidence below derive from [recon section 7](<D:/Projects/reviews/3d-railway-russia-recon.md:107>), `tools/russia/tables.mjs`, `tools/russia/sources.json` and `downloads/russia/report.json`.

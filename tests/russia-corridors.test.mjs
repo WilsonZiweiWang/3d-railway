@@ -47,15 +47,25 @@ test('the release list is exactly the 22 approved pairs', () => {
     ids.map(id => 'corridor-' + id));
 });
 
-test('each pair has dated evidence and either a trace or a stated gap', () => {
-  for (const { id, number, evidence, trace, gap } of corridors) {
+test('each pair has dated evidence and a trace', () => {
+  for (const { id, number, evidence, trace } of corridors) {
     assert(number?.trim(), id);
     assert.match(evidence.date, /^2026-\d\d-\d\d$/, id);
     assert(!Number.isNaN(Date.parse(evidence.date)), id);
     assert.equal(new URL(evidence.url).protocol, 'https:', id);
-    assert.equal(!!trace, !gap?.trim(), id);
-    assert.equal(omissions['corridor-' + id], gap, id);
+    assert(trace?.stops.length > 1, id);
+    assert(!('corridor-' + id in omissions), id);
   }
+});
+
+test('only Moscow–Makhachkala may cross a border, at the two approved places', { skip }, async () => {
+  assert.deepEqual(corridors.filter(row => row.trace.borderGaps).map(row => row.id), ['moscow-makhachkala']);
+  const { trace: { serviceId, borderGaps } } = corridors.find(row => row.id === 'moscow-makhachkala');
+  const { services, places } = await adapter();
+  const { stops } = services.find(s => s.id === serviceId);
+  assert.deepEqual(borderGaps.map(pair => pair.map(id =>
+    places[stops.find(stop => stop.id === id).stationId].name.split(' / ')[0])),
+  [['Кайсацкая','Эльтон'],['Эльтон','Верхний Баскунчак']]);
 });
 
 const routes = JSON.parse(readFileSync(new URL('../tools/russia/routes.json', import.meta.url)));
@@ -84,6 +94,23 @@ test('extra ways are extracted as passenger track', { skip }, async () => {
     assert.equal(way.tags.railway, 'rail');
     assert.notEqual(way.tags.usage, 'freight');
     assert.notEqual(way.tags.passenger, 'no');
+  }
+});
+
+test('member ways missing from the extract keep their mapped nodes and tags', { skip }, async () => {
+  const { ways } = await adapter();
+  for (const [id, { nodes, tags, services, evidence }] of Object.entries(routes.missingMembers)) {
+    assert(evidence?.trim(), id);
+    const way = ways.find(w => w.id === +id);
+    assert(way, id + ' is not extracted');
+    assert.deepEqual(way.nodeIds, nodes);
+    assert.deepEqual(way.serviceIds, services.map(String));
+    assert.equal(tags.railway, 'rail');
+    assert(!tags.service && tags.usage !== 'freight' && tags.passenger !== 'no', id);
+    for (const [i, node] of nodes.entries()) {
+      const joined = ways.find(w => w.id !== way.id && w.nodeIds.includes(node) && w.serviceIds.includes(way.serviceIds[0]));
+      assert.deepEqual(way.points[i], joined.points[joined.nodeIds.indexOf(node)]);
+    }
   }
 });
 
@@ -117,8 +144,10 @@ function trace({ services, ways, rules }, id) {
   assert(service, 'service is not selected');
   const candidates = rules.exceptions[id]?.allowWayIds ? ways : ways.filter(way => way.serviceIds.includes(id));
   const result = match(service, candidates, rules);
-  assert.deepEqual(result.issues, []);
-  return { ...result, service, stops: service.stops };
+  const crosses = corridors.some(row => row.trace?.serviceId === id && row.trace.borderGaps);
+  assert.deepEqual(result.issues, crosses ? [{ code: 'BORDER_CLIPPED', serviceId: id }] : []);
+  const whole = crosses ? match(service, candidates, { ...rules, boundaryPolygons: undefined }) : null;
+  return { ...result, service, stops: service.stops, whole };
 }
 
 // Donor track covers more than the train uses. A wrong turn shows as a leg far
@@ -146,6 +175,13 @@ for (const { id, trace: anchors } of corridors.filter(row => row.trace)) {
     assert(service.inventoryIds.includes('corridor-' + id));
     const path = traceCorridor(anchors, traced, rules.stopToleranceMetres);
     assert(path, 'no continuous track');
+    if (anchors.borderGaps) {
+      // Moscow to Derbent is 2204 km in the timetable, about 95 km of it in Kazakhstan.
+      assert(Math.abs(path.outsideKm - 94.5) < 1, path.outsideKm + ' km abroad');
+      for (const borderGaps of [undefined, anchors.borderGaps.slice(0,1), anchors.borderGaps.slice(1),
+        [...anchors.borderGaps, anchors.borderGaps[0]]])
+        assert.equal(traceCorridor({ ...anchors, borderGaps }, traced, rules.stopToleranceMetres), null);
+    }
     const names = anchors.stops.map(key =>
       places[service.stops.find(stop => stop.id === key).stationId].name.split(' / ')[0]);
     const wanted = required[id].split(', ').map(name => name.split('|'));

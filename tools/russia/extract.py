@@ -77,6 +77,19 @@ for obj in osmium.FileProcessor(str(cache)).with_locations():
                          tags={k: obj.tags[k] for k in ("railway", "service", "usage", "passenger")
                                if k in obj.tags}))
 
+# Relation members that the regional extract leaves out. Each keeps its recorded
+# nodes, and those nodes must already be located by the ways it joins.
+found = {w["id"] for w in ways}
+located = {n: p for w in ways for n, p in zip(w["nodeIds"], w["points"])}
+for key, member in reviewed["missingMembers"].items():
+    way = int(key)
+    assert way not in found, f"Member is in the extract: {way}"
+    if way not in links:
+        continue
+    assert links[way] == [str(s) for s in member["services"]], f"Review member {way}: {links[way]}"
+    ways.append(dict(id=way, serviceIds=links[way], nodeIds=member["nodes"],
+                     points=[located[n] for n in member["nodes"]], tags=member["tags"]))
+
 for w in ways:
     if w["id"] in extra:
         assert w["tags"]["railway"] == "rail" and w["tags"].get("usage") != "freight" \

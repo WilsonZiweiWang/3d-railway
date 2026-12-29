@@ -3,6 +3,7 @@
 // trace names one selected service and its anchor stops, as OpenStreetMap node IDs
 // in the direction of travel. The compiler gives credit only if that service's
 // matched track passes them in order. A row without a trace states its gap.
+// borderGaps names the only places where a corridor may leave Russia and return.
 const demand = 'https://www.vedomosti.ru/press_releases/2026/09/21/rzhd--tsifrovie-passazhirskie-resheniya-i-servis-puteshestvii-tutu-podveli-itogi-letnego-sezona';
 const row = (id, number, date, url, trace, gap) => ({ id, number, evidence: { date, url }, trace, gap });
 const via = (serviceId, ...stops) => ({ serviceId, stops: stops.map(String) });
@@ -52,8 +53,9 @@ export const corridors = [
     via('17601612', 2805528583, 2012751845, 279731481, 6418280614, 6439674064)),
   row('moscow-makhachkala', '085В Москва – Дербент', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=23074b',
-    null,
-    'The daily train via Saratov crosses Kazakhstan twice, so its track within Russia is not continuous.'),
+    // Approved by the owner on 29 December 2026 for this corridor only. The train crosses
+    // Kazakhstan between Kaysatskaya and Elton, then between Elton and Verkhny Baskunchak.
+    { ...via('17557654', 10675026534, 910859640, 2013008122, 893916312), borderGaps: [['11879416926','2334371567'],['2334371567','2333218188']] }),
   row('samara-adler', '337Й/338С', '2026-12-31',
     'https://www.tutu.ru/poezda/view_d.php?np=0cb5dc97',
     via('17633460', 904558174, 7294182672, 2012751845, 279731481, 6418280614, 6439674064)),

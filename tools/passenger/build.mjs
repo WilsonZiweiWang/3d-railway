@@ -95,7 +95,9 @@ function trace(input, report) {
     for (const stop of stops) {
       requireValue(Object.hasOwn(input.places, stationKey(stop)), 'Unknown station ' + stationKey(stop));
     }
-    matches.push({ service, parts, stops, source });
+    const crosses = input.expected.some(row => row.trace?.borderGaps && row.trace.serviceId === service.id);
+    const whole = crosses ? match(service, candidates, { ...rules, boundaryPolygons: undefined }) : null;
+    matches.push({ service, parts, stops, source, whole });
     report.matches.push({ id: service.id, source, stops: stops.map(stationKey), parts: parts.length });
   }
   return matches;
@@ -279,7 +281,8 @@ export function compile(input) {
         if (!corridorRows.has(id)) return true;
         const trace = corridorRows.get(id);
         const path = traceCorridor(trace, match, input.rules.stopToleranceMetres ?? 150);
-        if (path) report.corridors.push({ id, serviceId: service.id, km: +path.km.toFixed(1), stops: trace.stops.length });
+        if (path) report.corridors.push({ id, serviceId: service.id, km: +path.km.toFixed(1), stops: trace.stops.length,
+          ...trace.borderGaps && { borderGaps: trace.borderGaps.length, outsideKm: +path.outsideKm.toFixed(1) } });
         return !!path;
       }) };
     }).filter(service => service.inventoryIds.length > 0);

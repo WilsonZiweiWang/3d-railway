@@ -183,6 +183,14 @@
       "evidence": "Calls of 385Г on 1 January 2027 (https://www.tutu.ru/poezda/view_d.php?np=3d18f3), placed on the member ways of passenger trains 023Г (Kazan to Kanash), 497Г (Kanash to Penza) and 117Й (Penza to Adler)."
     }
   },
+  "missingMembers": {
+    "224634132": {
+      "nodes": [2334356611, 2334356610],
+      "tags": { "railway": "rail", "usage": "main" },
+      "services": [17557654],
+      "evidence": "Relation 17557654 lists this 19 m railway bridge between ways 224634129 and 224634137, but the Russia extract omits it. Version 5, unchanged since 7 May 2020: https://www.openstreetmap.org/way/224634132/history. Both end nodes are in the extract."
+    }
+  },
   "skippedCalls": {
     "2323848": [
       {
