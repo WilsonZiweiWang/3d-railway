@@ -129,6 +129,15 @@ test('Lesotho is outside the domestic boundary', () => {
   assert.ok(inPolygons([26.2, -29.1], domestic));
 });
 
+test('the drawn map outlines Lesotho and names main cities in the whole view', () => {
+  let map;
+  runInNewContext(files['map.js'], { RailMaps: { add(data) { map = data; } } });
+  const holes = input.rules.boundaryPolygons.flatMap(polygon => polygon.slice(1));
+  assert.ok(holes.length > 0);
+  assert.equal(map.borders.length, holes.length);
+  assert.ok(map.view.near.r1 > map.view.whole.distance);
+});
+
 test('published stations and track agree with the report', () => {
   let map;
   runInNewContext(files['map.js'], { RailMaps: { add(data) { map = data; } } });
@@ -149,4 +158,19 @@ test('published stations and track agree with the report', () => {
     assert.match(text, /Natural Earth/);
     for (const gap of ['Kariega', 'Crossmoor', 'Lenasia', 'Mitchellstraat']) assert.ok(text.includes(gap), gap);
   }
+});
+
+test('the map is listed, named in three languages and a preview while gaps remain', () => {
+  const load = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  const R = runInNewContext(['js/maps.js', 'lang/en.js', 'lang/zh.js', 'lang/ja.js'].map(load).join('\n') + '\nRailMaps',
+    { URLSearchParams });
+  const entry = R.maps.find(m => m.id === 'south-africa');
+  assert.ok(entry, 'Not registered');
+  assert.equal(R.choose('?map=south-africa'), entry);
+  assert.equal(entry.folder, 'data/south-africa');
+  assert.ok(R.visibleMaps(R.maps, 'china').includes(entry));
+  assert.deepEqual(['en', 'zh', 'ja'].map(id => R.language(id).ui[entry.name]), ['South Africa', '南非', '南アフリカ']);
+  const gaps = inventory.some(row => row.status === 'unresolved' && ['system', 'corridor'].includes(row.kind));
+  assert.equal(entry.preview === true, gaps);
+  assert.equal(entry.preview === true, !report.eligible);
 });

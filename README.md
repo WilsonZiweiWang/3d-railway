@@ -1,8 +1,8 @@
 # 3D Railway Maps
 
 Interactive 3D maps of the rail networks of mainland China, Hong Kong, Macau,
-Taiwan, Japan and the United States, with a preview of Russia. Choose a map
-from the selector.
+Taiwan, Japan and the United States, with previews of Russia and South Africa.
+Choose a map from the selector.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
@@ -57,6 +57,15 @@ Open [Russia](index.html?map=russia) directly for selected passenger trains,
 seven metro networks and a sample of other urban routes. Coverage is
 incomplete, so the map is marked as a preview. See the
 [coverage report](tools/russia/coverage.md) and [build instructions](tools/russia/README.md).
+
+## South Africa preview
+
+Open [South Africa](index.html?map=south-africa) for the Gautrain and PRASA's
+Metrorail commuter lines around Johannesburg, Pretoria, Cape Town, Durban and
+East London. It shows passenger trains only, so its figures leave out most of the
+national network. Three running lines are not mapped yet. See the
+[coverage report](tools/south-africa/coverage.md) and
+[build instructions](tools/south-africa/README.md).
 
 ## Using the map
 

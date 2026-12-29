@@ -108,12 +108,14 @@ export async function read() {
   const needed = inventory.filter(row => row.status !== 'excluded');
   return {
     id: 'south-africa', asOf: dates[0], credits, layers, services, ways, places, land: boundary,
+    // The renderer fills outer rings only, so draw enclaves (Lesotho) as borders.
+    borders: boundary.flatMap(polygon => polygon.slice(1)),
     expected: needed.map(({ id, kind }) => ({ id, kind })),
     omissions: Object.fromEntries(needed.filter(row => row.reason).map(row => [row.id, row.reason])),
     rules: { stopToleranceMetres: 5, exceptions, boundaryPolygons: boundary },
     regions: areas.map(([id, name, , , at, distance]) => ({ id, name, at, distance, tilt: .6, polygons: regions[id] })),
     view: { origin: [25, -29], scale: [175, 200], grid: [0, 0], detail: .4, stationDotScale: 1,
-      near: { r1: 2900, r2: 600, r3: 90, dots: 330 },
+      near: { r1: 9200, r2: 600, r3: 90, dots: 330 },
       whole: { at: [24.2, -28.9], distance: 3700, tilt: .5 }, start: { height: 3247, back: 1774 } },
     text: Object.fromEntries(['en', 'zh', 'ja'].map((lang, i) => [lang, language(i)])),
   };
