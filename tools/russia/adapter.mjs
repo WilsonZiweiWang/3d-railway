@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { metres, nearest } from '../routes/geo.mjs';
 import { indexBoundary, inPolygons } from '../passenger/routes.mjs';
 import { corridors } from './corridors.mjs';
+import { gaps, renderGaps, validateGaps } from './gaps.mjs';
 import { expected, omissions, selection, stationTracks, manifest } from './tables.mjs';
 
 const { skippedCalls } = JSON.parse(await readFile(new URL('./routes.json', import.meta.url)));
@@ -58,15 +59,24 @@ const descriptions = [
   'Selected passenger routes',
   '部分客运线路','主な旅客路線',
 ];
+const covered = [
+  'This map covers 22 main intercity corridors. Other passenger rail coverage varies.',
+  '本图收录 22 条主要城际铁路走廊，其他客运铁路的覆盖程度不一。',
+  'この地図は主要な都市間路線22区間を収録しています。その他の旅客鉄道の掲載範囲は一様ではありません。',
+];
+const listed = {
+  about: [' Known gaps are listed in Sources.','已知缺漏列于“资料来源”中。','既知の未掲載項目は「出典」に記載しています。'],
+  sources: [' Known gaps are listed below.','已知缺漏列于下方。','既知の未掲載項目は以下のとおりです。'],
+};
 const scope = [
-  'Partial coverage of intercity and suburban trains, seven metro networks and selected urban rail systems. Some international services are shown between their last mapped stops in Russia. Figures cover mapped operating tracks. Parallel tracks count separately.',
-  '收录部分城际和市郊列车、七个城市的地铁及部分城市轨道交通。部分国际列车仅显示俄罗斯境内已绘制的站点之间的区段。数据统计图示运营轨道，平行轨道分别计算。',
-  '都市間・近郊列車の一部、7都市の地下鉄と一部の都市交通を収録。国際列車の一部はロシア国内の掲載駅間を表示します。集計は掲載した営業線が対象で、並行する線路は別々に数えます。',
+  ' It includes seven metro networks. Some international services are shown between their last mapped stops in Russia. Figures cover mapped operating tracks. Parallel tracks count separately.',
+  '本图包含七个城市的地铁。部分国际列车仅显示俄罗斯境内已绘制的站点之间的区段。数据统计图示运营轨道，平行轨道分别计算。',
+  '7都市の地下鉄を含みます。国際列車の一部はロシア国内の掲載駅間を表示します。集計は掲載した営業線が対象で、並行する線路は別々に数えます。',
 ];
 const evidence = [
-  'Operator maps and notices confirm corridors. Stops and tracks follow selected OpenStreetMap routes from 1 December. Individual calls may vary. Crimea and disputed areas are excluded.',
-  '线路依据运营方地图和公告，站点和轨道采用 12 月 1 日的 OpenStreetMap 数据。各班次停站可能不同。不含克里米亚和争议地区。',
-  '運行区間は事業者の路線図と発表、駅と線路は12月1日の OpenStreetMap に基づきます。停車駅は列車により異なります。クリミアと係争地は対象外です。',
+  'Coverage was checked on 29 December 2026. Timetables, operator maps and notices confirm corridors. Stops and tracks follow selected OpenStreetMap routes from 1 December 2026. Individual calls may vary. Crimea and disputed areas are excluded.',
+  '收录范围核对日期为2026年12月29日。线路依据时刻表、运营方地图和公告，站点和轨道采用2026年12月1日的 OpenStreetMap 数据。各班次停站可能不同。不含克里米亚和争议地区。',
+  '掲載範囲は2026年12月29日に確認しました。運行区間は時刻表、事業者の路線図と発表、駅と線路は2026年12月1日の OpenStreetMap に基づきます。停車駅は列車により異なります。クリミアと係争地は対象外です。',
 ];
 const major = new Set(['Санкт-Петербург-Главный','Москва-Ярославская','Мурманск','Серов',
   'Калининград-Пассажирский','Ростов-Пригородный','Волгоград','Махачкала','Самара',
@@ -82,9 +92,9 @@ const view = {
   whole: { at: [78,61.5], distance: 8950, tilt: .46 },
   start: { height: 8050, back: 4000 },
 };
-const dates = ['27 December 2026','2026年12月27日','2026年12月27日'];
+const dates = ['29 December 2026','2026年12月29日','2026年12月29日'];
 const credits = '© OpenStreetMap contributors (ODbL 1.0) · Geofabrik · Natural Earth';
-function language(i, systems, modesByCity) {
+function language(lang, i, systems, modesByCity) {
   const ui = {
     [dates[0]]: dates[i],
     [layers.icr.name]: ['Intercity rail','城际铁路','都市間鉄道'][i],
@@ -98,12 +108,14 @@ function language(i, systems, modesByCity) {
     translated[systems[key].name] = row[i + 1] + modes[modesByCity[key]][i];
   }
   return { title: titles[i], subtitle: descriptions[i], ui, places, systems: translated,
-    about: '<p>' + scope[i] + '</p>', footer: credits,
-    sources: '<p>' + scope[i] + '</p><p>' + evidence[i] + '</p>' +
+    about: '<p>' + covered[i] + listed.about[i] + scope[i] + '</p>', footer: credits,
+    sources: '<p>' + covered[i] + listed.sources[i] + scope[i] + '</p><p>' + evidence[i] + '</p>' + renderGaps(gaps, lang) +
       '<p><a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href="https://transport.mos.ru/metro/map">Московский транспорт</a> · <a href="https://remote.ppk-piter.ru/passenger/schema/">СЗППК</a> · <a href="https://t.me/s/telerzd">РЖД</a></p>' };
 }
 
 export async function read(root) {
+  const gapErrors = validateGaps(gaps);
+  if (gapErrors.length) throw Error(gapErrors.join('\n'));
   const { ways, nodes, routes, regions, boundary } = JSON.parse(await readFile(join(root,'selected.json')));
   // Natural Earth land masks can omit coastal tunnels and causeways.
   // Include only these domestic waters in matching, never in display land.
@@ -249,5 +261,5 @@ export async function read(root) {
   return { id: 'russia', services, ways, places, systems, expected, omissions, land: boundary, credits, layers, view, asOf: dates[0],
     rules: { stopToleranceMetres: 1, exceptions, boundaryPolygons: [...boundary, ...exceptionsToLand] },
     regions: areas.map(([id,name,,,at,distance]) => ({ id, name, at, distance, tilt: .5, polygons: regions[id] })),
-    text: Object.fromEntries(['en','zh','ja'].map((lang,i) => [lang,language(i,systems,modesByCity)])) };
+    text: Object.fromEntries(['en','zh','ja'].map((lang,i) => [lang,language(lang,i,systems,modesByCity)])) };
 }

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { read } from '../tools/russia/adapter.mjs';
 import { corridors } from '../tools/russia/corridors.mjs';
 import { expected, omissions, selection } from '../tools/russia/tables.mjs';
 import { traceCorridor } from '../tools/passenger/corridors.mjs';
 import { match } from '../tools/passenger/routes.mjs';
-import { metres } from '../tools/routes/geo.mjs';
+import { metres, nearest } from '../tools/routes/geo.mjs';
 
 const cache = new URL('../downloads/russia/selected.json', import.meta.url);
 const skip = !existsSync(cache);
@@ -153,7 +154,7 @@ function trace({ services, ways, rules }, id) {
 // Donor track covers more than the train uses. A wrong turn shows as a leg far
 // longer than the direct distance between two dated calls. The Ural crossing really
 // winds, so check that leg against the 64 km both 144Й and 013У publish for it.
-const published = { 'Златоуст – Миасс I': 64 };
+const timetableKm = { 'Златоуст – Миасс I': 64 };
 for (const id of Object.keys(routes.composed)) {
   test(id + ' takes no detour between calls', { skip }, async () => {
     const data = await adapter(), traced = trace(data, id);
@@ -162,7 +163,7 @@ for (const id of Object.keys(routes.composed)) {
       const { km } = traceCorridor({ serviceId: id, stops: [a.id, b.id] }, traced, data.rules.stopToleranceMetres);
       const ratio = km * 1000 / metres(a.point, b.point);
       const leg = [a, b].map(stop => data.places[stop.stationId].name.split(' / ')[0]).join(' – ');
-      if (leg in published) assert(Math.abs(km - published[leg]) < 2, leg + ': ' + km.toFixed(1) + ' km');
+      if (leg in timetableKm) assert(Math.abs(km - timetableKm[leg]) < 2, leg + ': ' + km.toFixed(1) + ' km');
       else assert(ratio < 2, leg + ': ' + ratio.toFixed(2));
     }
   });
@@ -187,5 +188,69 @@ for (const { id, trace: anchors } of corridors.filter(row => row.trace)) {
     const wanted = required[id].split(', ').map(name => name.split('|'));
     const agrees = calls => calls.length === names.length && calls.every((call, i) => call.includes(names[i]));
     assert(agrees(wanted) || agrees(wanted.toReversed()), names.join(', '));
+  });
+}
+
+// The files the browser loads, with no download needed. Joins piece vertices less than
+// 5 m apart and gives each call the connected group of track that it stands on.
+const published = (() => {
+  const run = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  let map;
+  runInNewContext(run('data/russia/map.js'), { RailMaps: { add: data => { map = data; } } });
+  return { map, rail: runInNewContext(run('js/maps.js') + '\nRailMaps') };
+})();
+
+function groupsOf(pieces) {
+  const parent = pieces.map((_, i) => i), cells = new Map();
+  const root = i => parent[i] === i ? i : parent[i] = root(parent[i]);
+  const cell = 0.0002;
+  pieces.forEach((piece, i) => piece.forEach(point => {
+    const [x, y] = point.map(v => Math.floor(v / cell));
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+      for (const [other, j] of cells.get((x + dx) + ',' + (y + dy)) ?? [])
+        if (root(i) !== root(j) && metres(point, other) < 5) parent[root(i)] = root(j);
+    const key = x + ',' + y;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push([point, i]);
+  }));
+  return pieces.map((_, i) => root(i));
+}
+
+for (const { id, trace: { serviceId, borderGaps = [] } } of corridors) {
+  test('published track of ' + id, () => {
+    const { map, rail } = published;
+    const { ref, layer } = selection.find(row => row.id === serviceId);
+    const line = map.lines.find(l => l.type === layer && l.name === ref);
+    assert(line, 'line is not published');
+    const calls = Array.from(line.stops, stop => ({ at: Array.from(rail.stopAt(stop, map.places)),
+      name: map.places[Array.isArray(stop) ? stop[0] : stop][2].split(' / ')[0] }));
+    const wanted = required[id].split(', ').map(name => name.split('|'));
+    const found = wanted.map(names => calls.find(call => names.includes(call.name)));
+    assert(found.every(Boolean), 'missing call among ' + calls.map(call => call.name).join(', '));
+
+    const pieces = Array.from(rail.piecesOf(line, map), piece => Array.from(piece, p => Array.from(p)));
+    const groups = groupsOf(pieces);
+    const groupOf = ({ at, name }) => {
+      const spots = pieces.map((piece, i) => ({ ...nearest(at, piece), group: groups[i] }));
+      const best = spots.reduce((a, b) => b.metres < a.metres ? b : a);
+      assert(best.metres < 60, name + ' is ' + best.metres.toFixed() + ' m from the line');
+      return best.group;
+    };
+    if (!borderGaps.length) {
+      assert.equal(groupOf(found[0]), groupOf(found.at(-1)));
+      return;
+    }
+    // Every call from Moscow to Kaysatskaya, then Elton alone, then the rest to Derbent.
+    const byCall = calls.map(call => [call.name, groupOf(call)]);
+    const of = name => byCall.find(([call]) => call === name)[1];
+    const [west, middle, east] = ['Кайсацкая','Эльтон','Верхний Баскунчак'].map(of);
+    assert.equal(new Set([west, middle, east]).size, 3);
+    assert.deepEqual(byCall.filter(([, group]) => group === middle).map(([name]) => name), ['Эльтон']);
+    assert(byCall.every(([, group]) => [west, middle, east].includes(group)));
+    assert.equal(of('Саратов I-Пассажирский'), west);
+    assert.equal(groupOf(found[0]), west);
+    assert.equal(groupOf(found.at(-1)), east);
+    assert.equal(of('Дербент'), east);
+    assert.equal(new Set(groups).size, 3);
   });
 }

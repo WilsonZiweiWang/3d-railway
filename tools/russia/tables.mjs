@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { corridors } from './corridors.mjs';
+import { gaps } from './gaps.mjs';
 export const manifest = JSON.parse(readFileSync(new URL('./sources.json', import.meta.url)));
 // Reviewed 2026-12-26. Keys refer to evidence in sources.json. A route relation
 // represents one stopping pattern, while inventory IDs represent branches.
@@ -293,21 +294,11 @@ add('icr','moscow-kazan', [['Москва – Казань',15814678]]);
 add('icr','saint-petersburg-belgorod', [['Санкт-Петербург – Белгород',17338632]]);
 add('icr','moscow-murmansk', [['Москва – Мурманск',1186671]]);
 
+// Networks and works that are not fully mapped. Sources lists the same rows.
+const audited = gaps.filter(({ category }) => category === 'system' || category === 'construction');
 export const omissions = {
   ...Object.fromEntries(corridors.filter(row => !row.trace).map(row => ['corridor-' + row.id, row.gap])),
-  'Irkutsk trams 1 and 3': 'Some platform nodes need review before they can be matched to the track.',
-  ...Object.fromEntries(Object.keys(manifest.pending).filter(id => !id.includes('–')).map(id =>
-    [id, ['Tram · Angarsk', 'Tram · Taganrog', 'Tram · Tomsk', 'Tram · Ulan-Ude'].includes(id)
-      ? 'Some routes are mapped. Remaining patterns need current operating evidence or continuous track and stops.' :
-      id.startsWith('Tram') ? 'Current tram patterns pending verification.' :
-      id.startsWith('Suburban') ? 'Full operator timetable and branch comparison pending.' :
-      'Current calendar and corresponding alignment unconfirmed.'])),
-  'Saint Petersburg tram 22': 'Opened after the extract date.',
-  'Moscow metro extensions': 'Line 16 and 17 works lack reviewed alignment.',
-  'Saint Petersburg metro extension': 'Line 6 works lack reviewed alignment.',
-  'Regional rail': 'Incomplete suburban operator calendar and stop review.',
-  'Surface tram': 'Municipal timetables and diversion review incomplete.',
-  'FPC': 'No complete current year-round service inventory.',
+  ...Object.fromEntries(audited.map(({ id, reason }) => [id, reason.en])),
 };
 // Operator inventory at 2026-12-26. Keep these public branches independent
 // of the candidate relation list above, including where no geometry survives.
@@ -381,8 +372,7 @@ export const expected = [
     names.map(name => ({ id: layer + '-' + name, kind: 'branch' }))),
   { id: 'hsr-ВСМ · Саблино – Тосно', kind: 'construction' },
   ...corridors.map(({ id, trace }) => ({ id: 'corridor-' + id, kind: 'corridor', trace })),
-  ...Object.keys(omissions).filter(id => !id.startsWith('corridor-')).map(id =>
-    ({ id, kind: id.includes('extension') ? 'construction' : 'system' })),
+  ...audited.map(({ id, category }) => ({ id, kind: category })),
 ];
 
 // Station and approach tracks explicitly traversed by the selected passenger
