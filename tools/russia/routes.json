@@ -1,4 +1,26 @@
 {
-  "connectors": {},
-  "composed": {}
+  "connectors": {
+    "2323848": {
+      "ways": [
+        1460146048,
+        1462152143
+      ],
+      "evidence": "Relation 2323848 leaves the main line for freight-tagged sidings at two places. Main-line way 1460146048 joins the same end nodes as siding 755406383, 3399047853 and 13391605911. Main-line way 1462152143 joins 9208008874 and 9208008916, the main-line nodes on either side of the siding path through 997213836."
+    }
+  },
+  "composed": {},
+  "skippedCalls": {
+    "2323848": [
+      {
+        "stop": 13391605650,
+        "name": "Селихин",
+        "reason": "The recorded stop lies on siding 755406383, which is tagged for freight. The train is drawn on the main line beside it."
+      },
+      {
+        "stop": 9208008864,
+        "name": "Дюанка",
+        "reason": "The recorded stop lies on siding 997213838, whose far end is joined only through freight-tagged way 997213836. The train is drawn on the main line beside it."
+      }
+    ]
+  }
 }

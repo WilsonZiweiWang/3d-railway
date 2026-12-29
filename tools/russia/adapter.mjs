@@ -5,6 +5,7 @@ import { indexBoundary, inPolygons } from '../passenger/routes.mjs';
 import { corridors } from './corridors.mjs';
 import { expected, omissions, selection, stationTracks, manifest } from './tables.mjs';
 
+const { skippedCalls } = JSON.parse(await readFile(new URL('./routes.json', import.meta.url)));
 const areas = [
   ['NW', 'Northwest','西北部','北西部',[34,61],1520],
   ['C','Central','中部','中央部',[38,55],900],
@@ -153,6 +154,12 @@ export async function read(root) {
       : [...routeStops];
     if (section && (ids[0] !== section.first || ids.at(-1) !== section.last))
       throw Error('Review domestic endpoints for relation ' + id);
+    // Leave out reviewed calls whose recorded stop is on track that trains may not use here.
+    for (const { stop, name } of skippedCalls[id] ?? []) {
+      const at = ids.indexOf(stop);
+      if (at < 1 || at === ids.length - 1 || nodes[stop].name !== name) throw Error('Review skipped call ' + stop);
+      ids.splice(at, 1);
+    }
     const works = source === 'works';
     const mode = works ? 'high_speed' : tags.route;
     if (mode in modes) modesByCity[layer] = mode;
@@ -230,7 +237,7 @@ export async function read(root) {
     ['19987648','3257814472'], ['3480534','3217018415'], ['19375737','2005933396'],
     ['17280645','5882470467'], ['17252710','11643263572'], ['3255502','9815064398'], ['15446392','579941911'], ['18588598','3267387638'],
     ['15457117','10604837678'], ['1758667','12141968176'], ['17639256','12092210077'],
-    ['15445085','1839652576'], ['17675557','11460639962'], ['17676204','11717581557'],
+    ['15445085','1839652576'], ['2323848','12901977109'], ['17675557','11460639962'], ['17676204','11717581557'],
   ]) {
     exceptions[id] ??= { evidence: 'Repeated approach ways in relation ' + id };
     exceptions[id].reverseAtStopIds = [stop];

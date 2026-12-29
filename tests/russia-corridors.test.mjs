@@ -86,6 +86,29 @@ test('extra ways are extracted as passenger track', { skip }, async () => {
   }
 });
 
+test('calls without eligible track are left out and explained', { skip }, async () => {
+  const { services } = await adapter();
+  for (const [id, calls] of Object.entries(routes.skippedCalls)) {
+    const service = services.find(s => s.id === id);
+    for (const { stop, name, reason } of calls) {
+      assert(name.trim() && reason.trim());
+      assert(!service.stops.some(s => s.id === String(stop)), name);
+      assert(!corridors.some(row => row.trace?.stops.includes(String(stop))), name);
+    }
+  }
+});
+
+test('Sovetskaya Gavan is reached without the two freight-tagged ways', { skip }, async () => {
+  const { services, ways, rules } = await adapter();
+  const service = services.find(s => s.id === '2323848');
+  assert(service, 'service is not selected');
+  for (const key of [755406383, 997213836]) {
+    assert.equal(ways.find(way => way.id === key).tags.usage, 'freight');
+    assert(!rules.exceptions[service.id].allowWayIds.includes(key));
+    assert(!routes.connectors[service.id].ways.includes(key));
+  }
+});
+
 let input;
 const adapter = () => input ??= read(fileURLToPath(new URL('.', cache)));
 for (const { id, trace } of corridors.filter(row => row.trace)) {
