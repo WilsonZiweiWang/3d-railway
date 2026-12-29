@@ -72,6 +72,7 @@ RailMaps.addLanguage('zh', {
     'Greater China': '两岸四地',
     'Japan': '日本',
     'United States': '美国',
-    'Russia': '俄罗斯'
+    'Russia': '俄罗斯',
+    'Canada': '加拿大'
   }
 });

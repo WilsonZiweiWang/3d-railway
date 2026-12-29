@@ -101,7 +101,7 @@ test('one station under two names counts once, but not two stations on numbered 
 // The published map
 const root = new URL('../', import.meta.url), readJson = file => JSON.parse(fs.readFileSync(new URL(file, root), 'utf8'));
 const published = { inventory: readJson('tools/canada/inventory.json'), coverage: readJson('tools/canada/coverage.json'), sources: readJson('tools/canada/sources.json') };
-const loaded = vm.createContext({});
+const loaded = vm.createContext({ URLSearchParams });
 for (const file of ['js/maps.js', 'data/canada/map.js', 'data/canada/zh.js', 'data/canada/ja.js']) vm.runInContext(fs.readFileSync(new URL(file, root), 'utf8'), loaded);
 const canada = vm.runInContext('RailMaps.get("canada")', loaded);
 const lineOf = id => canada.lines.find(l => l.name === published.inventory.services.find(s => s.id === id).name[0]);
@@ -149,4 +149,14 @@ test('the report records its inputs, and the map links their pages and licences'
   for (const text of [canada.sources, ...['zh', 'ja'].map(l => vm.runInContext(`RailMaps.text("canada", "${l}")`, loaded).sources)])
     for (const url of ['viarail.ca', 'statcan.gc.ca/n1/pub/23-26-0003', 'open-government-licence-canada', 'openstreetmap.org/copyright', 'opendatacommons.org/licenses/odbl']) assert.ok(text.includes(url), url);
   assert.match(canada.about, /freight/i);
+});
+
+test('Canada opens from its address and is listed in the selector in every language', () => {
+  const entry = vm.runInContext('RailMaps.choose("?map=canada")', loaded);
+  assert.equal(entry.id, 'canada');
+  assert.ok(vm.runInContext('RailMaps.visibleMaps(RailMaps.maps, "china")', loaded).includes(entry));
+  assert.equal(entry.folder, 'data/canada');
+  assert.deepEqual([...vm.runInContext('RailMaps.filesFor(RailMaps.choose("?map=canada"), "ja")', loaded)], ['lang/ja.js', 'data/canada/ja.js']);
+  for (const id of ['en', 'zh', 'ja']) vm.runInContext(fs.readFileSync(new URL(`lang/${id}.js`, root), 'utf8'), loaded);
+  assert.deepEqual(['en', 'zh', 'ja'].map(id => vm.runInContext(`RailMaps.language("${id}").ui["Canada"] ?? "Canada"`, loaded)), ['Canada', '加拿大', 'カナダ']);
 });
