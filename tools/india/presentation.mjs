@@ -72,9 +72,9 @@ const scope = [
   '定期運行の公共旅客列車の一部を収録したプレビューです。都市間、地域、近郊列車、メトロ、高速通勤鉄道を含みます。貨物と共用の線路も、収録した旅客列車が走る区間は表示します。貨物専用、休廃止、計画中、観光用、季節運行の路線は対象外です。数値は収録した列車のみの集計で、インド鉄道全体ではありません。各路線は片方向だけを描き、共用区間は1回だけ数え、乗換駅は事業網ごとに1駅とします。',
 ];
 const evidence = [
-  'Track and station positions come from OpenStreetMap on 29 December 2026. Services were checked against the sources in the coverage report, which lists what is mapped, partial or missing.',
-  '轨道和车站位置来自2026年12月29日的 OpenStreetMap 数据。各项服务已对照覆盖报告所列资料核查，报告说明了已收录、部分收录和缺失的内容。',
-  '線路と駅の位置は2026年12月29日の OpenStreetMap によります。列車は収録範囲の報告に挙げた資料と照合しました。報告には収録済み、一部収録、未収録の内容を記しています。',
+  'Track and station positions come from OpenStreetMap on 29 December 2026. Services were checked against the sources in the coverage report, which lists what is mapped, partial or missing. The official train timetable could not be opened, so train stops were compared with a public timetable site.',
+  '轨道和车站位置来自2026年12月29日的 OpenStreetMap 数据。各项服务已对照覆盖报告所列资料核查，报告说明了已收录、部分收录和缺失的内容。由于无法打开官方列车时刻表，列车停站是与公开时刻表网站比对的。',
+  '線路と駅の位置は2026年12月29日の OpenStreetMap によります。列車は収録範囲の報告に挙げた資料と照合しました。報告には収録済み、一部収録、未収録の内容を記しています。公式の列車時刻表を開けなかったため、停車駅は公開の時刻表サイトと照合しました。',
 ];
 const report = ['Inventory and known gaps', '收录清单与已知缺口', '収録一覧と未収録の範囲'];
 const licence = ['Open Database License', '开放数据库许可证', 'Open Database License'];

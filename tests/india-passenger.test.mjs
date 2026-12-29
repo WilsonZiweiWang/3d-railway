@@ -155,6 +155,30 @@ test('India metro and rapid rail reach the approved coverage', () => {
   assert(sources.services.some(s => s.layer === 'rrts' && s.stops.includes('Meerut South')));
 });
 
+const trains = sources.services.filter(s => ['icr', 'cr'].includes(s.layer));
+
+test('India intercity trains connect the five approved anchors', () => {
+  const intercity = trains.filter(s => s.layer === 'icr');
+  for (const [city, stations] of Object.entries({
+    Delhi: ['New Delhi', 'Hazrat Nizamuddin Junction', 'Anand Vihar Terminal'],
+    Mumbai: ['Mumbai Central', 'Mumbai CSMT'], Kolkata: ['Howrah Junction'],
+    Chennai: ['Chennai Central'], Northeast: ['Guwahati'],
+  })) assert(intercity.some(s => s.stops.some(stop => stations.includes(stop))), city);
+  assert(trains.some(s => s.layer === 'cr' && s.name.startsWith('Mumbai Western Line')));
+});
+
+test('Every India train links to its own schedule page and the timetable limit is published', () => {
+  assert(trains.length);
+  for (const { train, evidence, name } of trains) {
+    assert.match(train, /^\d{5}$/, name);
+    assert(sources.evidence[evidence].url.endsWith('/' + train), name);
+  }
+  assert.match(inventory.timetableLimit, /official timetable could not be opened/i);
+  const coverage = readFileSync(file('tools/india/coverage.md'), 'utf8');
+  assert(coverage.includes(inventory.timetableLimit));
+  for (const { train, evidence } of trains) assert(coverage.includes(`[${train}](${sources.evidence[evidence].url})`), train);
+});
+
 test('India figures count shared track once and each station once', () => {
   const { map } = published(), pieces = new Set(), stations = new Set();
   const decode = registry().decodePath;

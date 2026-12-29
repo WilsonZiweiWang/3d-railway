@@ -12,11 +12,12 @@ const cell = value => String(value).replaceAll('|', '\\|');
 const link = url => `[source](${url.replaceAll('(', '%28').replaceAll(')', '%29')})`;
 const rows = status => inventory.entries.filter(entry => entry.status === status);
 const linesOf = id => new Set(sources.services.filter(s => s.inventory === id).map(s => s.line)).size;
+const trains = sources.services.filter(s => s.train);
 const note = entry => entry.note ? ' ' + entry.note : '';
 
 const text = `# India coverage on ${sources.asOf.label}
 
-This preview maps **${figures.operatingKm} km** of operating passenger route and **${figures.stations} stations**
+This preview maps **${figures.operatingKm} km** of track used by operating passenger services and **${figures.stations} stations**
 on ${new Set(sources.services.map(s => s.line)).size} lines. It covers selected services, not the whole network. The country ranking
 that led to this map used total railway length and included freight. This map shows passenger
 services, including the track they share with freight.
@@ -45,6 +46,16 @@ ${rows('partial').map(e => `| ${cell(e.name)} | ${linesOf(e.id)} | ${cell(e.reas
 | --- | --- | --- |
 ${rows('omitted').map(e => `| ${cell(e.name)} | ${cell(e.reason)} | ${link(e.source)} |`).join('\n')}
 
+## Train services
+
+${inventory.timetableLimit}
+
+| Train | Service | Mapped stops |
+| --- | --- | ---: |
+${trains.map(s => `| [${s.train}](${sources.evidence[s.evidence].url}) | ${cell(s.name.replace(s.train + ' ', ''))} | ${s.stops.length} |`).join('\n')}
+
+Each suburban or regional line shows the stops of the one train listed. Other trains on the line may stop elsewhere.
+
 ## By region
 
 | Region | Mapped km | Stations |
@@ -55,10 +66,10 @@ Regional lengths can add up to less than the total where a track crosses water o
 
 ## How the figures are counted
 
-- Each line is drawn from one OpenStreetMap route relation in one direction, so the opposite track is not added.
-- Track shared by several lines is counted once.
+- Each line is drawn from one OpenStreetMap route relation in one direction.
+- Track that several lines share is counted once.
 - Stops with the same name within 500 m count as one station. Metro systems and main-line railways are counted separately.
-- Lengths run between the first and last station, so they are slightly shorter than official route lengths.
+- Lengths run between the first and last station, so they are slightly shorter than official metro lengths.
 
 ${readFileSync(new URL('./limits.md', import.meta.url), 'utf8').trim()}
 
