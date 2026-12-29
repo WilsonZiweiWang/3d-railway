@@ -121,6 +121,16 @@ test('India is listed as a preview and does not change the default map', () => {
   }
 });
 
+test('India fills a phone screen while maps without their own limit keep the old distance', () => {
+  const { frame } = registry(), { view } = published().map;
+  const phone = frame(view, 390, 540), focal = 540 / (2 * Math.tan(Math.PI / 8));
+  const shown = 390 * phone.whole.distance / focal;
+  assert(shown >= 2700 && shown <= 3600, 'shows ' + shown + ' km across');
+  assert(view.near.r1 > phone.whole.distance);
+  const { mobileMinDistance, ...plain } = view;
+  assert.equal(frame(plain, 390, 540).whole.distance, 12000);
+});
+
 test('Every published India line traces to an inventory entry and service evidence', () => {
   validateInventory(inventory);
   const { map } = published();

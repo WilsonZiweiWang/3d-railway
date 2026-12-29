@@ -175,7 +175,7 @@ const RailMaps = (() => {
     const left = width / 2 - west * focal / view.whole.distance;
     if (fit <= view.whole.distance && width > 900 && left > panel) return view;
     const tilt = view.whole.tilt;
-    const distance = Math.max(12000, fit);
+    const distance = Math.max(view.mobileMinDistance ?? 12000, fit);
     const [lon, lat] = view.origin;
     const at = [lon - panel * distance / (2 * focal * view.scale[0]),
       lat - 85 * distance / focal / view.scale[1] / Math.cos(tilt)];

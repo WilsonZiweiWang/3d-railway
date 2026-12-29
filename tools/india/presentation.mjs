@@ -57,8 +57,8 @@ export const layers = {
 };
 
 export const view = {
-  origin: [82.8, 22.5], scale: [92, 100], grid: [0, 0], detail: .1, mobileSpan: 2900,
-  near: { r1: 3600, r2: 700, r3: 60, dots: 320 },
+  origin: [82.8, 22.5], scale: [92, 100], grid: [0, 0], detail: .1, mobileSpan: 2900, mobileMinDistance: 4100,
+  near: { r1: 6500, r2: 700, r3: 60, dots: 320 },
   whole: { at: [81, 20.4], distance: 4100, tilt: .46 },
   start: { height: 3674, back: 1820 },
 };
