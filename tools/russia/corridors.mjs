@@ -53,8 +53,7 @@ export const corridors = [
     'The older relation needs comparison with the current calls.'),
   row('moscow-adler', '102М/104В', '2026-10-06',
     'https://t.me/s/skzd_official/4366',
-    null,
-    'The path through Liski needs review.'),
+    via('17601612', 2805528583, 2012751845, 279731481, 6418280614, 6439674064)),
   row('moscow-makhachkala', '085В Москва – Дербент', '2026-12-26',
     'https://rasp.yandex.ru/thread/R_085V_112?departure_from=2026-12-26',
     null,
@@ -81,6 +80,5 @@ export const corridors = [
     'The Vologda and Labytnangi stops are not matched to eligible track.'),
   row('saint-petersburg-adler', '035А/036С', '2026-10-05',
     'https://t.me/s/telerzd/8786',
-    null,
-    'The Vyshny Volochyok stop is not matched to eligible track.'),
+    via('17338862', 7320343269, 290720980, 7320343263, 2012751848, 1987608521, 5675658505)),
 ];
