@@ -73,6 +73,7 @@ RailMaps.addLanguage('zh', {
     'Japan': '日本',
     'Australia': '澳大利亚',
     'United States': '美国',
-    'Russia': '俄罗斯'
+    'Russia': '俄罗斯',
+    'Canada': '加拿大'
   }
 });
