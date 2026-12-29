@@ -71,6 +71,7 @@ RailMaps.addLanguage('ja', {
     'Australia': 'オーストラリア',
     'United States': 'アメリカ合衆国',
     'Russia': 'ロシア',
-    'Canada': 'カナダ'
+    'Canada': 'カナダ',
+    'Germany': 'ドイツ'
   }
 });
