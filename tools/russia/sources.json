@@ -16,6 +16,31 @@
   ],
   "use": "Service evidence and discovery links checked as references only. No timetable or artwork copied. No bulk redistribution rights assumed.",
   "evidence": {
+    "moscow-chelyabinsk": [
+      "https://www.tutu.ru/poezda/view_d.php?np=8e2f2264"
+    ],
+    "moscow-vladivostok": [
+      "https://www.tutu.ru/poezda/view_d.php?np=77d5d351"
+    ],
+    "moscow-saint-petersburg": [
+      "https://www.tutu.ru/poezda/view_d.php?np=71866e"
+    ],
+    "moscow-nizhny-novgorod": [
+      "https://www.tutu.ru/poezda/view_d.php?np=9fa374"
+    ],
+    "moscow-voronezh": [
+      "https://www.tutu.ru/poezda/view_d.php?np=d3cc8c57"
+    ],
+    "moscow-bryansk": [
+      "https://www.tutu.ru/poezda/view_d.php?np=64b077"
+    ],
+    "moscow-rostov": [
+      "https://www.tutu.ru/poezda/view_d.php?np=c23101",
+      "https://www.tutu.ru/poezda/view_d.php?np=80c6b3"
+    ],
+    "moscow-yaroslavl": [
+      "https://www.tutu.ru/poezda/view_d.php?np=81b37ae1"
+    ],
     "moscow-murmansk": [
       "https://www.tutu.ru/poezda/view_d.php?np=11aa0eda"
     ],
@@ -1197,7 +1222,7 @@
       "https://t.me/s/luchshepoezdom?before=4014"
     ],
     "Moscow–Saint Petersburg 745/746, 749/750 Aurora": [
-      "https://ar2025.fpc.ru/"
+      "https://t.me/telerzd/7940"
     ],
     "Tram · Kazan remaining branches": [
       "https://kazanmetro.ru/shemy/"

@@ -48,12 +48,16 @@ test('the release list is exactly the 22 approved pairs', () => {
     ids.map(id => 'corridor-' + id));
 });
 
-test('each pair has dated evidence and a trace', () => {
+const sources = JSON.parse(readFileSync(new URL('../tools/russia/sources.json', import.meta.url)));
+
+test('each pair has a dated timetable and a trace', () => {
   for (const { id, number, evidence, trace } of corridors) {
     assert(number?.trim(), id);
-    assert.match(evidence.date, /^2026-\d\d-\d\d$/, id);
+    assert.match(evidence.date, /^202[67]-\d\d-\d\d$/, id);
     assert(!Number.isNaN(Date.parse(evidence.date)), id);
-    assert.equal(new URL(evidence.url).protocol, 'https:', id);
+    // A page with the calls of the named train on that date, not a ranking or a notice.
+    assert.match(evidence.url, /^https:\/\/www\.tutu\.ru\/poezda\/view_d\.php\?np=\w+$/, id);
+    assert(sources.evidence[id]?.includes(evidence.url), id);
     assert(trace?.stops.length > 1, id);
     assert(!('corridor-' + id in omissions), id);
   }

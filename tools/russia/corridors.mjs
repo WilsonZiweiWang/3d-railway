@@ -1,37 +1,39 @@
 // The approved release list: 22 main intercity corridors.
-// evidence is a dated reference to a recurring public service on the corridor.
+// evidence is the timetable of a recurring public train on the corridor, with the date
+// for which its calls were read.
 // trace names one selected service and its anchor stops, as OpenStreetMap node IDs
 // in the direction of travel. The compiler gives credit only if that service's
 // matched track passes them in order. A row without a trace states its gap.
 // borderGaps names the only places where a corridor may leave Russia and return.
-const demand = 'https://www.vedomosti.ru/press_releases/2026/09/21/rzhd--tsifrovie-passazhirskie-resheniya-i-servis-puteshestvii-tutu-podveli-itogi-letnego-sezona';
 const row = (id, number, date, url, trace, gap) => ({ id, number, evidence: { date, url }, trace, gap });
 const via = (serviceId, ...stops) => ({ serviceId, stops: stops.map(String) });
 
 export const corridors = [
-  row('moscow-saint-petersburg', '741У/744У «Аврора»', '2026-07-14',
-    'https://t.me/s/telerzd/8349',
+  row('moscow-saint-petersburg', '741У «Аврора»', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=71866e',
     via('17401662', 1987671301, 359364500, 1987608516, 2367272083)),
-  row('moscow-nizhny-novgorod', '«Буревестник»', '2026-07-14',
-    'https://t.me/s/telerzd/8349',
+  row('moscow-nizhny-novgorod', '702М «Буревестник»', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=9fa374',
     via('17339609', 2016683788, 11260326403, 11232496236)),
-  row('moscow-voronezh', '025Я/026Я', '2026-07-14',
-    'https://t.me/s/telerzd/8349',
+  row('moscow-voronezh', '025Я «Воронеж»', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=d3cc8c57',
     via('2294487', 10675026534, 10611308251, 2779844896)),
-  row('moscow-bryansk', '085Ч Москва – Климов', '2026-07-14',
-    'https://t.me/s/telerzd/8349',
+  row('moscow-bryansk', '085Щ Москва – Новозыбков', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=64b077',
     via('1757300', 1165052420, 11450063018, 2036749085)),
-  row('moscow-rostov', '265Э Новороссийск – Москва', '2026-09-21',
-    demand,
+  // 266Э does not call at Likhaya. Train 158С calls there and gives the same distances for
+  // the stations they share, so both use this line. Both tables are in sources.json.
+  row('moscow-rostov', '266Э Новороссийск – Москва', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=c23101',
     via('17765869', 2012751848, 3820802355, 11335990714, 1940177031, 2023211061)),
-  row('moscow-yaroslavl', '015Я Архангельск – Москва', '2026-09-21',
-    demand,
+  row('moscow-yaroslavl', '015Я Архангельск – Москва', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=81b37ae1',
     via('11758128', 235792497, 2016526778, 2016683785)),
-  row('moscow-kazan', '002Й', '2026-09-21',
-    demand,
+  row('moscow-kazan', '002Й «Премиум»', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=42575895',
     via('15814678', 2023211057, 4530649171, 10676704965, 4795178521)),
-  row('saint-petersburg-belgorod', '029/030', '2026-07-14',
-    'https://t.me/s/telerzd/8349',
+  row('saint-petersburg-belgorod', '030У', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=6d573d',
     via('17338632', 4682066605, 2012561266, 11293872143, 1987608521, 5675658505)),
   row('vladivostok-sovetskaya-gavan', '351Э', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=4472c8',
@@ -48,8 +50,8 @@ export const corridors = [
   row('vorkuta-labytnangi', '353Я', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=74368a',
     via('18539076', 12092428149, 5222962294, 12101498492, 12490656284)),
-  row('moscow-adler', '102М/104В', '2026-10-06',
-    'https://t.me/s/skzd_official/4366',
+  row('moscow-adler', '102М', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=f34ae97d',
     via('17601612', 2805528583, 2012751845, 279731481, 6418280614, 6439674064)),
   row('moscow-makhachkala', '085В Москва – Дербент', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=23074b',
@@ -59,8 +61,8 @@ export const corridors = [
   row('samara-adler', '337Й/338С', '2026-12-31',
     'https://www.tutu.ru/poezda/view_d.php?np=0cb5dc97',
     via('17633460', 904558174, 7294182672, 2012751845, 279731481, 6418280614, 6439674064)),
-  row('kazan-adler', '385Г/386С', '2026-08-14',
-    'https://t.me/s/pro_gzd/5254',
+  row('kazan-adler', '385Г', '2027-01-01',
+    'https://www.tutu.ru/poezda/view_d.php?np=3d18f3',
     via('composed-kazan-adler', 276763329, 1197121947, 11232478292, 2012751845, 10671708316, 6418280614, 6439674064)),
   row('samara-novy-urengoy', '144Й/143Е', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=90e56b',
@@ -74,7 +76,7 @@ export const corridors = [
   row('moscow-labytnangi', '022Я/021Н «Полярная стрела»', '2026-12-29',
     'https://www.tutu.ru/poezda/view_d.php?np=ffb85bf9',
     via('18533603', 2016683785, 8010056290, 11576108502, 11950841303, 12101498492, 12490656284)),
-  row('saint-petersburg-adler', '035А/036С', '2026-10-05',
-    'https://t.me/s/telerzd/8786',
+  row('saint-petersburg-adler', '035А «Северная Пальмира»', '2026-12-29',
+    'https://www.tutu.ru/poezda/view_d.php?np=63a5ae',
     via('17338862', 7320343269, 290720980, 7320343263, 2012751848, 1987608521, 5675658505)),
 ];

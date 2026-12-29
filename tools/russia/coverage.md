@@ -21,7 +21,7 @@ Operator maps, notices and published schedules establish corridors. The
 and geometry. Individual calls, days of operation and all variants have not
 been independently verified. See [the source register](sources.json) for
 operator and corridor links. [The gap register](gaps.mjs) lists every known gap
-and is published in Sources in English, Chinese and Japanese. It has 96
+and is published in Sources in English, Chinese and Japanese. It has 98
 entries, including the 73 systems and two construction projects that the build
 still reports as missing. All 22 corridors are traced. The preview marking
 stays until the independent review is complete.

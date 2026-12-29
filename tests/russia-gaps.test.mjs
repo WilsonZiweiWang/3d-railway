@@ -41,7 +41,9 @@ test('named findings are listed with the right status', () => {
     'moscow-adler-83': ['represented', /83\/84/],
     'moscow-makhachkala-85': ['represented', /85\/86/],
     'samara-adler-337': ['represented', /337\/338/],
-    'composed-lines': ['represented', /325\/326.*143\/144.*385\/386/],
+    'khabarovsk-neryungri-325': ['represented', /325\/326/],
+    'samara-novy-urengoy-143': ['represented', /143\/144/],
+    'kazan-adler-385': ['represented', /385\/386/],
     'kazan-tram-1': ['unresolved', /Kazan/],
     'Tram · Irkutsk remaining branches': ['unresolved', /Irkutsk/],
     'Saint Petersburg tram 22': ['outside-scope', /22/],
@@ -62,6 +64,25 @@ test('named findings are listed with the right status', () => {
     assert(gap, id);
     assert.equal(gap.disposition, disposition, id);
     assert.match(gap.label.en + ' ' + gap.reason.en, text, id);
+  }
+});
+
+test('lines without their own OpenStreetMap route name the trains whose track they follow', () => {
+  const { composed } = JSON.parse(readFileSync(new URL('../tools/russia/routes.json', import.meta.url)));
+  const rows = { 'composed-khabarovsk-neryungri': 'khabarovsk-neryungri-325',
+    'composed-samara-novy-urengoy': 'samara-novy-urengoy-143', 'composed-kazan-adler': 'kazan-adler-385' };
+  assert.deepEqual(Object.keys(composed).sort(), Object.keys(rows).sort());
+  for (const [route, id] of Object.entries(rows)) {
+    const { reason, url } = gaps.find(gap => gap.id === id);
+    // Some donor trains are not on this map, so the text may not say that they are.
+    const donors = { 'composed-khabarovsk-neryungri': ['375Э', '081Э', '002Э'],
+      'composed-samara-novy-urengoy': ['462С', '332Й'], 'composed-kazan-adler': ['023Г', '497Г', '117Й'] }[route];
+    assert.equal(donors.length, composed[route].donors.length);
+    for (const lang of languages) {
+      assert.deepEqual(reason[lang].match(/\d{3}[А-Я]/g), donors, id);
+      assert.doesNotMatch(reason[lang], /mapped|已收录|掲載/);
+    }
+    assert(composed[route].evidence.includes(url), id);
   }
 });
 
