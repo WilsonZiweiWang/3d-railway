@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fetchDownload } from '../tools/russia/fetch.mjs';
+import { extractArguments, fetchDownload } from '../tools/russia/fetch.mjs';
 
 function fixture(t) {
   const base = mkdtempSync(join(tmpdir(), 'russia-fetch-'));
@@ -42,4 +42,8 @@ test('Russia download resumes a valid partial and publishes the verified file', 
   await fetch('go');
   assert.equal(existsSync(part), false);
   assert.equal(readFileSync(target, 'utf8'), 'good');
+});
+
+test('Russia extraction asks OpenStreetMap only for real relations', () => {
+  assert.deepEqual(extractArguments([{ id: '12' }, { id: 'composed-x' }, { id: '7' }]), [12, 7]);
 });

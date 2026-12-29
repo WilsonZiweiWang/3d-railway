@@ -7,6 +7,9 @@ import { manifest, selection } from './tables.mjs';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
 
+// Composed services have no relation of their own. extract.py reads them from routes.json.
+export const extractArguments = rows => rows.map(row => +row.id).filter(Number.isSafeInteger);
+
 export async function fetchDownload(base, { path, url, sha256 }, run = execFileSync) {
   const target = join(base, path);
   mkdirSync(dirname(target), { recursive: true });
@@ -24,8 +27,9 @@ export async function fetchDownload(base, { path, url, sha256 }, run = execFileS
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const base = join(dir, '../../downloads');
-  for (const download of manifest.downloads) await fetchDownload(base, download);
-  execFileSync('python', [join(dir,'extract.py'), join(base,'russia'), JSON.stringify(selection.map(s => +s.id)),
+  // --extract reuses inputs that an earlier full run has verified.
+  if (!process.argv.includes('--extract')) for (const download of manifest.downloads) await fetchDownload(base, download);
+  execFileSync('python', [join(dir,'extract.py'), join(base,'russia'), JSON.stringify(extractArguments(selection)),
     JSON.stringify(manifest.platformStops ?? [])],
     { stdio: 'inherit' });
 }

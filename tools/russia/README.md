@@ -27,6 +27,23 @@ membership is shared by ID before matching.
 [tables.mjs](tables.mjs) lists the selected patterns, scoped track exceptions,
 operator gaps and branch IDs. The manifest distinguishes route evidence from
 unresolved leads. Edit these inputs and rerun fetch when changing selections.
+[corridors.mjs](corridors.mjs) lists the 22 main intercity corridors required
+for release. The compiler credits a corridor only when the named service's
+matched track passes its anchor stops in order.
+[routes.json](routes.json) adds reviewed ways to a relation (`connectors`) and
+assembles services that have no relation from the ways of donor relations
+(`composed`). Freight and `passenger=no` ways are rejected.
+
+After changing a selection, `node tools/russia/fetch.mjs --extract` rebuilds
+selected.json without downloading or verifying the inputs again. Two tools help
+to review a route. Neither can credit a corridor.
+
+```sh
+python tools/russia/route.py --find Тында    # named track nodes
+python tools/russia/route.py 2128031553 3257067926    # track between nodes
+node tools/russia/probe.mjs 17765869    # why a selected service does not match
+```
+
 The offline compiler reads downloads/russia/selected.json and writes
 downloads/russia/report.json plus the three scripts under data/russia.
 The fixture and published-asset tests also run without downloads.

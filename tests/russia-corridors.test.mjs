@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { read } from '../tools/russia/adapter.mjs';
 import { corridors } from '../tools/russia/corridors.mjs';
-import { expected, omissions } from '../tools/russia/tables.mjs';
+import { expected, omissions, selection } from '../tools/russia/tables.mjs';
 import { traceCorridor } from '../tools/passenger/corridors.mjs';
 import { match } from '../tools/passenger/routes.mjs';
 
@@ -54,6 +54,35 @@ test('each pair has dated evidence and either a trace or a stated gap', () => {
     assert.equal(new URL(evidence.url).protocol, 'https:', id);
     assert.equal(!!trace, !gap?.trim(), id);
     assert.equal(omissions['corridor-' + id], gap, id);
+  }
+});
+
+const routes = JSON.parse(readFileSync(new URL('../tools/russia/routes.json', import.meta.url)));
+const reviewed = [...Object.entries(routes.connectors), ...Object.entries(routes.composed)];
+
+test('extra ways and composed services are explained and selected', () => {
+  for (const [id, { ways, evidence }] of reviewed) {
+    assert(evidence?.trim(), id);
+    assert(ways.every(Number.isSafeInteger) && new Set(ways).size === ways.length, id);
+    assert(selection.some(row => row.id === id), id);
+  }
+  for (const [id, { ref, from, to, operator, stops, donors }] of Object.entries(routes.composed)) {
+    assert.match(id, /^composed-[a-z-]+$/);
+    assert([ref, from, to, operator].every(text => text?.trim()), id);
+    assert(donors.length && donors.every(Number.isSafeInteger), id);
+    assert(stops.length > 1 && stops.every(([node, name]) => Number.isSafeInteger(node) && name.trim()), id);
+  }
+  assert(Object.keys(routes.connectors).every(id => /^\d+$/.test(id)));
+});
+
+test('extra ways are extracted as passenger track', { skip }, async () => {
+  const byId = new Map((await adapter()).ways.map(way => [way.id, way]));
+  for (const [id, { ways }] of reviewed) for (const key of ways) {
+    const way = byId.get(key);
+    assert(way?.serviceIds.includes(id), key + ' for ' + id);
+    assert.equal(way.tags.railway, 'rail');
+    assert.notEqual(way.tags.usage, 'freight');
+    assert.notEqual(way.tags.passenger, 'no');
   }
 });
 
