@@ -7,6 +7,7 @@ import { encode, simplify, metres } from '../routes/geo.mjs';
 import { lineIndex } from '../routes/trace.mjs';
 import { audit, isPassenger } from './inventory.mjs';
 import { indexBoundary, inPolygons, match } from './routes.mjs';
+import { traceCorridor } from './corridors.mjs';
 import { figures, physicalTracks, stationKey } from './figures.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -94,7 +95,7 @@ function trace(input, report) {
     for (const stop of stops) {
       requireValue(Object.hasOwn(input.places, stationKey(stop)), 'Unknown station ' + stationKey(stop));
     }
-    matches.push({ service, parts, stops });
+    matches.push({ service, parts, stops, source });
     report.matches.push({ id: service.id, source, stops: stops.map(stationKey), parts: parts.length });
   }
   return matches;
@@ -257,7 +258,7 @@ function render(input, matches, tracks, report) {
 }
 
 function emptyReport() {
-  return { eligible: false, audit: null, validation: [], issues: [], matches: [], figures: null };
+  return { eligible: false, audit: null, validation: [], issues: [], matches: [], corridors: [], figures: null };
 }
 
 export function compile(input) {
@@ -267,10 +268,20 @@ export function compile(input) {
     const matches = trace(input, report);
     const stopRows = new Map(input.expected.filter(row => row.kind === 'stop')
       .map(row => [row.id, row.stationId ?? row.id]));
-    const covered = matches.map(({ service, stops }) => {
+    // A corridor row with a trace is covered by its geometry, never by the claim alone.
+    const corridorRows = new Map(input.expected.filter(row => row.kind === 'corridor'
+      && Object.hasOwn(row, 'trace')).map(row => [row.id, row.trace]));
+    const covered = matches.map(match => {
+      const { service, stops } = match;
       const surviving = new Set(stops.flatMap(stop => [stationKey(stop), stop.id]));
-      return { ...service, inventoryIds: service.inventoryIds.filter(id =>
-        !stopRows.has(id) || surviving.has(stopRows.get(id))) };
+      return { ...service, inventoryIds: service.inventoryIds.filter(id => {
+        if (stopRows.has(id)) return surviving.has(stopRows.get(id));
+        if (!corridorRows.has(id)) return true;
+        const trace = corridorRows.get(id);
+        const path = traceCorridor(trace, match, input.rules.stopToleranceMetres ?? 150);
+        if (path) report.corridors.push({ id, serviceId: service.id, km: +path.km.toFixed(1), stops: trace.stops.length });
+        return !!path;
+      }) };
     }).filter(service => service.inventoryIds.length > 0);
     report.audit = audit(input.expected, covered, input.omissions);
     const blockers = new Set(input.expected.filter(e => ['system','corridor'].includes(e.kind))

@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { read } from '../tools/russia/adapter.mjs';
+import { corridors } from '../tools/russia/corridors.mjs';
+import { expected, omissions } from '../tools/russia/tables.mjs';
+import { traceCorridor } from '../tools/passenger/corridors.mjs';
+import { match } from '../tools/passenger/routes.mjs';
+
+const cache = new URL('../downloads/russia/selected.json', import.meta.url);
+const skip = !existsSync(cache);
+
+// The approved pairs, kept apart from the table they check. Names are the local
+// names in OpenStreetMap. Commas separate calls and | separates accepted stations.
+const required = {
+  'moscow-saint-petersburg': 'Москва-Октябрьская, Тверь, Бологое-Московское, Санкт-Петербург-Главный',
+  'moscow-nizhny-novgorod': 'Москва-Ярославская|Восточный вокзал, Владимир, Нижний Новгород-Московский',
+  'moscow-voronezh': 'Москва-Пассажирская-Павелецкая, Липецк, Воронеж 1',
+  'moscow-bryansk': 'Москва-Пассажирская-Киевская, Сухиничи-Главные, Брянск-Орловский',
+  'moscow-rostov': 'Москва-Пассажирская-Казанская, Рязань-2, Лиски, Лихая, Ростов-Главный',
+  'moscow-yaroslavl': 'Москва-Ярославская, Александров-1, Ярославль-Главный',
+  'moscow-kazan': 'Москва-Пассажирская-Казанская, Муром 1, Канаш, Казань-Пассажирская',
+  'saint-petersburg-belgorod': 'Санкт-Петербург-Главный|Санкт-Петербург-Ладожский, Тверь, Орёл, Курск, Белгород',
+  'vladivostok-sovetskaya-gavan': 'Владивосток, Хабаровск I, Комсомольск-на-Амуре, Ванино, Советская Гавань-Сортировочная',
+  'moscow-chelyabinsk': 'Москва-Пассажирская-Казанская, Рузаевка, Самара, Уфа, Челябинск-Главный',
+  'khabarovsk-neryungri': 'Хабаровск I, Белогорск, Сковородино, Тында, Нерюнгри-Пассажирская',
+  'grozny-volgograd': 'Грозный, Кизляр, Астрахань 1, Волгоград I',
+  'vorkuta-labytnangi': 'Воркута, Сейда, Елецкая, Лабытнанги',
+  'moscow-adler': 'Москва-Пассажирская-Казанская, Ростов-Главный, Туапсе-Пассажирская, Сочи, Адлер',
+  'moscow-makhachkala': 'Москва-Пассажирская-Павелецкая, Саратов I-Пассажирский, Кизляр, Махачкала',
+  'samara-adler': 'Самара, Пенза I, Ростов-Главный, Туапсе-Пассажирская, Сочи, Адлер',
+  'kazan-adler': 'Казань-Пассажирская|Казань-2, Саранск, Пенза I, Ростов-Главный, Краснодар-1, Сочи, Адлер',
+  'samara-novy-urengoy': 'Самара, Уфа, Челябинск-Главный, Тюмень, Сургут, Ноябрьск 1|Ноябрьск 2, Новый Уренгой',
+  'moscow-vladivostok': 'Москва-Ярославская, Екатеринбург-Пассажирский, Новосибирск-Главный, Чита II, Хабаровск I, Владивосток',
+  'moscow-murmansk': 'Москва-Октябрьская, Санкт-Петербург-Ладожский, Петрозаводск, Мурманск',
+  'moscow-labytnangi': 'Москва-Ярославская, Коноша-1, Котлас-Южный, Печора, Елецкая, Лабытнанги',
+  'saint-petersburg-adler': 'Санкт-Петербург-Главный, Тверь, Ростов-Главный, Туапсе-Пассажирская, Сочи, Адлер',
+};
+
+test('the release list is exactly the 22 approved pairs', () => {
+  const ids = Object.keys(required).sort();
+  assert.equal(ids.length, 22);
+  assert.deepEqual(corridors.map(row => row.id).sort(), ids);
+  assert.deepEqual(expected.filter(row => row.kind === 'corridor').map(row => row.id).sort(),
+    ids.map(id => 'corridor-' + id));
+});
+
+test('each pair has dated evidence and either a trace or a stated gap', () => {
+  for (const { id, number, evidence, trace, gap } of corridors) {
+    assert(number?.trim(), id);
+    assert.match(evidence.date, /^2026-\d\d-\d\d$/, id);
+    assert(!Number.isNaN(Date.parse(evidence.date)), id);
+    assert.equal(new URL(evidence.url).protocol, 'https:', id);
+    assert.equal(!!trace, !gap?.trim(), id);
+    assert.equal(omissions['corridor-' + id], gap, id);
+  }
+});
+
+let input;
+const adapter = () => input ??= read(fileURLToPath(new URL('.', cache)));
+for (const { id, trace } of corridors.filter(row => row.trace)) {
+  test('corridor ' + id, { skip }, async () => {
+    const { services, ways, places, rules } = await adapter();
+    const service = services.find(s => s.id === trace.serviceId);
+    assert(service, 'service is not selected');
+    assert(service.inventoryIds.includes('corridor-' + id));
+    const candidates = rules.exceptions[service.id]?.allowWayIds ? ways
+      : ways.filter(way => way.serviceIds.includes(service.id));
+    const result = match(service, candidates, rules);
+    assert.deepEqual(result.issues, []);
+    const path = traceCorridor(trace, { ...result, service, stops: service.stops }, rules.stopToleranceMetres);
+    assert(path, 'no continuous track');
+    const names = trace.stops.map(key =>
+      places[service.stops.find(stop => stop.id === key).stationId].name.split(' / ')[0]);
+    const wanted = required[id].split(', ').map(name => name.split('|'));
+    const agrees = calls => calls.length === names.length && calls.every((call, i) => call.includes(names[i]));
+    assert(agrees(wanted) || agrees(wanted.toReversed()), names.join(', '));
+  });
+}

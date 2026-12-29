@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { corridors } from './corridors.mjs';
 export const manifest = JSON.parse(readFileSync(new URL('./sources.json', import.meta.url)));
 // Reviewed 2026-12-26. Keys refer to evidence in sources.json. A route relation
 // represents one stopping pattern, while inventory IDs represent branches.
@@ -277,17 +278,14 @@ add("agt","supplement-2801731", [["1",2801731]]);
 add("agt","supplement-2802262", [["7",2802262]]);
 
 export const omissions = {
-  'Vladivostok–Sovetskaya Gavan': 'Both directional relations use freight-tagged tracks 755406383 and 997213836.',
+  ...Object.fromEntries(corridors.filter(row => !row.trace).map(row => ['corridor-' + row.id, row.gap])),
   'Irkutsk trams 1 and 3': 'Some platform nodes need review before they can be matched to the track.',
-  ...Object.fromEntries(Object.keys(manifest.pending).filter(id => !/^(Samara–|Kazan–Adler)/.test(id)).map(id =>
+  ...Object.fromEntries(Object.keys(manifest.pending).filter(id => !id.includes('–')).map(id =>
     [id, ['Tram · Angarsk', 'Tram · Taganrog', 'Tram · Tomsk', 'Tram · Ulan-Ude'].includes(id)
       ? 'Some routes are mapped. Remaining patterns need current operating evidence or continuous track and stops.' :
       id.startsWith('Tram') ? 'Current tram patterns pending verification.' :
       id.startsWith('Suburban') ? 'Full operator timetable and branch comparison pending.' :
       'Current calendar and corresponding alignment unconfirmed.'])),
-  'Samara–Adler': '337/338 lacks matching geometry. 117/118 is a separate service.',
-  'Kazan–Adler': '385/386 lacks matching geometry.',
-  'Samara–Novy Urengoy': '143/144 lacks matching geometry.',
   'Saint Petersburg tram 22': 'Opened after the extract date.',
   'Moscow metro extensions': 'Line 16 and 17 works lack reviewed alignment.',
   'Saint Petersburg metro extension': 'Line 6 works lack reviewed alignment.',
@@ -366,8 +364,9 @@ export const expected = [
   ...Object.entries(branches).flatMap(([layer, names]) =>
     names.map(name => ({ id: layer + '-' + name, kind: 'branch' }))),
   { id: 'hsr-ВСМ · Саблино – Тосно', kind: 'construction' },
-  ...Object.keys(omissions).map(id => ({ id, kind: id.includes('–') ? 'corridor' :
-    id.includes('extension') ? 'construction' : 'system' })),
+  ...corridors.map(({ id, trace }) => ({ id: 'corridor-' + id, kind: 'corridor', trace })),
+  ...Object.keys(omissions).filter(id => !id.startsWith('corridor-')).map(id =>
+    ({ id, kind: id.includes('extension') ? 'construction' : 'system' })),
 ];
 
 // Station and approach tracks explicitly traversed by the selected passenger

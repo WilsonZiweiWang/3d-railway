@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { read } from '../tools/russia/adapter.mjs';
 import { expected, selection, omissions, manifest } from '../tools/russia/tables.mjs';
+import { corridors } from '../tools/russia/corridors.mjs';
 import { audit } from '../tools/passenger/inventory.mjs';
 import { indexBoundary, inPolygons } from '../tools/passenger/routes.mjs';
 
@@ -82,9 +83,9 @@ test('Russia published branches, operating stops and exclusions survive compilat
 });
 test('Russia independent inventory includes metro branches and missing corridors', () => {
   for (const id of ['4', '4А']) assert(expected.some(row => row.id === 'mos-' + id));
-  assert(expected.some(row => row.id === 'Samara–Adler'));
-  const patterns = selection.map(({lineId,source}) => ({
-    inventoryIds: [lineId], officialRef: source, publicYearRound: true, mode: 'rail',
+  assert(expected.some(row => row.id === 'corridor-samara-adler'));
+  const patterns = selection.map(({id,lineId,source}) => ({
+    inventoryIds: [lineId, ...corridors.filter(row => row.trace?.serviceId === id).map(row => 'corridor-' + row.id)], officialRef: source, publicYearRound: true, mode: 'rail',
     status: source === 'works' ? 'construction' : 'open',
   }));
   const original = audit(expected, patterns, omissions);

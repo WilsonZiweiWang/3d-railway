@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { metres, nearest } from '../routes/geo.mjs';
 import { indexBoundary, inPolygons } from '../passenger/routes.mjs';
+import { corridors } from './corridors.mjs';
 import { expected, omissions, selection, stationTracks, manifest } from './tables.mjs';
 
 const areas = [
@@ -211,7 +212,8 @@ export async function read(root) {
       mode in modes ? ref + ' · ' + endpoints : ref;
     return { id, name,
       lineId, mode, layer, stops, status: works ? 'construction' : 'open', publicYearRound: true,
-      operator: tags.operator ?? tags.network ?? source, officialRef: manifest.evidence[source][0], inventoryIds: [lineId] };
+      operator: tags.operator ?? tags.network ?? source, officialRef: manifest.evidence[source][0], inventoryIds: [lineId,
+        ...corridors.filter(row => row.trace?.serviceId === id).map(row => 'corridor-' + row.id)] };
   });
   const byId = new Map(ways.map(way => [way.id, way]));
   for (const [id, allowWayIds] of Object.entries(stationTracks)) {
