@@ -7,6 +7,7 @@ import { corridors } from '../tools/russia/corridors.mjs';
 import { expected, omissions, selection } from '../tools/russia/tables.mjs';
 import { traceCorridor } from '../tools/passenger/corridors.mjs';
 import { match } from '../tools/passenger/routes.mjs';
+import { metres } from '../tools/routes/geo.mjs';
 
 const cache = new URL('../downloads/russia/selected.json', import.meta.url);
 const skip = !existsSync(cache);
@@ -111,19 +112,41 @@ test('Sovetskaya Gavan is reached without the two freight-tagged ways', { skip }
 
 let input;
 const adapter = () => input ??= read(fileURLToPath(new URL('.', cache)));
-for (const { id, trace } of corridors.filter(row => row.trace)) {
+function trace({ services, ways, rules }, id) {
+  const service = services.find(s => s.id === id);
+  assert(service, 'service is not selected');
+  const candidates = rules.exceptions[id]?.allowWayIds ? ways : ways.filter(way => way.serviceIds.includes(id));
+  const result = match(service, candidates, rules);
+  assert.deepEqual(result.issues, []);
+  return { ...result, service, stops: service.stops };
+}
+
+// Donor track covers more than the train uses. A wrong turn shows as a leg far
+// longer than the direct distance between two dated calls. The Ural crossing really
+// winds, so check that leg against the 64 km both 144Й and 013У publish for it.
+const published = { 'Златоуст – Миасс I': 64 };
+for (const id of Object.keys(routes.composed)) {
+  test(id + ' takes no detour between calls', { skip }, async () => {
+    const data = await adapter(), traced = trace(data, id);
+    for (let i = 1; i < traced.stops.length; i++) {
+      const [a, b] = traced.stops.slice(i - 1, i + 1);
+      const { km } = traceCorridor({ serviceId: id, stops: [a.id, b.id] }, traced, data.rules.stopToleranceMetres);
+      const ratio = km * 1000 / metres(a.point, b.point);
+      const leg = [a, b].map(stop => data.places[stop.stationId].name.split(' / ')[0]).join(' – ');
+      if (leg in published) assert(Math.abs(km - published[leg]) < 2, leg + ': ' + km.toFixed(1) + ' km');
+      else assert(ratio < 2, leg + ': ' + ratio.toFixed(2));
+    }
+  });
+}
+
+for (const { id, trace: anchors } of corridors.filter(row => row.trace)) {
   test('corridor ' + id, { skip }, async () => {
-    const { services, ways, places, rules } = await adapter();
-    const service = services.find(s => s.id === trace.serviceId);
-    assert(service, 'service is not selected');
+    const data = await adapter(), { places, rules } = data;
+    const traced = trace(data, anchors.serviceId), { service } = traced;
     assert(service.inventoryIds.includes('corridor-' + id));
-    const candidates = rules.exceptions[service.id]?.allowWayIds ? ways
-      : ways.filter(way => way.serviceIds.includes(service.id));
-    const result = match(service, candidates, rules);
-    assert.deepEqual(result.issues, []);
-    const path = traceCorridor(trace, { ...result, service, stops: service.stops }, rules.stopToleranceMetres);
+    const path = traceCorridor(anchors, traced, rules.stopToleranceMetres);
     assert(path, 'no continuous track');
-    const names = trace.stops.map(key =>
+    const names = anchors.stops.map(key =>
       places[service.stops.find(stop => stop.id === key).stationId].name.split(' / ')[0]);
     const wanted = required[id].split(', ').map(name => name.split('|'));
     const agrees = calls => calls.length === names.length && calls.every((call, i) => call.includes(names[i]));
