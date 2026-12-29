@@ -138,6 +138,12 @@ test('the drawn map outlines Lesotho and names main cities in the whole view', (
   assert.ok(map.view.near.r1 > map.view.whole.distance);
 });
 
+test('Sources says that most Metrorail stop lists were read through mirrors', () => {
+  assert.match(input.text.en.sources, /mostly read through independent mirrors/);
+  assert.match(input.text.zh.sources, /大多经独立镜像网站查阅/);
+  assert.match(input.text.ja.sources, /大半は独立系の転載サイトで確認/);
+});
+
 test('published stations and track agree with the report', () => {
   let map;
   runInNewContext(files['map.js'], { RailMaps: { add(data) { map = data; } } });

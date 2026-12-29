@@ -57,8 +57,9 @@ Current operating limits shown on the map:
 - The Lenasia and Kariega reports are ministerial replies read through the same mirror.
 - Cape Town was checked during the reduced summer timetable of 14 December to 10 January. The June
   2026 government notice confirms the regular lines.
-- Gautrain's page is undated. It lists stations but not each train's calls. The airport calls and
-  station order follow OpenStreetMap's route relations.
+- Gautrain's page is undated. It says the airport service links Sandton and Marlboro to the airport,
+  and that Rhodesfield is on the separate east-west commuter service. Station order follows
+  OpenStreetMap's route relations.
 - The Germiston – Kwesine timetable does not say which of two tracks trains use. The map draws the
   direct one via Kutalo.
 - Suspended sections may have reopened since the notices above.

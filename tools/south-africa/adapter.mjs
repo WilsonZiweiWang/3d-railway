@@ -47,9 +47,9 @@ const gaps = [
     '確認時に運休：Reunion – Umlazi、Koedoespoort – Pienaarspoort。長距離列車 Shosholoza Meyl は運行していません。'],
 ];
 const evidence = [
-  ['Lines and stops follow PRASA timetables and notices, partly read through independent mirrors, and Gautrain and government pages. Track and station positions are OpenStreetMap data of 1 December 2026.',
-    '线路和停站依据 PRASA 时刻表与公告（部分经独立镜像网站查阅）以及 Gautrain 和政府网页。轨道与车站位置采用 2026 年 12 月 1 日的 OpenStreetMap 数据。',
-    '路線と停車駅は PRASA の時刻表と告知（一部は独立系の転載サイトで確認）、Gautrain と政府のページに基づきます。線路と駅の位置は2026年12月1日の OpenStreetMap データです。'],
+  ['Lines and stops follow PRASA timetables and notices, mostly read through independent mirrors, and Gautrain and government pages. Track and station positions are OpenStreetMap data of 1 December 2026.',
+    '线路和停站依据 PRASA 时刻表与公告（大多经独立镜像网站查阅）以及 Gautrain 和政府网页。轨道与车站位置采用 2026 年 12 月 1 日的 OpenStreetMap 数据。',
+    '路線と停車駅は PRASA の時刻表と告知（大半は独立系の転載サイトで確認）、Gautrain と政府のページに基づきます。線路と駅の位置は2026年12月1日の OpenStreetMap データです。'],
   ['Map data licence', '地图数据许可', '地図データのライセンス'],
 ];
 const links = [['Gautrain', 'gautrain'], ['Gauteng', 'gauteng'], ['Cape Town', 'western-cape'],
