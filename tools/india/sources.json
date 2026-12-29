@@ -7,7 +7,7 @@
     "date": "2026-12-29T00:00:00Z",
     "server": "https://overpass-api.de/api/interpreter",
     "terms": "© OpenStreetMap contributors, Open Database License 1.0 https://www.openstreetmap.org/copyright",
-    "sha256": "63A70E6044710C61608ED168643C399C124328CB171E39DE5639781876182841"
+    "sha256": "F5CA9051DFE4A7E593500DB2F06297A1FCC5242A9B8CC877722AEE494C5A526C"
   },
   "downloads": [
     {
@@ -104,6 +104,11 @@
     "train-22221": {
       "title": "Train 22221 schedule on a public timetable site",
       "url": "https://www.confirmtkt.com/train-schedule/22221",
+      "type": "timetable site"
+    },
+    "train-15017": {
+      "title": "Train 15017 schedule on a public timetable site",
+      "url": "https://www.confirmtkt.com/train-schedule/15017",
       "type": "timetable site"
     },
     "train-12425": {
@@ -317,6 +322,16 @@
       "type": "timetable site"
     }
   },
+  "largeStations": [
+    {
+      "family": "rail",
+      "name": "Mumbai CSMT"
+    },
+    {
+      "family": "rail",
+      "name": "Jogeshwari"
+    }
+  ],
   "major": [
     "New Delhi",
     "Mumbai Central",
@@ -331,6 +346,7 @@
     "Lucknow",
     "Nagpur Junction",
     "Bhopal Junction",
+    "Varanasi Junction",
     "Patna Junction",
     "Agartala",
     "Mangaluru Central"
@@ -1945,6 +1961,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12302",
       "inventory": "delhi-kolkata",
+      "scheduleStops": 9,
       "rename": {
         "7642503966": "Prayagraj Junction"
       },
@@ -1970,6 +1987,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12306",
       "inventory": "delhi-kolkata",
+      "scheduleStops": 9,
       "rename": {
         "7642503966": "Prayagraj Junction"
       },
@@ -1995,6 +2013,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12952",
       "inventory": "delhi-mumbai-west",
+      "scheduleStops": 8,
       "stops": [
         "New Delhi",
         "Kota Junction",
@@ -2016,6 +2035,10 @@
       "operator": "Indian Railways",
       "evidence": "train-22221",
       "inventory": "delhi-mumbai-central",
+      "scheduleStops": 10,
+      "missingStops": [
+        "Bhusaval"
+      ],
       "connect": [
         [
           75.7785,
@@ -2064,6 +2087,140 @@
       ]
     },
     {
+      "relation": 11205340,
+      "line": "icr-15017",
+      "train": "15017",
+      "name": "15017 Mumbai LTT – Varanasi – Gorakhpur",
+      "layer": "icr",
+      "mode": "intercity",
+      "operator": "Indian Railways",
+      "evidence": "train-15017",
+      "inventory": "mumbai-gorakhpur",
+      "scheduleStops": 69,
+      "connect": [
+        [
+          82.9778,
+          25.3211,
+          82.9858,
+          25.3294
+        ],
+        [
+          82.9781,
+          25.3216,
+          82.9869,
+          25.3296
+        ],
+        [
+          82.989,
+          25.3273,
+          82.9978,
+          25.3357
+        ],
+        [
+          82.9907,
+          25.3284,
+          82.9991,
+          25.3364
+        ],
+        [
+          75.7785,
+          21.0432,
+          75.7877,
+          21.0513
+        ],
+        [
+          75.5638,
+          21.0151,
+          75.5762,
+          21.0238
+        ],
+        [
+          75.521,
+          20.961,
+          75.5368,
+          20.9964
+        ]
+      ],
+      "reverseAt": [
+        "Prayagraj Junction"
+      ],
+      "rename": {
+        "2149839664": "Prayagraj Junction",
+        "7620685590": "Varanasi Junction"
+      },
+      "stops": [
+        "Lokmanya Tilak Terminus",
+        "Thane",
+        "Kalyan Junction",
+        "Igatpuri",
+        "Nashik Road",
+        "Lasalgaon",
+        "Manmad Junction",
+        "Nandgaon",
+        "Chalisgaon Junction",
+        "Pachora Junction",
+        "Jalgaon Junction",
+        "Bhusaval Junction",
+        "Raver",
+        "Burhanpur",
+        "Nepanagar",
+        "Khandwa Junction",
+        "Talvadiya Junction",
+        "Chhanera",
+        "Khirkiya",
+        "Harda",
+        "Timarni",
+        "Banapura",
+        "Itarsi Junction",
+        "Sohagpur",
+        "Pipariya",
+        "Gadarwara",
+        "Kareli",
+        "Narsinghpur",
+        "Shridham",
+        "Madan Mahal",
+        "Jabalpur",
+        "Sihora Road",
+        "Katni Junction",
+        "Maihar",
+        "Satna Junction",
+        "Jaitwar",
+        "Manikpur Junction",
+        "Dabhaura",
+        "Shankargarh",
+        "Naini Junction",
+        "Prayagraj Junction",
+        "Prayag Junction",
+        "Phaphamau Junction",
+        "Sarai Chandi",
+        "Phulpur",
+        "Ugrasenpur",
+        "Janghai Junction",
+        "Sarai Kansrai",
+        "Suriawan",
+        "Mondh",
+        "Bhadohi",
+        "Parsipur",
+        "Kapsethi",
+        "Sewapuri",
+        "Varanasi Junction",
+        "Varanasi City",
+        "Aunrihar Junction",
+        "Sadat",
+        "Jakhanian",
+        "Dullahapur",
+        "Mau Junction",
+        "Indara Junction",
+        "Belthara Road",
+        "Lar Road",
+        "Salempur Junction",
+        "Bhatni Junction",
+        "Deoria Sadar",
+        "Chauri Chaura",
+        "Gorakhpur Junction"
+      ]
+    },
+    {
       "relation": 18089726,
       "line": "icr-12425",
       "train": "12425",
@@ -2073,6 +2230,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12425",
       "inventory": "delhi-jammu",
+      "scheduleStops": 5,
       "stops": [
         "New Delhi",
         "Ludhiana Junction",
@@ -2091,6 +2249,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12584",
       "inventory": "delhi-lucknow-north",
+      "scheduleStops": 5,
       "stops": [
         "Anand Vihar Terminal",
         "Ghaziabad",
@@ -2109,6 +2268,10 @@
       "operator": "Indian Railways",
       "evidence": "train-12004",
       "inventory": "delhi-lucknow-south",
+      "scheduleStops": 9,
+      "missingStops": [
+        "Unnao"
+      ],
       "stops": [
         "New Delhi",
         "Ghaziabad",
@@ -2130,6 +2293,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12001",
       "inventory": "delhi-bhopal",
+      "scheduleStops": 11,
       "connect": [
         [
           78.5124,
@@ -2162,6 +2326,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12957",
       "inventory": "delhi-ahmedabad",
+      "scheduleStops": 10,
       "connect": [
         [
           72.5791,
@@ -2193,6 +2358,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12985",
       "inventory": "delhi-jaipur",
+      "scheduleStops": 7,
       "rename": {
         "8044325756": "Alwar Junction"
       },
@@ -2216,6 +2382,7 @@
       "operator": "Indian Railways",
       "evidence": "train-20408",
       "inventory": "delhi-ranchi",
+      "scheduleStops": 8,
       "rename": {
         "7642503966": "Prayagraj Junction"
       },
@@ -2240,6 +2407,7 @@
       "operator": "Indian Railways",
       "evidence": "train-20840",
       "inventory": "delhi-ranchi",
+      "scheduleStops": 8,
       "stops": [
         "New Delhi",
         "Kanpur Central",
@@ -2261,6 +2429,7 @@
       "operator": "Indian Railways",
       "evidence": "train-22812",
       "inventory": "delhi-bhubaneswar",
+      "scheduleStops": 15,
       "rename": {
         "7642503966": "Prayagraj Junction",
         "12196567524": "Bhubaneswar"
@@ -2293,6 +2462,7 @@
       "operator": "Indian Railways",
       "evidence": "train-22824",
       "inventory": "delhi-bhubaneswar",
+      "scheduleStops": 15,
       "rename": {
         "7642503966": "Prayagraj Junction",
         "12196567524": "Bhubaneswar"
@@ -2325,6 +2495,10 @@
       "operator": "Indian Railways",
       "evidence": "train-20818",
       "inventory": "delhi-bhubaneswar-sambalpur",
+      "scheduleStops": 17,
+      "missingStops": [
+        "Purulia"
+      ],
       "connect": [
         [
           85.0914,
@@ -2333,6 +2507,10 @@
           20.8661
         ]
       ],
+      "allowTrack": {
+        "150139496": "Tagged for freight trains, but a member of the passenger relation near Rourkela. The train has no other mapped track there.",
+        "1317800314": "Tagged for freight trains, but a member of the passenger relation near Rourkela. The train has no other mapped track there."
+      },
       "rename": {
         "7642503966": "Prayagraj Junction",
         "12196567531": "Bhubaneswar"
@@ -2366,6 +2544,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12441",
       "inventory": "delhi-bilaspur",
+      "scheduleStops": 10,
       "connect": [
         [
           78.5124,
@@ -2400,6 +2579,14 @@
       "operator": "Indian Railways",
       "evidence": "train-20502",
       "inventory": "delhi-northeast",
+      "scheduleStops": 22,
+      "missingStops": [
+        "Sahibganj",
+        "Kishanganj",
+        "New Cooch Behar",
+        "Maibong",
+        "New Haflong"
+      ],
       "connect": [
         [
           88.4352,
@@ -2456,6 +2643,7 @@
       "operator": "Indian Railways",
       "evidence": "train-22414",
       "inventory": "delhi-goa",
+      "scheduleStops": 11,
       "connect": [
         [
           72.9987,
@@ -2494,6 +2682,10 @@
       "operator": "Indian Railways",
       "evidence": "train-12432",
       "inventory": "delhi-kerala",
+      "scheduleStops": 22,
+      "missingStops": [
+        "Sawantwadi Road"
+      ],
       "connect": [
         [
           74.7648,
@@ -2570,6 +2762,11 @@
       "operator": "Indian Railways",
       "evidence": "train-22691",
       "inventory": "delhi-bengaluru",
+      "scheduleStops": 16,
+      "missingStops": [
+        "Yadgir",
+        "Secunderabad"
+      ],
       "connect": [
         [
           78.4984,
@@ -2614,6 +2811,22 @@
       "operator": "Indian Railways",
       "evidence": "train-12841",
       "inventory": "chennai-kolkata",
+      "scheduleStops": 16,
+      "missingStops": [
+        "Santragachi",
+        "Kharagpur",
+        "Balasore",
+        "Bhadrak",
+        "Jajpur Keonjhar Road",
+        "Cuttack",
+        "Bhubaneswar",
+        "Khurda Road",
+        "Brahmapur",
+        "Visakhapatnam",
+        "Rajahmundry",
+        "Tadepalligudem",
+        "Eluru"
+      ],
       "connect": [
         [
           87.6903,
@@ -2641,6 +2854,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12008",
       "inventory": "chennai-mysuru",
+      "scheduleStops": 4,
       "connect": [
         [
           77.4789,
@@ -2672,6 +2886,7 @@
       "operator": "Indian Railways",
       "evidence": "train-12127",
       "inventory": "mumbai-pune",
+      "scheduleStops": 6,
       "rename": {
         "631525227": "Dadar",
         "1234805948": "Mumbai CSMT"
@@ -2695,6 +2910,7 @@
       "operator": "Indian Railways",
       "evidence": "train-26651",
       "inventory": "bengaluru-kerala",
+      "scheduleStops": 9,
       "rename": {
         "806588782": "KSR Bengaluru"
       },
@@ -2720,6 +2936,7 @@
       "operator": "Indian Railways",
       "evidence": "train-20641",
       "inventory": "bengaluru-coimbatore",
+      "scheduleStops": 7,
       "rename": {
         "1175640226": "Bengaluru Cantonment"
       },
@@ -2743,6 +2960,7 @@
       "operator": "Indian Railways",
       "evidence": "train-20672",
       "inventory": "bengaluru-madurai",
+      "scheduleStops": 8,
       "rename": {
         "1175640226": "Bengaluru Cantonment"
       },
@@ -2767,6 +2985,7 @@
       "operator": "Indian Railways",
       "evidence": "train-26752",
       "inventory": "bengaluru-belagavi",
+      "scheduleStops": 8,
       "rename": {
         "806588796": "KSR Bengaluru"
       },
@@ -2791,6 +3010,10 @@
       "operator": "Indian Railways",
       "evidence": "train-22232",
       "inventory": "bengaluru-kalaburagi",
+      "scheduleStops": 9,
+      "missingStops": [
+        "Sathya Sai Prasanthi Nilayam"
+      ],
       "stops": [
         "Sir M Visvesvaraya Terminal",
         "Yelahanka Junction",
@@ -2812,6 +3035,10 @@
       "operator": "Indian Railways",
       "evidence": "train-20704",
       "inventory": "bengaluru-hyderabad",
+      "scheduleStops": 7,
+      "missingStops": [
+        "Hindupur"
+      ],
       "stops": [
         "Yesvantpur Junction",
         "Dharmavaram Junction",
@@ -2831,6 +3058,7 @@
       "operator": "Indian Railways",
       "evidence": "train-16604",
       "inventory": "kerala-coast",
+      "scheduleStops": 31,
       "rename": {
         "7728526921": "Thiruvananthapuram Central"
       },
@@ -2878,6 +3106,7 @@
       "operator": "Indian Railways",
       "evidence": "train-90777",
       "inventory": "mumbai-western",
+      "scheduleStops": 29,
       "rename": {
         "631525335": "Matunga Road",
         "6166727726": "Mumbai Central",
@@ -2925,6 +3154,7 @@
       "operator": "Indian Railways",
       "evidence": "train-97041",
       "inventory": "mumbai-central",
+      "scheduleStops": 26,
       "rename": {
         "1234823928": "Mumbai CSMT",
         "12171153821": "Dadar"
@@ -2968,6 +3198,10 @@
       "operator": "Indian Railways",
       "evidence": "train-95403",
       "inventory": "mumbai-central",
+      "scheduleStops": 20,
+      "missingStops": [
+        "Mulund"
+      ],
       "rename": {
         "2163597903": "Dadar",
         "2166817451": "Mumbai CSMT"
@@ -3004,6 +3238,12 @@
       "operator": "Indian Railways",
       "evidence": "train-95011",
       "inventory": "mumbai-central",
+      "scheduleStops": 24,
+      "missingStops": [
+        "Mulund",
+        "Diva",
+        "Badlapur"
+      ],
       "rename": {
         "2163597903": "Dadar",
         "2166817451": "Mumbai CSMT"
@@ -3042,6 +3282,7 @@
       "operator": "Indian Railways",
       "evidence": "train-98002",
       "inventory": "mumbai-harbour",
+      "scheduleStops": 25,
       "rename": {
         "2166817452": "Mumbai CSMT"
       },
@@ -3083,6 +3324,7 @@
       "operator": "Indian Railways",
       "evidence": "train-98701",
       "inventory": "mumbai-harbour",
+      "scheduleStops": 18,
       "rename": {
         "316306549": "Mumbai CSMT",
         "7510862785": "Santa Cruz"
@@ -3118,6 +3360,7 @@
       "operator": "Indian Railways",
       "evidence": "train-99010",
       "inventory": "mumbai-trans-harbour",
+      "scheduleStops": 15,
       "stops": [
         "Panvel",
         "Khandeshwar",
@@ -3146,6 +3389,7 @@
       "operator": "Indian Railways",
       "evidence": "train-61021",
       "inventory": "mumbai-outer",
+      "scheduleStops": 7,
       "stops": [
         "Vasai Road",
         "Juichandra",
@@ -3166,6 +3410,7 @@
       "operator": "Indian Railways",
       "evidence": "train-61015",
       "inventory": "mumbai-outer",
+      "scheduleStops": 17,
       "stops": [
         "Diva Junction",
         "Dativali",
@@ -3196,6 +3441,7 @@
       "operator": "Indian Railways",
       "evidence": "train-99801",
       "inventory": "pune-suburban",
+      "scheduleStops": 17,
       "stops": [
         "Lonavala",
         "Malavli",
@@ -3226,6 +3472,7 @@
       "operator": "Indian Railways",
       "evidence": "train-40001",
       "inventory": "chennai-suburban",
+      "scheduleStops": 18,
       "stops": [
         "Chennai Beach",
         "Chennai Fort",
@@ -3257,6 +3504,7 @@
       "operator": "Indian Railways",
       "evidence": "train-41001",
       "inventory": "chennai-mrts",
+      "scheduleStops": 20,
       "rename": {
         "9902231102": "Puzhudivakkam"
       },
@@ -3293,6 +3541,7 @@
       "operator": "Indian Railways",
       "evidence": "train-47201",
       "inventory": "hyderabad-mmts",
+      "scheduleStops": 17,
       "rename": {
         "7635652756": "Hyderabad Deccan"
       },
@@ -3326,6 +3575,7 @@
       "operator": "Indian Railways",
       "evidence": "train-47151",
       "inventory": "hyderabad-mmts",
+      "scheduleStops": 25,
       "connect": [
         [
           78.4731,
@@ -3378,6 +3628,7 @@
       "operator": "Indian Railways",
       "evidence": "train-47233",
       "inventory": "hyderabad-mmts",
+      "scheduleStops": 20,
       "rename": {
         "7635652756": "Hyderabad Deccan"
       },
@@ -3414,6 +3665,7 @@
       "operator": "Indian Railways",
       "evidence": "train-66585",
       "inventory": "bengaluru-hosur",
+      "scheduleStops": 9,
       "connect": [
         [
           77.6169,

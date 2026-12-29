@@ -68,7 +68,8 @@ Regional lengths can add up to less than the total where a track crosses water o
 
 - Each line is drawn from one OpenStreetMap route relation in one direction.
 - Track that several lines share is counted once.
-- Stops with the same name within 500 m count as one station. Metro systems and main-line railways are counted separately.
+- Stops with the same name within 500 m count as one station, or within 1 km at ${sources.largeStations.map(s => s.name).join(' and ')}. Metro systems and main-line railways are counted
+  separately, and interchanges between stations with different names count as two.
 - Lengths run between the first and last station, so they are slightly shorter than official metro lengths.
 
 ${readFileSync(new URL('./limits.md', import.meta.url), 'utf8').trim()}

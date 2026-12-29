@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { metres, simplify } from '../routes/geo.mjs';
+import { metres, nearest, simplify } from '../routes/geo.mjs';
 import { isPassenger } from '../passenger/inventory.mjs';
 import { match } from '../passenger/routes.mjs';
 import { regions, systems, text, view, layers } from './presentation.mjs';
@@ -45,11 +45,29 @@ export function validateMatches(services, matches) {
   }
 }
 
+export const stopsOnTrack = (stops, parts, tolerance) => stops
+  .filter(({ point }) => parts.some(part => nearest(point, part).metres <= tolerance)).map(stop => stop.stationId);
+
+// OpenStreetMap can leave out stops of a train. The inventory must then say so, by name.
+export function validateSchedule({ train, stops, scheduleStops, missingStops = [] }, entry) {
+  if (stops.length + missingStops.length !== scheduleStops) {
+    throw new Error(train + ': reviewed stops do not add up to ' + scheduleStops + ' schedule stops');
+  }
+  if (!missingStops.length) return;
+  if (entry.status !== 'partial') throw new Error(train + ': an incomplete train needs a partial entry');
+  for (const name of missingStops) {
+    if (!entry.reason.includes(name)) throw new Error(train + ': the inventory does not name ' + name);
+  }
+}
+
 // OSM often repeats the line in a station name, such as "Azadpur (Pink Line)".
 const stationName = tags => (tags?.['name:en'] ?? tags?.name ?? '')
   .replace(/\s*[([][^)\]]*\b(line|corridor)\b[^)\]]*[)\]]/i, '').trim();
 const passengerTrack = tags => tags && tags.usage !== 'freight' && tags.passenger !== 'no'
   && ['rail', 'subway', 'light_rail', 'monorail', 'narrow_gauge'].includes(tags.railway);
+const notPublic = (tags = {}) => ['construction', 'proposed', 'disused', 'abandoned'].some(state =>
+  [tags.state, tags.route, tags.railway].includes(state) || (tags[state] && tags[state] !== 'no'))
+  || tags.service === 'tourism' || tags.usage === 'freight' || tags.passenger === 'no';
 const toWay = ({ id, nodes, tags, geometry }) => ({
   id, tags, nodeIds: nodes, points: geometry.map(p => [p.lon, p.lat]),
 });
@@ -57,31 +75,40 @@ const toWay = ({ id, nodes, tags, geometry }) => ({
 // One relation is one stopping pattern. Its stops must still equal the reviewed list, so an
 // edit in OpenStreetMap stops the build until somebody reviews the pattern again.
 export function readRoute(selection, { relation, nodes, ways, connectors = [] }) {
-  const { stops: expected, notOpen = {}, connect = [] } = selection;
+  const { stops: expected, notOpen = {}, connect = [], allowTrack = {} } = selection;
+  if (!Object.values(allowTrack).every(hasText)) throw new Error(relation.id + ': missing reason for allowed track');
+  const usable = way => passengerTrack(way?.tags)
+    && (way.tags['railway:traffic_mode'] !== 'freight' || Object.hasOwn(allowTrack, way.id));
+  if (notPublic(relation.tags)) throw new Error(relation.id + ': not in public service');
   const all = relation.members.filter(m => m.type === 'node' && m.role.startsWith('stop')).map(({ ref }) => {
     const { id, lon, lat, tags } = nodes.get(ref);
-    return { id: String(id), name: selection.rename?.[id] ?? stationName(tags), point: [lon, lat] };
+    return { id: String(id), name: selection.rename?.[id] ?? stationName(tags), point: [lon, lat],
+      closed: notPublic(tags) };
   });
   for (const [name, reason] of Object.entries(notOpen)) {
     if (!hasText(reason)) throw new Error(relation.id + ': missing reason for closed station ' + name);
     if (!all.some(stop => stop.name === name)) throw new Error(relation.id + ': no such station ' + name);
   }
-  const stops = all.filter(stop => !Object.hasOwn(notOpen, stop.name));
+  const open = all.filter(stop => !Object.hasOwn(notOpen, stop.name));
+  const closed = open.find(stop => stop.closed);
+  if (closed) throw new Error(relation.id + ': ' + closed.name + ' is not open');
+  const stops = open.map(({ id, name, point }) => ({ id, name, point }));
   if (stops.length !== expected.length || stops.some(({ name }, i) => name !== expected[i])) {
     throw new Error(relation.id + ': stops changed, review ' + stops.map(stop => stop.name).join('; '));
   }
   const members = relation.members.filter(m => m.type === 'way' && !m.role.startsWith('platform'))
-    .map(m => ways.get(m.ref)).filter(way => passengerTrack(way?.tags));
+    .map(m => ways.get(m.ref)).filter(usable);
   // A relation can miss a short piece of track. Use only mapped track inside the reviewed box.
-  const links = connectors.filter(({ tags, geometry }) => passengerTrack(tags) && connect.some(([w, s, e, n]) =>
-    geometry.some(p => p.lon >= w && p.lon <= e && p.lat >= s && p.lat <= n)));
+  const links = connectors.filter(way => usable(way) && connect.some(([w, s, e, n]) =>
+    way.geometry.some(p => p.lon >= w && p.lon <= e && p.lat >= s && p.lat <= n)));
   const track = [...new Map([...members, ...links].map(way => [way.id, toWay(way)])).values()];
   return { stops, ways: track,
     serviceTracks: track.filter(way => ['siding', 'spur', 'yard'].includes(way.tags.service)).map(way => way.id) };
 }
 
 // Platforms and lines at one station have separate stop nodes. Metro and main line stay apart.
-export function groupStations(routes) {
+// Same-name stops join within 500 m, or within 1 km for the large stations reviewed in sources.json.
+export function groupStations(routes, large = []) {
   const places = {}, byName = new Map(), byStop = new Map();
   for (const { family, stops } of routes) {
     for (const { id, name, point } of stops) {
@@ -89,7 +116,8 @@ export function groupStations(routes) {
       const group = family + '/' + name;
       if (!byName.has(group)) byName.set(group, []);
       const peers = byName.get(group);
-      const key = peers.find(k => metres(point, places[k].point) < 500) ?? 'n' + id;
+      const reach = large.some(l => l.family === family && l.name === name) ? 1000 : 500;
+      const key = peers.find(k => metres(point, places[k].point) < reach) ?? 'n' + id;
       if (!places[key]) {
         places[key] = { name, point, rank: 3 };
         peers.push(key);
@@ -120,12 +148,13 @@ export async function read(folder) {
     return { selection, family: selection.mode === 'subway' ? selection.family ?? selection.layer : 'rail',
       ...readRoute(selection, { relation, nodes, ways, connectors: osm.connectors }) };
   });
-  const { places, stationOf } = groupStations(routes);
+  const { places, stationOf } = groupStations(routes, sources.largeStations);
   const tracks = new Map(), exceptions = {}, services = [];
   for (const { selection, family, stops, ways: track, serviceTracks } of routes) {
     const id = String(selection.relation), evidence = sources.evidence[selection.evidence];
     const entry = entries.get(selection.inventory);
     if (!entry || entry.status === 'omitted') throw new Error(id + ': not a mapped inventory entry');
+    if (selection.train) validateSchedule(selection, entry);
     for (const way of track) {
       if (!tracks.has(way.id)) tracks.set(way.id, { ...way, serviceIds: [] });
       tracks.get(way.id).serviceIds.push(id);
@@ -133,7 +162,7 @@ export async function read(folder) {
     // Stations often use loops tagged as sidings. These come from the passenger relation itself.
     if (serviceTracks.length || selection.reverseAt) {
       const reverseAtStopIds = stops.filter(s => selection.reverseAt?.includes(s.name)).map(s => s.id);
-      exceptions[id] = { evidence: 'Members of passenger relation ' + id, allowWayIds: serviceTracks, reverseAtStopIds };
+      exceptions[id] = { evidence: 'Track of passenger relation ' + id + ' and its reviewed gaps', allowWayIds: serviceTracks, reverseAtStopIds };
     }
     const service = {
       id, name: selection.name, lineId: selection.line, layer: selection.layer, mode: selection.mode,
@@ -153,7 +182,8 @@ export async function read(folder) {
   // Fail here, before the compiler can leave an unmatched service out of the map.
   validateMatches(services, services.map(service => {
     const { parts, source } = match(service, [...tracks.values()].filter(w => w.serviceIds.includes(service.id)), rules);
-    return { id: service.id, source, parts: parts.length, stops: parts.length ? service.stops.map(s => s.stationId) : [] };
+    return { id: service.id, source, parts: parts.length,
+      stops: stopsOnTrack(service.stops, parts, rules.stopToleranceMetres) };
   }));
 
   const india = countries.features.find(f => f.properties.ADM0_A3 === 'IND');

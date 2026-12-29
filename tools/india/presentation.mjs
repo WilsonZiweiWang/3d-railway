@@ -67,9 +67,9 @@ const titles = ['India · Passenger rail preview', '印度 · 客运铁路预览
 const subtitles = ['Selected passenger services', '部分客运服务', '主な旅客列車'];
 export const date = ['29 December 2026', '2026年12月29日', '2026年12月29日'];
 const scope = [
-  'This preview shows selected, regularly scheduled public passenger services: intercity, regional and suburban trains, metros and rapid rail. It includes track shared with freight where a mapped passenger service uses it. Freight-only, closed, planned, tourist and seasonal lines are left out. Figures cover the mapped services only, not all of Indian Railways. Each line is drawn in one direction, shared track counts once, and an interchange counts as one station per network.',
-  '本预览收录部分定期开行的公共客运服务，包括城际、区域和市郊列车，以及地铁和快速铁路。客货共线区段如有收录的客运列车经过，也会显示。纯货运、停运、规划、观光和季节性线路不在其中。数据仅统计图示服务，并非印度铁路全网。每条线路只画一个方向，共用轨道只计一次，同一网络的换乘站计为一站。',
-  '定期運行の公共旅客列車の一部を収録したプレビューです。都市間、地域、近郊列車、メトロ、高速通勤鉄道を含みます。貨物と共用の線路も、収録した旅客列車が走る区間は表示します。貨物専用、休廃止、計画中、観光用、季節運行の路線は対象外です。数値は収録した列車のみの集計で、インド鉄道全体ではありません。各路線は片方向だけを描き、共用区間は1回だけ数え、乗換駅は事業網ごとに1駅とします。',
+  'This preview shows selected, regularly scheduled public passenger services: intercity, regional and suburban trains, metros and rapid rail. It includes track shared with freight where a mapped passenger service uses it. Freight-only, closed, planned, tourist and seasonal lines are left out. Figures cover the mapped services only, not all of Indian Railways. Each line is drawn in one direction and shared track counts once. Trains that use parallel tracks add about 5% to the length. Stops with the same name count as one station per network.',
+  '本预览收录部分定期开行的公共客运服务，包括城际、区域和市郊列车，以及地铁和快速铁路。客货共线区段如有收录的客运列车经过，也会显示。纯货运、停运、规划、观光和季节性线路不在其中。数据仅统计图示服务，并非印度铁路全网。每条线路只画一个方向，共用轨道只计一次。部分列车走并行轨道，使总里程约多出5%。同一网络内的同名车站计为一站。',
+  '定期運行の公共旅客列車の一部を収録したプレビューです。都市間、地域、近郊列車、メトロ、高速通勤鉄道を含みます。貨物と共用の線路も、収録した旅客列車が走る区間は表示します。貨物専用、休廃止、計画中、観光用、季節運行の路線は対象外です。数値は収録した列車のみの集計で、インド鉄道全体ではありません。各路線は片方向だけを描き、共用区間は1回だけ数えます。並行する線路を走る列車があるため、距離は約5%多くなっています。同じ事業網の同名駅は1駅とします。',
 ];
 const evidence = [
   'Track and station positions come from OpenStreetMap on 29 December 2026. Services were checked against the sources in the coverage report, which lists what is mapped, partial or missing. The official train timetable could not be opened, so train stops were compared with a public timetable site.',

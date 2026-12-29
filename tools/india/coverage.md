@@ -1,15 +1,15 @@
 # India coverage on 29 December 2026
 
-This preview maps **20000.3 km** of track used by operating passenger services and **1288 stations**
-on 101 lines. It covers selected services, not the whole network. The country ranking
+This preview maps **21001.2 km** of track used by operating passenger services and **1349 stations**
+on 102 lines. It covers selected services, not the whole network. The country ranking
 that led to this map used total railway length and included freight. This map shows passenger
 services, including the track they share with freight.
 
 | Status | Entries |
 | --- | ---: |
-| Mapped | 43 |
+| Mapped | 44 |
 | Partial | 16 |
-| Omitted | 13 |
+| Omitted | 20 |
 
 ## Mapped
 
@@ -17,6 +17,7 @@ services, including the track they share with freight.
 | --- | ---: | --- |
 | Delhi – Prayagraj – Kolkata (Howrah), via Gaya and via Patna | 2 | [source](https://www.confirmtkt.com/train-schedule/12302) |
 | Delhi – Kota – Vadodara – Mumbai | 1 | [source](https://www.confirmtkt.com/train-schedule/12952) |
+| Mumbai – Jabalpur – Prayagraj – Varanasi – Gorakhpur | 1 | [source](https://www.confirmtkt.com/train-schedule/15017) |
 | Delhi – Ludhiana – Jammu Tawi | 1 | [source](https://www.confirmtkt.com/train-schedule/12425) |
 | Delhi – Moradabad – Lucknow | 1 | [source](https://www.confirmtkt.com/train-schedule/12584) |
 | Delhi – Gwalior – Bhopal | 1 | [source](https://www.confirmtkt.com/train-schedule/12001) |
@@ -69,7 +70,7 @@ services, including the track they share with freight.
 | Delhi – Patna – Guwahati – Agartala | 1 | OpenStreetMap leaves out 5 of the 22 stops of train 20502: Sahibganj, Kishanganj, New Cooch Behar, Maibong and New Haflong. | [source](https://www.confirmtkt.com/train-schedule/20502) |
 | Delhi – Konkan coast – Thiruvananthapuram | 1 | OpenStreetMap leaves out the stop at Sawantwadi Road on train 12432. | [source](https://www.confirmtkt.com/train-schedule/12432) |
 | Delhi – Nagpur – Bengaluru | 1 | OpenStreetMap leaves out the stops at Yadgir and Secunderabad on train 22691. | [source](https://www.confirmtkt.com/train-schedule/22691) |
-| Chennai – Vijayawada – Kolkata (Howrah) | 1 | OpenStreetMap lists only 3 of the 16 stops of train 12841. The 13 missing stops include Visakhapatnam and Bhubaneswar. | [source](https://www.confirmtkt.com/train-schedule/12841) |
+| Chennai – Vijayawada – Kolkata (Howrah) | 1 | OpenStreetMap lists only 3 of the 16 stops of train 12841. The missing stops are Santragachi, Kharagpur, Balasore, Bhadrak, Jajpur Keonjhar Road, Cuttack, Bhubaneswar, Khurda Road, Brahmapur, Visakhapatnam, Rajahmundry, Tadepalligudem and Eluru. | [source](https://www.confirmtkt.com/train-schedule/12841) |
 | Bengaluru – Raichur – Kalaburagi | 1 | OpenStreetMap leaves out the stop at Sathya Sai Prasanthi Nilayam on train 22232. | [source](https://www.confirmtkt.com/train-schedule/22232) |
 | Bengaluru – Kurnool – Hyderabad (Kacheguda) | 1 | OpenStreetMap leaves out the stop at Hindupur on train 20704. | [source](https://www.confirmtkt.com/train-schedule/20704) |
 | Mumbai suburban · Western Line, Churchgate – Virar | 1 | Trains beyond Virar to Dahanu Road have no OpenStreetMap route with ordered stops. | [source](https://www.confirmtkt.com/train-schedule/90777) |
@@ -92,7 +93,14 @@ services, including the track they share with freight.
 | Jammu – Katra – Srinagar – Baramulla | No OpenStreetMap train route with ordered stops was found. | [source](https://en.wikipedia.org/wiki/Jammu%E2%80%93Baramulla_line) |
 | Mumbai – Nagpur – Kolkata | The OpenStreetMap route for this service breaks and could not be matched. Parts of the track are shown where other trains use it. | [source](https://en.wikipedia.org/wiki/Howrah%E2%80%93Nagpur%E2%80%93Mumbai_line) |
 | Chennai – Vijayawada – Nagpur – Delhi through trains | No through train to Chennai with a checked stop list was found in OpenStreetMap. Parts of the track are shown where other trains use it. | [source](https://en.wikipedia.org/wiki/New_Delhi%E2%80%93Chennai_main_line) |
-| Other mail, express, passenger and MEMU trains | Most of the network, including Gujarat west of Ahmedabad, western Rajasthan, Punjab branches, northern Bihar and upper Assam, has no train route here that could be both matched and checked. | [source](https://en.wikipedia.org/wiki/Indian_Railways) |
+| Mumbai – Vadodara – Ahmedabad, between Vadodara and Ahmedabad | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Ahmedabad%E2%80%93Mumbai_main_line) |
+| Chennai – Villupuram – Tiruchirappalli main line | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Chennai_Egmore%E2%80%93Thanjavur_main_line) |
+| Mumbai – Pune – Solapur – Hyderabad and Chennai, beyond Pune | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Mumbai%E2%80%93Chennai_line) |
+| Delhi – Amritsar, beyond Ludhiana | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Ambala%E2%80%93Attari_line) |
+| Delhi – Lucknow – Varanasi and Gorakhpur, beyond Lucknow | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Varanasi%E2%80%93Lucknow_line) |
+| Kolkata – Malda – New Jalpaiguri, south of Malda | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Howrah%E2%80%93New_Jalpaiguri_line) |
+| Kazipet – Khammam – Vijayawada | No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule. | [source](https://en.wikipedia.org/wiki/Kazipet%E2%80%93Vijayawada_section) |
+| Other mail, express, passenger and MEMU trains | Most other lines are left out, including western Gujarat, western Rajasthan, Punjab branches, northern Bihar and upper Assam. This list is not complete. | [source](https://en.wikipedia.org/wiki/Indian_Railways) |
 | Darjeeling, Nilgiri, Kalka – Shimla and Matheran hill railways | Left out as mainly tourist lines. | [source](https://en.wikipedia.org/wiki/Mountain_railways_of_India) |
 | Surat Metro | Under construction, with no passenger service. | [source](https://en.wikipedia.org/wiki/Surat_Metro) |
 | Mumbai – Ahmedabad high-speed line | Under construction, with no passenger service. | [source](https://en.wikipedia.org/wiki/Mumbai%E2%80%93Ahmedabad_high-speed_rail_corridor) |
@@ -108,6 +116,7 @@ The official timetable could not be opened: the Indian Railways sites did not re
 | [12306](https://www.confirmtkt.com/train-schedule/12306) | New Delhi – Howrah via Patna | 9 |
 | [12952](https://www.confirmtkt.com/train-schedule/12952) | New Delhi – Mumbai Central | 8 |
 | [22221](https://www.confirmtkt.com/train-schedule/22221) | Mumbai CSMT – Hazrat Nizamuddin via Bhopal | 9 |
+| [15017](https://www.confirmtkt.com/train-schedule/15017) | Mumbai LTT – Varanasi – Gorakhpur | 69 |
 | [12425](https://www.confirmtkt.com/train-schedule/12425) | New Delhi – Jammu Tawi | 5 |
 | [12584](https://www.confirmtkt.com/train-schedule/12584) | Anand Vihar – Lucknow via Moradabad | 5 |
 | [12004](https://www.confirmtkt.com/train-schedule/12004) | New Delhi – Lucknow via Kanpur | 8 |
@@ -158,10 +167,10 @@ Each suburban or regional line shows the stops of the one train listed. Other tr
 | Region | Mapped km | Stations |
 | --- | ---: | ---: |
 | North India | 2412.7 | 266 |
-| Central India | 3311.4 | 157 |
+| Central India | 4293.3 | 211 |
 | East India | 4102.4 | 97 |
 | Northeast India | 788 | 8 |
-| West India | 2989.3 | 373 |
+| West India | 3008.4 | 381 |
 | South India | 6316.9 | 379 |
 
 Regional lengths can add up to less than the total where a track crosses water or a generalized boundary.
@@ -170,13 +179,14 @@ Regional lengths can add up to less than the total where a track crosses water o
 
 - Each line is drawn from one OpenStreetMap route relation in one direction.
 - Track that several lines share is counted once.
-- Stops with the same name within 500 m count as one station. Metro systems and main-line railways are counted separately.
+- Stops with the same name within 500 m count as one station, or within 1 km at Mumbai CSMT and Jogeshwari. Metro systems and main-line railways are counted
+  separately, and interchanges between stations with different names count as two.
 - Lengths run between the first and last station, so they are slightly shorter than official metro lengths.
 
 ## Limits of the figures
 
 - Two trains can use separate tracks beside each other, and OpenStreetMap maps each track. Trains were chosen to run
-  the same way where possible. About 1,000 km (5%) of the mapped length still follows another mapped track within
+  the same way where possible. About 1,100 km (5%) of the mapped length still follows another mapped track within
   60 m, mostly between Thiruvananthapuram and Mangaluru. The length is therefore track shown, not route length.
 
 ## Limits of the evidence
@@ -187,7 +197,7 @@ Regional lengths can add up to less than the total where a track crosses water o
 - Each train was compared with its schedule on a public timetable site on 29 December 2026. Stops that OpenStreetMap leaves out
   are not added to the map. They are listed under Partial.
 - Station names are mostly the English names in OpenStreetMap, with some older names replaced by the current
-  ones. They stay the same in every language.
+  ones. Katpadi Junction and Matunga Road have no name on their stop in OpenStreetMap and were named by hand. They stay the same in every language.
 - Boundaries come from Natural Earth and show its generalized, de facto view. The map takes no position on
   disputed borders.
 

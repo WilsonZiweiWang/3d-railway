@@ -25,6 +25,10 @@ stops if a relation no longer has the reviewed stops, if a service has no eviden
 every stop. `connect` boxes name places where a relation misses a short piece of track. The build then uses other
 mapped passenger track inside that box and never draws a link of its own.
 
+The build also stops if OpenStreetMap marks a relation or stop as not in public service, or if a train has schedule
+stops the map lacks and its inventory entry does not name them (`scheduleStops`, `missingStops`). `allowTrack` records
+why a train uses track tagged for freight. `largeStations` lists stations whose same-name stops join within 1 km.
+
 ## Attribution
 
 The derived India map database is available under the

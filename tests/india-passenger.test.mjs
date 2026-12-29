@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { groupStations, readInventory, readRoute, readSources, validateInventory, validateMatches, validateService } from '../tools/india/adapter.mjs';
-import { lengthOf } from '../tools/routes/geo.mjs';
+import { groupStations, readInventory, readRoute, readSources, validateInventory, validateMatches, validateService, stopsOnTrack, validateSchedule } from '../tools/india/adapter.mjs';
+import { lengthOf, metres } from '../tools/routes/geo.mjs';
 
 const source = 'https://example.com/passenger-timetable';
 const service = {
@@ -92,6 +92,46 @@ test('India counts one station for the same name nearby and two for the same nam
   assert.notEqual(stationOf('a', '2'), stationOf('a', '4'));
   assert.notEqual(stationOf('a', '1'), stationOf('b', '5'));
   assert.equal(Object.keys(places).length, 4);
+});
+
+test('India rejects relations and stops that OpenStreetMap marks as not in public service', () => {
+  const tagged = tags => ({ ...osm, relation: { ...osm.relation, tags } });
+  assert.doesNotThrow(() => readRoute(reviewed, tagged({ service: 'commuter' })));
+  for (const tags of [{ state: 'construction' }, { state: 'proposed' }, { service: 'tourism' }, { route: 'construction' },
+    { usage: 'freight' }, { passenger: 'no' }]) assert.throws(() => readRoute(reviewed, tagged(tags)), /5.*public service/);
+  const nodes = new Map(osm.nodes);
+  nodes.set(2, { ...nodes.get(2), tags: { ...nodes.get(2).tags, construction: 'yes' } });
+  assert.throws(() => readRoute(reviewed, { ...osm, nodes }), /Two.*not open/);
+  assert.doesNotThrow(() => readRoute({ ...reviewed, stops: ['One', 'Three'], notOpen: { Two: 'Opening in 2027' } }, { ...osm, nodes }));
+});
+
+test('India leaves out track that OpenStreetMap marks for freight trains', () => {
+  const ways = new Map(osm.ways);
+  ways.set(11, { ...ways.get(11), tags: { railway: 'rail', 'railway:traffic_mode': 'freight' } });
+  assert.deepEqual(readRoute(reviewed, { ...osm, ways }).ways.map(w => w.id), [10]);
+  assert.deepEqual(readRoute({ ...reviewed, allowTrack: { 11: 'The passenger relation uses it' } }, { ...osm, ways }).ways.map(w => w.id), [10, 11]);
+  assert.throws(() => readRoute({ ...reviewed, allowTrack: { 11: '' } }, { ...osm, ways }), /reason/);
+});
+
+test('India finds a stop that the matched track does not reach', () => {
+  const stops = [[70, 20], [70.01, 20], [70.02, 20.01]].map((point, i) => ({ id: String(i), stationId: 's' + i, point }));
+  assert.deepEqual(stopsOnTrack(stops, [[[70, 20], [70.02, 20]]], 30), ['s0', 's1']);
+});
+
+test('India shows one station where same-name stops of a network lie within 1 km', () => {
+  const near = (id, lon) => ({ family: 'rail', stops: [{ id, name: 'Terminus', point: [lon, 20] }] });
+  const routes = [near('1', 70), near('2', 70.0055)];
+  assert.equal(Object.keys(groupStations(routes).places).length, 2);
+  assert.equal(Object.keys(groupStations(routes, [{ family: 'rail', name: 'Terminus' }]).places).length, 1);
+  const { map } = published(), seen = new Map();
+  for (const line of map.lines) for (const s of line.stops) {
+    const id = Array.isArray(s) ? s[0] : s, [lon, lat, name] = map.places[id];
+    const key = (['icr', 'cr', 'rrts'].includes(line.type) ? 'rail' : line.type) + '/' + name;
+    for (const [other, point] of seen.get(key) ?? []) {
+      assert(other === id || metres(point, [lon, lat]) > 1000, key + ' is shown twice');
+    }
+    seen.set(key, [...seen.get(key) ?? [], [id, [lon, lat]]]);
+  }
 });
 
 const file = path => new URL('../' + path, import.meta.url);
@@ -217,4 +257,24 @@ test('India labels the preview and links the coverage report and licence in each
     if (reason) assert(coverage.includes(reason), name + ' gap');
   }
   assert(coverage.includes(map.figures.all[0][0]) && coverage.includes(map.figures.all[1][0]));
+});
+
+test('India marks a train with unmapped schedule stops as partial and names each one', () => {
+  const entry = { id: 'x', status: 'partial', reason: 'OpenStreetMap leaves out Mulund.' };
+  const train = { train: '1', inventory: 'x', stops: ['A', 'B'], scheduleStops: 3, missingStops: ['Mulund'] };
+  assert.doesNotThrow(() => validateSchedule(train, entry));
+  assert.throws(() => validateSchedule(train, { ...entry, status: 'mapped' }), /partial/);
+  assert.throws(() => validateSchedule(train, { ...entry, reason: 'Incomplete.' }), /Mulund/);
+  assert.throws(() => validateSchedule({ ...train, missingStops: [] }, entry), /3 schedule stops/);
+  const entries = new Map(inventory.entries.map(e => [e.id, e]));
+  for (const service of sources.services.filter(s => s.train)) validateSchedule(service, entries.get(service.inventory));
+});
+
+test('India names the main lines it leaves out and explains its length figure', () => {
+  const gaps = inventory.entries.filter(e => e.status === 'omitted').map(e => e.name).join('; ');
+  for (const place of ['Ahmedabad', 'Tiruchirappalli', 'Solapur', 'Amritsar', 'Varanasi', 'New Jalpaiguri']) {
+    assert(gaps.includes(place), place);
+  }
+  const { map, texts } = published();
+  for (const [html, words] of [[map.about, /parallel/], [texts.zh.about, /并行/], [texts.ja.about, /並行/]]) assert.match(html, words);
 });

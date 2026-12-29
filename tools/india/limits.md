@@ -1,7 +1,7 @@
 ## Limits of the figures
 
 - Two trains can use separate tracks beside each other, and OpenStreetMap maps each track. Trains were chosen to run
-  the same way where possible. About 1,000 km (5%) of the mapped length still follows another mapped track within
+  the same way where possible. About 1,100 km (5%) of the mapped length still follows another mapped track within
   60 m, mostly between Thiruvananthapuram and Mangaluru. The length is therefore track shown, not route length.
 
 ## Limits of the evidence
@@ -12,6 +12,6 @@
 - Each train was compared with its schedule on a public timetable site on 29 December 2026. Stops that OpenStreetMap leaves out
   are not added to the map. They are listed under Partial.
 - Station names are mostly the English names in OpenStreetMap, with some older names replaced by the current
-  ones. They stay the same in every language.
+  ones. Katpadi Junction and Matunga Road have no name on their stop in OpenStreetMap and were named by hand. They stay the same in every language.
 - Boundaries come from Natural Earth and show its generalized, de facto view. The map takes no position on
   disputed borders.

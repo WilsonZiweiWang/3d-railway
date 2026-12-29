@@ -25,6 +25,13 @@
       "reason": "OpenStreetMap leaves out the stop at Bhusaval on train 22221."
     },
     {
+      "id": "mumbai-gorakhpur",
+      "kind": "corridor",
+      "name": "Mumbai – Jabalpur – Prayagraj – Varanasi – Gorakhpur",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/15017"
+    },
+    {
       "id": "delhi-jammu",
       "kind": "corridor",
       "name": "Delhi – Ludhiana – Jammu Tawi",
@@ -133,7 +140,7 @@
       "name": "Chennai – Vijayawada – Kolkata (Howrah)",
       "status": "partial",
       "source": "https://www.confirmtkt.com/train-schedule/12841",
-      "reason": "OpenStreetMap lists only 3 of the 16 stops of train 12841. The 13 missing stops include Visakhapatnam and Bhubaneswar."
+      "reason": "OpenStreetMap lists only 3 of the 16 stops of train 12841. The missing stops are Santragachi, Kharagpur, Balasore, Bhadrak, Jajpur Keonjhar Road, Cuttack, Bhubaneswar, Khurda Road, Brahmapur, Visakhapatnam, Rajahmundry, Tadepalligudem and Eluru."
     },
     {
       "id": "chennai-mysuru",
@@ -496,12 +503,68 @@
       "reason": "No through train to Chennai with a checked stop list was found in OpenStreetMap. Parts of the track are shown where other trains use it."
     },
     {
+      "id": "vadodara-ahmedabad",
+      "kind": "corridor",
+      "name": "Mumbai – Vadodara – Ahmedabad, between Vadodara and Ahmedabad",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Ahmedabad%E2%80%93Mumbai_main_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "chennai-madurai",
+      "kind": "corridor",
+      "name": "Chennai – Villupuram – Tiruchirappalli main line",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Chennai_Egmore%E2%80%93Thanjavur_main_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "mumbai-chennai",
+      "kind": "corridor",
+      "name": "Mumbai – Pune – Solapur – Hyderabad and Chennai, beyond Pune",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mumbai%E2%80%93Chennai_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "delhi-amritsar",
+      "kind": "corridor",
+      "name": "Delhi – Amritsar, beyond Ludhiana",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Ambala%E2%80%93Attari_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "varanasi-east",
+      "kind": "corridor",
+      "name": "Delhi – Lucknow – Varanasi and Gorakhpur, beyond Lucknow",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Varanasi%E2%80%93Lucknow_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "kolkata-njp",
+      "kind": "corridor",
+      "name": "Kolkata – Malda – New Jalpaiguri, south of Malda",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Howrah%E2%80%93New_Jalpaiguri_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "warangal-vijayawada",
+      "kind": "corridor",
+      "name": "Kazipet – Khammam – Vijayawada",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Kazipet%E2%80%93Vijayawada_section",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
       "id": "other-services",
       "kind": "system",
       "name": "Other mail, express, passenger and MEMU trains",
       "status": "omitted",
       "source": "https://en.wikipedia.org/wiki/Indian_Railways",
-      "reason": "Most of the network, including Gujarat west of Ahmedabad, western Rajasthan, Punjab branches, northern Bihar and upper Assam, has no train route here that could be both matched and checked."
+      "reason": "Most other lines are left out, including western Gujarat, western Rajasthan, Punjab branches, northern Bihar and upper Assam. This list is not complete."
     },
     {
       "id": "hill-railways",
