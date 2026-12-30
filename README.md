@@ -1,18 +1,18 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of nine places: Greater China (mainland China, Hong
-Kong, Macau and Taiwan), Japan, the United States, Russia, Australia, Canada,
-Germany, South Africa and India (preview). Choose a map from the
-selector, or open one directly with the link in its section below.
+Interactive 3D railway maps of thirteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Brazil (preview) and India (preview).
+Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
 
 ![The whole map with the layer controls](screenshots/overview.jpg)
 
-More views of the China, Japan, United States and Russia maps are on the
+More views of Greater China, Japan, the United States, Russia and France are on the
 [screenshots page](SCREENSHOTS.md).
 
-## China
+## Greater China
+
+Mainland China, Hong Kong, Macau and Taiwan.
 
 - High-speed rail corridors
 - Intercity and suburban lines
@@ -20,7 +20,8 @@ More views of the China, Japan, United States and Russia maps are on the
 - Lines under construction
 - Metro and tram lines in 50 cities
 
-Network as of December 2026. Stations are positioned by hand. Across all
+The December 2026 map draws 633 lines, including 11 under construction.
+Stations are positioned by hand. Across all
 layers, lines that reliably match OpenStreetMap track use simplified routes
 generated [offline](tools/china/README.md). The browser loads these from
 `data/china/routes.js` after `data/china/map.js`. Other lines keep their
@@ -111,6 +112,39 @@ Coverage and the known gaps are in the Sources panel and in the
 [build notes](tools/germany/README.md). Open it directly with
 [`?map=germany`](https://wilsonziweiwang.github.io/3d-railway/?map=germany).
 
+## France
+
+- TGV, OUIGO and international high-speed trains
+- Intercités and night trains
+- Regional trains, RER, Transilien and Léman Express
+- Metros and trams in 33 cities and areas
+
+The map covers mainland France and Corsica only; overseas territories are not
+covered. It draws the timetables of 29 December 2026 for services until 24
+January 2027, on OpenStreetMap track: 706 lines and 4,935 stations and stops. Trains stop at
+the border, and on both sides of Monaco. Paris and Lyon city lines have no open
+timetable, so their stops come from OpenStreetMap and were compared with the
+operators' or the city's data. Open it directly with
+[`?map=france`](https://wilsonziweiwang.github.io/3d-railway/?map=france). See the
+[coverage report](tools/france/coverage.md) and
+[build notes](tools/france/README.md).
+
+## Italy
+
+- Frecciarossa, Italo and other high-speed trains
+- Intercity trains
+- Regional and suburban trains, including Sicily, Sardinia and the independent
+  railways
+- Metros, trams and people movers in 18 cities
+
+The map follows the timetable that began on 13 December 2026: 361 lines and 3,934
+stations and stops. It shows passenger trains only. In every region it draws at
+least 98% of the stop patterns read from the official timetables. San Marino and
+Vatican City are drawn and labelled as separate countries. Open it directly with
+[`?map=italy`](https://wilsonziweiwang.github.io/3d-railway/?map=italy). See the
+[coverage report](tools/italy/coverage.md) and
+[build instructions](tools/italy/README.md).
+
 ## South Africa
 
 The Gautrain and PRASA's Metrorail commuter lines around Johannesburg, Pretoria,
@@ -121,6 +155,31 @@ stops on Gqeberha–Kariega are unconfirmed. Open it directly with
 [`?map=south-africa`](https://wilsonziweiwang.github.io/3d-railway/?map=south-africa). See the
 [coverage report](tools/south-africa/coverage.md) and
 [build instructions](tools/south-africa/README.md).
+
+## Mexico
+
+- The Tren Maya and Chepe Regional
+- El Insurgente, the Tren Suburbano and the Tren Felipe Ángeles airport line
+- Every metro and light rail line of Mexico City, Guadalajara and Monterrey
+
+The map shows 27 lines, 345 stations and 2,555.6 km of track, as of 29 December 2026. Tourist trains and
+freight-only track are left out, and so is the Interoceanic railway, which had no
+confirmed passenger service when checked. Open it directly with
+[`?map=mexico`](https://wilsonziweiwang.github.io/3d-railway/?map=mexico). See the
+[coverage report](tools/mexico/coverage.md) and
+[build instructions](tools/mexico/README.md).
+
+## Brazil preview
+
+Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
+long-distance trains: 66 lines, 704 stations and 2,798.4 km of track, as of 29
+December 2026. Most of Brazil's railway carries only freight and is left out, as are
+tourist trains. Neighbouring countries are drawn and labelled separately. The
+preview keeps seven stops at approximate positions and marks them with ≈.
+Open it directly with
+[`?map=brazil`](https://wilsonziweiwang.github.io/3d-railway/?map=brazil). See the
+[coverage report](tools/brazil/coverage.md) and
+[build instructions](tools/brazil/README.md).
 
 ## India preview
 
@@ -179,8 +238,8 @@ measured from the drawn geometry, not official operating distances; shared
 track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
-The maps of Russia, Australia, Canada, Germany, South Africa and India show
-passenger services only. Their lengths and counts cannot be compared with
+The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
+Mexico, Brazil and India show passenger services only. Their lengths and counts cannot be compared with
 national railway totals, which include freight.
 
 - **Russia:** Moscow–Makhachkala has two empty stretches where the train crosses
@@ -195,9 +254,25 @@ national railway totals, which include freight.
   list of lines. Some trams and one long-distance train, EC 97, have patterns
   that are not drawn in full, and services that do not run in those weeks are
   missing.
+- **France:** services that do not run between 29 December 2026 and 24 January
+  2027 are missing, except in Corsica, which follows its winter 2027 timetable.
+  Where trains can take more than one track, the drawn one is likely but not
+  confirmed. The stops of the Nice–Saint-André-les-Alpes railway are not confirmed
+  by its operator.
+- **Italy:** each line shows its usual stops, so single trains can skip some.
+  Sections where buses replaced trains in December 2026 are left out, such as
+  Ivrea–Aosta beyond Pont-Saint-Martin, and are listed in the Sources panel. The
+  stops of Turin's trams and of Cuneo–Savigliano could not be checked on the
+  operators' own pages.
 - **South Africa:** the stops on Gqeberha–Kariega are unconfirmed, so the map
   shows every station on its track. Most Metrorail stop lists come from unofficial
   mirrors of PRASA timetables, so later changes may be missing.
+- **Mexico:** the Tren Maya timetable names only the main stops, so the map shows
+  every station on each line. Sufragio is placed at the rail yard of that name.
+- **Brazil:** six stops on the Carajás railway may be several kilometres out, and
+  Ara Ketu in Salvador is placed by track length, because no surveyed position was
+  found. All seven are marked with ≈. Some sources are second-hand. See
+  [the coverage report](tools/brazil/coverage.md).
 - **India:** 16 systems or corridors are partial and 20 are left out, including
   the Kolkata suburban railway. Train stops were compared with a public timetable
   site because the official timetable could not be opened. Boundaries show a
@@ -241,6 +316,9 @@ map. All maps except Australia's use data from
 available under the [Open Database Licence (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 Other data and credits:
 
+- **Greater China:** manually positioned stations, OpenStreetMap route data and
+  administrative outlines adapted from [Apache ECharts](https://echarts.apache.org/)
+  (Apache License 2.0).
 - **Japan:** Ministry of Land, Infrastructure, Transport and Tourism
   ([terms](tools/japan/README.md)).
 - **United States:** Amtrak, the Bureau of Transportation Statistics, the Federal
@@ -259,8 +337,23 @@ Other data and credits:
   [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 - **Germany:** DELFI e.V. via GTFS.DE (CC BY 4.0), and Natural Earth state
   outlines.
+- **France:** SNCF Voyageurs and city operators' timetables under the ODbL and
+  Licence Ouverte 1.0 and 2.0, each listed in the map's Sources panel; track from
+  OpenStreetMap via [Geofabrik](https://download.geofabrik.de/europe/france.html);
+  Natural Earth outlines of the neighbouring countries.
+- **Italy:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/europe/italy.html); timetable data of
+  Trenord, Comune di Milano / AMAT and AMT Genova, adapted, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); and Natural Earth
+  boundaries. See [tools/italy/README.md](tools/italy/README.md#sources-and-terms).
 - **South Africa:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/africa/south-africa.html), and Natural
+  Earth boundaries.
+- **Mexico:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/north-america/mexico.html), and Natural
+  Earth country outlines.
+- **Brazil:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
 - **India:** Natural Earth boundaries.
 
@@ -273,8 +366,9 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 [MIT](LICENSE) for the code. Third-party material, including three.js, the web
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
-United States, Russia, Canada, Germany, South Africa and India (`data/us/`,
-`data/russia/`, `data/canada/`, `data/germany/`, `data/south-africa/` and
-`data/india/`) is a database offered under the
+United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
+Brazil and India (`data/us/`, `data/russia/`, `data/canada/`,
+`data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
+`data/brazil/` and `data/india/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

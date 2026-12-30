@@ -1,0 +1,330 @@
+{
+  "asOf": "2026-12-30",
+  "downloads": [
+    {
+      "path": "italy/italy-latest.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/italy-latest.osm.pbf",
+      "bytes": 2266763221,
+      "date": "2026-12-29",
+      "sha256": "bd6fd3971409a97cc2f57d3b8a67018ebf3e0fcd04c77bd06ad621bf16f128f8",
+      "terms": "© OpenStreetMap contributors via Geofabrik. Derived database under ODbL 1.0 https://www.openstreetmap.org/copyright",
+      "note": "The published MD5 matched. The address always serves the newest extract."
+    },
+    {
+      "path": "italy/ne_10m_admin_1_states_provinces.zip",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip",
+      "bytes": 14909524,
+      "date": "2026-12-29",
+      "sha256": "efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05",
+      "terms": "Natural Earth 1:10m first-order boundaries, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "path": "italy-feeds/z/trenord/feed.zip",
+      "url": "https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip",
+      "bytes": 2836756,
+      "date": "2026-12-29",
+      "sha256": "edd4be915a65fce6860d9e2b121923091f7c5d7e3abf5172d351ac8230ab9141",
+      "terms": "Trenord, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Adapted.",
+      "licencePage": "https://www.dati.lombardia.it/Mobilit-e-trasporti/Orario-Ferroviario-Regionale-Gtfs/3z4k-mxz9"
+    },
+    {
+      "path": "italy-feeds/z/milano/feed.zip",
+      "url": "https://dati.comune.milano.it/gtfs.zip",
+      "bytes": 27483517,
+      "date": "2026-12-29",
+      "sha256": "a6b935bed6b414e55dc635ae85321c5fe11aa69a4703c986753dbf9c025a40a6",
+      "terms": "Comune di Milano / AMAT, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Adapted.",
+      "licencePage": "https://dati.comune.milano.it/dataset/ds929-orari-del-trasporto-pubblico-locale-nel-comune-di-milano-in-formato-gtfs"
+    },
+    {
+      "path": "italy-feeds/z/genova/feed.zip",
+      "url": "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip",
+      "bytes": 10450021,
+      "date": "2026-12-29",
+      "sha256": "bf2ca576592c2aa09af12bb5e61a570798a07dbddcc47582c617a08d939ae811",
+      "terms": "AMT Genova, published by Comune di Genova, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Adapted.",
+      "licencePage": "https://dati.comune.genova.it/dataset/amt-trasporto-pubblico-nel-comune-di-genova"
+    }
+  ],
+  "use": "The timetables and notices under evidence were read to confirm facts and are not redistributed. Stop lists come from OpenStreetMap and from the CC BY 4.0 feeds above.",
+  "evidence": {
+    "frecce": {
+      "name": "Le Frecce",
+      "url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/In_Treno_Orario_Le_Frecce.pdf",
+      "scope": "Trenitalia timetable from 13 December 2026."
+    },
+    "tuttitalia": {
+      "name": "Tutt'Italia",
+      "url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/In_Treno_Orario_TuttItalia.pdf",
+      "scope": "Trenitalia national timetable from 13 December 2026: Intercity, Intercity Notte."
+    },
+    "italo": {
+      "name": "Italo",
+      "url": "https://www.italotreno.com/it/destinazioni-orari/orari-treni",
+      "scope": "Operator timetable."
+    },
+    "sncf": {
+      "name": "SNCF",
+      "url": "https://www.sncf-connect.com/it-it/treno/tragitto/parigi/milano",
+      "scope": "Paris – Milano service."
+    },
+    "sbb": {
+      "name": "SBB",
+      "url": "https://news.sbb.ch/it/01a18d12-662c-7ede-9038-01740abe96d4/orario-ffs-2027-modifiche-principali",
+      "scope": "EuroCity trains to Italy in the 2027 timetable."
+    },
+    "obb": {
+      "name": "ÖBB",
+      "url": "https://www.oebb.at/en/regionale-angebote/ueberregionale-angebote/nach-italien",
+      "scope": "EuroCity trains via the Brenner and Tarvisio."
+    },
+    "nightjet": {
+      "name": "Nightjet",
+      "url": "https://www.nightjet.com/en/reiseziele/italien",
+      "scope": "Night trains to Italy."
+    },
+    "piemonte": {
+      "name": "Trenitalia Regionale",
+      "url": "https://www.trenitalia.com/it/informazioni/orari-regionali-digitali.html",
+      "scope": "Regional editions from 13 December 2026, read for every Trenitalia regional line."
+    },
+    "sfm": {
+      "name": "SFM Torino",
+      "url": "https://www.sfmtorino.it/orari/",
+      "scope": "Line timetables."
+    },
+    "arenaways": {
+      "name": "Arenaways",
+      "url": "https://www.arenaways.it/orari-e-tariffe/orari-treni",
+      "scope": "Cuneo – Saluzzo – Savigliano. The page refused automated access, so the stops follow the stations on the track."
+    },
+    "ssif": {
+      "name": "SSIF",
+      "url": "https://www.vigezzinacentovalli.com/",
+      "scope": "Domodossola – Locarno."
+    },
+    "rhb": {
+      "name": "Rhätische Bahn",
+      "url": "https://www.rhb.ch/en/",
+      "scope": "Tirano – St. Moritz."
+    },
+    "trenord": {
+      "name": "Trenord",
+      "url": "https://www.trenord.it/linee-e-orari/circolazione/orario-ferroviario/",
+      "scope": "Line timetables and feed."
+    },
+    "sudtirol": {
+      "name": "Südtirolmobil",
+      "url": "https://www.suedtirolmobil.info/it/il-mio-viaggio/orari",
+      "scope": "2027 timetables, Malles and Renon."
+    },
+    "trentino": {
+      "name": "Trentino Trasporti",
+      "url": "https://www.trentinotrasporti.it/it/viaggia-con-noi/ferrovia/",
+      "scope": "Trento – Malè – Mezzana."
+    },
+    "sz": {
+      "name": "Slovenske železnice",
+      "url": "https://potniski.sz.si/en/international-travel/italy-i/trieste-trieste-airport-palmanova-udine/",
+      "scope": "Trieste and Udine – Ljubljana."
+    },
+    "sfmbo": {
+      "name": "SFM Bologna",
+      "url": "https://www.sfmbo.it/Orari_e_tariffe",
+      "scope": "Line timetables."
+    },
+    "emilia": {
+      "name": "Trenitalia Tper",
+      "url": "https://www.tper.it/orari/linee-ferroviarie",
+      "scope": "Regional lines."
+    },
+    "tft": {
+      "name": "TFT",
+      "url": "https://www.trasportoferroviariotoscano.it/orario-ferroviario/",
+      "scope": "Arezzo – Stia and Arezzo – Sinalunga."
+    },
+    "fcu": {
+      "name": "FCU",
+      "url": "https://consiglio.regione.umbria.it/informazione/notizie/comunicati/qt-1-ferrovia-centrale-umbra-ritardi-inaccettabili-nella-riapertura",
+      "scope": "Sections of the Ferrovia Centrale Umbra in use, October 2026."
+    },
+    "tua": {
+      "name": "TUA",
+      "url": "https://www.tuabruzzo.it/comunicazioni/treni-tua-nuovo-orario-dal-13-dicembre-2026/25-1897.html",
+      "scope": "Timetable from 13 December 2026."
+    },
+    "leonardo": {
+      "name": "Leonardo Express",
+      "url": "https://www.trenitalia.com/it/informazioni/orario-ferroviario.html",
+      "scope": "Roma Termini – Fiumicino Aeroporto."
+    },
+    "cotral": {
+      "name": "Cotral",
+      "url": "https://cotralspa.it/modifiche-al-servizio/?newsId=A6189",
+      "scope": "Metromare and Roma – Viterbo, December 2026."
+    },
+    "eav": {
+      "name": "EAV",
+      "url": "https://www.eavsrl.it/orari-linee-ferroviarie/",
+      "scope": "Line timetables."
+    },
+    "puglia": {
+      "name": "FSE",
+      "url": "https://www.fssudest.it/s/orari?language=it",
+      "scope": "Ferrovie del Sud Est lines."
+    },
+    "ferrotramviaria": {
+      "name": "Ferrotramviaria",
+      "url": "https://ferrotramviaria.it/web/guest/orari-e-percorsi",
+      "scope": "Timetable from 13 December 2026."
+    },
+    "fal": {
+      "name": "FAL",
+      "url": "https://ferrovieappulolucane.it/tratta/orari/",
+      "scope": "Line timetables."
+    },
+    "gargano": {
+      "name": "Ferrovie del Gargano",
+      "url": "https://ferroviedelgargano.com/avvisi/2026/24841/",
+      "scope": "December 2026 notice."
+    },
+    "fdc": {
+      "name": "Ferrovie della Calabria",
+      "url": "https://web.ferroviedellacalabria.it/orari-dei-trasporti/",
+      "scope": "Line timetables."
+    },
+    "fce": {
+      "name": "Circumetnea",
+      "url": "https://www.circumetnea.it/le-nostre-linee/",
+      "scope": "Railway timetable."
+    },
+    "arst": {
+      "name": "ARST",
+      "url": "https://app.arstspa.it/quadri/TCA.html",
+      "scope": "Timetables of the narrow-gauge lines."
+    },
+    "casella": {
+      "name": "Genova – Casella",
+      "url": "https://www.amt.genova.it/amt/il-servizio-amt-per-le-festivita-natalizie-10/",
+      "scope": "December 2026 service."
+    },
+    "tom": {
+      "name": "Metro Torino",
+      "url": "https://www.comune.torino.it/novita/comunicati/metropolitana-dall8-novembre-torna-lorario-completo-linea-1-nuovo-aperta-fino",
+      "scope": "Full hours from November 2026."
+    },
+    "tot": {
+      "name": "Tram di Torino",
+      "url": "https://www.tramditorino.it/lavori.htm",
+      "scope": "Independent site with the current workings of each line. The operator's site could not be reached."
+    },
+    "mim": {
+      "name": "ATM Milano",
+      "url": "https://www.atm.it/it/ViaggiaConNoi/InfoTraffico/Pagine/default2.aspx",
+      "scope": "Changes in force on 29 December 2026."
+    },
+    "gem": {
+      "name": "AMT Genova",
+      "url": "https://www.amt.genova.it/amt/servizi/stpora.pdf",
+      "scope": "Metro and Granarolo timetables."
+    },
+    "brm": {
+      "name": "Metro Brescia",
+      "url": "https://www.bresciamobilita.it/news/dal-14-settembre-2026-al-via-il-servizio-invernale",
+      "scope": "Winter service."
+    },
+    "bgt": {
+      "name": "TEB",
+      "url": "https://www.teb.bergamo.it/it/linee-e-orari",
+      "scope": "T1 timetable."
+    },
+    "vet": {
+      "name": "ACTV",
+      "url": "https://actv.avmspa.it/it/content/potenziamento-della-frequenza-delle-linee-tranviarie-t1-e-t2",
+      "scope": "T1 and T2 service."
+    },
+    "vep": {
+      "name": "People Mover Venezia",
+      "url": "https://actv.avmspa.it/en/content/people-mover",
+      "scope": "Service page."
+    },
+    "pdt": {
+      "name": "Busitalia Veneto",
+      "url": "https://www.fsbusitalia.it/it/veneto/orari-e-linee/orari-urbani-padova-inverno-2026.html",
+      "scope": "SIR1 winter timetable."
+    },
+    "tst": {
+      "name": "Tram di Opicina",
+      "url": "https://www.triestetrasporti.it/index.php/it/tram-opicina-ripartenza-20luglio2026",
+      "scope": "Reopened on 20 July 2026."
+    },
+    "bom": {
+      "name": "Marconi Express",
+      "url": "https://www.marconiexpress.it/en/timetable/",
+      "scope": "Timetable."
+    },
+    "fit": {
+      "name": "GEST Firenze",
+      "url": "https://www.gestramvia.it/tramvia-gli-orari-del-servizio-durante-le-festivita-natalizie/",
+      "scope": "December 2026 service."
+    },
+    "pip": {
+      "name": "PisaMover",
+      "url": "https://www.trenitalia.com/it/regionale/collegamenti-regionale/collegamenti-con-l-aeroporto-galileo-galilei-di-pisa.html",
+      "scope": "Link to Pisa airport."
+    },
+    "pgm": {
+      "name": "Minimetrò",
+      "url": "https://www.minimetrospa.it/",
+      "scope": "Service page."
+    },
+    "rmm": {
+      "name": "ATAC metro",
+      "url": "https://viaggiacon.atac.roma.it/?cercaLinee=1&lineCode=METROC&pathCode=METROCR",
+      "scope": "Timetable of 29 December 2026."
+    },
+    "rmt": {
+      "name": "ATAC tram",
+      "url": "https://atac.roma.it/en/media/news/2026/12/10/modernisation-of-the-tramway-network---service-changes-during-august-2026--works-affecting-lines-2---3---5---8--14---19-and-514",
+      "scope": "Tram works of December 2026."
+    },
+    "nam": {
+      "name": "ANM",
+      "url": "https://www.anm.it/s/notizia-home/a0gR200000KHoRVIA1/festivita-2026-2027-il-piano-dei-servizi-anm?language=en_US",
+      "scope": "Metro and tram service, December 2026."
+    },
+    "pat": {
+      "name": "AMAT Palermo",
+      "url": "https://www.amat.pa.it/tram/",
+      "scope": "Lines 1 to 4."
+    },
+    "ctm": {
+      "name": "Metro Catania",
+      "url": "https://www.circumetnea.it/il-natale-a-catania-viaggia-in-metro-dall8-dicembre-al-6-gennaio-orari-prolungati-e-il-carnet-metro-christmas/",
+      "scope": "December 2026 service."
+    },
+    "cat": {
+      "name": "MetroCagliari",
+      "url": "https://app.arstspa.it/palina/M_9102",
+      "scope": "Operating notice."
+    },
+    "sst": {
+      "name": "MetroSassari",
+      "url": "https://app.arstspa.it/sinottico/F_22602.html",
+      "scope": "Station page."
+    }
+  },
+  "sameEvidence": {
+    "toscana": "piemonte",
+    "liguria": "piemonte",
+    "triveneto": "piemonte",
+    "abruzzo": "piemonte",
+    "lazio": "piemonte",
+    "campania": "piemonte",
+    "calabria": "piemonte",
+    "sardegna": "piemonte",
+    "mit": "mim",
+    "ger": "gem",
+    "nat": "nam"
+  }
+}

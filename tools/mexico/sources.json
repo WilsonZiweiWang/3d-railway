@@ -1,0 +1,123 @@
+{
+  "asOf": "2026-12-29",
+  "evidence": {
+    "maya": {
+      "title": "Tren Maya train times and station pages",
+      "url": "https://www.trenmaya.gob.mx/horarios.php",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://www.trenmaya.gob.mx/",
+        "https://trenmaya.gob.mx/preguntas.php",
+        "https://trenmaya.gob.mx/images/transparencia/Contrato_Adhesion_2026.pdf"
+      ]
+    },
+    "chepe": {
+      "title": "Chepe Regional timetable",
+      "url": "https://chepe.mx/cheperegionalhorarios",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://chepe.mx/chepe-regional/"
+      ]
+    },
+    "insurgente": {
+      "title": "El Insurgente stations, hours and fares",
+      "url": "https://trenelinsurgente.mx/",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://www.gob.mx/cms/uploads/attachment/file/1119761/pulso_pasajeros_2026-04.pdf"
+      ]
+    },
+    "suburbano": {
+      "title": "Tren Suburbano stations",
+      "url": "https://fsuburbanos.com/",
+      "date": "2026-12-29",
+      "operating": true
+    },
+    "felipe-angeles": {
+      "title": "Tren Felipe Ángeles stations and hours",
+      "url": "https://sitio.aifa.aero/conectividad/tren",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://www.gob.mx/sict/prensa/transportara-tren-felipe-angeles-buenavista-aifa-a-57-mil-pasajeros-diarios?idiom=es"
+      ]
+    },
+    "metro": {
+      "title": "Mexico City Metro network map",
+      "url": "https://www.metro.cdmx.gob.mx/storage/app/media/red/plano_red19.pdf",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://metro.cdmx.gob.mx/operacion/cifras-de-operacion"
+      ]
+    },
+    "ajolote": {
+      "title": "Tren Ligero stations and December 2026 city service guide",
+      "url": "https://www.ste.cdmx.gob.mx/storage/app/uploads/public/648/b4d/d09/648b4dd09d814490063001.pdf",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://mexicocity.cdmx.gob.mx/wp-content/uploads/2026/11/Guia-Diciembre-2026-Corazon-ilusionado-v.09_compressed.pdf"
+      ]
+    },
+    "gdl": {
+      "title": "SITEUR Mi Tren lines and Line 4 anniversary report",
+      "url": "https://macrobus.siteur.gob.mx/index.php/sistemas-de-transporte/mi-tren",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://www.siteur.gob.mx/index.php/noticias/item/cumple-linea-4-el-primer-aniversario-con-9-5-millones-de-viajes-realizados-y-1-5-millones-de-kilometros-recorridos"
+      ]
+    },
+    "mty": {
+      "title": "Metrorrey lines and hours",
+      "url": "https://www.metrorrey.mx/",
+      "date": "2026-12-29",
+      "operating": true,
+      "also": [
+        "https://www.nl.gob.mx/es/publicaciones/mapa-red-metrorrey"
+      ]
+    },
+    "fit": {
+      "title": "Presidency press conference on the Interoceanic railway",
+      "url": "https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-diciembre-de-2026",
+      "date": "2026-12-23",
+      "operating": false,
+      "also": [
+        "https://tickets.ado.com.mx/ado-bus/tren-interoceanico-vs-ado-bus?locale=es-MX"
+      ]
+    },
+    "census": {
+      "title": "ATTRAPI passenger rail census",
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/1119759/pulso_pasajeros_2026-05.pdf",
+      "date": "2026-05",
+      "operating": false
+    },
+    "tecate": {
+      "title": "Baja California tourist train ticket",
+      "url": "https://retys.bajacalifornia.gob.mx/Portal/TyS/1242?temaId=22",
+      "date": "2026-12-29",
+      "operating": false
+    }
+  },
+  "geometry": {
+    "osm": {
+      "url": "https://download.geofabrik.de/north-america/mexico-latest.osm.pbf",
+      "snapshot": "2026-12-29T21:22:51Z",
+      "bytes": 652181577,
+      "md5": "1281cb8d7236231020eb0b72372e6aa4",
+      "sha256": "0f9ef27ee67c24af214a5f84d69a4fa98dac2283bc77646733b05dc35cf34563",
+      "licence": "ODbL 1.0"
+    },
+    "naturalEarth": {
+      "url": "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip",
+      "version": "5.1.1",
+      "licence": "Public domain",
+      "bytes": 799734,
+      "sha256": "5fed433373581fa648920435f937d95f2d3c0200e067409c6478dcdf1b853139"
+    }
+  }
+}

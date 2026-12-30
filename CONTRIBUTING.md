@@ -19,7 +19,7 @@ that shows the correct information.
 | `tools/china/` | [Offline tools](tools/china/README.md) that generate `data/china/routes.js` from the China map and OpenStreetMap track data. |
 | `tools/japan/` | Japan's source tables and generator. Japan's files in `data/japan/` are generated; edit the source tables instead. |
 | `tools/us/` | The United States' [tables and generator](tools/us/README.md). The files in `data/us/` are generated; edit the tables instead. |
-| `tools/russia/`, `tools/australia/`, `tools/canada/`, `tools/germany/`, `tools/south-africa/`, `tools/india/` | Tables and generators for these maps. Their files in `data/` are generated; edit the sources in `tools/` instead. |
+| `tools/russia/`, `tools/australia/`, `tools/canada/`, `tools/germany/`, `tools/france/`, `tools/italy/`, `tools/south-africa/`, `tools/mexico/`, `tools/brazil/`, `tools/india/` | Tables and generators for these maps. Their files in `data/` are generated; edit the sources in `tools/` instead. |
 | `tools/passenger/`, `tools/routes/` | Code shared by the generators. |
 | `tests/` | Checks for the files above. |
 
@@ -39,12 +39,12 @@ For the United States, do the same with `tools/us/tables/`:
 correction. A rebuild needs the downloads. Without them, correct the table and
 say in the pull request that the map still has to be rebuilt.
 
-For Russia, Australia, Canada, Germany, South Africa and India, do not edit the
-generated files either. Change the tables or code in `tools/<map>/` and rebuild as
-its README says: [Russia](tools/russia/README.md),
+For these maps, change the tables or code in `tools/<map>/` and rebuild using
+the relevant instructions: [Russia](tools/russia/README.md),
 [Australia](tools/australia/README.md), [Canada](tools/canada/README.md),
-[Germany](tools/germany/README.md), [South Africa](tools/south-africa/README.md)
-and [India](tools/india/README.md).
+[Germany](tools/germany/README.md), [France](tools/france/README.md),
+[Italy](tools/italy/README.md), [South Africa](tools/south-africa/README.md),
+[Mexico](tools/mexico/README.md), [Brazil](tools/brazil/README.md) and [India](tools/india/README.md).
 
 ## Changing a map
 
