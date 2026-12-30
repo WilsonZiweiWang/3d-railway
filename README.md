@@ -2,7 +2,7 @@
 
 Interactive 3D railway maps of nine places: Greater China (mainland China, Hong
 Kong, Macau and Taiwan), Japan, the United States, Russia, Australia, Canada,
-Germany, South Africa (preview) and India (preview). Choose a map from the
+Germany, South Africa and India (preview). Choose a map from the
 selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -111,13 +111,13 @@ Coverage and the known gaps are in the Sources panel and in the
 [build notes](tools/germany/README.md). Open it directly with
 [`?map=germany`](https://wilsonziweiwang.github.io/3d-railway/?map=germany).
 
-## South Africa preview
+## South Africa
 
 The Gautrain and PRASA's Metrorail commuter lines around Johannesburg, Pretoria,
-Cape Town, Durban and East London: 32 lines and 272 stations, as of 29 December
-2026. It shows passenger trains only, so its figures leave out most of the
-national network. Lesotho is drawn and labelled as a separate country. It is a
-preview because some running lines are not mapped yet. Open it directly with
+Cape Town, Durban, East London and Gqeberha: 34 lines and 289 stations, as of 29
+December 2026. It shows passenger trains only, so its figures leave out most of the
+national network. Lesotho is drawn and labelled as a separate country. The
+stops on Gqeberha–Kariega are unconfirmed. Open it directly with
 [`?map=south-africa`](https://wilsonziweiwang.github.io/3d-railway/?map=south-africa). See the
 [coverage report](tools/south-africa/coverage.md) and
 [build instructions](tools/south-africa/README.md).
@@ -195,9 +195,9 @@ national railway totals, which include freight.
   list of lines. Some trams and one long-distance train, EC 97, have patterns
   that are not drawn in full, and services that do not run in those weeks are
   missing.
-- **South Africa:** Gqeberha–Kariega, Durban–Crossmoor, Midway–Lenasia and
-  Mitchellstraat station are missing. Most Metrorail stop lists come from
-  unofficial mirrors of PRASA timetables, so later changes may be missing.
+- **South Africa:** the stops on Gqeberha–Kariega are unconfirmed, so the map
+  shows every station on its track. Most Metrorail stop lists come from unofficial
+  mirrors of PRASA timetables, so later changes may be missing.
 - **India:** 16 systems or corridors are partial and 20 are left out, including
   the Kolkata suburban railway. Train stops were compared with a public timetable
   site because the official timetable could not be opened. Boundaries show a

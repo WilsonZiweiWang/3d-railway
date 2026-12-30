@@ -31,14 +31,15 @@ test('every selected pattern uses active dated evidence', () => {
   }
 });
 
-test('current notices keep closed and unconfirmed sections out of the patterns', () => {
+test('current notices keep closed sections out of the patterns', () => {
   const byId = new Map(inventory.map(row => [row.id, row]));
   const used = new Set(patterns.flatMap(p => p.inventoryIds));
   const closed = ['reunion-umlazi', 'koedoespoort-pienaarspoort', 'umgeni-effingham-duffs-road', 'north-coast',
     'winklespruit-kelso', 'bluff', 'springs', 'daveyton', 'lawley-vereeniging', 'kliprivier-vereeniging',
     'malmesbury', 'worcester', 'shosholoza-meyl', 'intercity'];
   for (const id of closed) assert.equal(byId.get(id)?.status, 'excluded', id);
-  for (const id of ['kariega', 'crossmoor', 'lenasia']) assert.equal(byId.get(id)?.status, 'unresolved', id);
+  for (const id of ['kariega', 'crossmoor', 'lenasia']) assert.equal(byId.get(id)?.status, 'open', id);
+  assert.ok(!inventory.some(row => row.status === 'unresolved'));
   for (const row of inventory) if (row.status !== 'open') assert.ok(!used.has(row.id), row.id + ' is drawn');
   for (const row of inventory) if (row.status === 'open' && row.kind !== 'stop') assert.ok(used.has(row.id), row.id + ' is not drawn');
 });
@@ -57,9 +58,9 @@ const service = id => input.services.find(s => s.id === id);
 const trace = id => match(service(id), input.ways.filter(w => w.serviceIds.includes(id)), input.rules);
 const names = id => service(id).stops.map(s => input.places[s.stationId].name);
 
-test('South Africa compiles without validation errors and only named gaps remain', () => {
+test('South Africa compiles without validation errors or missing lines', () => {
   assert.deepEqual(report.validation, []);
-  assert.deepEqual(report.audit.missing.toSorted(), ['crossmoor', 'kariega', 'lenasia', 'mitchellstraat']);
+  assert.deepEqual(report.audit.missing, []);
   assert.deepEqual(report.issues.filter(i => i.code !== 'BORDER_CLIPPED'), []);
   assert.equal(report.matches.length, patterns.length);
   for (const { id, parts, stops } of report.matches) {
@@ -75,7 +76,7 @@ test('the committed assets are what the compiler builds', () => {
   assert.equal(Object.keys(files).length, 3);
 });
 
-// Transcribed from the operator evidence, not from the inventory.
+// Transcribed from the timetables and operator evidence, not from the inventory.
 test('representative services call in the published order and end at the evidenced terminals', () => {
   const calls = {
     'gautrain-airport': ['Sandton', 'Marlboro', 'O. R. Tambo International Airport'],
@@ -84,6 +85,12 @@ test('representative services call in the published order and end at the evidenc
     'south-coast': ['Durban', 'Berea Road', 'Dalbridge', 'Congella', 'Umbilo', 'Rossburgh', 'Clairwood',
       'Montclair', 'Merebank', 'Reunion', 'Pelgrim', 'Isipingo', 'Umbogintwini', 'Pahla', 'Amanzimtoti',
       'Doonside', 'Warner Beach', 'Winklespruit'],
+    lenasia: ['Johannesburg', 'Braamfontein', 'Mayfair', 'Grosvenor', 'Langlaagte', 'Croesus', 'Longdale',
+      'New Canada', 'Mlamlankunzi', 'Orlando', 'Nancefield', 'Kliptown', 'Tshiawelo', 'Midway', 'Lenasia'],
+    crossmoor: ['Durban', 'Berea Road', 'Dalbridge', 'Congella', 'Umbilo', 'Rossburgh', 'Clairwood', 'Montclair',
+      'Merebank', 'Havenside', 'Bayview', 'Westcliff', 'Chatsglen', 'Crossmoor'],
+    saulsville: ['Pretoria', 'Bosmanstraat', 'Barracks', 'Pretoria Wes', 'Mitchellstraat', 'Rebecca', 'Elektro',
+      'Cor Delfos', 'Kalafong', 'Atteridgeville', 'Saulsville'],
     kwamashu: ['Berea Road', 'Durban', 'Moses Mabhida', 'Umgeni', 'Briardene', 'Greenwood Park', 'Red Hill',
       'Avoca', "Duff's Road", 'Tembalihle', 'KwaMashu'],
   };
@@ -95,7 +102,7 @@ test('representative services call in the published order and end at the evidenc
     assert.ok(metres(parts[0].at(-1), stops.at(-1).point) <= 50, id + ' ends away from its terminal');
   }
   const drawn = new Set(input.services.flatMap(s => names(s.id)));
-  for (const closed of ['Umlazi', 'Zwelethu', 'Pienaarspoort', 'Silverton', 'Effingham', 'Kelso', 'Newclare', 'Springs']) {
+  for (const closed of ['Lawley', 'Umlazi', 'Zwelethu', 'Pienaarspoort', 'Silverton', 'Effingham', 'Kelso', 'Newclare', 'Springs']) {
     assert.ok(!drawn.has(closed), closed + ' is closed');
   }
 });
@@ -164,18 +171,38 @@ test('published stations and track agree with the report', () => {
   const regions = Object.values(report.figures.regions);
   assert.equal(regions.reduce((n, r) => n + r.stations, 0), report.figures.stations);
   assert.ok(Math.abs(regions.reduce((n, r) => n + r.operatingKm, 0) - report.figures.operatingKm) < 1);
-  assert.match(map.subtitle, /^Preview/);
+  for (const text of [map.subtitle, files['map.js'], files['zh.js'], files['ja.js']]) assert.doesNotMatch(text, /preview|预览|プレビュー/i);
   for (const text of [map.sources, map.about, files['zh.js'], files['ja.js']]) assert.ok(text.length > 100);
   for (const text of [map.sources, files['zh.js'], files['ja.js']]) {
     assert.match(text, /OpenStreetMap/);
     assert.match(text, /ODbL/);
     assert.match(text, /Geofabrik/);
     assert.match(text, /Natural Earth/);
-    for (const gap of ['Kariega', 'Crossmoor', 'Lenasia', 'Mitchellstraat']) assert.ok(text.includes(gap), gap);
+    assert.match(text, /Kariega/);
   }
 });
 
-test('the map is listed, named in three languages and a preview while gaps remain', () => {
+test('the README and coverage report carry the built counts', () => {
+  const text = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  const lines = new Set(patterns.map(p => p.lineId)).size, { operatingKm, stations } = report.figures;
+  assert.ok(text('README.md').includes(`Gqeberha: ${lines} lines and ${stations} stations`));
+  assert.ok(text('tools/south-africa/coverage.md').includes(
+    `| **${lines}** | **${operatingKm.toFixed(1)}** | **${stations}** |`));
+});
+
+test('the Kariega line says in each language that its stops are unconfirmed', () => {
+  const marks = { en: /stops unconfirmed/, zh: /停站未确认/, ja: /停車駅は未確認/ };
+  const { name } = input.services.find(s => s.id === 'kariega');
+  assert.match(name, marks.en);
+  for (const [lang, mark] of Object.entries(marks)) {
+    assert.match(input.text[lang].sources, mark);
+    assert.match(input.text[lang].about, mark);
+    if (lang !== 'en') assert.match(input.text[lang].lines[name], mark);
+  }
+  assert.equal(input.services.filter(s => marks.en.test(s.name)).length, 1);
+});
+
+test('the map is listed, complete and named in three languages', () => {
   const load = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   const R = runInNewContext(['js/maps.js', 'lang/en.js', 'lang/zh.js', 'lang/ja.js'].map(load).join('\n') + '\nRailMaps',
     { URLSearchParams });
@@ -185,7 +212,7 @@ test('the map is listed, named in three languages and a preview while gaps remai
   assert.equal(entry.folder, 'data/south-africa');
   assert.ok(R.visibleMaps(R.maps, 'china').includes(entry));
   assert.deepEqual(['en', 'zh', 'ja'].map(id => R.language(id).ui[entry.name]), ['South Africa', '南非', '南アフリカ']);
-  const gaps = inventory.some(row => row.status === 'unresolved' && ['system', 'corridor'].includes(row.kind));
-  assert.equal(entry.preview === true, gaps);
-  assert.equal(entry.preview === true, !report.eligible);
+  assert.ok(report.eligible);
+  assert.ok(!('preview' in entry) && !('listed' in entry));
+  assert.doesNotMatch(load('index.html'), /South Africa \(preview\)/);
 });

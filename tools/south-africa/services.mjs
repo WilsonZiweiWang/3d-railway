@@ -40,9 +40,9 @@ const rows = {
       [4331573947, 9165523948, 7504052784, 9165523947, 8151881976, 9165976945, 9165976946,
        1499441711, 54994239, 8132680337, 4331465566, 9166544908, 4331499768, 247644664, 9166544906,
        9166544904]],
-    ['midway', 'midway', 'Johannesburg – Midway', 1112482,
+    ['lenasia', 'lenasia', 'Johannesburg – Lenasia', 1112482,
       [9165861765, 9165523948, 7504052784, 9165523947, 8151881976, 9165976945, 9165976946,
-       8175197410, 9165976947, 4331158532, 247646903, 54974737, 247644815, 247644763]],
+       8175197410, 9165976947, 4331158532, 247646903, 54974737, 247644815, 247644763, 247644741], 'lenasia'],
     ['roodepoort', 'randfontein', 'Langlaagte – Randfontein', 1112483,
       [8151881976, 9165523946, 247644842, 247644575, 247644712, 247644859, 247644643, 247644649,
        243997767, 8192228497], 'gauteng-notice'],
@@ -68,7 +68,7 @@ const rows = {
     ['de-wildt', 'de-wildt', 'Pretoria – De Wildt', 10649225,
       [7873444053, 7168841189, 7168841206, 7168841291]],
     ['saulsville', 'saulsville', 'Pretoria – Saulsville', 1112363,
-      [7059609603, 5203428924, 5203421376, 5204363080, 5206184545, 7059609611, 5216580642,
+      [7059609603, 5203428924, 5203421376, 5204363080, 247644770, 5206184545, 7059609611, 5216580642,
        5217253816, 7059609617, 5217129824]],
     ['koedoespoort', 'koedoespoort', 'Pretoria – Koedoespoort', 1112364,
       [5203242206, 247644761, 247644601, 247644865, 247644719, 247644786, 247644674, 8870208987], 'gauteng-notice'],
@@ -126,6 +126,9 @@ const rows = {
       [7051410153, 348979100, 348979076, 348972119, 348972162, 348957655, 8492999077, 348988952,
        348990471, 348990669, 348990687, 348990757, 348991012, 348968760, 348968950, 348968983,
        348969020, 348969059]],
+    ['crossmoor', 'crossmoor', 'Durban – Crossmoor (Chatsworth)', 1994534,
+      [9144105199, 12232145814, 348951379, 348951327, 348957590, 9149675751, 9149675750, 348967274,
+       348990595, 348967764, 348967836, 348967865, 348967915, 1609289561], 'crossmoor'],
     ['new-main', 'new-main', 'Durban – Cato Ridge', 1994637,
       [7051410153, 348979100, 348979076, 348972119, 348972162, 348957655, 348989528, 348961955,
        348961831, 348976243, 7968406116, 7306201558, 348960901, 348960595, 348969650, 348962568,
@@ -140,6 +143,10 @@ const rows = {
       [247326273, 247326428, 247326331, 247326032, 247326531, 765870775, 247326117, 247326121,
        356776698, 356772234, 247325948, 247326279, 766144560, 247326295, 247326246, 247326081,
        247326209, 247325966]],
+    // No timetable names the stops, so these are all the stations on the route relation.
+    ['kariega', 'kariega', 'Gqeberha – Kariega (stops unconfirmed)', 952460,
+      [7035457388, 7035456781, 7035456768, 7035456690, 7035457392, 7035457394, 7035457396, 7035457403,
+       7035457400, 596040712], 'kariega'],
   ],
 };
 
@@ -163,7 +170,8 @@ const connectors = {
 // Every other siding stays unusable, even when a route relation includes it.
 const pretoriaWest = [537306094, 542185486, 755846244, 755846259, 1231569956, 1435620386, 1435620394, 1435651342];
 export const stationTracks = {
-  midway: [875560128],
+  lenasia: [875560128],
+  kariega: [239019203, 538060914],
   randfontein: [61239784],
   elandsfontein: [542185482, 537301844, 1435680437, 537300914, 542185481],
   mabopane: pretoriaWest,
@@ -186,16 +194,6 @@ export const patterns = systems.flatMap(([system]) =>
   })));
 
 const lines = [...new Map(patterns.map(p => [p.lineId, p])).values()];
-const unresolved = [
-  ['kariega', 'corridor', 'Gqeberha – Kariega', 'kariega',
-    'Three trains a day are reported, but no current timetable or list of stops served was found.'],
-  ['crossmoor', 'corridor', 'Durban – Crossmoor (Chatsworth)', 'crossmoor',
-    'Trains run on one track beyond Merebank, but no current timetable or list of stops served was found.'],
-  ['lenasia', 'corridor', 'Midway – Lenasia', 'lenasia',
-    'A limited service resumed in May 2026, but PRASA has published no timetable for it.'],
-  ['mitchellstraat', 'stop', 'Mitchellstraat', 'gauteng',
-    'The Saulsville timetable lists this stop. OpenStreetMap has no location for it.'],
-];
 const excluded = [
   ['intercity', 'system', 'Regular public intercity service', 'intercity', 'No regular public intercity train was running.'],
   ['shosholoza-meyl', 'corridor', 'Shosholoza Meyl', 'intercity', 'Not running. PRASA plans a limited return in 2027.'],
@@ -218,6 +216,5 @@ const row = status => ([id, kind, name, evidenceId, reason]) => ({ id, kind, nam
 export const inventory = [
   ...systems.map(([id, name]) => ({ id, name, evidenceId: id, kind: 'system', status: 'open' })),
   ...lines.map(({ lineId: id, name, evidenceId }) => ({ id, name, evidenceId, kind: 'corridor', status: 'open' })),
-  ...unresolved.map(row('unresolved')),
   ...excluded.map(row('excluded')),
 ];

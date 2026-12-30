@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Railway Maps of Greater China, Japan, the United States, Russia, India, Canada, Germany, South Africa and Australia</title>
 <!-- For search engines and link previews, which don't run the script. Name the maps that can be seen. -->
-<meta name="description" content="Interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Explore high-speed, conventional, commuter, metro and tram lines on separate layers.">
+<meta name="description" content="Interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa and Australia. Explore high-speed, conventional, commuter, metro and tram lines on separate layers.">
 <meta property="og:title" content="3D Railway Maps of Greater China, Japan, the United States, Russia, India, Canada, Germany, South Africa and Australia">
-<meta property="og:description" content="Explore interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia.">
+<meta property="og:description" content="Explore interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa and Australia.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wilsonziweiwang.github.io/3d-railway/">
 <meta property="og:image" content="https://wilsonziweiwang.github.io/3d-railway/screenshots/overview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Interactive full-screen 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Explore high-speed, conventional, commuter, metro and tram networks, lines under construction, and separate rail layers. Fly to a region or city, toggle lines, pick a line to highlight it, pull the layers apart and watch animated trains.">
+<meta name="claude:search" content="Interactive full-screen 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa and Australia. Explore high-speed, conventional, commuter, metro and tram networks, lines under construction, and separate rail layers. Fly to a region or city, toggle lines, pick a line to highlight it, pull the layers apart and watch animated trains.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,7 @@ header p b{color:var(--ink);font-weight:500}
 <h1 id="title">3D Railway Map</h1>
 <p><span id="subtitle"></span> <b id="asOf"></b></p>
 <p id="previewNotice" hidden role="status"></p>
-<noscript><p>These interactive 3D maps show the railways of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Enable JavaScript and reload to use the maps.</p></noscript>
+<noscript><p>These interactive 3D maps show the railways of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa and Australia. Enable JavaScript and reload to use the maps.</p></noscript>
 </header>
 
 <style>
@@ -434,16 +434,17 @@ const landMat=new THREE.MeshStandardMaterial({color:'#123d66',roughness:1});
 const segs=[];
 // Rings as one flat mesh. Its renderOrder keeps it first: from far away, depth can't tell the layers apart and the order decides what is on top.
 const shapeOf=r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));return sh};
-function addLand(rings,y,material=landMat){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,material);m.position.y=y;m.renderOrder=-2;scene.add(m)}
+function addLand(rings,y,material=landMat){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,material);m.position.y=y;m.renderOrder=material===landMat?-2:-1.9;scene.add(m)}
 addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
-for(const {ring,color} of M.landOverlays??[])addLand([outline(ring)],0,new THREE.MeshStandardMaterial({color,roughness:1}));
+// From far away depth can't tell an overlay from the land, so it is drawn over the land without a depth test. It marks the stencil to keep the grid out.
+for(const {ring,color} of M.landOverlays??[])addLand([outline(ring)],0,new THREE.MeshStandardMaterial({color,roughness:1,depthTest:false,stencilWrite:true,stencilRef:1,stencilZPass:THREE.ReplaceStencilOp}));
 M.borders.map(outline).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 // Each inset's frame is drawn with the land's outlines.
 M.insets.forEach(({box:[w,s,e,n]})=>{const c=[[w,s],[e,s],[e,n],[w,n]];c.forEach((a,i)=>{const b=c[(i+1)%4];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))})});
 const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
 const bl=new THREE.LineSegments(bGeo,new THREE.LineBasicMaterial({color:'#8fd3ff',transparent:true,opacity:.6}));bl.position.y=.05;scene.add(bl);
-const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(M.view.grid[0],-.2,M.view.grid[1]);grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
+const grid=new THREE.GridHelper(9000,180,'#1a4a78','#123a60');grid.position.set(M.view.grid[0],-.2,M.view.grid[1]);grid.material.transparent=true;grid.material.opacity=.3;if(M.landOverlays?.length)Object.assign(grid.material,{stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc});scene.add(grid);
 
 const lay={met:{base:1,k:0},icr:{base:2.6,k:1},cr:{base:2.6,k:1},uc:{base:4.2,k:2},hsr:{base:4.2,k:2}};for(const k in lay)lay[k].base*=detail;
 const G={};for(const k in lay){G[k]=new THREE.Group();G[k].visible=LAYERS[k];scene.add(G[k]);
