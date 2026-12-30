@@ -16,6 +16,83 @@
   ],
   "use": "Service evidence and discovery links checked as references only. No timetable or artwork copied. No bulk redistribution rights assumed.",
   "evidence": {
+    "moscow-chelyabinsk": [
+      "https://www.tutu.ru/poezda/view_d.php?np=8e2f2264"
+    ],
+    "moscow-vladivostok": [
+      "https://www.tutu.ru/poezda/view_d.php?np=77d5d351"
+    ],
+    "moscow-saint-petersburg": [
+      "https://www.tutu.ru/poezda/view_d.php?np=71866e"
+    ],
+    "moscow-nizhny-novgorod": [
+      "https://www.tutu.ru/poezda/view_d.php?np=9fa374"
+    ],
+    "moscow-voronezh": [
+      "https://www.tutu.ru/poezda/view_d.php?np=d3cc8c57"
+    ],
+    "moscow-bryansk": [
+      "https://www.tutu.ru/poezda/view_d.php?np=64b077"
+    ],
+    "moscow-rostov": [
+      "https://www.tutu.ru/poezda/view_d.php?np=c23101",
+      "https://www.tutu.ru/poezda/view_d.php?np=80c6b3"
+    ],
+    "moscow-yaroslavl": [
+      "https://www.tutu.ru/poezda/view_d.php?np=81b37ae1"
+    ],
+    "moscow-murmansk": [
+      "https://www.tutu.ru/poezda/view_d.php?np=11aa0eda"
+    ],
+    "saint-petersburg-belgorod": [
+      "https://t.me/s/telerzd/8349",
+      "https://www.tutu.ru/poezda/view_d.php?np=6d573d"
+    ],
+    "moscow-kazan": [
+      "https://www.tutu.ru/poezda/view_d.php?np=42575895"
+    ],
+    "moscow-makhachkala": [
+      "https://www.tutu.ru/poezda/view_d.php?np=23074b"
+    ],
+    "grozny-volgograd": [
+      "https://www.tutu.ru/poezda/view_d.php?np=d1e1d5",
+      "https://www.tutu.ru/poezda/view_d.php?np=c51dfc"
+    ],
+    "moscow-labytnangi": [
+      "https://www.tutu.ru/poezda/view_d.php?np=ffb85bf9"
+    ],
+    "vorkuta-labytnangi": [
+      "https://www.tutu.ru/poezda/view_d.php?np=74368a"
+    ],
+    "saint-petersburg-adler": [
+      "https://t.me/s/telerzd/8786",
+      "https://www.tutu.ru/poezda/view_d.php?np=63a5ae",
+      "https://www.tutu.ru/poezda/view_d.php?np=8f9701"
+    ],
+    "moscow-adler": [
+      "https://t.me/s/skzd_official/4366",
+      "https://www.tutu.ru/poezda/view_d.php?np=f34ae97d"
+    ],
+    "samara-adler": [
+      "https://t.me/s/telerzd/8493",
+      "https://www.tutu.ru/poezda/view_d.php?np=0cb5dc97"
+    ],
+    "kazan-adler": [
+      "https://t.me/s/pro_gzd/5254",
+      "https://www.tutu.ru/poezda/view_d.php?np=3d18f3"
+    ],
+    "khabarovsk-neryungri": [
+      "https://www.tutu.ru/poezda/view_d.php?np=4915a7",
+      "https://finolive.ru/docs/83/annual_report_2025.pdf#page=103"
+    ],
+    "samara-novy-urengoy": [
+      "https://www.tutu.ru/poezda/view_d.php?np=90e56b",
+      "https://t.me/s/telerzd/8783"
+    ],
+    "vladivostok-sovetskaya-gavan": [
+      "https://www.tutu.ru/poezda/view_d.php?np=4472c8",
+      "https://finolive.ru/docs/83/annual_report_2025.pdf#page=103"
+    ],
     "sam": [
       "https://metrosamara.ru/about/scheme/"
     ],
@@ -907,11 +984,15 @@
     "Tram · Biysk": [
       "https://web.lifelines.name/news/2026/9/7/v-biiske-na-osushchestvlenie-tramvainykh-perevozok-napraviat-bolee-44-mln-rublei"
     ],
-    "Tram · Chelyabinsk": [],
+    "Tram · Chelyabinsk": [
+      "https://eanews.ru/chelyabinsk/20260910145806/kak-budet-hodit-obschestvennyy-transport-v-chelyabinske-v-den-goroda"
+    ],
     "Tram · Izhevsk": [
       "https://igis-transport.ru/izh/tram"
     ],
-    "Tram · Kemerovo": [],
+    "Tram · Kemerovo": [
+      "https://ru.wikipedia.org/wiki/%D0%9A%D0%B5%D0%BC%D0%B5%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
+    ],
     "Tram · Khabarovsk": [
       "https://mupget.ru/"
     ],
@@ -940,7 +1021,9 @@
       "https://tagiltram.ru/raspisanie-tramvaev",
       "https://ntagil.org/potrebitel/spravka.php?SECTION_ID=4348"
     ],
-    "Tram · Novokuznetsk": [],
+    "Tram · Novokuznetsk": [
+      "https://en.wikipedia.org/wiki/Trams_in_Novokuznetsk"
+    ],
     "Tram · Novotroitsk": [
       "https://ntsk.ru/news/65190"
     ],
@@ -950,7 +1033,9 @@
     "Tram · Oryol": [
       "https://muttp.ru/passazhiram/tarify/"
     ],
-    "Tram · Orsk": [],
+    "Tram · Orsk": [
+      "https://eanews.ru/orenburg/20260826154507/obnovlennye-tramvai-vyydut-na-marshruty-v-orske"
+    ],
     "Tram · Osinniki": [
       "https://ru.wikipedia.org/wiki/%D0%9E%D1%81%D0%B8%D0%BD%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
     ],
@@ -960,7 +1045,9 @@
     "Tram · Rostov-on-Don": [
       "https://muprtk.ru/marshruts/"
     ],
-    "Tram · Salavat": [],
+    "Tram · Salavat": [
+      "https://ru.wikipedia.org/wiki/%D0%A1%D0%B0%D0%BB%D0%B0%D0%B2%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
+    ],
     "Tram · Samara": [
       "https://sgpress.ru/wp-content/uploads/2026/04/58_30042026.pdf#page=21"
     ],
@@ -990,7 +1077,9 @@
     "Tram · Usolye-Sibirskoye": [
       "https://usolie-citi.ru/news/29246-marshrutnaya-reforma-v-usole-sibirskom-menyaetsya-obschestvennyy-transport.html"
     ],
-    "Tram · Volzhsky": [],
+    "Tram · Volzhsky": [
+      "https://ru.wikipedia.org/wiki/%D0%92%D0%BE%D0%BB%D0%B6%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
+    ],
     "Tram · Yaroslavl": [
       "https://vesti-yaroslavl.ru/novosti/item/106939-v-yaroslavle-tramvaj-1-mogut-zapustit-uzhe-vesnoj"
     ],
@@ -1133,7 +1222,7 @@
       "https://t.me/s/luchshepoezdom?before=4014"
     ],
     "Moscow–Saint Petersburg 745/746, 749/750 Aurora": [
-      "https://ar2025.fpc.ru/"
+      "https://t.me/telerzd/7940"
     ],
     "Tram · Kazan remaining branches": [
       "https://kazanmetro.ru/shemy/"

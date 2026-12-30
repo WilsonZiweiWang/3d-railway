@@ -1,0 +1,602 @@
+{
+  "asOf": "2026-12-29",
+  "timetableLimit": "The official timetable could not be opened: the Indian Railways sites did not respond, and the enquiry site asks for a captcha. Train numbers and stops were compared with a public timetable site instead, for reference only. Nothing from it is copied into the map.",
+  "entries": [
+    {
+      "id": "delhi-kolkata",
+      "kind": "corridor",
+      "name": "Delhi – Prayagraj – Kolkata (Howrah), via Gaya and via Patna",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12302"
+    },
+    {
+      "id": "delhi-mumbai-west",
+      "kind": "corridor",
+      "name": "Delhi – Kota – Vadodara – Mumbai",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12952"
+    },
+    {
+      "id": "delhi-mumbai-central",
+      "kind": "corridor",
+      "name": "Delhi – Bhopal – Mumbai",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/22221",
+      "reason": "OpenStreetMap leaves out the stop at Bhusaval on train 22221."
+    },
+    {
+      "id": "mumbai-gorakhpur",
+      "kind": "corridor",
+      "name": "Mumbai – Jabalpur – Prayagraj – Varanasi – Gorakhpur",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/15017"
+    },
+    {
+      "id": "delhi-jammu",
+      "kind": "corridor",
+      "name": "Delhi – Ludhiana – Jammu Tawi",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12425"
+    },
+    {
+      "id": "delhi-lucknow-north",
+      "kind": "corridor",
+      "name": "Delhi – Moradabad – Lucknow",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12584"
+    },
+    {
+      "id": "delhi-lucknow-south",
+      "kind": "corridor",
+      "name": "Delhi – Kanpur – Lucknow",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/12004",
+      "reason": "OpenStreetMap leaves out the stop at Unnao on train 12004."
+    },
+    {
+      "id": "delhi-bhopal",
+      "kind": "corridor",
+      "name": "Delhi – Gwalior – Bhopal",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12001"
+    },
+    {
+      "id": "delhi-ahmedabad",
+      "kind": "corridor",
+      "name": "Delhi – Jaipur – Ahmedabad (Sabarmati)",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12957"
+    },
+    {
+      "id": "delhi-jaipur",
+      "kind": "corridor",
+      "name": "Delhi – Alwar – Jaipur",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12985"
+    },
+    {
+      "id": "delhi-ranchi",
+      "kind": "corridor",
+      "name": "Delhi – Ranchi, via Daltonganj and via Bokaro",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/20408"
+    },
+    {
+      "id": "delhi-bhubaneswar",
+      "kind": "corridor",
+      "name": "Delhi – Bhubaneswar, via Adra and via Tatanagar",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/22812"
+    },
+    {
+      "id": "delhi-bhubaneswar-sambalpur",
+      "kind": "corridor",
+      "name": "Delhi – Sambalpur – Bhubaneswar",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/20818",
+      "reason": "OpenStreetMap leaves out the stop at Purulia on train 20818."
+    },
+    {
+      "id": "delhi-bilaspur",
+      "kind": "corridor",
+      "name": "Delhi – Nagpur – Bilaspur",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12441"
+    },
+    {
+      "id": "delhi-northeast",
+      "kind": "corridor",
+      "name": "Delhi – Patna – Guwahati – Agartala",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/20502",
+      "reason": "OpenStreetMap leaves out 5 of the 22 stops of train 20502: Sahibganj, Kishanganj, New Cooch Behar, Maibong and New Haflong."
+    },
+    {
+      "id": "delhi-goa",
+      "kind": "corridor",
+      "name": "Delhi – Konkan coast – Goa (Madgaon)",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/22414"
+    },
+    {
+      "id": "delhi-kerala",
+      "kind": "corridor",
+      "name": "Delhi – Konkan coast – Thiruvananthapuram",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/12432",
+      "reason": "OpenStreetMap leaves out the stop at Sawantwadi Road on train 12432."
+    },
+    {
+      "id": "delhi-bengaluru",
+      "kind": "corridor",
+      "name": "Delhi – Nagpur – Bengaluru",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/22691",
+      "reason": "OpenStreetMap leaves out the stops at Yadgir and Secunderabad on train 22691."
+    },
+    {
+      "id": "chennai-kolkata",
+      "kind": "corridor",
+      "name": "Chennai – Vijayawada – Kolkata (Howrah)",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/12841",
+      "reason": "OpenStreetMap lists only 3 of the 16 stops of train 12841. The missing stops are Santragachi, Kharagpur, Balasore, Bhadrak, Jajpur Keonjhar Road, Cuttack, Bhubaneswar, Khurda Road, Brahmapur, Visakhapatnam, Rajahmundry, Tadepalligudem and Eluru."
+    },
+    {
+      "id": "chennai-mysuru",
+      "kind": "corridor",
+      "name": "Chennai – Bengaluru – Mysuru",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12008"
+    },
+    {
+      "id": "mumbai-pune",
+      "kind": "corridor",
+      "name": "Mumbai – Pune",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/12127"
+    },
+    {
+      "id": "bengaluru-kerala",
+      "kind": "corridor",
+      "name": "Bengaluru – Coimbatore – Ernakulam",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/26651"
+    },
+    {
+      "id": "bengaluru-coimbatore",
+      "kind": "corridor",
+      "name": "Bengaluru – Hosur – Coimbatore",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/20641"
+    },
+    {
+      "id": "bengaluru-madurai",
+      "kind": "corridor",
+      "name": "Bengaluru – Tiruchchirappalli – Madurai",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/20672"
+    },
+    {
+      "id": "bengaluru-belagavi",
+      "kind": "corridor",
+      "name": "Bengaluru – Hubballi – Belagavi",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/26752"
+    },
+    {
+      "id": "bengaluru-kalaburagi",
+      "kind": "corridor",
+      "name": "Bengaluru – Raichur – Kalaburagi",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/22232",
+      "reason": "OpenStreetMap leaves out the stop at Sathya Sai Prasanthi Nilayam on train 22232."
+    },
+    {
+      "id": "bengaluru-hyderabad",
+      "kind": "corridor",
+      "name": "Bengaluru – Kurnool – Hyderabad (Kacheguda)",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/20704",
+      "reason": "OpenStreetMap leaves out the stop at Hindupur on train 20704."
+    },
+    {
+      "id": "kerala-coast",
+      "kind": "corridor",
+      "name": "Thiruvananthapuram – Kozhikode – Mangaluru",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/16604"
+    },
+    {
+      "id": "mumbai-western",
+      "kind": "corridor",
+      "name": "Mumbai suburban · Western Line, Churchgate – Virar",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/90777",
+      "reason": "Trains beyond Virar to Dahanu Road have no OpenStreetMap route with ordered stops."
+    },
+    {
+      "id": "mumbai-central",
+      "kind": "corridor",
+      "name": "Mumbai suburban · Central Line, CSMT – Kalyan, Kasara and Khopoli",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/97041",
+      "reason": "Two of the three stopping patterns are incomplete in OpenStreetMap. Mulund is missing on the Kasara train, and Mulund, Diva and Badlapur on the Khopoli train."
+    },
+    {
+      "id": "mumbai-harbour",
+      "kind": "corridor",
+      "name": "Mumbai suburban · Harbour Line, CSMT – Panvel and Goregaon",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/98002"
+    },
+    {
+      "id": "mumbai-trans-harbour",
+      "kind": "corridor",
+      "name": "Mumbai suburban · Trans-Harbour Line, Thane – Panvel",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/99010",
+      "reason": "The Thane – Vashi branch trains are not shown as a separate service."
+    },
+    {
+      "id": "mumbai-outer",
+      "kind": "corridor",
+      "name": "Mumbai region · Vasai Road – Diva and Diva – Roha",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/61021"
+    },
+    {
+      "id": "pune-suburban",
+      "kind": "corridor",
+      "name": "Pune suburban · Pune – Lonavala",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/99801"
+    },
+    {
+      "id": "chennai-suburban",
+      "kind": "corridor",
+      "name": "Chennai suburban · Chennai Beach – Tambaram",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/40001",
+      "reason": "The rest of the network is left out: Tambaram to Chengalpattu, the West Line to Tiruttani and the North Line to Gummidipundi. Their OpenStreetMap routes lack complete ordered stops."
+    },
+    {
+      "id": "chennai-mrts",
+      "kind": "corridor",
+      "name": "Chennai MRTS · Chennai Beach – St. Thomas Mount",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/41001"
+    },
+    {
+      "id": "hyderabad-mmts",
+      "kind": "corridor",
+      "name": "Hyderabad MMTS",
+      "status": "partial",
+      "source": "https://www.confirmtkt.com/train-schedule/47201",
+      "reason": "Three of the services are shown. The branch to Ghatkesar and the extension to Telapur are left out."
+    },
+    {
+      "id": "bengaluru-hosur",
+      "kind": "corridor",
+      "name": "Bengaluru region · Yesvantpur – Hosur",
+      "status": "mapped",
+      "source": "https://www.confirmtkt.com/train-schedule/66585"
+    },
+    {
+      "id": "delhi-metro",
+      "kind": "system",
+      "name": "Delhi Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "gurugram-metro",
+      "kind": "system",
+      "name": "Rapid Metro Gurugram",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "noida-metro",
+      "kind": "system",
+      "name": "Noida Metro",
+      "status": "mapped",
+      "source": "https://www.nmrcnoida.com/"
+    },
+    {
+      "id": "namo-bharat",
+      "kind": "system",
+      "name": "Namo Bharat rapid rail, Delhi–Meerut",
+      "status": "partial",
+      "source": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-indias-first-namo-bharat-rrts-and-dedicates-delhi-meerut-namo-bharat-corridor-to-the-nation/",
+      "reason": "The Duhai Depot branch is not mapped because its current service was not confirmed."
+    },
+    {
+      "id": "meerut-metro",
+      "kind": "system",
+      "name": "Meerut Metro",
+      "status": "partial",
+      "source": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-indias-first-namo-bharat-rrts-and-dedicates-delhi-meerut-namo-bharat-corridor-to-the-nation/",
+      "reason": "Reports count 13 stations. The OpenStreetMap route lists 12 and ends at Modipuram."
+    },
+    {
+      "id": "mumbai-metro",
+      "kind": "system",
+      "name": "Mumbai Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "navi-mumbai-metro",
+      "kind": "system",
+      "name": "Navi Mumbai Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "bengaluru-metro",
+      "kind": "system",
+      "name": "Namma Metro, Bengaluru",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kolkata-metro",
+      "kind": "system",
+      "name": "Kolkata Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "chennai-metro",
+      "kind": "system",
+      "name": "Chennai Metro",
+      "status": "mapped",
+      "source": "https://chennaimetrorail.org/"
+    },
+    {
+      "id": "hyderabad-metro",
+      "kind": "system",
+      "name": "Hyderabad Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "ahmedabad-metro",
+      "kind": "system",
+      "name": "Ahmedabad and Gandhinagar Metro",
+      "status": "mapped",
+      "source": "https://www.gujaratmetrorail.com/"
+    },
+    {
+      "id": "pune-metro",
+      "kind": "system",
+      "name": "Pune Metro",
+      "status": "mapped",
+      "source": "https://www.punemetrorail.org/"
+    },
+    {
+      "id": "nagpur-metro",
+      "kind": "system",
+      "name": "Nagpur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kochi-metro",
+      "kind": "system",
+      "name": "Kochi Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "lucknow-metro",
+      "kind": "system",
+      "name": "Lucknow Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "kanpur-metro",
+      "kind": "system",
+      "name": "Kanpur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "jaipur-metro",
+      "kind": "system",
+      "name": "Jaipur Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "agra-metro",
+      "kind": "system",
+      "name": "Agra Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "indore-metro",
+      "kind": "system",
+      "name": "Indore Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "bhopal-metro",
+      "kind": "system",
+      "name": "Bhopal Metro",
+      "status": "mapped",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355883&lang=2&reg=48"
+    },
+    {
+      "id": "patna-metro",
+      "kind": "system",
+      "name": "Patna Metro",
+      "status": "mapped",
+      "source": "https://patnametrorail.com/"
+    },
+    {
+      "id": "mumbai-monorail",
+      "kind": "system",
+      "name": "Mumbai Monorail",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mumbai_Monorail",
+      "reason": "Service has been suspended since 20 September 2025 for modernization. No reopening was confirmed."
+    },
+    {
+      "id": "kolkata-tram",
+      "kind": "system",
+      "name": "Kolkata Tramways",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Trams_in_Kolkata",
+      "reason": "Most routes are suspended, and the OpenStreetMap routes lack ordered stops. The routes still running need review."
+    },
+    {
+      "id": "mumbai-uran",
+      "kind": "corridor",
+      "name": "Mumbai suburban · Nerul and Belapur – Uran",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Nerul%E2%80%93Uran_line",
+      "reason": "OpenStreetMap leaves out Targhar and Gavan, reported open since December 2025, and no train schedule was found to check against."
+    },
+    {
+      "id": "kolkata-suburban",
+      "kind": "system",
+      "name": "Kolkata Suburban Railway",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Kolkata_Suburban_Railway",
+      "reason": "OpenStreetMap has almost no suburban train routes with ordered stops here."
+    },
+    {
+      "id": "delhi-suburban",
+      "kind": "system",
+      "name": "Delhi suburban and ring railway trains",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Delhi_Suburban_Railway",
+      "reason": "The OpenStreetMap routes list only the end stations, or stops without names."
+    },
+    {
+      "id": "kashmir",
+      "kind": "corridor",
+      "name": "Jammu – Katra – Srinagar – Baramulla",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Jammu%E2%80%93Baramulla_line",
+      "reason": "No OpenStreetMap train route with ordered stops was found."
+    },
+    {
+      "id": "mumbai-kolkata",
+      "kind": "corridor",
+      "name": "Mumbai – Nagpur – Kolkata",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Howrah%E2%80%93Nagpur%E2%80%93Mumbai_line",
+      "reason": "The OpenStreetMap route for this service breaks and could not be matched. Parts of the track are shown where other trains use it."
+    },
+    {
+      "id": "chennai-delhi",
+      "kind": "corridor",
+      "name": "Chennai – Vijayawada – Nagpur – Delhi through trains",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/New_Delhi%E2%80%93Chennai_main_line",
+      "reason": "No through train to Chennai with a checked stop list was found in OpenStreetMap. Parts of the track are shown where other trains use it."
+    },
+    {
+      "id": "vadodara-ahmedabad",
+      "kind": "corridor",
+      "name": "Mumbai – Vadodara – Ahmedabad, between Vadodara and Ahmedabad",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Ahmedabad%E2%80%93Mumbai_main_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "chennai-madurai",
+      "kind": "corridor",
+      "name": "Chennai – Villupuram – Tiruchirappalli main line",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Chennai_Egmore%E2%80%93Thanjavur_main_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "mumbai-chennai",
+      "kind": "corridor",
+      "name": "Mumbai – Pune – Solapur – Hyderabad and Chennai, beyond Pune",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mumbai%E2%80%93Chennai_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "delhi-amritsar",
+      "kind": "corridor",
+      "name": "Delhi – Amritsar, beyond Ludhiana",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Ambala%E2%80%93Attari_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "varanasi-east",
+      "kind": "corridor",
+      "name": "Delhi – Lucknow – Varanasi and Gorakhpur, beyond Lucknow",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Varanasi%E2%80%93Lucknow_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "kolkata-njp",
+      "kind": "corridor",
+      "name": "Kolkata – Malda – New Jalpaiguri, south of Malda",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Howrah%E2%80%93New_Jalpaiguri_line",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "warangal-vijayawada",
+      "kind": "corridor",
+      "name": "Kazipet – Khammam – Vijayawada",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Kazipet%E2%80%93Vijayawada_section",
+      "reason": "No train here has an OpenStreetMap route that could be both matched to track and checked against a schedule."
+    },
+    {
+      "id": "other-services",
+      "kind": "system",
+      "name": "Other mail, express, passenger and MEMU trains",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Indian_Railways",
+      "reason": "Most other lines are left out, including western Gujarat, western Rajasthan, Punjab branches, northern Bihar and upper Assam. This list is not complete."
+    },
+    {
+      "id": "hill-railways",
+      "kind": "system",
+      "name": "Darjeeling, Nilgiri, Kalka – Shimla and Matheran hill railways",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mountain_railways_of_India",
+      "reason": "Left out as mainly tourist lines."
+    },
+    {
+      "id": "surat-metro",
+      "kind": "system",
+      "name": "Surat Metro",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Surat_Metro",
+      "reason": "Under construction, with no passenger service."
+    },
+    {
+      "id": "mumbai-ahmedabad-hsr",
+      "kind": "corridor",
+      "name": "Mumbai – Ahmedabad high-speed line",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Mumbai%E2%80%93Ahmedabad_high-speed_rail_corridor",
+      "reason": "Under construction, with no passenger service."
+    },
+    {
+      "id": "freight-corridors",
+      "kind": "corridor",
+      "name": "Dedicated Freight Corridors",
+      "status": "omitted",
+      "source": "https://en.wikipedia.org/wiki/Dedicated_Freight_Corridor_Corporation_of_India",
+      "reason": "Freight only."
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { corridors } from './corridors.mjs';
+import { gaps } from './gaps.mjs';
 export const manifest = JSON.parse(readFileSync(new URL('./sources.json', import.meta.url)));
 // Reviewed 2026-12-26. Keys refer to evidence in sources.json. A route relation
 // represents one stopping pattern, while inventory IDs represent branches.
@@ -276,24 +278,28 @@ add("ikt","supplement-7875274", [["4",7875274]]);
 add("agt","supplement-2801731", [["1",2801731]]);
 add("agt","supplement-2802262", [["7",2802262]]);
 
+// Main intercity corridors, keyed to their dated evidence in sources.json.
+add('icr','vladivostok-sovetskaya-gavan', [['Владивосток – Советская Гавань',2323848]]);
+add('icr','khabarovsk-neryungri', [['Нерюнгри – Хабаровск','composed-khabarovsk-neryungri']]);
+add('icr','samara-novy-urengoy', [['Самара – Новый Уренгой','composed-samara-novy-urengoy']]);
+add('icr','samara-adler', [['Самара – Адлер',17633460]]);
+add('icr','kazan-adler', [['Казань – Адлер','composed-kazan-adler']]);
+add('icr','moscow-adler', [['Москва – Адлер',17601612]]);
+add('icr','saint-petersburg-adler', [['Санкт-Петербург – Адлер',17338862]]);
+add('icr','vorkuta-labytnangi', [['Воркута – Лабытнанги',18539076]]);
+add('icr','moscow-labytnangi', [['Москва – Лабытнанги',18533603]]);
+add('icr','grozny-volgograd', [['Волгоград – Грозный',17560631]]);
+add('icr','moscow-makhachkala', [['Москва – Дербент',17557654]]);
+add('icr','moscow-kazan', [['Москва – Казань',15814678]]);
+add('icr','saint-petersburg-belgorod', [['Санкт-Петербург – Белгород',17338632]]);
+add('icr','moscow-murmansk', [['Москва – Мурманск',1186671]]);
+
+// The release requires the 22 corridors. Networks that are not fully mapped stay outside
+// the audit and are listed in Sources with every other gap. Open works are audited.
+const audited = gaps.filter(({ category }) => category === 'construction');
 export const omissions = {
-  'Vladivostok–Sovetskaya Gavan': 'Both directional relations use freight-tagged tracks 755406383 and 997213836.',
-  'Irkutsk trams 1 and 3': 'Some platform nodes need review before they can be matched to the track.',
-  ...Object.fromEntries(Object.keys(manifest.pending).filter(id => !/^(Samara–|Kazan–Adler)/.test(id)).map(id =>
-    [id, ['Tram · Angarsk', 'Tram · Taganrog', 'Tram · Tomsk', 'Tram · Ulan-Ude'].includes(id)
-      ? 'Some routes are mapped. Remaining patterns need current operating evidence or continuous track and stops.' :
-      id.startsWith('Tram') ? 'Current tram patterns pending verification.' :
-      id.startsWith('Suburban') ? 'Full operator timetable and branch comparison pending.' :
-      'Current calendar and corresponding alignment unconfirmed.'])),
-  'Samara–Adler': '337/338 lacks matching geometry. 117/118 is a separate service.',
-  'Kazan–Adler': '385/386 lacks matching geometry.',
-  'Samara–Novy Urengoy': '143/144 lacks matching geometry.',
-  'Saint Petersburg tram 22': 'Opened after the extract date.',
-  'Moscow metro extensions': 'Line 16 and 17 works lack reviewed alignment.',
-  'Saint Petersburg metro extension': 'Line 6 works lack reviewed alignment.',
-  'Regional rail': 'Incomplete suburban operator calendar and stop review.',
-  'Surface tram': 'Municipal timetables and diversion review incomplete.',
-  'FPC': 'No complete current year-round service inventory.',
+  ...Object.fromEntries(corridors.filter(row => !row.trace).map(row => ['corridor-' + row.id, row.gap])),
+  ...Object.fromEntries(audited.map(({ id, reason }) => [id, reason.en])),
 };
 // Operator inventory at 2026-12-26. Keep these public branches independent
 // of the candidate relation list above, including where no geometry survives.
@@ -312,7 +318,7 @@ const branches = {
     ...from('Москва','Серов','Новороссийск','Владивосток','Абакан через Ачинск',
       'Абакан через Барнаул','Климов'),
     ...from('Иркутск','Абакан','Наушки'),
-    'Псков – Мурманск','Владивосток – Благовещенск','Комсомольск-на-Амуре – Тында',
+    'Псков – Мурманск','Владивосток – Благовещенск','Владивосток – Советская Гавань','Нерюнгри – Хабаровск','Самара – Новый Уренгой','Самара – Адлер','Казань – Адлер','Москва – Адлер','Санкт-Петербург – Адлер','Воркута – Лабытнанги','Москва – Лабытнанги','Волгоград – Грозный','Москва – Дербент','Москва – Казань','Санкт-Петербург – Белгород','Москва – Мурманск','Комсомольск-на-Амуре – Тында',
     'Хабаровск – Чегдомын','Красноярск – Абакан','Сургут – Москва',
   ],
   cr: [
@@ -366,13 +372,27 @@ export const expected = [
   ...Object.entries(branches).flatMap(([layer, names]) =>
     names.map(name => ({ id: layer + '-' + name, kind: 'branch' }))),
   { id: 'hsr-ВСМ · Саблино – Тосно', kind: 'construction' },
-  ...Object.keys(omissions).map(id => ({ id, kind: id.includes('–') ? 'corridor' :
-    id.includes('extension') ? 'construction' : 'system' })),
+  ...corridors.map(({ id, trace }) => ({ id: 'corridor-' + id, kind: 'corridor', trace })),
+  ...audited.map(({ id, category }) => ({ id, kind: category })),
 ];
 
 // Station and approach tracks explicitly traversed by the selected passenger
 // relations. Scope exceptions to a single pattern in this dated snapshot.
 export const stationTracks = {
+  17557654: [198106092,204207910,204233657,224636542,224709360,236990393,237001222,237003485,284618766,406373835,413754085,442714818,601723396,601723402,601723404,601740671,652399331,764269050,1109141637,1200836122,1246983266,1246983267,1247023681,1279704436],
+  1186671: [164836896,499361639,544869986,544869988,1076861001,1143654878,1219375633,1219375635,1232464489,1361411555,1393681043],
+  17338632: [164836897,303366499,327847617,489758604,558029775,663504499,663505633,665617621,795649996,795649997,1000011069,1036606487,1190404121,1190404122,1208137016,1208137026,1208137041,1218888801,1222118912,1222118921,1228942851,1228942852,1443672913,1443690833,1443690834,1443690835,1443690836],
+  15814678: [688893073],
+  17560631: [168575841,198106092,224771158,224777300,236981892,236982645,236984882,236984884,236984886,236990393,236992392,236998771,236998772,237001222,237003485,241641584,241646810,376404136,400403356,406373835,536470182,536471844,536555833,593628539,593628553,599799919,686498459,1200836122,1223829349,1245377263,1257564147,1257566950,1257571755,1279675858],
+  18533603: [147942241,149949210,149949211,149949215,219061261,237808495,237809295,237809298,258254123,259078006,396033138,419667498,464606925,473773304,491086096,492298754,539812786,543309126,543963851,544137879,548960229,753420364,779261535,973622402,973622406,1130913201,1131271408,1132593553,1254967081,1256552865,1256552870,1256558467,1270214135,1272482103,1280504172,1280504174,1299308376,1302221144,1308074882,1312580588,1312605730,1312623457,1350212065,1553157069],
+  18539076: [238607073,238607080,258254123,464606925,539812786,606328740,753420364,779261535,1239188047,1256552865,1256552870,1299487930,1300133897,1300178657,1302221148,1308074882,1350212065],
+  17338862: [128704376,164836897,243495973,1000011069,1004856503,1190404121,1190404122,1228942851,1228942852,1443672913,1443690833,1443690834,1443690835,1443690836],
+  17601612: [124238715],
+  'composed-kazan-adler': [51438266,124238715,237127306,241265157,245915479,1207126480,1227999414,1227999415,1227999417,1237879000,1255519820],
+  17633460: [124238715,237127306,592090658,807468170,1207126480,1227999414,1227999415],
+  'composed-samara-novy-urengoy': [197635601,197696591,197780140,197826582,197843382,293423627,317206783,335586319,372266930,409588103,472081821,493698385,533552948,570437640,745275534,966398718,1097404847,1097404885,1157812943,1157812944,1237883666,1244215882,1274848156,1299574757,1299577532,1299581315,1299583682,1304899715,1331388844,1332500925,1332500932,1419621189,1419659415],
+  'composed-khabarovsk-neryungri': [201250256,201269787,201390522,201390529,201390551,319369286,319369313,437302889,494212315,494356670,494365653,875993702,876124091,1034399196,1089638933,1089676307,1091373115,1169529460,1387408929,1387408933,1387408935,1393600228,1414916927,1414916929,1414956814,1414956815,1414985478,1443102984,1443102985,1443102997,1443103037],
+  2323848: [168588718,173922538,179914271,202518840,202562400,203322903,203322967,229644603,240227517,273403206,304770670,307563543,367986580,421983563,422000744,422007426,422007438,422020370,422020373,422020376,422020379,422020390,422020391,654040944,654040946,970892557,970894335,970894337,971246709,1125293762,1125293767,1125297614,1125297616,1125297617,1125297640,1125298777,1125300253,1125399760,1125399808,1126938050,1126938062,1126944817,1126944821,1126950148,1169529845,1228039489,1393836418,1394423588,1394423604,1394436088,1394436098,1394436110,1448439886,1460146119,1461657992,1461657996,1461658012,1461674361,1461674381],
   300990: [117604955,202029385,243497347,305667483,700072827,1238964495],
   1115319: [304260550,304334834,304341298,304341305,382805003,1094668738,1312106943],
   1115759: [275094823,276098116,290408230,373853905,373891008,374226121,374426091,467964222,467968961,1018986693,1028646680,1300620171,1300620178,1300773450,1301260373,1312113049],

@@ -7,6 +7,7 @@ import { encode, simplify, metres } from '../routes/geo.mjs';
 import { lineIndex } from '../routes/trace.mjs';
 import { audit, isPassenger } from './inventory.mjs';
 import { indexBoundary, inPolygons, match } from './routes.mjs';
+import { traceCorridor } from './corridors.mjs';
 import { figures, physicalTracks, stationKey } from './figures.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -72,6 +73,11 @@ function validate(input) {
     }
   }
   for (const line of input.borders ?? []) line.forEach(coordinate);
+  for (const { at, ring } of input.landOverlays ?? []) {
+    coordinate(at);
+    requireValue(ring.length >= 3, 'Invalid land overlay ring');
+    ring.forEach(coordinate);
+  }
   for (const { box, offset } of input.insets ?? []) {
     coordinate(box.slice(0,2)); coordinate(box.slice(2));
     requireValue(offset.length === 2 && offset.every(Number.isFinite), 'Invalid inset offset');
@@ -94,7 +100,9 @@ function trace(input, report) {
     for (const stop of stops) {
       requireValue(Object.hasOwn(input.places, stationKey(stop)), 'Unknown station ' + stationKey(stop));
     }
-    matches.push({ service, parts, stops });
+    const crosses = input.expected.some(row => row.trace?.borderGaps && row.trace.serviceId === service.id);
+    const whole = crosses ? match(service, candidates, { ...rules, boundaryPolygons: undefined }) : null;
+    matches.push({ service, parts, stops, source, whole });
     report.matches.push({ id: service.id, source, stops: stops.map(stationKey), parts: parts.length });
   }
   return matches;
@@ -145,6 +153,8 @@ function display(input, tracks) {
   const outline = points => encode(points.map(move), outlineUnit);
   return { move, data: {
     view, outlineUnit, land: rings.map(outline), borders: borders.map(outline),
+    ...(input.landOverlays?.length ? { landOverlays: input.landOverlays.map(({ at, ring, ...overlay }) =>
+      ({ ...overlay, at: move(at), ring: outline(ring) })) } : {}),
     insets: insets.map(({ name, box }) => ({ name, box: [...move(box.slice(0,2)), ...move(box.slice(2))] })),
     regions: input.regions.map(({ polygons, at, ...region }) => ({ ...region, at: move(at) })),
     systems: Object.fromEntries(Object.entries(input.systems ?? {}).map(([k,s]) => [k, { ...s, at: move(s.at) }])),
@@ -257,7 +267,7 @@ function render(input, matches, tracks, report) {
 }
 
 function emptyReport() {
-  return { eligible: false, audit: null, validation: [], issues: [], matches: [], figures: null };
+  return { eligible: false, audit: null, validation: [], issues: [], matches: [], corridors: [], figures: null };
 }
 
 export function compile(input) {
@@ -267,10 +277,21 @@ export function compile(input) {
     const matches = trace(input, report);
     const stopRows = new Map(input.expected.filter(row => row.kind === 'stop')
       .map(row => [row.id, row.stationId ?? row.id]));
-    const covered = matches.map(({ service, stops }) => {
+    // A corridor row with a trace is covered by its geometry, never by the claim alone.
+    const corridorRows = new Map(input.expected.filter(row => row.kind === 'corridor'
+      && Object.hasOwn(row, 'trace')).map(row => [row.id, row.trace]));
+    const covered = matches.map(match => {
+      const { service, stops } = match;
       const surviving = new Set(stops.flatMap(stop => [stationKey(stop), stop.id]));
-      return { ...service, inventoryIds: service.inventoryIds.filter(id =>
-        !stopRows.has(id) || surviving.has(stopRows.get(id))) };
+      return { ...service, inventoryIds: service.inventoryIds.filter(id => {
+        if (stopRows.has(id)) return surviving.has(stopRows.get(id));
+        if (!corridorRows.has(id)) return true;
+        const trace = corridorRows.get(id);
+        const path = traceCorridor(trace, match, input.rules.stopToleranceMetres ?? 150);
+        if (path) report.corridors.push({ id, serviceId: service.id, km: +path.km.toFixed(1), stops: trace.stops.length,
+          ...trace.borderGaps && { borderGaps: trace.borderGaps.length, outsideKm: +path.outsideKm.toFixed(1) } });
+        return !!path;
+      }) };
     }).filter(service => service.inventoryIds.length > 0);
     report.audit = audit(input.expected, covered, input.omissions);
     const blockers = new Set(input.expected.filter(e => ['system','corridor'].includes(e.kind))

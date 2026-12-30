@@ -11,6 +11,7 @@ from shapely.ops import unary_union
 root = Path(sys.argv[1])
 ids = set(json.loads(sys.argv[2]))
 platform_routes = set(json.loads(sys.argv[3])) if len(sys.argv) > 3 else set()
+reviewed = json.loads(Path(__file__).with_name("routes.json").read_text("utf8"))
 source = root / "russia-261201.osm.pbf"
 cache = root / "rail-relations.osm.pbf"
 if not cache.exists():
@@ -40,10 +41,34 @@ for r in osmium.FileProcessor(str(cache), osmium.osm.RELATION):
         stops.update(members)
     routes[r.id] = dict(tags=dict(r.tags), stops=members)
 
+# Extra ways of a relation, and services assembled from the ways of donor relations.
+extra = set()
+for key, route in [*reviewed["connectors"].items(), *reviewed["composed"].items()]:
+    for way in route["ways"]:
+        extra.add(way)
+        if key not in links.setdefault(way, []):
+            links[way].append(key)
+composed_names = {}
+donors = {}
+for key, route in reviewed["composed"].items():
+    for donor in route["donors"]:
+        donors.setdefault(donor, []).append(key)
+    routes[key] = dict(tags=dict(route="train", ref=route["ref"], to=route["to"],
+                                 operator=route["operator"], **{"from": route["from"]}),
+                       stops=[node for node, _ in route["stops"]])
+    composed_names.update(route["stops"])
+    stops.update(composed_names)
+for r in osmium.FileProcessor(str(cache), osmium.osm.RELATION) if donors else ():
+    for key in donors.pop(r.id, ()):
+        for m in r.members:
+            if m.type == "w" and not m.role.startswith("platform") and key not in links.setdefault(m.ref, []):
+                links[m.ref].append(key)
+assert not donors, f"Donor relations not found: {sorted(donors)}"
+
 nodes, ways = {}, []
 for obj in osmium.FileProcessor(str(cache)).with_locations():
     if obj.is_node() and obj.id in stops:
-        nodes[obj.id] = dict(name=obj.tags.get("name"), en=obj.tags.get("name:en"),
+        nodes[obj.id] = dict(name=obj.tags.get("name") or composed_names.get(obj.id), en=obj.tags.get("name:en"),
                              point=[obj.location.lon, obj.location.lat])
     if obj.is_way() and obj.id in links and obj.tags.get("railway") in (
             "rail", "tram", "subway", "light_rail", "construction", "funicular"):
@@ -51,6 +76,27 @@ for obj in osmium.FileProcessor(str(cache)).with_locations():
                          points=[[n.lon, n.lat] for n in obj.nodes],
                          tags={k: obj.tags[k] for k in ("railway", "service", "usage", "passenger")
                                if k in obj.tags}))
+
+# Relation members that the regional extract leaves out. Each keeps its recorded
+# nodes, and those nodes must already be located by the ways it joins.
+found = {w["id"] for w in ways}
+located = {n: p for w in ways for n, p in zip(w["nodeIds"], w["points"])}
+for key, member in reviewed["missingMembers"].items():
+    way = int(key)
+    assert way not in found, f"Member is in the extract: {way}"
+    if way not in links:
+        continue
+    assert links[way] == [str(s) for s in member["services"]], f"Review member {way}: {links[way]}"
+    ways.append(dict(id=way, serviceIds=links[way], nodeIds=member["nodes"],
+                     points=[located[n] for n in member["nodes"]], tags=member["tags"]))
+
+for w in ways:
+    if w["id"] in extra:
+        assert w["tags"]["railway"] == "rail" and w["tags"].get("usage") != "freight" \
+            and w["tags"].get("passenger") != "no", f"Not passenger track: {w['id']}"
+        extra.discard(w["id"])
+assert not extra, f"Extra ways not found: {sorted(extra)}"
+assert composed_names.keys() <= nodes.keys(), "Composed stop not found"
 
 # The December route 3481498 misses one mainline way after a track edit.
 # Its endpoints must coincide exactly with the two adjacent relation ways.

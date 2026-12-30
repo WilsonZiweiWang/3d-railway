@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D Railway Maps of China, Japan, the United States and Russia</title>
+<title>3D Railway Maps of Greater China, Japan, the United States, Russia, India, Canada, Germany, South Africa and Australia</title>
 <!-- For search engines and link previews, which don't run the script. Name the maps that can be seen. -->
-<meta name="description" content="Interactive 3D railway maps of mainland China, Hong Kong, Macau, Taiwan, Japan, the United States and Russia (preview), with high-speed, conventional, commuter, metro and tram lines on separate layers.">
-<meta property="og:title" content="3D Railway Maps of China, Japan, the United States and Russia">
-<meta property="og:description" content="Explore interactive 3D maps of railway networks in China, Japan, the United States and Russia, with high-speed, conventional, commuter, metro and tram lines on separate layers.">
+<meta name="description" content="Interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Explore high-speed, conventional, commuter, metro and tram lines on separate layers.">
+<meta property="og:title" content="3D Railway Maps of Greater China, Japan, the United States, Russia, India, Canada, Germany, South Africa and Australia">
+<meta property="og:description" content="Explore interactive 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wilsonziweiwang.github.io/3d-railway/">
 <meta property="og:image" content="https://wilsonziweiwang.github.io/3d-railway/screenshots/overview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Interactive full-screen 3D railway maps of mainland China, Hong Kong, Macau, Taiwan, Japan, the United States and Russia (preview). Explore high-speed, conventional, commuter, metro and tram networks, lines under construction, and separate rail layers. Fly to a region or city, toggle lines, pick a line to highlight it, pull the layers apart and watch animated trains.">
+<meta name="claude:search" content="Interactive full-screen 3D railway maps of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Explore high-speed, conventional, commuter, metro and tram networks, lines under construction, and separate rail layers. Fly to a region or city, toggle lines, pick a line to highlight it, pull the layers apart and watch animated trains.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,7 @@ header p b{color:var(--ink);font-weight:500}
 <h1 id="title">3D Railway Map</h1>
 <p><span id="subtitle"></span> <b id="asOf"></b></p>
 <p id="previewNotice" hidden role="status"></p>
-<noscript><p>These interactive 3D maps show the railways of mainland China, Hong Kong, Macau, Taiwan, Japan, the United States and Russia (preview). They need JavaScript: please turn it on and reload the page.</p></noscript>
+<noscript><p>These interactive 3D maps show the railways of Greater China, Japan, the United States, Russia, India (preview), Canada, Germany, South Africa (preview) and Australia. Enable JavaScript and reload to use the maps.</p></noscript>
 </header>
 
 <style>
@@ -434,8 +434,9 @@ const landMat=new THREE.MeshStandardMaterial({color:'#123d66',roughness:1});
 const segs=[];
 // Rings as one flat mesh. Its renderOrder keeps it first: from far away, depth can't tell the layers apart and the order decides what is on top.
 const shapeOf=r=>{const sh=new THREE.Shape();r.forEach(([lo,la],i)=>i?sh.lineTo(X(lo),-Z(la)):sh.moveTo(X(lo),-Z(la)));return sh};
-function addLand(rings,y){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,landMat);m.position.y=y;m.renderOrder=-2;scene.add(m)}
+function addLand(rings,y,material=landMat){if(!rings.length)return;const g=new THREE.ShapeGeometry(rings.map(shapeOf));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,material);m.position.y=y;m.renderOrder=-2;scene.add(m)}
 addLand(land,-.08);addLand(areas.flatMap(p=>p.rings),0);
+for(const {ring,color} of M.landOverlays??[])addLand([outline(ring)],0,new THREE.MeshStandardMaterial({color,roughness:1}));
 M.borders.map(outline).forEach(r=>{for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 land.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];segs.push(X(a[0]),0,Z(a[1]),X(b[0]),0,Z(b[1]))}});
 // Each inset's frame is drawn with the land's outlines.
@@ -562,6 +563,7 @@ sepEl.addEventListener('input',()=>{setSepK();applySep()});applySep();
 const lab=document.getElementById('labels');const LBL=[];
 for(const k in M.places){const p=M.places[k];if(!p[2])continue;const r=p[3];
   LBL.push({k,t:p[2],r,pr:r===0?0:r+1.5,p:[p[0],p[1]],on:false})}
+for(const {name,at} of M.landOverlays??[])LBL.push({k:null,t:name,r:0,pr:0,p:at,on:false});
 // An inset has its area's name on its frame.
 areas.filter(p=>!M.insets.some(x=>x.name===p.name)).forEach(p=>{LBL.push({k:null,t:p.name,r:'pv',pr:1,p:p.mid,on:false})});
 picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building;
@@ -570,7 +572,7 @@ picks.forEach(u=>{if(u.cat!=='uc')return;const b=M.lines[u.i].building;
 M.insets.forEach(x=>{LBL.push({k:null,t:x.name,r:'in',pr:.5,p:[x.box[0],x.box[3]],on:false})});
 LBL.forEach((o,i)=>{o.nth=i});LBL.sort((a,b)=>a.pr-b.pr);
 // Sets a label's text in the language on screen, and the width kept free for it. A map can say that its station names stay as they are.
-function setName(o){const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):r==='in'?tr('ui',o.t):M.stationNames==='en'?o.t:byKey!==o.k?byKey:tr('places',o.t);o.name=t;if(o.d)o.d.textContent=t;
+function setName(o){const r=o.r,byKey=tr('placeKeys',o.k),t=r==='pv'?tr('areas',o.t):r==='uc'?tr('short',o.t):r==='in'||(r===0&&o.k===null)?tr('ui',o.t):M.stationNames==='en'?o.t:byKey!==o.k?byKey:tr('places',o.t);o.name=t;if(o.d)o.d.textContent=t;
   o.w=r==='pv'||r==='in'?lw(t,8,14)+8:r==='uc'?lw(t,6.6,12.5)+6:lw(t,r<=1?8:7,r<=1?14.5:13.5)+6}
 // A label's element, made the first time it shows. Elements stay in the map's order, which decides what is on top.
 function addLabel(o){const d=document.createElement('div'),all=lab.children;d.className='lb '+(typeof o.r==='number'?'r'+o.r:o.r);if(o.c)d.style.setProperty('--c',o.c);d.textContent=o.name;d.nth=o.nth;
@@ -725,7 +727,7 @@ function step(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.
   if(runTrains){const wpp=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,stage.clientHeight);const a=trainAt.array;
     for(let i=0;i<trains.length;i++){const d=trains[i],k=i*16;let size=0;
       if(vis(d.grp)){d.t=(d.t+d.v*dt/d.len)%2;let u=d.closed?d.t%1:d.t;if(!d.closed&&u>1)u=2-u;u=Math.min(1,Math.max(0,u));
-        if(u===u){const p=d.track.at(u);a[k+12]=p[0];a[k+13]=d.layer.position.y;a[k+14]=p[1];size=Math.max(d.r,3*wpp)}}
+        if(u===u){const p=d.track.at(u);a[k+12]=p[0];a[k+13]=d.layer.position.y;a[k+14]=p[1];size=Math.max(d.r,(M.view.trainPixels??3)*wpp)}}
       a[k]=a[k+5]=a[k+10]=size}
     trainAt.needsUpdate=true}
   R.render(scene,cam);

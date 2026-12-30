@@ -1,6 +1,7 @@
-# Russia passenger preview
+# Russia passenger map
 
-Open [the preview](../../index.html?map=russia) locally or add
+The map covers 22 main intercity corridors and selected other passenger routes.
+Open [the map](../../index.html?map=russia) locally or add
 `?map=russia&lang=zh` or `?map=russia&lang=ja` to the served page.
 See [coverage and exclusions](coverage.md) before interpreting the figures.
 
@@ -11,8 +12,8 @@ Run from the repository root with several GB available in downloads and temporar
 
 ```sh
 node tools/russia/fetch.mjs
-node --test tests/russia-passenger.test.mjs
 node tools/passenger/build.mjs russia
+node --test tests/russia-gaps.test.mjs tests/russia-corridors.test.mjs tests/russia-passenger.test.mjs
 node tests/check-data.mjs
 ```
 
@@ -27,6 +28,24 @@ membership is shared by ID before matching.
 [tables.mjs](tables.mjs) lists the selected patterns, scoped track exceptions,
 operator gaps and branch IDs. The manifest distinguishes route evidence from
 unresolved leads. Edit these inputs and rerun fetch when changing selections.
+[corridors.mjs](corridors.mjs) lists the 22 main intercity corridors required
+for release. The compiler credits a corridor only when the named service's
+matched track passes its anchor stops in order. [gaps.mjs](gaps.mjs) lists the
+known gaps published in Sources.
+[routes.json](routes.json) adds reviewed ways to a relation (`connectors`) and
+assembles services that have no relation from the ways of donor relations
+(`composed`). Freight and `passenger=no` ways are rejected.
+
+After changing a selection, `node tools/russia/fetch.mjs --extract` rebuilds
+selected.json without downloading or verifying the inputs again. Two tools help
+to review a route. Neither can credit a corridor.
+
+```sh
+python tools/russia/route.py --find Тында    # named track nodes
+python tools/russia/route.py 2128031553 3257067926    # track between nodes
+node tools/russia/probe.mjs 17765869    # why a selected service does not match
+```
+
 The offline compiler reads downloads/russia/selected.json and writes
 downloads/russia/report.json plus the three scripts under data/russia.
 The fixture and published-asset tests also run without downloads.

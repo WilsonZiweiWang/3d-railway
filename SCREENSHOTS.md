@@ -2,7 +2,7 @@
 
 [Back to the README](README.md) · [Live map](https://wilsonziweiwang.github.io/3d-railway/)
 
-[China](#china) · [Japan](#japan) · [United States](#united-states)
+[China](#china) · [Japan](#japan) · [United States](#united-states) · [Russia](#russia)
 
 ## China
 
@@ -24,6 +24,6 @@
 
 ![The United States railway network, layers and key figures](screenshots/us.png)
 
-## Russia preview
+## Russia
 
-![Selected Russian passenger routes, layers and mapped operating figures](screenshots/russia.png)
+![Russia's main intercity corridors, layers and key figures](screenshots/russia.png)

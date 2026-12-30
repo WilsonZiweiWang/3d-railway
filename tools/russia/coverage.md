@@ -1,14 +1,14 @@
-# Russia coverage on 27 December 2026
+# Russia coverage on 29 December 2026
 
-This direct-link preview contains **51,975.9 km** of mapped operating track
-and **3,944 operating stations**. These figures cover 310 matched patterns
-grouped into 303 lines including one construction section. Opposite tracks
+The map contains **60,674.7 km** of mapped operating track
+and **4,144 operating stations**. These figures cover 324 matched patterns
+grouped into 317 lines including one construction section. Opposite tracks
 with distinct alignments count separately. Shared geometric edges count once.
 
 | Layer | Lines | Comparison with service evidence |
 | --- | ---: | --- |
 | High speed | 1 | Five southbound Sapsan patterns cover nine distinct calls between Санкт-Петербург-Главный and Москва-Октябрьская. Holiday extras 763/764 are excluded. |
-| Intercity | 40 | Includes Rossiya, Burevestnik and additional services to Arkhangelsk, Petrozavodsk, the Urals and Zabaykalsk. RZD announced 627 long-distance pairs in the 2024–27 timetable. The mapped patterns cover part of that inventory. |
+| Intercity | 54 | Covers all 22 approved main corridors. Includes Rossiya, Burevestnik and additional services to Arkhangelsk, Petrozavodsk, the Urals and Zabaykalsk. RZD announced 627 long-distance pairs in the 2024–27 timetable. The mapped patterns cover part of that inventory. |
 | Regional and suburban | 150 | Includes all four Moscow diameters, the 31-stop central circle, city-to-airport trains, and expanded coverage around Saint Petersburg, Sakhalin, Bashkortostan, Altai, Perm, Kuban, Astrakhan, Saratov and the Central Black Earth region. |
 | Metro | 30 | Moscow 17 including branches 4/4А and the five open Line 17 stations, Saint Petersburg 6, Samara 1, Nizhny Novgorod 2, Kazan 1, Yekaterinburg 1, Novosibirsk 2. |
 | Other urban | 81 | Two Volgograd Metrotram branches, tram lines including Krasnodar, Achinsk, Krasnoyarsk, Pyatigorsk and Ufa, and the Vladivostok public funicular. Tomsk, Taganrog, Angarsk, Irkutsk and Ulan-Ude have partial tram coverage. |
@@ -20,10 +20,11 @@ Operator maps, notices and published schedules establish corridors. The
 1 December 2026 OSM snapshot supplies representative directional stop lists
 and geometry. Individual calls, days of operation and all variants have not
 been independently verified. See [the source register](sources.json) for
-operator and corridor links. The build reports **87 unresolved inventory
-entries**, including city systems and operator-wide checks that remain
-open even where some routes are mapped. The preview stays hidden from the
-normal selector while these major gaps remain.
+operator and corridor links. [The gap register](gaps.mjs) lists every known gap
+and is published in Sources in English, Chinese and Japanese. It has 98
+entries, including 73 networks that are not fully mapped and two construction
+projects. The release requires the 22 main intercity corridors, and all of them
+are traced. The other gaps do not block it. Russia is listed in the map selector.
 Selected services to Minsk, Vitebsk, Ulaanbaatar and Dushanbe are mapped
 between their first and last matched stops in Russia. Track beyond those
 stops and other international services still need coverage review.
@@ -31,9 +32,29 @@ The manually maintained branch inventory detects lost selections during a
 rebuild. It cannot establish national completeness or detect services that
 were never recorded there.
 
-Samara–Adler 337/338, Kazan–Adler 385/386 and Samara–Novy Urengoy 143/144 lack
-matching service paths. Both Vladivostok–Sovetskaya Gavan relations
-contain freight-tagged ways 755406383 and 997213836. Irkutsk tram 4 is mapped
+Samara–Adler is shown by the mapped route of train 117Й. Kazan–Adler 385/386,
+Samara–Novy Urengoy 143/144 and Khabarovsk–Neryungri 325/326 have no OSM
+relation. Their timetable stops are joined along the member ways of other
+passenger trains, as recorded in [routes.json](routes.json).
+Vladivostok–Sovetskaya Gavan avoids freight-tagged ways 755406383 and
+997213836. Its calls at Селихин and Дюанка are left out because their recorded
+stops are on sidings reached through freight-tagged track. The halts 165 км and
+177 км on Vorkuta–Labytnangi come from the OSM relation and are absent from the
+current 353Я timetable.
+
+Moscow–Makhachkala uses the Moscow–Derbent train 085В, which crosses about
+95 km of Kazakhstan. The owner approved two empty stretches for this corridor
+only: Кайсацкая–Эльтон and Эльтон–Верхний Баскунчак. The compiler requires the
+whole track, including the part abroad, to be unbroken and rejects any other or
+extra break. Way 224634132, a 19 m bridge in Kazakhstan that the Russia extract
+omits, is restored from its OSM record for that check. It is not drawn.
+
+Ten of the 83 included federal subjects have no mapped station: Altai Republic,
+Chukotka, Ingushetia, Ivanovo, Kamchatka, Karachay-Cherkessia, Kurgan, Magadan,
+Nenets and Tuva. This compares station points with the unsimplified Natural
+Earth polygons. Eighteen coastal and border stations fall outside them.
+
+Irkutsk tram 4 is mapped
 from the relation's boarding platforms. Other Irkutsk tram patterns still
 need stop or alignment checks. Kazan tram 1 has an endpoint discrepancy.
 Saint Petersburg tram 22 opened after the extract.
@@ -63,7 +84,7 @@ airport-internal shuttles and proposed lines.
   relation's member list to its position on the loop. The duplicate
   inbound Баня member is kept only on the return leg.
   [Boarding direction](https://ru.wikiroutes.info/stops/263978)
-  Of 3,944 station labels, 463 have a separate Latin-script name.
+  Of 4,144 station labels, 466 have a separate Latin-script name.
   Latin spellings from OSM have incomplete operator verification.
 - Each track exception in the stationTracks table is limited to its listed
   passenger relation. The through or terminal tracks tagged yard at Tver,

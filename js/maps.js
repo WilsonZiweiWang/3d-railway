@@ -5,7 +5,12 @@ const RailMaps = (() => {
     { id: 'china', name: 'Mainland China, Hong Kong, Macau and Taiwan', short: 'Greater China', folder: 'data/china', routeFile: 'data/china/routes.js', languages: ['zh', 'ja'] },
     { id: 'japan', name: 'Japan', short: 'Japan', folder: 'data/japan', languages: ['ja', 'zh'] },
     { id: 'us', name: 'United States', short: 'United States', folder: 'data/us', languages: ['zh', 'ja'] },
-    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'], preview: true, listed: true }
+    { id: 'russia', name: 'Russia', short: 'Russia', folder: 'data/russia', languages: ['zh', 'ja'] },
+    { id: 'australia', name: 'Australia', short: 'Australia', folder: 'data/australia', languages: ['ja', 'zh'] },
+    { id: 'canada', name: 'Canada', short: 'Canada', folder: 'data/canada', languages: ['zh', 'ja'] },
+    { id: 'germany', name: 'Germany', short: 'Germany', folder: 'data/germany', languages: ['zh', 'ja'] },
+    { id: 'south-africa', name: 'South Africa', short: 'South Africa', folder: 'data/south-africa', languages: ['zh', 'ja'], preview: true, listed: true },
+    { id: 'india', name: 'India', short: 'India', folder: 'data/india', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },
@@ -174,7 +179,7 @@ const RailMaps = (() => {
     const left = width / 2 - west * focal / view.whole.distance;
     if (fit <= view.whole.distance && width > 900 && left > panel) return view;
     const tilt = view.whole.tilt;
-    const distance = Math.max(12000, fit);
+    const distance = Math.max(view.mobileMinDistance ?? 12000, fit);
     const [lon, lat] = view.origin;
     const at = [lon - panel * distance / (2 * focal * view.scale[0]),
       lat - 85 * distance / focal / view.scale[1] / Math.cos(tilt)];

@@ -1,0 +1,24 @@
+{
+  "snapshot": { "start": "20261226", "end": "20270125", "asOf": "26 December 2026", "version": "latest-free-20261226" },
+  "downloads": [
+    {
+      "file": "timetable.zip",
+      "url": "https://download.gtfs.de/germany/free/latest-shapes.zip",
+      "sha256": "faf463482f6aa9f478dce8a1bb139da11ecc4b74486a6597111164fa6ddaf40e",
+      "terms": "Timetable: DELFI e.V. via GTFS.DE, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Shapes: © OpenStreetMap contributors via GTFS.DE, ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/",
+      "note": "The address always serves the newest feed, so a later download will not match. Keep the pinned file to repeat this build."
+    },
+    {
+      "file": "boundary.json",
+      "query": "[out:json][timeout:180][date:\"2026-12-26T00:00:00Z\"];rel(51477);out geom;",
+      "sha256": "fa33a4a0bf9a017cb2cc3dc9a693b694ed657e13e4f75f1c2d34505c022f2345",
+      "terms": "National boundary: © OpenStreetMap contributors, ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    {
+      "file": "states.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_admin_1_states_provinces.geojson",
+      "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
+      "terms": "Natural Earth 1:10m states and provinces, release 5.1.1, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ]
+}
