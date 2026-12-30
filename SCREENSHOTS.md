@@ -2,7 +2,7 @@
 
 [Back to the README](README.md) · [Live map](https://wilsonziweiwang.github.io/3d-railway/)
 
-[China](#china) · [Japan](#japan) · [United States](#united-states)
+[China](#china) · [Japan](#japan) · [United States](#united-states) · [Russia](#russia)
 
 ## China
 
