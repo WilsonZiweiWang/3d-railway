@@ -60,7 +60,7 @@ def polygons(items):
     return [[[[round(v, 5) for v in p] for p in ring] for ring in part]
             for part in parts if max(p[1] for p in part[0]) > -40]
 
-areas = {"gauteng": ["ZA-GT", "ZA-NW"], "western-cape": ["ZA-WC"], "kwazulu-natal": ["ZA-NL"], "eastern-cape": ["ZA-EC"]}
+areas = {"gauteng": ["ZA-GT", "ZA-NW"], "western-cape": ["ZA-WC"], "kwazulu-natal": ["ZA-NL"]}
 assert len(land) == 9, sorted(land)
 data = dict(
     date="2026-12-01",

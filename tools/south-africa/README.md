@@ -33,6 +33,7 @@ Track rules live in `services.mjs`:
 
 - `connectors` fill gaps in OpenStreetMap's route relations.
 - `stationTracks` are the only sidings or yard tracks a passenger line may use.
+- A line whose stops no source lists carries "(stops unconfirmed)" in its name.
 - `reversals` are dead-end stations where trains turn back.
 
 ## Attribution

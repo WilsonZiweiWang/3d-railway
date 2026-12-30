@@ -41,10 +41,10 @@
       "scope": "Transport minister: 57 daily trips Mabopane–Pretoria and 24 Mabopane–Belle Ombre. Soshanguve and Wonderboom need work before trains call."
     },
     "lenasia": {
-      "date": "2026-08-28",
-      "url": "https://prasaai.co.za/gauteng/timetable",
+      "date": "2026-12-22",
+      "url": "https://nexttrain.co.za/routes/johannesburg-to-lenz.html",
       "operating": true,
-      "scope": "Mirror's summary of a ministerial reply: limited Lenasia–Johannesburg service since 30 May 2026, no timetable published."
+      "scope": "Next Train timetable effective 22 December 2026. Its stops match Metrorail's statement of 30 May 2026, when trains returned to Lenasia: https://www.logisticsbusinessafrica.co.za/south-africas-lenasia-metrorail-service-reopens-after-nearly-six-years/"
     },
     "western-cape": {
       "date": "2026-12-11",
@@ -102,9 +102,9 @@
     },
     "crossmoor": {
       "date": "2026-12-07",
-      "url": "https://www.sanews.gov.za/south-africa/prasa-installs-signalling-kzn-paving-way-more-frequent-trains",
+      "url": "https://nexttrain.co.za/routes/durban-to-crossmoor.html",
       "operating": true,
-      "scope": "Government news: 16 trains a day at present and new signalling Crossmoor–Havenside. No list of stops."
+      "scope": "Stops: Next Train timetable effective 5 October 2026. Running: government news of 7 December 2026, 16 trains a day and new signalling Crossmoor–Havenside: https://www.sanews.gov.za/south-africa/prasa-installs-signalling-kzn-paving-way-more-frequent-trains"
     },
     "eastern-cape": {
       "date": "2026-10-28",
@@ -114,9 +114,9 @@
     },
     "kariega": {
       "date": "2026-05-11",
-      "url": "https://prasaai.co.za/east-london/timetable",
+      "url": "https://pmg.org.za/committee-question/39170/",
       "operating": true,
-      "scope": "Mirror's summary of a ministerial reply: three trains a day Gqeberha–Kariega, no timetable published."
+      "scope": "Transport minister, reply to Parliament: Gqeberha–Kariega has gone from one to three services a day, with an off-peak service added in February 2026. It gives no list of stops. No later notice of a suspension was found on 29 December 2026."
     },
     "intercity": {
       "date": "2026-12-15",
