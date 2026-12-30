@@ -76,7 +76,11 @@ RailMaps.addLanguage('zh', {
     'Russia': '俄罗斯',
     'Canada': '加拿大',
     'Germany': '德国',
+    'France': '法国',
+    'Italy': '意大利',
     'South Africa': '南非',
+    'Mexico': '墨西哥',
+    'Brazil': '巴西',
     'India': '印度'
   }
 });

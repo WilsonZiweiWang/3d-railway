@@ -179,3 +179,18 @@ test('documented loss of all stop-only references keeps surviving domestic track
   assert.deepEqual(result.report.audit.missing, ['b','future','paused']);
   assert.ok(load(result).lines.some(line => line.name === 'slow'));
 });
+
+test('optional city labels are drawn and translated without counting as stations', () => {
+  const input = fixture(), plain = load(compile(input));
+  assert.equal(plain.stationNames, 'en');
+  input.cityLabels = [{ name: 'Big City', point: [...input.places.a.point] }];
+  assert.match(compile(input).report.validation.join(), /Missing zh name of Big City/);
+  input.text.zh.places = { 'Big City': '大城' };
+  input.text.ja.places = { 'Big City': '大都市' };
+  const result = compile(input), map = load(result);
+  assert.deepEqual(map.places['city-1'].slice(2), ['Big City', 1]);
+  assert.equal(map.stationNames, undefined);
+  assert.deepEqual(map.figures, plain.figures);
+  assert.deepEqual(map.lines, plain.lines);
+  assert.match(result.files['zh.js'], /大城/);
+});

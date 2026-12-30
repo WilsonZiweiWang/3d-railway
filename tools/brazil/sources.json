@@ -1,0 +1,276 @@
+{
+  "asOf": "2026-12-29",
+  "downloads": [
+    {
+      "path": "brazil/brazil-261229.osm.pbf",
+      "url": "https://download.geofabrik.de/south-america/brazil/brazil-261229.osm.pbf",
+      "bytes": 2127260742,
+      "md5": "e644f6118373894e20bd6bad55739170",
+      "sha256": "5d0f035df435622eda522266a7594f990b00d9f055f29d4df76eed3c33740c40",
+      "terms": "© OpenStreetMap contributors via Geofabrik, 2026-12-29. Derived database under ODbL 1.0 https://www.openstreetmap.org/copyright"
+    },
+    {
+      "path": "brazil/ne_10m_admin_1_states_provinces.zip",
+      "url": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip",
+      "sha256": "efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05",
+      "terms": "Natural Earth 1:10m first-order boundaries, public domain https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ],
+  "use": "Timetables, maps, notices and news were read only to confirm facts. None is redistributed. \"stops\" names a second page read for the stop order.",
+  "evidence": {
+    "efvm": {
+      "date": "2026-12-29",
+      "url": "https://vale.com/pt/trem-de-passageiros/efvm",
+      "operating": true,
+      "scope": "Vale's page, read 29 December 2026: daily regular daytime trains all year over 664 km, with timetable images for P001, P002 and the Itabira branch. The night trains of January, July and December are seasonal and left out."
+    },
+    "efc": {
+      "date": "2026-12-29",
+      "url": "https://vale.com/pt/trem-de-passageiros/efc",
+      "operating": true,
+      "scope": "Vale's page, read 29 December 2026: 861 km and 15 stops between São Luís and Parauapebas.",
+      "stops": "https://pt.wikipedia.org/wiki/Estrada_de_Ferro_Caraj%C3%A1s"
+    },
+    "sp-network": {
+      "date": "2026-12-29",
+      "url": "https://trilhos.motiva.com.br/viamobilidade8e9/mapas/",
+      "operating": true,
+      "scope": "Motiva's network page listing the stations of lines 1 to 5, 7 to 13 and 15 in order, read 29 December 2026."
+    },
+    "sp-metro": {
+      "date": "2026-12-23",
+      "url": "https://anptrilhos.org.br/saiba-como-serao-as-operacoes-em-metros-e-trens-no-natal-e-no-reveillon-pelo-pais/",
+      "operating": true,
+      "scope": "Holiday service of 23 December 2026 for Metrô, Line 17, Line 7, MetrôRio, Metrô-DF, Metrofor, the Salvador VLT and Trensurb."
+    },
+    "sp-6": {
+      "date": "2026-11-02",
+      "url": "https://diariodotransporte.com.br/2026/11/02/estacoes-brasilandia-e-itaberaba-hospital-vila-penteado-da-linha-6-laranja-tem-entregas-adiadas-para-fim-de-2026/",
+      "operating": true,
+      "scope": "Six stations have run in assisted operation since July 2026. ARTESP says Brasilândia and Itaberaba were still unopened.",
+      "stops": "https://viva.com.br/noticias/metro-de-sp-inicia-operacao-da-linha-6-laranja-veja-como-vai-funcionar.html"
+    },
+    "sp-17": {
+      "date": "2026-09-29",
+      "url": "https://www.metro.sp.gov.br/2026/09/29/metro-amplia-horario-da-linha-17-ouro-a-partir-desta-quarta-feira-30/",
+      "operating": true,
+      "scope": "Longer hours on Line 17 from 30 September 2026. The Washington Luís branch opened on 30 June with a shuttle from Brooklin Paulista.",
+      "stops": "https://www.metro.sp.gov.br/2026/06/30/governo-de-sp-entrega-estacao-washington-luis-e-amplia-operacao-transitoria-da-linha-17-ouro-do-metro/"
+    },
+    "sp-7": {
+      "date": "2026-12-29",
+      "url": "https://www.tictrens.com.br/linha7-rubi",
+      "operating": true,
+      "scope": "TIC Trens page with the Line 7 stations, read 29 December 2026."
+    },
+    "sp-8": {
+      "date": "2026-12-29",
+      "url": "https://trilhos.motiva.com.br/viamobilidade8e9/mapas/",
+      "operating": true,
+      "scope": "ViaMobilidade page with the stations of lines 8 and 9, read 29 December 2026."
+    },
+    "sp-10": {
+      "date": "2026-12-29",
+      "url": "https://www.cptm.sp.gov.br/cptm/sua-viagem/linhas-e-estacoes/",
+      "operating": true,
+      "scope": "CPTM station list for Line 10, read 29 December 2026."
+    },
+    "sp-11": {
+      "date": "2026-12-29",
+      "url": "https://www.triviatrens.com.br/linhas?linha=11",
+      "operating": true,
+      "scope": "Trivia Trens station lists for lines 11, 12, 13 and Expresso Aeroporto, read 29 December 2026."
+    },
+    "gru": {
+      "date": "2026-09-30",
+      "url": "https://www.gazetasp.com.br/cotidiano/aeromovel-que-liga-cptm-ao-aeroporto-de-guarulhos-amplia-operacao-e-passa-a-funcionar-por-20-horas/",
+      "operating": true,
+      "scope": "AeroGRU carries passengers from 4:00 to midnight since 27 September 2026, between the Line 13 station and terminals 1, 2 and 3. The audit court described it as assisted operation in May 2026.",
+      "stops": "https://portal.tcu.gov.br/imprensa/noticias/tcu-analisa-sistema-de-conexao-rapida-do-aeroporto-de-guarulhos"
+    },
+    "santos": {
+      "date": "2026-05-08",
+      "url": "https://www.santos.sp.gov.br/?q=node%2F171768",
+      "operating": true,
+      "scope": "Full hours on the Conselheiro Nébias – Valongo section from 11 May 2026, with 12 stops.",
+      "stops": "https://emtu.sp.gov.br/emtu/redes-de-transporte/corredores-terminais/vlt-da-baixada-santista/estacoes-do-vlt.fss"
+    },
+    "santos-centro": {
+      "date": "2026-05-08",
+      "url": "https://www.santos.sp.gov.br/?q=node%2F171768",
+      "operating": true,
+      "scope": "Full hours on the Conselheiro Nébias – Valongo section from 11 May 2026, with 12 stops. The two directions use different streets.",
+      "stops": "https://pt.wikipedia.org/wiki/VLT_da_Baixada_Santista"
+    },
+    "metrorio": {
+      "date": "2026-12-29",
+      "url": "https://www.metrorio.com.br/VadeMetro/MapaInterativo",
+      "operating": true,
+      "scope": "MetrôRio station lists for lines 1, 2 and 4, read 29 December 2026."
+    },
+    "trensrj": {
+      "date": "2026-12-29",
+      "url": "https://trensrj.com.br/pt/mapa-de-linhas",
+      "operating": true,
+      "scope": "TrensRJ network map and branch page, read 29 December 2026. A notice of 18 December confirms Guapimirim trains."
+    },
+    "vltrio": {
+      "date": "2026-12-29",
+      "url": "https://trilhos.motiva.com.br/vltrio/mapas/",
+      "operating": true,
+      "scope": "VLT Carioca stops for lines 1 to 4, read 29 December 2026."
+    },
+    "bonde": {
+      "date": "2026-10-28",
+      "url": "https://www.riotur.rio/o-que-fazer/bondinho-de-santa-teresa",
+      "operating": true,
+      "scope": "City tourism agency: daily trams to Largo das Neves and Dois Irmãos."
+    },
+    "silvestre": {
+      "date": "2026-08-03",
+      "url": "https://travel.com.br/novidades/bondes-santa-teresa-ramal-silvestre/",
+      "operating": true,
+      "scope": "After tests from 11 June 2026 the Silvestre branch runs regularly, four trips each weekday, citing the state transport department.",
+      "stops": "https://diariodotransporte.com.br/2026/06/11/bondes-de-santa-teresa-voltam-a-circular-ate-o-silvestre-apos-mais-de-20-anos-de-interrupcao/"
+    },
+    "metrobh": {
+      "date": "2026-12-01",
+      "url": "https://www.agenciaminas.mg.gov.br/noticia/ultimo-dos-24-novos-trens-do-metro-da-rmbh-esta-a-caminho-do-brasil",
+      "operating": true,
+      "scope": "State news: Line 1 runs to Novo Eldorado, and Line 2 runs between Nova Suíça and Amazonas.",
+      "stops": "https://pt.wikipedia.org/wiki/Metr%C3%B4_de_Belo_Horizonte"
+    },
+    "metrodf": {
+      "date": "2026-12-07",
+      "url": "https://www.metro.df.gov.br/duvidas-frequentes",
+      "operating": true,
+      "scope": "Metrô-DF: 27 operating stations on a Y from Central to Ceilândia and Samambaia. The March 2026 report lists them."
+    },
+    "metrobahia": {
+      "date": "2026-12-29",
+      "url": "https://trilhos.motiva.com.br/metrobahia/mapas/",
+      "operating": true,
+      "scope": "Metrô Bahia network map with the stations of lines 1 and 2, read 29 December 2026."
+    },
+    "ctb": {
+      "date": "2026-12-23",
+      "url": "https://www.ba.gov.br/trilhos/noticias/2026-12/1135/vlt-tera-horario-especial-de-funcionamento-nos-dias-24-e-31-de-dezembro",
+      "operating": true,
+      "scope": "CTB: 13 boarding points from São Joaquim to Ara Ketu, including Calçada. CTB gives 10.7 km. A 22 October report names the 13.",
+      "stops": "https://bahia.ba/salvador/vlt-de-salvador-completa-100-dias-veja-horarios-e-paradas/"
+    },
+    "metrofor": {
+      "date": "2026-12-23",
+      "url": "https://anptrilhos.org.br/saiba-como-serao-as-operacoes-em-metros-e-trens-no-natal-e-no-reveillon-pelo-pais/",
+      "operating": true,
+      "scope": "Holiday times for the four Fortaleza lines, both Sobral lines and Cariri.",
+      "stops": "https://pt.wikipedia.org/wiki/Metr%C3%B4_de_Fortaleza"
+    },
+    "sobral": {
+      "date": "2026-12-23",
+      "url": "https://anptrilhos.org.br/saiba-como-serao-as-operacoes-em-metros-e-trens-no-natal-e-no-reveillon-pelo-pais/",
+      "operating": true,
+      "scope": "Holiday times for both Sobral lines.",
+      "stops": "https://pt.wikipedia.org/wiki/VLT_de_Sobral"
+    },
+    "cariri": {
+      "date": "2026-12-23",
+      "url": "https://anptrilhos.org.br/saiba-como-serao-as-operacoes-em-metros-e-trens-no-natal-e-no-reveillon-pelo-pais/",
+      "operating": true,
+      "scope": "Holiday times for the Cariri VLT.",
+      "stops": "https://pt.wikipedia.org/wiki/VLT_do_Cariri"
+    },
+    "teresina": {
+      "date": "2026-10-05",
+      "url": "https://www.pi.gov.br/metro-de-teresina-tem-viagens-gratuitas-em-horarios-de-pico-e-vai-atender-40-mil-passageiros-com-obras-de-modernizacao/",
+      "operating": true,
+      "scope": "State timetable for both branches, Itararé and Todos os Santos, with times at every station."
+    },
+    "natal": {
+      "date": "2026-12-29",
+      "url": "https://www.gov.br/cbtu/pt-br/servicos/cbtu-natal/horarios-e-linhas",
+      "operating": true,
+      "scope": "CBTU timetable with through trains to Ceará-Mirim and Nísia Floresta, read 29 December 2026. It includes Soledade and Nova Natal, opened on 21 December."
+    },
+    "joaopessoa": {
+      "date": "2026-08-14",
+      "url": "https://www.gov.br/cbtu/pt-br/servicos/cbtu-joao-pessoa/horarios-e-linhas",
+      "operating": true,
+      "scope": "CBTU timetable Cabedelo – Santa Rita, 13 stations."
+    },
+    "recife": {
+      "date": "2026-12-29",
+      "url": "https://www.gov.br/cbtu/pt-br/servicos/cbtu-recife/horarios-e-linhas",
+      "operating": true,
+      "scope": "CBTU Recife page with both VLT timetables, read 29 December 2026.",
+      "stops": "https://pt.wikipedia.org/wiki/Metr%C3%B4_do_Recife"
+    },
+    "maceio": {
+      "date": "2026-12-29",
+      "url": "https://www.gov.br/cbtu/pt-br/servicos/cbtu-maceio/horarios-e-linhas",
+      "operating": true,
+      "scope": "CBTU timetable in force from 4 August, read 29 December 2026. It shows separate rail sections Lourenço de Albuquerque – Bebedouro and Bom Parto – Jaraguá."
+    },
+    "trensurb": {
+      "date": "2026-12-23",
+      "url": "https://anptrilhos.org.br/saiba-como-serao-as-operacoes-em-metros-e-trens-no-natal-e-no-reveillon-pelo-pais/",
+      "operating": true,
+      "scope": "Trensurb holiday service. The December 2026 service charter lists 22 stations.",
+      "stops": "https://www.gov.br/trensurb/pt-br/servicos/carta_de_servicos_ao_usuario_2026_rev11.pdf/%40%40display-file/file#page=20"
+    },
+    "efc-posts": {
+      "date": "2026-12-29",
+      "url": "http://www.estacoesferroviarias.com.br/carajas/indice.htm",
+      "operating": false,
+      "scope": "Published kilometre posts of the Carajás stops, used only to place stops that OpenStreetMap lacks."
+    },
+    "metrorio-weekend": {
+      "date": "2026-12-23",
+      "url": "https://diariodorio.com/cultura/2026/12/23/metrorio-tera-horarios-especiais-no-natal-e-fim-de-semana-veja-como-sera-a-operacao.html",
+      "operating": true,
+      "scope": "Weekend Line 2 trains run Pavuna – General Osório. Weekday trains run Pavuna – Botafogo."
+    },
+    "aeromovel": {
+      "date": "2026-12-29",
+      "url": "https://www.gov.br/trensurb/pt-br/assuntos/noticias/sistema-aeromovel-da-trensurb-entra-em-fase-de-reconstrucao",
+      "operating": false,
+      "scope": "Trensurb: Aeromóvel under reconstruction."
+    },
+    "corcovado": {
+      "date": "2026-12-29",
+      "url": "https://www.gov.br/icmbio/pt-br/acesso-a-informacao/concessao-de-servicos-de-apoio-a-visitacao/trem-corcovado-1",
+      "operating": false,
+      "scope": "Visitor concession in Tijuca National Park."
+    },
+    "curitiba-morretes": {
+      "date": "2026-12-29",
+      "url": "https://www.parana.pr.gov.br/aen/Noticia/Trem-turistico-da-Serra-do-Mar-celebra-5-milhoes-de-passageiros-nesta-sexta-feira",
+      "operating": false,
+      "scope": "State news agency: tourist train."
+    },
+    "santos-historic": {
+      "date": "2026-12-29",
+      "url": "https://www.santos.sp.gov.br/?q=noticia%2Flinha-de-bonde-de-santos-comemora-25-anos",
+      "operating": false,
+      "scope": "City: tourist tram line."
+    },
+    "expresso-turistico": {
+      "date": "2026-12-29",
+      "url": "https://www.cptm.sp.gov.br/cptm/noticias/",
+      "operating": false,
+      "scope": "CPTM: tourist trains, separate from the commuter lines."
+    },
+    "maria-fumaca": {
+      "date": "2026-12-29",
+      "url": "https://maceio.al.gov.br/noticias/dmtt/bilhetagem-eletronica-chega-ao-vlt-de-maceio-com-integracao-ao-cartao-vamu-mobilidade",
+      "operating": false,
+      "scope": "City: tourist steam train, separate from the VLT."
+    },
+    "funiculars": {
+      "date": "2024-07-22",
+      "url": "https://www.cms.ba.gov.br/noticias/22-07-2024-ouvidoria-da-camara-solicita-laudos-dos-planos-inclinados-de-salvador",
+      "operating": false,
+      "scope": "Municipal inclines in Salvador."
+    }
+  }
+}

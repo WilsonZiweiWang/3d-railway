@@ -78,6 +78,10 @@ function validate(input) {
     requireValue(ring.length >= 3, 'Invalid land overlay ring');
     ring.forEach(coordinate);
   }
+  for (const { name, point } of input.cityLabels ?? []) {
+    coordinate(point);
+    for (const lang of ['zh', 'ja']) requireValue(named(text[lang].places?.[name]), 'Missing ' + lang + ' name of ' + name);
+  }
   for (const { box, offset } of input.insets ?? []) {
     coordinate(box.slice(0,2)); coordinate(box.slice(2));
     requireValue(offset.length === 2 && offset.every(Number.isFinite), 'Invalid inset offset');
@@ -234,6 +238,15 @@ function render(input, matches, tracks, report) {
     lines.push(line);
   }
 
+  // Optional city names. A map that has them also translates the place names it supplies.
+  const { cityLabels } = input;
+  cityLabels?.forEach(({ name, point, rank = 1, below }, i) => {
+    const key = 'city-' + (i + 1);
+    places.set(key, [...move(point), name, rank]);
+    if (below) (data.labelsBelow ??= []).push(key);
+  });
+  const stationNames = Object.fromEntries(cityLabels ? [...places.values()].map(p => [p[2], p[2]]) : []);
+
   const rows = f => [[f.operatingKm + ' km', 'sky', labels.km[0]], [String(f.stations), 'pink', labels.stations[0]]];
   const figures = Object.fromEntries(Object.entries(report.figures.regions).map(([key, f]) => [key, rows(f)]));
   figures.all = rows(report.figures);
@@ -243,14 +256,14 @@ function render(input, matches, tracks, report) {
     const sources = t.sources + '<p>' + credits.replaceAll('&','&amp;').replaceAll('<','&lt;') + '</p>';
     return { title, subtitle, about: t.about, sources, footer: t.footer };
   });
-  Object.assign(data, translated[0], { id, asOf, figures, stationNames: 'en', layers: input.layers ?? {},
+  Object.assign(data, translated[0], { id, asOf, figures, ...(cityLabels ? {} : { stationNames: 'en' }), layers: input.layers ?? {},
     places: Object.fromEntries(places), tracks: shared, lines });
   const texts = {};
   for (const [i, lang] of languages.entries()) {
     if (!i) continue;
     const t = text[lang], { title, subtitle, about, sources, footer } = translated[i];
     texts[lang] = {
-      about, sources, footer, places: t.places ?? {}, systems: t.systems ?? {},
+      about, sources, footer, places: { ...stationNames, ...t.places }, systems: t.systems ?? {},
       ui: { [asOf]: asOf, ...t.ui, [data.title]: title, [data.subtitle]: subtitle, [labels.building[0]]: labels.building[i] },
       lines: { ...Object.fromEntries(lines.map(l => [l.name, l.name])), ...t.lines },
       notes: { ...t.notes, [labels.paused[0]]: labels.paused[i] },
