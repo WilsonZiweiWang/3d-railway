@@ -2,14 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
-import { classify } from './classify.mjs';
+import * as france from './classify.mjs';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 function fields(line) {
   if (!line.includes('"')) return line.split(',');
-  const values = [], field = /(?:"((?:[^"]|"")*)"|([^,"]*))(,|$)/gy;
+  const values = [], field = /(?:"((?:[^"]|"")*)"|((?:[^,"][^,]*)?))(,|$)/gy;   // some feeds have quotes inside a field without quotes
   for (;;) {
     const match = field.exec(line);
     if (!match) throw new Error('Invalid quoted CSV field: ' + line.slice(0, 80));
@@ -64,17 +64,19 @@ export function activeDays(folder, { start, end }) {
 
 const seconds = text => { const [h, m, s] = text.split(':').map(Number); return h * 3600 + m * 60 + (s || 0); };
 
-// source: {id, producer}. Returns {patterns, excluded: Map(reason -> trips)}.
-export function readFeed(folder, source, snapshot) {
+// source: {id, producer}. rules: a country's classify and, if its stops have no parent stations, stationOf(source, stop) -> {id, name};
+// `shapes` is a set of timetables whose patterns keep the id of their shape. Returns {patterns, excluded: Map(reason -> trips)}.
+export function readFeed(folder, source, snapshot, rules = france) {
+  const stationOf = rules.stationOf ?? ((_, stop) => ({ id: stop.stop_id, name: stop.stop_name }));
   const days = activeDays(folder, snapshot), excluded = new Map(), trips = new Map(), routes = new Map(), stops = new Map();
   const leave = reason => excluded.set(reason, (excluded.get(reason) ?? 0) + 1);
   const agencies = new Map([...rows(folder, 'agency', ['agency_id', 'agency_name'])].map(row => [row.agency_id, row.agency_name]));
   for (const row of rows(folder, 'routes', ['route_id', 'route_type', 'route_short_name', 'route_long_name', 'agency_id'])) {
     if (!['3', '4', '11'].includes(row.route_type) && !/^[27]\d\d$/.test(row.route_type)) routes.set(row.route_id, { ...row, agency: agencies.get(row.agency_id) ?? '' });
   }
-  for (const row of rows(folder, 'trips', ['route_id', 'trip_id', 'service_id', 'trip_headsign'], id => routes.has(id))) {
+  for (const row of rows(folder, 'trips', ['route_id', 'trip_id', 'service_id', 'trip_headsign', 'shape_id'], id => routes.has(id))) {
     const active = days.get(row.service_id)?.size ?? 0;
-    if (active) trips.set(row.trip_id, { route: routes.get(row.route_id), headsign: row.trip_headsign, days: active, calls: [] });
+    if (active) trips.set(row.trip_id, { route: routes.get(row.route_id), headsign: row.trip_headsign, shape: row.shape_id, days: active, calls: [] });
   }
   for (const row of rows(folder, 'stops', ['stop_id', 'stop_name', 'stop_lon', 'stop_lat', 'parent_station'])) stops.set(row.stop_id, row);
   for (const row of rows(folder, 'stop_times', ['trip_id', 'stop_id', 'stop_sequence', 'arrival_time', 'departure_time', 'pickup_type', 'drop_off_type'], id => trips.has(id))) {
@@ -85,30 +87,31 @@ export function readFeed(folder, source, snapshot) {
     trip.calls.sort((a, b) => a.stop_sequence - b.stop_sequence);
     const calls = [];
     for (const row of trip.calls) {
-      const stop = stops.get(row.stop_id), parent = stops.get(stop.parent_station) ?? stop, id = source.id + ':' + parent.stop_id;
+      const stop = stops.get(row.stop_id), parent = stationOf(source, stops.get(stop.parent_station) ?? stop), id = source.id + ':' + parent.id;
       if (calls.at(-1)?.id === id) continue;
-      calls.push({ id, name: parent.stop_name, point: [Number(stop.stop_lon), Number(stop.stop_lat)], platform: row.stop_id,
+      calls.push({ id, name: parent.name, point: [Number(stop.stop_lon), Number(stop.stop_lat)], platform: row.stop_id,
         seconds: row.arrival_time ? seconds(row.arrival_time) : null, departs: row.departure_time ? seconds(row.departure_time) : null });
     }
     if (calls.length < 2) { leave('Only one stop'); continue; }
-    const found = classify(source, trip.route, trip.headsign, calls);
+    const found = rules.classify(source, trip.route, trip.headsign, calls);
     if (found.excluded) { leave(found.excluded); continue; }
     const forward = JSON.stringify(calls.map(({ id }) => id)), backward = JSON.stringify(calls.map(({ id }) => id).reverse());
     const id = JSON.stringify([found.category, found.key]) + (forward < backward ? forward : backward);
     if (!groups.has(id)) groups.set(id, { id, ...found, feed: source.id, trips: 0, best: 0, stops: calls });
     const group = groups.get(id);
     group.trips += trip.days;
-    if (trip.days > group.best) { group.best = trip.days; group.stops = calls; }
+    if (trip.days > group.best) { group.best = trip.days; group.stops = calls; if (rules.shapes?.has(source.id)) group.shape = trip.shape; }
   }
   const patterns = [...groups.values()].sort((a, b) => compare(a.id, b.id)).map(({ best, ...pattern }) => pattern);
   return { patterns, excluded };
 }
 
-// Reads several timetables at once. jobs: [[folder, source, snapshot]]. Returns the results in that order.
-export async function readFeeds(jobs) {
+// Reads several timetables at once. jobs: [[folder, source, snapshot]]; rules: address of the module with the country's rules.
+// Returns the results in that order.
+export async function readFeeds(jobs, rules = new URL('./classify.mjs', import.meta.url).href) {
   const results = new Array(jobs.length), queue = jobs.map((_, i) => i).sort((a, b) => fs.statSync(path.join(jobs[b][0], 'stop_times.txt')).size - fs.statSync(path.join(jobs[a][0], 'stop_times.txt')).size);
   await Promise.all(Array.from({ length: Math.min(6, jobs.length) }, () => new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { feeds: true } });
+    const worker = new Worker(new URL(import.meta.url), { workerData: { feeds: true, rules } });
     let current;
     const next = () => { current = queue.shift(); if (current === undefined) { worker.terminate(); resolve(); } else worker.postMessage(jobs[current]); };
     worker.on('message', found => { results[current] = found; next(); });
@@ -118,4 +121,7 @@ export async function readFeeds(jobs) {
   return results;
 }
 
-if (!isMainThread && workerData?.feeds) parentPort.on('message', job => parentPort.postMessage(readFeed(...job)));
+if (!isMainThread && workerData?.feeds) {
+  const rules = await import(workerData.rules);
+  parentPort.on('message', job => parentPort.postMessage(readFeed(...job, rules)));
+}

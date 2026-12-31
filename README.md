@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of thirteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Brazil (preview) and India (preview).
+Interactive 3D railway maps of fourteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Brazil (preview) and India (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -169,6 +169,19 @@ confirmed passenger service when checked. Open it directly with
 [coverage report](tools/mexico/coverage.md) and
 [build instructions](tools/mexico/README.md).
 
+## Poland
+
+- InterCity, TLK and night trains, and international trains as far as the border
+- Regional trains of PolRegio and the voivodeships' own railways
+- Suburban rail around Warsaw, Gdańsk, Kraków and Poznań, and the Warsaw metro
+- Trams in 15 cities
+
+The map shows 670 lines and 4,817 stations and stops, from timetables of 31 December
+2026. Open it directly with
+[`?map=poland`](https://wilsonziweiwang.github.io/3d-railway/?map=poland). See the
+[coverage report](tools/poland/coverage.md) and
+[build instructions](tools/poland/README.md).
+
 ## Brazil preview
 
 Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
@@ -239,7 +252,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Brazil and India show passenger services only. Their lengths and counts cannot be compared with
+Mexico, Poland, Brazil and India show passenger services only. Their lengths and counts cannot be compared with
 national railway totals, which include freight.
 
 - **Russia:** Moscow–Makhachkala has two empty stretches where the train crosses
@@ -269,6 +282,10 @@ national railway totals, which include freight.
   mirrors of PRASA timetables, so later changes may be missing.
 - **Mexico:** the Tren Maya timetable names only the main stops, so the map shows
   every station on each line. Sufragio is placed at the rail yard of that name.
+- **Poland:** long-distance trains and some regional trains have no line numbers, so
+  their line names are this map's own. The trams of Wrocław, Częstochowa, Olsztyn and
+  Grudziądz come from OpenStreetMap and were not checked against a timetable. Trains
+  that do not run between 31 December 2026 and 27 January 2027 are missing.
 - **Brazil:** six stops on the Carajás railway may be several kilometres out, and
   Ara Ketu in Salvador is placed by track length, because no surveyed position was
   found. All seven are marked with ≈. Some sources are second-hand. See
@@ -352,6 +369,12 @@ Other data and credits:
 - **Mexico:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/north-america/mexico.html), and Natural
   Earth country outlines.
+- **Poland:** timetables of PKP Polskie Linie Kolejowe, Koleje Mazowieckie and city
+  operators, filtered and matched to track, partly from the GTFS files of
+  [Mikołaj Kuranowski](https://mkuran.pl/gtfs/); each is listed with its terms in the
+  map's Sources panel. Track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/poland.html); Natural Earth
+  outlines of the neighbouring countries.
 - **Brazil:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
@@ -367,8 +390,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Brazil and India (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Brazil and India (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/brazil/` and `data/india/`) is a database offered under the
+`data/poland/`, `data/brazil/` and `data/india/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

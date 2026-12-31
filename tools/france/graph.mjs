@@ -17,6 +17,8 @@ const HIGH = tags => tags.highspeed === 'yes' || parseInt(tags.maxspeed) > 220;
 export const PROFILES = {
   highSpeed: { cap: 320, use: { rail: 1, narrow_gauge: .3 }, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
   train: { cap: 200, use: { rail: 1, narrow_gauge: 1, light_rail: .8 }, classic: true, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
+  // For countries where conventional trains run on every main line, and where track tagged for freight may have passenger trains too.
+  mainline: { cap: 200, use: { rail: 1, narrow_gauge: 1, light_rail: .8 }, shared: true, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
   tramTrain: { cap: 100, use: { rail: 1, narrow_gauge: 1, light_rail: 1, tram: 1 }, classic: true, turn: 80, snap: [120, 400], away: .5, reverse: 180 },
   metro: { cap: 100, use: { subway: 1, light_rail: .9, monorail: 1 }, turn: 110, snap: [150, 400], away: .5, reverse: 180 },
   tram: { cap: 70, use: { tram: 1, light_rail: 1 }, turn: 100, snap: [80, 250], away: 1, reverse: 180 },
@@ -27,7 +29,7 @@ function speedOf(tags, profile) {
   const factor = profile.use[tags.railway];
   if (!factor || ['industrial', 'military', 'test'].includes(tags.usage) || tags.access === 'private' && tags.service) return 0;
   // A few trains do use track mapped as freight or tourist track, or a stretch of new line. It is a last resort for the others.
-  const rare = profile.classic && HIGH(tags) ? .3 : tags.usage === 'freight' || tags.usage === 'tourism' || tags['railway:traffic_mode'] === 'freight' ? .5 : 1;
+  const rare = profile.classic && HIGH(tags) ? .3 : tags.usage === 'freight' || tags.usage === 'tourism' ? .5 : tags['railway:traffic_mode'] === 'freight' ? profile.shared ? .8 : .5 : 1;
   const usual = HIGH(tags) ? 300 : tags.usage === 'branch' ? Math.min(80, USUAL[tags.railway]) : USUAL[tags.railway];
   const speed = Math.min(parseInt(tags.maxspeed) || usual, profile.cap) * factor * rare;
   // Stations have platforms on track mapped as sidings, so it may be used, but never as a short cut.
@@ -190,7 +192,7 @@ function spotsOf(graph, name, stop) {
 }
 
 /**
- * stops: [{id, name, point, seconds, exits?}], in order. Returns {points, legs, reversals, issue}.
+ * stops: [{id, name, point, seconds, exits?, pass?}], in order; a train can't turn at a point it only passes. Returns {points, legs, reversals, issue}.
  * legs: [{metres, seconds, away}] where seconds is the shortest running time at the limits and away the distance from the leg's last stop to its track.
  */
 export function route(graph, { stops, profile: name }) {
@@ -244,7 +246,7 @@ export function route(graph, { stops, profile: name }) {
     // Facing the other way after a reversal. Kept only if that is cheaper than arriving that way.
     const facing = new Map(reached.map(state => [state.d + ':' + state.spot.at, state]));
     states = reached.slice();
-    if (i < stops.length - 1 && !stops[i].exits) for (const state of reached) {
+    if (i < stops.length - 1 && !stops[i].exits && !stops[i].pass) for (const state of reached) {
       const key = (state.d ^ 1) + ':' + state.spot.at, other = facing.get(key);
       if (!other || other.cost > state.cost + reverse) states.push({ ...state, d: state.d ^ 1, arrived: state.d, cost: state.cost + reverse, turned: true });
     }
