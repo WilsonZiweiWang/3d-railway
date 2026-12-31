@@ -1,0 +1,291 @@
+{
+  "reviewed": "2026-12-31",
+  "evidence": {
+    "intercity": {
+      "title": "Raja intercity timetable, 22 December 2026 to 20 January 2027",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/barname_harekat_raja-140510-page-001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/barname_harekat_raja-140510-page-002.webp",
+        "https://mrbilit.com/trains/tehran-mashhad",
+        "https://mrbilit.com/trains/tabriz-mashhad"
+      ]
+    },
+    "bonrail": {
+      "title": "Bon Rail timetable, 22 December 2026 to 20 January 2027",
+      "url": "https://rah-ahan.ir/wp-content/uploads/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%A8%D9%86-%D8%B1%DB%8C%D9%84-%D8%AF%DB%8C-1405.webp",
+      "date": "2026-12-22",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-khorramshahr"
+      ]
+    },
+    "mashhad-trains": {
+      "title": "Trains to Mashhad, 22 November 2026 to 20 January 2027",
+      "url": "https://mrbilit.com/trains/mashhad",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "van": {
+      "title": "Tehran – Van trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-van",
+        "https://www.parvanehmohajer.com/%D9%82%D8%B7%D8%A7%D8%B1-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-%D9%88%D8%A7%D9%86/"
+      ]
+    },
+    "ardabil": {
+      "title": "Tehran – Ardabil trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://www.sanatmali.ir/%D9%85%D8%B3%DB%8C%D8%B1-%D8%B1%DB%8C%D9%84%DB%8C-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-%D8%A8%D9%87-%D8%A7%D8%B1%D8%AF%D8%A8%DB%8C%D9%84-%D8%A8%D8%A7-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%B1%D8%AC/",
+        "https://snn.ir/fa/news/1514203/%D8%B1%D8%A7%D9%87-%D8%A7%D9%86%D8%AF%D8%A7%D8%B2%DB%8C-%D8%B1%D9%88%D8%B2%D8%A7%D9%86%D9%87-%D9%82%D8%B7%D8%A7%D8%B1-%D8%A7%D8%B1%D8%AF%D8%A8%DB%8C%D9%84-%D8%AA%D9%87%D8%B1%D8%A7%D9%86"
+      ]
+    },
+    "gorgan": {
+      "title": "Tehran – Gorgan trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-gorgan"
+      ]
+    },
+    "malayer": {
+      "title": "Kermanshah and Malayer – Mashhad trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-kermanshah",
+        "https://mrbilit.com/trains/malayer-mashhad"
+      ]
+    },
+    "sanandaj": {
+      "title": "Sanandaj – Mashhad trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://www.tabnak.ir/fa/news/1374901/"
+      ]
+    },
+    "isfahan": {
+      "title": "Isfahan – Mashhad trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://rahbal.com/Train/Search/Domestic/21/191/1/0/0/false/Family",
+        "http://www.tabasenc.ir/%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%B7%D8%A8%D8%B3/"
+      ]
+    },
+    "bandar-abbas": {
+      "title": "Tehran – Bandar Abbas trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-bandar_abbas"
+      ]
+    },
+    "kerman": {
+      "title": "Tehran – Kerman trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/trains/tehran-kerman"
+      ]
+    },
+    "tabas": {
+      "title": "Tehran – Tabas trains",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%85%D8%B3%D8%A7%D9%81%D8%B1%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/",
+      "date": "2026-12-30",
+      "operating": true,
+      "also": [
+        "https://mrbilit.com/mag/tabas-train-station/",
+        "https://intoday.ir/tabas-railway-station/"
+      ]
+    },
+    "tehran-suburban": {
+      "title": "Tehran commuter timetables, winter 2026–27",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%AA%D9%87%D8%B1/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/parand_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/pishva_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/qazvin_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/qom_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/Tehran-Firuzkuh_051001.webp"
+      ]
+    },
+    "north": {
+      "title": "Gorgan – Pol-e Sefid timetable, winter 2026–27",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%B4%D9%85%D8%A7/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/Gorgan-PolSefid_051001.webp"
+      ]
+    },
+    "south": {
+      "title": "Khuzestan and Lorestan local timetables, winter 2026–27",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%AC%D9%86%D9%88/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/Andimeshk-Ahvaz_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/Andimeshk-Dorud_051008.webp",
+        "https://rah-ahan.ir/wp-content/uploads/Khorramshahr-Ahvaz_051001.webp",
+        "https://rah-ahan.ir/wp-content/uploads/Karun-Mahshahr_051001.webp"
+      ]
+    },
+    "azerbaijan": {
+      "title": "Tabriz – Jolfa timetable, winter 2026–27",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%A2%D8%B0%D8%B1/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/Tabriz-Jolfa_051001.webp"
+      ]
+    },
+    "university": {
+      "title": "Autumn and winter list of local trains",
+      "url": "https://www.tinn.ir/%D8%A8%D8%AE%D8%B4-%D9%85%DB%8C%D8%B2-%D8%AE%D8%AF%D9%85%D8%AA-402/326039-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D9%BE%D8%A7%D8%A6%DB%8C%D8%B2-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%A2%D8%B0%D8%B1/"
+      ]
+    },
+    "khorasan": {
+      "title": "Mashhad – Sarakhs timetable from 27 December 2026",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%AE%D8%B1%D8%A7/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/sarakhs_051006_2.webp"
+      ]
+    },
+    "southeast": {
+      "title": "Zahedan – Khash timetable, winter 2026–27",
+      "url": "https://rah-ahan.ir/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%AD%D8%B1%DA%A9%D8%AA-%D9%82%D8%B7%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%AD%D9%88%D9%85%D9%87-%D8%A7%DB%8C-%D8%B1%D8%A7%D9%87-%D8%A2%D9%87%D9%86-%D8%AC%D9%86-2/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rah-ahan.ir/wp-content/uploads/Zahedan-Khash_051001.webp"
+      ]
+    },
+    "metro-tehran": {
+      "title": "Tehran Metro",
+      "url": "https://en.wikipedia.org/wiki/Tehran_Metro",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://en.wikipedia.org/wiki/List_of_Tehran_Metro_stations"
+      ]
+    },
+    "metro-mashhad": {
+      "title": "Mashhad Urban Railway",
+      "url": "https://en.wikipedia.org/wiki/Mashhad_Urban_Railway",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "metro-karaj": {
+      "title": "Karaj Metro",
+      "url": "https://en.wikipedia.org/wiki/Karaj_Metro",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.mizanonline.ir/fa/news/4854958/%D9%85%D8%AA%D8%B1%D9%88%DB%8C-%DA%A9%D8%B1%D8%AC-%D9%88-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-%D8%A8%D9%87-%D9%87%D9%85-%D9%85%D8%AA%D8%B5%D9%84-%D8%B4%D8%AF",
+        "https://www.alibaba.ir/mag/news/line-2-karaj-metro-opening/"
+      ]
+    },
+    "metro-isfahan": {
+      "title": "Isfahan Metro",
+      "url": "https://en.wikipedia.org/wiki/Isfahan_Metro",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://fa.wikipedia.org/wiki/%D9%82%D8%B7%D8%A7%D8%B1_%D8%B4%D9%87%D8%B1%DB%8C_%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86"
+      ]
+    },
+    "metro-tabriz": {
+      "title": "Tabriz Metro",
+      "url": "https://en.wikipedia.org/wiki/Tabriz_Metro",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "http://tabrizmetro.ir/?MID=21&Type=News&id=1185",
+        "https://fa.wikipedia.org/wiki/%D9%85%D8%AA%D8%B1%D9%88%DB%8C_%D8%AA%D8%A8%D8%B1%DB%8C%D8%B2"
+      ]
+    },
+    "metro-shiraz": {
+      "title": "Shiraz Metro",
+      "url": "https://en.wikipedia.org/wiki/Shiraz_Metro",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "metro-other": {
+      "title": "Qom and Ahvaz metros",
+      "url": "https://en.wikipedia.org/wiki/Qom_Metro",
+      "date": "2026-12-31",
+      "operating": false,
+      "also": [
+        "https://en.wikipedia.org/wiki/Ahvaz_Metro"
+      ]
+    },
+    "isfahan-tickets": {
+      "title": "Tehran – Isfahan tickets",
+      "url": "https://mrbilit.com/trains/tehran-isfahan",
+      "date": "2026-12-31",
+      "operating": false
+    },
+    "rasht-tickets": {
+      "title": "Tehran – Rasht tickets",
+      "url": "https://mrbilit.com/trains/tehran-rasht",
+      "date": "2026-12-31",
+      "operating": false
+    },
+    "herat": {
+      "title": "Mashhad – Herat train announced",
+      "url": "https://www.asriran.com/fa/news/1213704/",
+      "date": "2026-12-31",
+      "operating": false,
+      "also": [
+        "https://shahraranews.ir/fa/news/466632/"
+      ]
+    },
+    "osm": {
+      "title": "Routes in OpenStreetMap",
+      "url": "https://www.openstreetmap.org/relation/11291516",
+      "date": "2026-12-30",
+      "operating": false
+    }
+  },
+  "geometry": {
+    "osm": {
+      "url": "https://download.geofabrik.de/asia/iran/iran-261230.osm.pbf",
+      "snapshot": "2026-12-30",
+      "bytes": 230990282,
+      "md5": "3cdb31af5836481079b1f474b77adcd0",
+      "sha256": "bfc421ed978bd2b92da776496d83e12a1e0465ebd0f3005dbdce7a1b767c0650",
+      "licence": "ODbL 1.0"
+    },
+    "naturalEarth": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "version": "5.1.2",
+      "licence": "Public domain",
+      "bytes": 13287234,
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    }
+  }
+}

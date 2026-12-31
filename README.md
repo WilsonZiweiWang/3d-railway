@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of fifteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Brazil (preview) and India (preview).
+Interactive 3D railway maps of sixteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Brazil (preview), India (preview) and Iran (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -215,6 +215,16 @@ is incomplete. Open it directly with
 [`?map=india`](https://wilsonziweiwang.github.io/3d-railway/?map=india). See the
 [coverage report](tools/india/coverage.md) and [build instructions](tools/india/README.md).
 
+## Iran preview
+
+Intercity trains, the commuter trains of Tehran, local trains, and the metros of Tehran,
+Mashhad, Karaj, Isfahan, Tabriz and Shiraz: 57 services, 407 stations and 9,902.1 km of
+track, as of 31 December 2026. The intercity timetable names only the end stations, so
+many stops come from ticket sites. Open it directly with
+[`?map=iran`](https://wilsonziweiwang.github.io/3d-railway/?map=iran). See the
+[coverage report](tools/iran/coverage.md) and
+[build instructions](tools/iran/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
@@ -265,7 +275,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Brazil and India show passenger services only. Their
+Mexico, Poland, Argentina, Brazil, India and Iran show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -311,6 +321,10 @@ freight.
   the Kolkata suburban railway. Train stops were compared with a public timetable
   site because the official timetable could not be opened. Boundaries show a
   de facto view and take no position on disputed borders.
+- **Iran:** the stops and tracks of intercity trains are likely, not confirmed, because the
+  timetable names only the end stations. Tehran–Isfahan and Tehran–Rasht trains could not
+  be confirmed and are left out, and seven small stops are missing. Sources disagree on
+  which metro stations are open. See [the coverage report](tools/iran/coverage.md).
 
 For the United States:
 
@@ -399,6 +413,9 @@ Other data and credits:
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
 - **India:** Natural Earth boundaries.
+- **Iran:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/asia/iran.html), and Natural Earth country
+  outlines.
 
 ## Contributing
 
@@ -410,8 +427,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Brazil and India (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Brazil, India and Iran (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/brazil/` and `data/india/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/brazil/`, `data/india/` and `data/iran/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.
