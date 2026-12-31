@@ -78,6 +78,7 @@ RailMaps.addLanguage('ja', {
     'South Africa': '南アフリカ',
     'Mexico': 'メキシコ',
     'Poland': 'ポーランド',
+    'Argentina': 'アルゼンチン',
     'Brazil': 'ブラジル',
     'India': 'インド'
   }

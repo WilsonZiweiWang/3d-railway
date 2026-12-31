@@ -14,6 +14,7 @@ const RailMaps = (() => {
     { id: 'south-africa', name: 'South Africa', short: 'South Africa', folder: 'data/south-africa', languages: ['zh', 'ja'] },
     { id: 'mexico', name: 'Mexico', short: 'Mexico', folder: 'data/mexico', languages: ['zh', 'ja'] },
     { id: 'poland', name: 'Poland', short: 'Poland', folder: 'data/poland', languages: ['zh', 'ja'] },
+    { id: 'argentina', name: 'Argentina', short: 'Argentina', folder: 'data/argentina', languages: ['zh', 'ja'] },
     { id: 'brazil', name: 'Brazil', short: 'Brazil', folder: 'data/brazil', languages: ['zh', 'ja'], preview: true, listed: true },
     { id: 'india', name: 'India', short: 'India', folder: 'data/india', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
