@@ -82,6 +82,7 @@ RailMaps.addLanguage('zh', {
     'Mexico': '墨西哥',
     'Poland': '波兰',
     'Argentina': '阿根廷',
+    'Kazakhstan': '哈萨克斯坦',
     'Brazil': '巴西',
     'India': '印度',
     'Iran': '伊朗'
