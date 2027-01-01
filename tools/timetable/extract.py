@@ -8,6 +8,7 @@ Needs osmium and shapely. Writes to downloads/<country>: rail.osm.pbf (made once
 """
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import osmium
@@ -25,6 +26,7 @@ source = out / next(d["file"] for d in manifest["downloads"] if d["use"] == "tra
 OPEN = {i for row in manifest["extract"].get("open", []) for i in row["ways"]}   # [{ways, why}]: mapped as being built, but trains use them
 JOINS = manifest["extract"].get("joins", [])   # [{nodes: [two node ids], why}]: gaps in the mapped track that trains do cross
 REGIONS, NATION = set(manifest["extract"]["regions"]), manifest["extract"]["relation"]
+MEND = manifest["extract"].get("mend", 0)   # degrees: gaps up to this long in the outline of a region are closed
 small = out / "rail.osm.pbf"
 MODES = ("train", "subway", "tram", "light_rail", "monorail", "railway")
 TRACK = ("rail", "narrow_gauge", "light_rail", "subway", "tram", "monorail", "funicular")
@@ -56,7 +58,8 @@ for o in osmium.FileProcessor(str(small)).with_locations():
         ids = [n.ref for n in o.nodes if n.ref in points]
         if (o.tags.get("railway") in TRACK or o.id in OPEN) and len(ids) > 1:
             tags = {k: o.tags[k] for k in KEEP if k in o.tags}
-            ways.append((o.id, ids, {**tags, "railway": "rail"} if o.id in OPEN else tags))
+            kind = o.tags.get("construction")
+            ways.append((o.id, ids, {**tags, "railway": kind if kind in TRACK else "rail"} if o.id in OPEN else tags))
         lines[o.id] = ids
     else:
         relations.append((o.id, dict(o.tags), [(m.type, m.ref, m.role) for m in o.members]))
@@ -67,11 +70,25 @@ for i, join in enumerate(JOINS):
     ways.append((-1 - i, join["nodes"], dict(railway="rail", maxspeed="60")))
 
 
+def mended(rings):
+    """Joins loose ends of an outline to the nearest other loose end, if that is near enough."""
+    ends = Counter(p for line in rings for p in (line.coords[0], line.coords[-1]))
+    loose = sorted(p for p, n in ends.items() if n % 2)
+    pairs = sorted((Point(a).distance(Point(b)), a, b) for i, a in enumerate(loose) for b in loose[i + 1:])
+    for gap, a, b in pairs:
+        if gap <= MEND and a in loose and b in loose:
+            rings.append(LineString([a, b]))
+            loose.remove(a)
+            loose.remove(b)
+
+
 def area(members):
     rings = {"outer": [], "inner": []}
     for kind, ref, role in members:
         if kind == "w" and len(lines.get(ref, ())) > 1:
             rings["inner" if role == "inner" else "outer"].append(LineString([points[n] for n in lines[ref]]))
+    if MEND:
+        mended(rings["outer"])
     outer = unary_union(list(polygonize(rings["outer"])))
     return outer.difference(unary_union(list(polygonize(rings["inner"])))) if rings["inner"] else outer
 

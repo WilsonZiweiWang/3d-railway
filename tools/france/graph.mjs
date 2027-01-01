@@ -19,6 +19,10 @@ export const PROFILES = {
   train: { cap: 200, use: { rail: 1, narrow_gauge: 1, light_rail: .8 }, classic: true, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
   // For countries where conventional trains run on every main line, and where track tagged for freight may have passenger trains too.
   mainline: { cap: 200, use: { rail: 1, narrow_gauge: 1, light_rail: .8 }, shared: true, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
+  // Spain has three gauges, often side by side. Track whose gauge is not mapped may be any.
+  iberian: { cap: 200, use: { rail: 1, narrow_gauge: 1, light_rail: .8 }, gauge: /1668/, shared: true, turn: 60, snap: [300, 900], away: .3, reverse: 240 },
+  metre: { cap: 120, use: { rail: 1, narrow_gauge: 1, light_rail: 1, subway: 1, tram: 1 }, gauge: /1000/, shared: true, tourist: true, turn: 90, snap: [150, 500], away: .5, reverse: 180 },
+  local: { cap: 120, use: { rail: 1, narrow_gauge: 1, light_rail: 1, subway: 1, tram: 1 }, turn: 100, snap: [150, 400], away: .5, reverse: 180 },
   tramTrain: { cap: 100, use: { rail: 1, narrow_gauge: 1, light_rail: 1, tram: 1 }, classic: true, turn: 80, snap: [120, 400], away: .5, reverse: 180 },
   metro: { cap: 100, use: { subway: 1, light_rail: .9, monorail: 1 }, turn: 110, snap: [150, 400], away: .5, reverse: 180 },
   tram: { cap: 70, use: { tram: 1, light_rail: 1 }, turn: 100, snap: [80, 250], away: 1, reverse: 180 },
@@ -27,9 +31,9 @@ const USUAL = { rail: 100, narrow_gauge: 80, light_rail: 60, tram: 40, subway: 6
 
 function speedOf(tags, profile) {
   const factor = profile.use[tags.railway];
-  if (!factor || ['industrial', 'military', 'test'].includes(tags.usage) || tags.access === 'private' && tags.service) return 0;
+  if (!factor || profile.gauge && tags.gauge && !profile.gauge.test(tags.gauge) || ['industrial', 'military', 'test'].includes(tags.usage) || tags.access === 'private' && tags.service) return 0;
   // A few trains do use track mapped as freight or tourist track, or a stretch of new line. It is a last resort for the others.
-  const rare = profile.classic && HIGH(tags) ? .3 : tags.usage === 'freight' || tags.usage === 'tourism' ? .5 : tags['railway:traffic_mode'] === 'freight' ? profile.shared ? .8 : .5 : 1;
+  const rare = profile.classic && HIGH(tags) ? .3 : tags.usage === 'freight' || tags.usage === 'tourism' && !profile.tourist ? .5 : tags['railway:traffic_mode'] === 'freight' ? profile.shared ? .8 : .5 : 1;
   const usual = HIGH(tags) ? 300 : tags.usage === 'branch' ? Math.min(80, USUAL[tags.railway]) : USUAL[tags.railway];
   const speed = Math.min(parseInt(tags.maxspeed) || usual, profile.cap) * factor * rare;
   // Stations have platforms on track mapped as sidings, so it may be used, but never as a short cut.

@@ -24,12 +24,24 @@ export function runsOf(stops, inside, exits) {
   return runs.filter(list => list.length > 1);
 }
 
+// A pattern may have `via`: [{from, to, name, point}], places without a call where the train turns back or that it must pass between two stops.
+// The route is found through them, then both parts count as one leg again.
+function routeVia(graph, run, { profile, via }) {
+  if (!via) return route(graph, { stops: run, profile });
+  const stops = run.flatMap((stop, i) => [stop, ...via.filter(({ from, to }) => from === stop.name && to === run[i + 1]?.name).map(({ name, point }) => ({ id: 'via', name, point, seconds: null, departs: null }))]);
+  const found = route(graph, { stops, profile }), legs = [];
+  found.legs.forEach((leg, i) => {
+    if (stops[i].id === 'via') { const last = legs.pop(); legs.push({ ...leg, metres: last.metres + leg.metres, seconds: last.seconds + leg.seconds, from: last.from }); } else legs.push(leg);
+  });
+  return { ...found, legs };
+}
+
 // {parts, stops, reversals, legs, reason}: `parts` is the drawn track, `stops` the French stops, `reason` why the pattern can't be trusted.
 export function traceWith(graph, { inside, exits }, pattern, reviewed) {
   const parts = [], stops = [], reversals = [], legs = [];
   let reason = null;
   for (const run of runsOf(pattern.stops, inside, exits)) {
-    const found = route(graph, { stops: run, profile: pattern.profile });
+    const found = routeVia(graph, run, pattern);
     reason ??= checkRoute(found, run, pattern.profile, reviewed);
     for (const stop of run) if (!stop.exits) stops.push(stop.id);
     if (found.issue) continue;

@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of seventeen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Brazil (preview), India (preview) and Iran (preview).
+Interactive 3D railway maps of eighteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview) and Iran (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -209,6 +209,19 @@ directly with
 [coverage report](tools/kazakhstan/coverage.md) and
 [build instructions](tools/kazakhstan/README.md).
 
+## Spain
+
+- AVE, Avlo, Avant, OUIGO, iryo and TGV high-speed trains, and Intercity trains
+- Regional trains on standard, Iberian and metre-gauge track
+- Suburban rail in 16 areas, among them Madrid, Barcelona and Mallorca
+- Metros in 8 cities and trams in 11 cities
+
+The map shows 327 lines and 2,533 stations and stops, from timetables of 31 December
+2026. Open it directly with
+[`?map=spain`](https://wilsonziweiwang.github.io/3d-railway/?map=spain). See the
+[coverage report](tools/spain/coverage.md) and
+[build instructions](tools/spain/README.md).
+
 ## Brazil preview
 
 Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
@@ -289,7 +302,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Kazakhstan, Brazil, India and Iran show passenger services only. Their
+Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India and Iran show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -331,6 +344,11 @@ freight.
   railway's own sites could not be reached. About 185 small stops, mostly numbered halts,
   could not be placed and are missing. The map is
   empty where trains cross Russia near Sol-Iletsk and Kyrgyzstan near Maimak. See [the coverage report](tools/kazakhstan/coverage.md).
+- **Spain:** the Canary Islands, Ceuta and Melilla are left out. High-speed, Intercity
+  and regional trains have no line numbers, so their line names are this map's own.
+  Lines where buses replace trains, such as Ronda–Algeciras and Xàtiva–Alcoi, are not
+  drawn. The Madrid, Málaga and TMB metros and the Barcelona and Jaén trams come from
+  OpenStreetMap. The iryo timetable is an unofficial compilation.
 - **Brazil:** six stops on the Carajás railway may be several kilometres out, and
   Ara Ketu in Salvador is placed by track length, because no surveyed position was
   found. All seven are marked with ≈. Some sources are second-hand. See
@@ -430,6 +448,12 @@ Other data and credits:
 - **Kazakhstan:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/asia/kazakhstan.html), and Natural Earth
   country outlines.
+- **Spain:** timetables of Renfe Operadora ("Origen de los datos: Renfe Operadora"),
+  Spain's National Access Point (powered by [MITRAMS](https://www.transportes.gob.es/))
+  and local operators, filtered and matched to track; each is listed with its terms in
+  the map's Sources panel. Track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/spain.html); Natural Earth outlines
+  of the neighbouring countries.
 - **Brazil:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
@@ -448,8 +472,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Kazakhstan, Brazil, India and Iran (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Brazil, India and Iran (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/brazil/`, `data/india/` and `data/iran/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/` and `data/iran/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.
