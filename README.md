@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of twenty places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
+Interactive 3D railway maps of twenty-one places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -222,6 +222,18 @@ The map shows 327 lines and 2,533 stations and stops, from timetables of 31 Dece
 [coverage report](tools/spain/coverage.md) and
 [build instructions](tools/spain/README.md).
 
+## Sweden
+
+- Long-distance trains of SJ, VR, Snälltåget, Tågab and Vy, and every regional network
+- Commuter rail in Stockholm and Gothenburg
+- The Stockholm metro, and trams in Stockholm, Gothenburg, Norrköping and Lund
+
+The map shows 158 lines and 912 stations and stops, from the national timetable
+published on 31 December 2026, for 11 January to 21 March 2027. Open it directly with
+[`?map=sweden`](https://wilsonziweiwang.github.io/3d-railway/?map=sweden). See the
+[coverage report](tools/sweden/coverage.md) and
+[build instructions](tools/sweden/README.md).
+
 ## Brazil preview
 
 Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
@@ -329,7 +341,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
+Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -376,6 +388,9 @@ freight.
   Lines where buses replace trains, such as Ronda–Algeciras and Xàtiva–Alcoi, are not
   drawn. The Madrid, Málaga and TMB metros and the Barcelona and Jaén trams come from
   OpenStreetMap. The iryo timetable is an unofficial compilation.
+- **Sweden:** trains that do not run in those weeks are missing, and so are Inlandsbanan's,
+  which the timetable lists without dates. Trains between Gothenburg and Stenungsund run again from mid-March
+  2027. See [the coverage report](tools/sweden/coverage.md).
 - **Brazil:** six stops on the Carajás railway may be several kilometres out, and
   Ara Ketu in Salvador is placed by track length, because no surveyed position was
   found. All seven are marked with ≈. Some sources are second-hand. See
@@ -492,6 +507,11 @@ Other data and credits:
   the map's Sources panel. Track from OpenStreetMap via
   [Geofabrik](https://download.geofabrik.de/europe/spain.html); Natural Earth outlines
   of the neighbouring countries.
+- **Sweden:** the national timetable
+  [GTFS Sverige 2](https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/) of
+  Samtrafiken (CC0 1.0), filtered and matched to track; track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/sweden.html); Natural Earth outlines
+  of the neighbouring countries.
 - **Brazil:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
@@ -523,8 +543,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Sweden, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/sweden/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

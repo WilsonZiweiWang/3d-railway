@@ -19,7 +19,7 @@ that shows the correct information.
 | `tools/china/` | [Offline tools](tools/china/README.md) that generate `data/china/routes.js` from the China map and OpenStreetMap track data. |
 | `tools/japan/` | Japan's source tables and generator. Japan's files in `data/japan/` are generated; edit the source tables instead. |
 | `tools/us/` | The United States' [tables and generator](tools/us/README.md). The files in `data/us/` are generated; edit the tables instead. |
-| `tools/russia/`, `tools/australia/`, `tools/canada/`, `tools/germany/`, `tools/france/`, `tools/italy/`, `tools/south-africa/`, `tools/mexico/`, `tools/poland/`, `tools/argentina/`, `tools/kazakhstan/`, `tools/spain/`, `tools/brazil/`, `tools/india/`, `tools/iran/`, `tools/united-kingdom/`, `tools/turkey/` | Tables and generators for these maps. Their files in `data/` are generated; edit the sources in `tools/` instead. |
+| `tools/russia/`, `tools/australia/`, `tools/canada/`, `tools/germany/`, `tools/france/`, `tools/italy/`, `tools/south-africa/`, `tools/mexico/`, `tools/poland/`, `tools/argentina/`, `tools/kazakhstan/`, `tools/spain/`, `tools/sweden/`, `tools/brazil/`, `tools/india/`, `tools/iran/`, `tools/united-kingdom/`, `tools/turkey/` | Tables and generators for these maps. Their files in `data/` are generated; edit the sources in `tools/` instead. |
 | `tools/passenger/`, `tools/routes/`, `tools/timetable/` | Code shared by the generators. `tools/timetable/` holds the steps for maps made from GTFS timetables, such as Poland's. |
 | `tests/` | Checks for the files above. |
 
@@ -44,7 +44,7 @@ the relevant instructions: [Russia](tools/russia/README.md),
 [Australia](tools/australia/README.md), [Canada](tools/canada/README.md),
 [Germany](tools/germany/README.md), [France](tools/france/README.md),
 [Italy](tools/italy/README.md), [South Africa](tools/south-africa/README.md),
-[Mexico](tools/mexico/README.md), [Poland](tools/poland/README.md), [Argentina](tools/argentina/README.md), [Kazakhstan](tools/kazakhstan/README.md), [Spain](tools/spain/README.md), [Brazil](tools/brazil/README.md), [India](tools/india/README.md), [Iran](tools/iran/README.md), the [United Kingdom](tools/united-kingdom/README.md) and [Turkey](tools/turkey/README.md).
+[Mexico](tools/mexico/README.md), [Poland](tools/poland/README.md), [Argentina](tools/argentina/README.md), [Kazakhstan](tools/kazakhstan/README.md), [Spain](tools/spain/README.md), [Sweden](tools/sweden/README.md), [Brazil](tools/brazil/README.md), [India](tools/india/README.md), [Iran](tools/iran/README.md), the [United Kingdom](tools/united-kingdom/README.md) and [Turkey](tools/turkey/README.md).
 
 ## Changing a map
 
