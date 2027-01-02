@@ -1,0 +1,85 @@
+{
+  "snapshot": {
+    "start": "20270102",
+    "end": "20270129",
+    "asOf": "1 January 2027"
+  },
+  "extract": {
+    "relation": 62149,
+    "regions": [
+      "GB-ENG",
+      "GB-NIR",
+      "GB-SCT",
+      "GB-WLS"
+    ],
+    "joins": [],
+    "open": []
+  },
+  "neighbours": {
+    "codes": [
+      "IRL",
+      "FRA",
+      "BEL",
+      "NLD",
+      "IMN"
+    ],
+    "frame": [
+      -13,
+      48.5,
+      6,
+      61.5
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/united-kingdom-261231.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/united-kingdom/united-kingdom-261231.osm.pbf",
+      "sha256": "9f6b5abb45fc911b6463631e3bf19bf5df0fa1acb052deeff86623d4fc8afdf8",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2026-12-31",
+      "page": "https://download.geofabrik.de/europe/united-kingdom.html",
+      "use": "track"
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    },
+    {
+      "id": "bods",
+      "file": "bods/all.zip",
+      "url": "https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/all/",
+      "sha256": "8da1530d366a7b80901ccb7a322418c46c9fc354fbab119ca3d2ee8e3b67a47d",
+      "producer": "Department for Transport (Bus Open Data Service)",
+      "licence": "Open Government Licence v3.0",
+      "updated": "2027-01-01",
+      "page": "https://www.bus-data.dft.gov.uk/",
+      "use": "timetable",
+      "prepared": true
+    },
+    {
+      "id": "translink",
+      "file": "ni/txc.zip",
+      "url": "https://admin.opendatani.gov.uk/dataset/e41b1057-b0bd-4419-95eb-77057c8ad6b0/resource/ff8c5dd8-dcfd-4141-a270-df242f114215/download/nir-and-enterprise-10-sept-26.zip",
+      "sha256": "eebf98bb961a37a647e1829898580391fe1f3046b11fe63b27d98ca37e0a4ace",
+      "producer": "Translink (NI Railways and Enterprise)",
+      "licence": "Open Government Licence v3.0",
+      "updated": "2026-09-10",
+      "page": "https://www.data.gov.uk/dataset/e41b1057-b0bd-4419-95eb-77057c8ad6b0/nir20160126v2",
+      "use": "timetable",
+      "snapshot": {
+        "start": "20261109",
+        "end": "20261206"
+      },
+      "prepared": true
+    }
+  ]
+}

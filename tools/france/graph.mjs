@@ -10,7 +10,9 @@ const DEGREE = 111195, rad = Math.PI / 180;
 const CELL = 0.01;                      // degrees; squares that hold track for finding stops
 const LOOK = 12;                        // metres along a track over which its direction at a node is taken
 const SLACK = 400;                      // seconds past the best arrival at a stop for which other platforms are still tried
-const HIGH = tags => tags.highspeed === 'yes' || parseInt(tags.maxspeed) > 220;
+// Speed limits are in km/h unless they say mph.
+const limitOf = ({ maxspeed }) => parseInt(maxspeed) * (/mph/.test(maxspeed) ? 1.609 : 1);
+const HIGH = tags => tags.highspeed === 'yes' || limitOf(tags) > 220;
 
 // cap: top speed in km/h. use: speed factor by kind of track. turn: sharpest bend in degrees. snap: metres to look for a stop, then a wider try.
 // away: seconds per metre between stop and track. reverse: cost in seconds.
@@ -35,7 +37,7 @@ function speedOf(tags, profile) {
   // A few trains do use track mapped as freight or tourist track, or a stretch of new line. It is a last resort for the others.
   const rare = profile.classic && HIGH(tags) ? .3 : tags.usage === 'freight' || tags.usage === 'tourism' && !profile.tourist ? .5 : tags['railway:traffic_mode'] === 'freight' ? profile.shared ? .8 : .5 : 1;
   const usual = HIGH(tags) ? 300 : tags.usage === 'branch' ? Math.min(80, USUAL[tags.railway]) : USUAL[tags.railway];
-  const speed = Math.min(parseInt(tags.maxspeed) || usual, profile.cap) * factor * rare;
+  const speed = Math.min(limitOf(tags) || usual, profile.cap) * factor * rare;
   // Stations have platforms on track mapped as sidings, so it may be used, but never as a short cut.
   return ['siding', 'yard', 'spur'].includes(tags.service) ? Math.min(speed, 40) / 4 : tags.service === 'crossover' ? Math.min(speed, 80) : speed;
 }

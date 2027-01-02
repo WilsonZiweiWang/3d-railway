@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of eighteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview) and Iran (preview).
+Interactive 3D railway maps of nineteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview), Iran (preview) and the United Kingdom (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -252,6 +252,20 @@ many stops come from ticket sites. Open it directly with
 [coverage report](tools/iran/coverage.md) and
 [build instructions](tools/iran/README.md).
 
+## United Kingdom preview
+
+- High Speed 1, intercity, sleeper and regional trains of all National Rail operators
+- The Elizabeth line, London Overground and Merseyrail
+- Metros in London, Glasgow and Newcastle, and trams in seven places
+- NI Railways and the Enterprise in Northern Ireland
+
+The map shows 422 lines and 3,281 stations and stops. It is a preview because its
+National Rail trains come from OpenStreetMap, as of 31 December 2026, and have not been
+checked against a timetable. Open it directly with
+[`?map=united-kingdom`](https://wilsonziweiwang.github.io/3d-railway/?map=united-kingdom).
+See the [coverage report](tools/united-kingdom/coverage.md) and
+[build instructions](tools/united-kingdom/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
@@ -302,7 +316,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India and Iran show passenger services only. Their
+Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran and the United Kingdom show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -361,6 +375,12 @@ freight.
   timetable names only the end stations. Tehran–Isfahan and Tehran–Rasht trains could not
   be confirmed and are left out, and seven small stops are missing. Sources disagree on
   which metro stations are open. See [the coverage report](tools/iran/coverage.md).
+- **United Kingdom:** the timetable files of National Rail trains may not be republished,
+  so those trains come from OpenStreetMap and may be out of date or incomplete, above all
+  for changes of 13 December 2026. About sixty small stations were added by hand to a
+  local train that passes them. Northern Ireland's timetable ended on 13 December 2026.
+  No train is drawn through Whitehaven Tunnel, which has been shut since July 2025. See
+  [the coverage report](tools/united-kingdom/coverage.md).
 
 For the United States:
 
@@ -461,6 +481,13 @@ Other data and credits:
 - **Iran:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/asia/iran.html), and Natural Earth country
   outlines.
+- **United Kingdom:** timetables from the Department for Transport's
+  [Bus Open Data Service](https://www.bus-data.dft.gov.uk/) (trams and metros) and
+  Translink, filtered and matched to track. Contains public sector information licensed
+  under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  National Rail trains, Nottingham's trams and track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/united-kingdom.html); Natural Earth
+  outlines of the neighbouring countries.
 
 ## Contributing
 
@@ -472,8 +499,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Kazakhstan, Spain, Brazil, India and Iran (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran and the United Kingdom (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/` and `data/iran/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/`, `data/iran/` and `data/united-kingdom/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

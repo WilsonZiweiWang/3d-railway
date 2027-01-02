@@ -41,7 +41,8 @@ async function main(country) {
     fs.renameSync(target + '.part', target);
   }
   await verify(['track', 'outline', 'timetable']);
-  for (const source of sources.downloads.filter(({ use }) => use === 'timetable')) unpack(folder, source);
+  // A country's own script unpacks those marked as prepared.
+  for (const source of sources.downloads.filter(({ use, prepared }) => use === 'timetable' && !prepared)) unpack(folder, source);
   console.log('All sources match the pinned snapshot');
 }
 

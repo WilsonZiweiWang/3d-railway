@@ -83,6 +83,7 @@ RailMaps.addLanguage('ja', {
     'Spain': 'スペイン',
     'Brazil': 'ブラジル',
     'India': 'インド',
-    'Iran': 'イラン'
+    'Iran': 'イラン',
+    'United Kingdom': 'イギリス'
   }
 });
