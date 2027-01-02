@@ -304,7 +304,7 @@ export function checkRoute({ legs, issue }, stops, name, reviewed = new Set()) {
     const a = stops[i], b = stops[i + 1], label = `${a.name} – ${b.name}`, direct = metres(a.point, b.point);
     if (a.exits || b.exits) continue;
     const planned = (b.seconds ?? NaN) - (a.departs ?? a.seconds ?? NaN);
-    if (planned > 0 && leg.seconds > planned * 1.25 + 150) return `The timetable is too fast for this route: ${label}, ${Math.round(planned / 60)} min for ${Math.round(leg.metres / 1000)} km`;
+    if (planned > 0 && leg.seconds > planned * 1.25 + 150 && !known(a.name, b.name)) return `The timetable is too fast for this route: ${label}, ${Math.round(planned / 60)} min for ${Math.round(leg.metres / 1000)} km`;
     if (leg.metres > direct * 1.6 + 3000 && !known(a.name, b.name)) return `Possible detour: ${label}, ${Math.round(leg.metres / 1000)} km for ${Math.round(direct / 1000)} km direct`;
   }
   return null;

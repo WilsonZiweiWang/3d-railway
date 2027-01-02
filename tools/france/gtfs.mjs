@@ -65,7 +65,7 @@ export function activeDays(folder, { start, end }) {
 const seconds = text => { const [h, m, s] = text.split(':').map(Number); return h * 3600 + m * 60 + (s || 0); };
 
 // source: {id, producer}. rules: a country's classify and, if its stops have no parent stations, stationOf(source, stop) -> {id, name, at};
-// `at` is a point to use instead of a wrong one in the timetable.
+// `at` is a point to use instead of a wrong one in the timetable, and null leaves a stop out that is not for passengers.
 // `shapes` is a set of timetables whose patterns keep the id of their shape. Returns {patterns, excluded: Map(reason -> trips)}.
 export function readFeed(folder, source, snapshot, rules = france) {
   const stationOf = rules.stationOf ?? ((_, stop) => ({ id: stop.stop_id, name: stop.stop_name }));
@@ -88,7 +88,9 @@ export function readFeed(folder, source, snapshot, rules = france) {
     trip.calls.sort((a, b) => a.stop_sequence - b.stop_sequence);
     const calls = [];
     for (const row of trip.calls) {
-      const stop = stops.get(row.stop_id), parent = stationOf(source, stops.get(stop.parent_station) ?? stop), id = source.id + ':' + parent.id;
+      const stop = stops.get(row.stop_id), parent = stationOf(source, stops.get(stop.parent_station) ?? stop);
+      if (!parent) continue;
+      const id = source.id + ':' + parent.id;
       if (calls.at(-1)?.id === id) continue;
       calls.push({ id, name: parent.name, point: parent.at ?? [Number(stop.stop_lon), Number(stop.stop_lat)], platform: row.stop_id,
         seconds: row.arrival_time ? seconds(row.arrival_time) : null, departs: row.departure_time ? seconds(row.departure_time) : null });
