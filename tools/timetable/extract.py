@@ -24,7 +24,7 @@ manifest = json.loads((root / "tools" / sys.argv[1] / "sources.json").read_text(
 out = root / "downloads" / sys.argv[1]
 source = out / next(d["file"] for d in manifest["downloads"] if d["use"] == "track")
 OPEN = {i for row in manifest["extract"].get("open", []) for i in row["ways"]}   # [{ways, why}]: mapped as being built, but trains use them
-JOINS = manifest["extract"].get("joins", [])   # [{nodes: [two node ids], why}]: gaps in the mapped track that trains do cross
+JOINS = manifest["extract"].get("joins", [])   # [{nodes: [two node ids], why, railway: kind of track, if not rail}]: gaps in the mapped track that trains do cross
 REGIONS, NATION = set(manifest["extract"]["regions"]), manifest["extract"]["relation"]
 MEND = manifest["extract"].get("mend", 0)   # degrees: gaps up to this long in the outline of a region are closed
 small = out / "rail.osm.pbf"
@@ -67,7 +67,7 @@ for o in osmium.FileProcessor(str(small)).with_locations():
 for i, join in enumerate(JOINS):
     if any(n not in points for n in join["nodes"]):
         sys.exit(f"A join has no such node: {join}")
-    ways.append((-1 - i, join["nodes"], dict(railway="rail", maxspeed="60")))
+    ways.append((-1 - i, join["nodes"], dict(railway=join.get("railway", "rail"), maxspeed="60")))
 
 
 def mended(rings):

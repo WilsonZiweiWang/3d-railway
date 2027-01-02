@@ -20,7 +20,8 @@ const RailMaps = (() => {
     { id: 'brazil', name: 'Brazil', short: 'Brazil', folder: 'data/brazil', languages: ['zh', 'ja'], preview: true, listed: true },
     { id: 'india', name: 'India', short: 'India', folder: 'data/india', languages: ['zh', 'ja'], preview: true, listed: true },
     { id: 'iran', name: 'Iran', short: 'Iran', folder: 'data/iran', languages: ['zh', 'ja'], preview: true, listed: true },
-    { id: 'united-kingdom', name: 'United Kingdom', short: 'United Kingdom', folder: 'data/united-kingdom', languages: ['zh', 'ja'], preview: true, listed: true }
+    { id: 'united-kingdom', name: 'United Kingdom', short: 'United Kingdom', folder: 'data/united-kingdom', languages: ['zh', 'ja'], preview: true, listed: true },
+    { id: 'turkey', name: 'Turkey', short: 'Turkey', folder: 'data/turkey', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },

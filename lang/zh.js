@@ -87,6 +87,7 @@ RailMaps.addLanguage('zh', {
     'Brazil': '巴西',
     'India': '印度',
     'Iran': '伊朗',
-    'United Kingdom': '英国'
+    'United Kingdom': '英国',
+    'Turkey': '土耳其'
   }
 });

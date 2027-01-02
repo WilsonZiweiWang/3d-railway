@@ -84,6 +84,7 @@ RailMaps.addLanguage('ja', {
     'Brazil': 'ブラジル',
     'India': 'インド',
     'Iran': 'イラン',
-    'United Kingdom': 'イギリス'
+    'United Kingdom': 'イギリス',
+    'Turkey': 'トルコ'
   }
 });

@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of nineteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview), Iran (preview) and the United Kingdom (preview).
+Interactive 3D railway maps of twenty places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -266,6 +266,19 @@ checked against a timetable. Open it directly with
 See the [coverage report](tools/united-kingdom/coverage.md) and
 [build instructions](tools/united-kingdom/README.md).
 
+## Turkey preview
+
+- High-speed (YHT), long-distance and regional trains of TCDD Taşımacılık, with the line to Edirne opened in October 2026
+- Marmaray, Başkentray, İZBAN, Gaziray, Adaray and AYBAN
+- Metros in Istanbul, Ankara, İzmir, Bursa and Adana, and trams in eleven places
+
+The map shows 106 lines and 1,364 stations and stops, as known on 1 January 2027. It is a
+preview because the stops of its trains come from published lists, not from TCDD itself, and
+most city lines come from OpenStreetMap; only İzmir's metro and trams come from timetables.
+Open it directly with [`?map=turkey`](https://wilsonziweiwang.github.io/3d-railway/?map=turkey).
+See the [coverage report](tools/turkey/coverage.md) and
+[build instructions](tools/turkey/README.md).
+
 ## Using the map
 
 - Drag to orbit, scroll to zoom, right-drag to pan, double-click to centre.
@@ -316,7 +329,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran and the United Kingdom show passenger services only. Their
+Mexico, Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -381,6 +394,11 @@ freight.
   local train that passes them. Northern Ireland's timetable ended on 13 December 2026.
   No train is drawn through Whitehaven Tunnel, which has been shut since July 2025. See
   [the coverage report](tools/united-kingdom/coverage.md).
+- **Turkey:** TCDD publishes no open timetable, so the stops of its trains were typed from
+  published lists and no times were checked. Trains around Adana and Mersin and between
+  İzmir and Söke are suspended and left out, as is the Van–Tehran train, which could not be
+  confirmed. A few small halts could not be placed. See
+  [the coverage report](tools/turkey/coverage.md).
 
 For the United States:
 
@@ -488,6 +506,12 @@ Other data and credits:
   National Rail trains, Nottingham's trams and track from OpenStreetMap via
   [Geofabrik](https://download.geofabrik.de/europe/united-kingdom.html); Natural Earth
   outlines of the neighbouring countries.
+- **Turkey:** timetables of İzmir Metro and İzmir Tramvay from the
+  [İzmir open data portal](https://acikveri.bizizmir.com/) (CC BY 4.0), filtered and matched
+  to track; track and other city lines from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/turkey.html); Natural Earth outlines of
+  the neighbouring countries. Stops of trains were checked in the lists of
+  [e-yasamrehberi.com](https://www.e-yasamrehberi.com/tren-saatleri/).
 
 ## Contributing
 
@@ -499,8 +523,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran and the United Kingdom (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/`, `data/iran/` and `data/united-kingdom/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.
