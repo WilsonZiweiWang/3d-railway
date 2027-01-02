@@ -83,6 +83,7 @@ RailMaps.addLanguage('ja', {
     'Spain': 'スペイン',
     'Sweden': 'スウェーデン',
     'Romania': 'ルーマニア',
+    'Czechia': 'チェコ',
     'Brazil': 'ブラジル',
     'India': 'インド',
     'Iran': 'イラン',

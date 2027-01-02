@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of twenty-two places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
+Interactive 3D railway maps of twenty-three places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -248,6 +248,20 @@ trams come from OpenStreetMap. Open it directly with
 [coverage report](tools/romania/coverage.md) and
 [build instructions](tools/romania/README.md).
 
+## Czechia
+
+- Long-distance, regional and suburban trains of every operator, including the lines of
+  Prague, Brno and Ostrava
+- The Prague metro
+- Trams in Prague, Brno, Ostrava, Plzeň, Olomouc, Liberec and Most
+
+The map shows 502 lines and 3,314 stations and stops. The timetables were published on
+2 January 2027: trains for 11 January to 11 December 2027, the metro and trams for
+11 January to 31 March 2027. Open it directly with
+[`?map=czechia`](https://wilsonziweiwang.github.io/3d-railway/?map=czechia). See the
+[coverage report](tools/czechia/coverage.md) and
+[build instructions](tools/czechia/README.md).
+
 ## Brazil preview
 
 Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
@@ -355,7 +369,7 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
+Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
 lengths and counts cannot be compared with national railway totals, which include
 freight.
 
@@ -408,6 +422,9 @@ freight.
 - **Romania:** trains added after 20 December 2026 are missing, as are Galați's tram line
   39B and some tram stops in Arad, Brăila and Oradea that OpenStreetMap does not have.
   See [the coverage report](tools/romania/coverage.md).
+- **Czechia:** trains added after 2 January 2027, the cog tram in Ústí nad Labem and three
+  late-night diversions in Prague are missing. Some trams in Prague and Most are shown on
+  temporary routes. See [the coverage report](tools/czechia/coverage.md).
 - **Brazil:** six stops on the Carajás railway may be several kilometres out, and
   Ara Ketu in Salvador is placed by track length, because no surveyed position was
   found. All seven are marked with ≈. Some sources are second-hand. See
@@ -535,6 +552,13 @@ Other data and credits:
   Brüchert, filtered and matched to track; track, metro and trams from OpenStreetMap via
   [Geofabrik](https://download.geofabrik.de/europe/romania.html); Natural Earth outlines
   of the neighbouring countries.
+- **Czechia:** timetables of CIS JŘ, the national timetable system, as
+  [converted to GTFS](https://motis.obehy.cz/get-feeds/) by Oběhy (trains CC0 1.0; metro
+  and trams [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with data of
+  [PID (ROPID)](https://pid.cz/o-systemu/opendata/) and IDS JMK (KORDIS JMK)), filtered
+  and matched to track; track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/czech-republic.html); Natural Earth
+  outlines of the neighbouring countries.
 - **Brazil:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
@@ -566,8 +590,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/sweden/`, `data/romania/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/sweden/`, `data/romania/`, `data/czechia/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

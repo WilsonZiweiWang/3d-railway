@@ -41,7 +41,7 @@ if not small.exists():
         for o in osmium.FileProcessor(str(source), osm.WAY).with_filter(only.TagFilter(*[("railway", v) for v in TRACK])):
             w.add(o)
         if OPEN:
-            for o in osmium.FileProcessor(str(source), osm.WAY).with_filter(only.KeyFilter("construction")):
+            for o in osmium.FileProcessor(str(source), osm.WAY).with_filter(only.KeyFilter("construction", "disused:railway")):
                 if o.id in OPEN:
                     w.add(o)
         for o in osmium.FileProcessor(str(source), osm.NODE).with_filter(only.TagFilter(*[("railway", v) for v in STOPS])):
