@@ -105,3 +105,13 @@ test('a leg that was checked by hand is accepted in any spelling and direction',
   assert.equal(checkRoute(found, stops, 'train', new Set(['Thiers|Pont de Dore'])), null);
   assert.match(checkRoute(found, stops, 'train', new Set(['Thiers|Lezoux'])), /Possible detour/);
 });
+
+test('a speed limit in miles per hour counts as such', () => {
+  // The mph line is the faster of two lines of the same length, though its number is smaller; 125 mph is not yet high-speed track, and 186 mph is.
+  const upper = [[0, 0], [50, 5], [100, 0]], lower = [[0, 0], [50, -5], [100, 0]], stops = [stop('A', [0, 0], 0), stop('B', [100, 0], 4000)];
+  const through = (profile, limit, other) => passes(route(network([[upper, { maxspeed: limit }], [lower, { maxspeed: other }]]).graph, { stops, profile }).points, [50, 5]);
+  assert.ok(through('train', '75 mph', '110'));
+  assert.ok(!through('train', '60 mph', '110'));
+  assert.ok(through('train', '125 mph', '140'));
+  assert.ok(!through('train', '186 mph', '140'));
+});

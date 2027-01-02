@@ -1,0 +1,390 @@
+{
+  "reviewed": "2026-12-31",
+  "evidence": {
+    "mar-del-plata": {
+      "title": "Buenos Aires – Mar del Plata timetable, 14 December 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/buenos-aires-mar-del-plata",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/horario_y_tarifario_ld_mar_del_plata_14_12_2026_tar_14_12_2026_vs_00_-_1080_x_1920_web.pdf"
+      ]
+    },
+    "rosario": {
+      "title": "Buenos Aires – Rosario timetable, 1 November 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/buenosaires-rosario",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/buenos_aires_-_rosario_-_horarios_y_tarifas_2026-11-01_-_web_1080_x1920_px.pdf"
+      ]
+    },
+    "junin": {
+      "title": "Buenos Aires – Junín timetable, 9 December 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/buenosaires-junin",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/2_buenos_aires_-_junin_2026-12-14_v2_-_web_1080_x_1920_px.pdf"
+      ]
+    },
+    "bragado": {
+      "title": "Buenos Aires – Bragado timetable, 1 November 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/buenosaires-bragado",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/291026_buenos_aires_-_bragado_-_2026-11-01_-_web_1080_x_1920_px.pdf"
+      ]
+    },
+    "patagonico": {
+      "title": "Tren Patagónico timetable",
+      "url": "https://trenpatagonicosa.com.ar/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.noticiasnqn.com.ar/noticias/2026/10/27/358317-el-tren-patagonico-retoma-el-servicio-de-viedma-a-bariloche"
+      ]
+    },
+    "expreso": {
+      "title": "Tren Expreso Rionegrino timetable",
+      "url": "https://trenpatagonicosa.com.ar/tren-expreso-rionegrino/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://rionegro.gov.ar/articulo/59017/vuelve-el-tren-expreso-rionegrino-y-mejora-la-conectividad-en-la-region-sur"
+      ]
+    },
+    "roca-la-plata": {
+      "title": "Plaza Constitución – La Plata",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-la-plata",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_la_plata_12_12_2026_h_6_vs_0.pdf"
+      ]
+    },
+    "roca-ezeiza": {
+      "title": "Plaza Constitución – Ezeiza – Cañuelas",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-ezeiza",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_ezeiza_-_canuelas_12_12_2026_h_6_vs_0.pdf"
+      ]
+    },
+    "roca-korn": {
+      "title": "Plaza Constitución – Glew – Alejandro Korn",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-glew",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_glew_-_korn_12_12_2026_h_6_vs_0.pdf"
+      ]
+    },
+    "roca-bosques": {
+      "title": "Plaza Constitución – Bosques – Gutiérrez",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-bosques",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-bosques-quilmes",
+        "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_bosques_gutierrez_12_12_2026_h_6_vs_2_hd_6003.pdf"
+      ]
+    },
+    "roca-haedo": {
+      "title": "Temperley – Haedo",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/temperley-haedo",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_horario_temperley_haedo_30_12_2026_h_6_vs_0.pdf"
+      ]
+    },
+    "roca-monte": {
+      "title": "Cañuelas – Monte and Cañuelas – Lobos",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/canuelas-monte-canuelas-lobos",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_canuelas_monte_12_12_2026_tar_01_09_2026_h_6_vs1.pdf"
+      ]
+    },
+    "roca-chascomus": {
+      "title": "Alejandro Korn – Chascomús",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/alejandro-korn-chascomus",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_a_korn_chascomus_12_12_2026_tar_01_09_2026_h_6_vs1.pdf"
+      ]
+    },
+    "roca-universitario": {
+      "title": "Tren Universitario",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/tren-universitario",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_universitario_12_12_2026_tar_01_09_2026_h_6_vs_1.pdf"
+      ]
+    },
+    "sarmiento-moreno": {
+      "title": "Once – Moreno",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/once-moreno",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/once_-_moreno_-_cronograma_especial_2026-28-12_-_web_v1.pdf"
+      ]
+    },
+    "sarmiento-mercedes": {
+      "title": "Moreno – Mercedes",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/moreno-mercedes",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/horario_moreno_-_mercedes_2026-05-11_-_web.pdf"
+      ]
+    },
+    "sarmiento-lobos": {
+      "title": "Merlo – Lobos, limited to Las Heras for works",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/merlo-lobos",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/horario_merlo_-_lobos_2026-05-11_-_web.pdf"
+      ]
+    },
+    "mitre-tigre": {
+      "title": "Retiro – Tigre",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/retiro_-_tigre_2026-03-12_-_web.pdf"
+      ]
+    },
+    "mitre-suarez": {
+      "title": "Retiro – José León Suárez and Bartolomé Mitre",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/2026/09/plano_de_red_linea_mitre.pdf"
+      ]
+    },
+    "mitre-zarate": {
+      "title": "Villa Ballester – Zárate",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre/villa-ballester-zarate",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/vf_10926_villa_ballester_-_zarate_2026-09-14_-_web_2.pdf"
+      ]
+    },
+    "mitre-capilla": {
+      "title": "Victoria – Capilla del Señor works timetable",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre/victoria-capilla-del-senor",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/victoria_-_capilla_del_senor_2025-12-22_-_web.pdf"
+      ]
+    },
+    "san-martin": {
+      "title": "Retiro – Pilar – Dr. Cabred",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasanmartin/retiro-pilar-dr-cabred",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/retiro_-_dr_cabred_-_horarios_2026-12-09_v2_web.pdf"
+      ]
+    },
+    "belgrano-sur": {
+      "title": "Dr. A. Sáenz – González Catán and Marinos del Crucero General Belgrano",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineabelgranosur/buenos-aires-gonzalez-catan-buenos-aires-marinos-del-crucero-02",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/dr_saenz_-_g_catan_-_tapiales_-_marinos_-_horarios_2026-05-25_-_web.pdf"
+      ]
+    },
+    "belgrano-sur-lozano": {
+      "title": "González Catán – Lozano",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/gonzalez-catan-lozano",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/g_catan_-_m_paz_-_villars_-_lozano_-_horarios_2026-05-25_-_web.pdf"
+      ]
+    },
+    "tomas-jofre": {
+      "title": "Tomás Jofré – Mercedes, interrupted",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/tomas-jofre-mercedes",
+      "date": "2026-12-31",
+      "operating": false
+    },
+    "belgrano-norte": {
+      "title": "Ferrovías timetable 21, 19 May 2026",
+      "url": "https://ferrovias.com.ar/wp-content/uploads/2026/06/Mural-H21-web-completo.pdf",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "urquiza": {
+      "title": "Urquiza Line timetable",
+      "url": "https://trenurquizahorarios.ar/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://enelsubte.com/noticias/linea-urquiza-quedo-habilitado-uno-de-los-nuevos-andenes-de-lemos/"
+      ]
+    },
+    "costa": {
+      "title": "Tren de la Costa",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/tren-de-la-costa/av-maipu-delta",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/tren_de_la_costa_-_horarios_2026-01-02_-_web.pdf"
+      ]
+    },
+    "chaco-metropolitano": {
+      "title": "Puerto Tirol – Cacuí – Resistencia timetable, 14 September 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/regionalchaco",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/puerto_tirol_-_cacui_-_resistencia_-_horarios_y_tarifas_2026-09-14_web.pdf"
+      ]
+    },
+    "chaco-los-amores": {
+      "title": "Los Amores – Charadai – Cacuí timetable, 16 September 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/regionalchaco",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/16_09_los_amores_-_charadai_-_cacui_-_horarios_y_tarifas_2026-09-16_web.pdf"
+      ]
+    },
+    "chaco-chorotis": {
+      "title": "Sáenz Peña – Chorotis timetable, 17 August 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/regionalchaco",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/saenz_pena_-_chorotis_-_horarios_y_tarifas_2026-08-17_web.pdf"
+      ]
+    },
+    "salta": {
+      "title": "Güemes – Salta – Campo Quijano timetable, 4 January 2027",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/regionalsalta",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/guemes_-_salta_-_c_quijano_-_horarios_y_tarifas_2027-01-04_web.pdf"
+      ]
+    },
+    "sierras": {
+      "title": "Tren de las Sierras timetable, 7 September 2026",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/regionalcordoba",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/tren_de_las_sierras_-_horarios_y_tarifas_2026-09-07_web.pdf"
+      ]
+    },
+    "santiago": {
+      "title": "Tren al Desarrollo runs its full route again from 22 October 2026",
+      "url": "https://www.nuevodiarioweb.com.ar/provinciales/info-santiago-estero-el-tren-al-desarrollo-retoma-su-servicio-completo-desde-este-jueves.htm",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://nuevodiarioweb.com.ar/provinciales/fin-de-semana-xxl-en-santiago-del-estero-como-inicia-la-semana-la-provincia.htm"
+      ]
+    },
+    "posadas": {
+      "title": "Posadas – Encarnación timetable",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia/posadas-encarnacion",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/posadas_-_encarnacion_2024-11-07_-_web.pdf",
+        "https://misionesonline.net/2026/12/31/tren-internacional-posadas-encarnacion-8/"
+      ]
+    },
+    "subte": {
+      "title": "Stations reopened and still closed on the Subte, 23 December 2026",
+      "url": "http://www.eldestapeweb.com/sociedad/reabrio-estacion-subte-clave-22-renovadas-caba-cuales-siguen-cerradas-obras-20261223112332",
+      "date": "2026-12-23",
+      "operating": true,
+      "also": [
+        "https://subte.ar/"
+      ]
+    },
+    "mendoza": {
+      "title": "Metrotranvía reaches Parque Benegas, 23 December 2026",
+      "url": "https://prensa.mendoza.gob.ar/el-metrotranvia-amplia-la-conectividad-del-gran-mendoza-y-ya-llega-hasta-parque-benegas/",
+      "date": "2026-12-23",
+      "operating": true,
+      "also": [
+        "https://www.mdzol.com/politica/2026/12/14/nuevo-recorrido-del-metrotranvia-a-godoy-cruz-fecha-confirmada-dos-ramales-y-mas-frecuencias-2002134.html"
+      ]
+    },
+    "long-distance": {
+      "title": "Long-distance services and their status",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/servicios-regionales-larga-distancia",
+      "date": "2026-12-31",
+      "operating": false,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/mapa_serv._larga_distancia_regionales_para_web_1-12-2026_1_1.pdf"
+      ]
+    },
+    "regional": {
+      "title": "Regional and international services and their status",
+      "url": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/trenes-regionales-y-tren",
+      "date": "2026-12-31",
+      "operating": false,
+      "also": [
+        "https://www.argentina.gob.ar/sites/default/files/mapa_serv._larga_distancia_regionales_para_web_1-12-2026_1_1.pdf"
+      ]
+    },
+    "valle": {
+      "title": "Tren del Valle suspended for its transfer to Río Negro",
+      "url": "https://www.rionegro.com.ar/politica/suspendieron-el-tren-del-valle-por-dos-semanas-rio-negro-se-prepara-para-asumir-el-servicio-de-pasajeros-y-extenderlo-hasta-roca-4801080/",
+      "date": "2026-11-28",
+      "operating": false,
+      "also": [
+        "https://enpozoneuquen.com/guia/transporte-neuquen-cipolletti-plottier/"
+      ]
+    },
+    "trochita": {
+      "title": "La Trochita departures for January 2027",
+      "url": "https://www.anbariloche.com.ar/noticias/2026/12/28/126390-la-trochita-arranca-el-2027-con-mas-de-20-salidas-en-enero",
+      "date": "2026-12-28",
+      "operating": false
+    },
+    "osm": {
+      "title": "Tourist railways listed as routes in OpenStreetMap",
+      "url": "https://www.openstreetmap.org/",
+      "date": "2026-12-30",
+      "operating": false
+    }
+  },
+  "geometry": {
+    "osm": {
+      "url": "https://download.geofabrik.de/south-america/argentina/argentina-261230.osm.pbf",
+      "snapshot": "2026-12-30",
+      "bytes": 440763012,
+      "md5": "6fde3cac837a0618a1d0749ce5923d1e",
+      "sha256": "658f3da0d34db233821955ef9e91575a9fbed2676488cb8c1448529d2c02863e",
+      "licence": "ODbL 1.0"
+    },
+    "naturalEarth": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "version": "5.1.2",
+      "licence": "Public domain",
+      "bytes": 13287234,
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    }
+  }
+}

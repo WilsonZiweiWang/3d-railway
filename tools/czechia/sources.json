@@ -1,0 +1,106 @@
+{
+  "snapshot": {
+    "start": "20270111",
+    "end": "20271211",
+    "asOf": "2 January 2027"
+  },
+  "extract": {
+    "relation": 51684,
+    "regions": [
+      "CZ-10",
+      "CZ-20",
+      "CZ-31",
+      "CZ-32",
+      "CZ-41",
+      "CZ-42",
+      "CZ-51",
+      "CZ-52",
+      "CZ-53",
+      "CZ-63",
+      "CZ-64",
+      "CZ-71",
+      "CZ-72",
+      "CZ-80"
+    ],
+    "joins": [],
+    "mend": 0.02,
+    "open": [
+      {
+        "ways": [
+          30768029,
+          30768032,
+          219168885,
+          219168888,
+          628379178
+        ],
+        "why": "Doupov line south of Kadaňský Rohozec: mapped as disused, but the timetable has tourist trains on it (line T6)."
+      }
+    ]
+  },
+  "neighbours": {
+    "codes": [
+      "DEU",
+      "POL",
+      "SVK",
+      "AUT"
+    ],
+    "frame": [
+      9.5,
+      47,
+      21.5,
+      52.3
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/czech-republic-270101.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/czech-republic/czech-republic-270101.osm.pbf",
+      "sha256": "52e0158e1bdaa305119f74ca682874c534a3344a88ea8e7d2d1e9c23971eb34b",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2027-01-01",
+      "page": "https://download.geofabrik.de/europe/czech-republic.html",
+      "use": "track"
+    },
+    {
+      "id": "trains",
+      "file": "trains/feed.zip",
+      "url": "https://motis.obehy.cz/get-feeds/cz-czptt-gtfs.zip",
+      "sha256": "7367922ee4998a813ce6d3f805b4e77e93a33d078a6f80cc74b2c73ca4c97129",
+      "producer": "CIS JŘ, converted by Oběhy",
+      "licence": "CC0 1.0",
+      "updated": "2027-01-02",
+      "page": "https://motis.obehy.cz/get-feeds/",
+      "use": "timetable",
+      "prepared": true
+    },
+    {
+      "id": "cities",
+      "file": "cities/feed.zip",
+      "url": "https://motis.obehy.cz/get-feeds/cz-jdf-gtfs.zip",
+      "sha256": "3efa94234eafc4fd7daafcca909cc44c563bd5bb7ad24d79db88517f778aed1c",
+      "producer": "Oběhy, from CIS JŘ, PID (ROPID) and IDS JMK (KORDIS JMK)",
+      "licence": "CC BY 4.0",
+      "updated": "2027-01-02",
+      "page": "https://motis.obehy.cz/get-feeds/",
+      "use": "timetable",
+      "prepared": true,
+      "snapshot": {
+        "start": "20270111",
+        "end": "20270331"
+      }
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "snapshot": {
+    "start": "20270111",
+    "end": "20271211",
+    "asOf": "20 December 2026"
+  },
+  "extract": {
+    "relation": 90689,
+    "regions": [
+      "RO-AB",
+      "RO-AG",
+      "RO-AR",
+      "RO-B",
+      "RO-BC",
+      "RO-BH",
+      "RO-BN",
+      "RO-BR",
+      "RO-BT",
+      "RO-BV",
+      "RO-BZ",
+      "RO-CJ",
+      "RO-CL",
+      "RO-CS",
+      "RO-CT",
+      "RO-CV",
+      "RO-DB",
+      "RO-DJ",
+      "RO-GJ",
+      "RO-GL",
+      "RO-GR",
+      "RO-HD",
+      "RO-HR",
+      "RO-IF",
+      "RO-IL",
+      "RO-IS",
+      "RO-MH",
+      "RO-MM",
+      "RO-MS",
+      "RO-NT",
+      "RO-OT",
+      "RO-PH",
+      "RO-SB",
+      "RO-SJ",
+      "RO-SM",
+      "RO-SV",
+      "RO-TL",
+      "RO-TM",
+      "RO-TR",
+      "RO-VL",
+      "RO-VN",
+      "RO-VS"
+    ],
+    "joins": [
+      {
+        "nodes": [
+          8476240397,
+          8476240392
+        ],
+        "why": "Sărățel: the switch east of the station between the lines to Bistrița and Deda is not mapped. Trains between them turn back here."
+      },
+      {
+        "nodes": [
+          2235455436,
+          809708235
+        ],
+        "why": "Beclean pe Someș: the switch east of the station between the lines to Dej, Sărățel and Ilva Mică is not mapped. Trains between the last two turn back here."
+      },
+      {
+        "nodes": [
+          14170943746,
+          8035687485
+        ],
+        "why": "Lugoj: the switches west of the station from the track of trains from Buziaș to the line to Ilia are not mapped."
+      },
+      {
+        "nodes": [
+          10608552520,
+          1149735485
+        ],
+        "why": "Ronaț Triaj, Timișoara: a switch that ends just short of the track it leads to."
+      },
+      {
+        "nodes": [
+          1149734215,
+          1149733489
+        ],
+        "why": "Ronaț Triaj, Timișoara: the crossover between the line from Dudeștii Noi and the main line ends just short of it while the tracks are rebuilt."
+      }
+    ],
+    "mend": 0.02,
+    "open": [
+      {
+        "ways": [
+          696258539,
+          99416422
+        ],
+        "why": "Timișoara, the line from Jimbolia: mapped as being built while it is renewed, but the timetable has trains on it all year."
+      }
+    ]
+  },
+  "neighbours": {
+    "codes": [
+      "HUN",
+      "SRB",
+      "BGR",
+      "UKR",
+      "MDA"
+    ],
+    "frame": [
+      16,
+      41,
+      34,
+      51
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/romania-270101.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/romania/romania-270101.osm.pbf",
+      "sha256": "0946ff013e6f3c35d9c5a1ea760f6dffa42abde51409e96b67a40855e64fbf46",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2027-01-01",
+      "page": "https://download.geofabrik.de/europe/romania.html",
+      "use": "track"
+    },
+    {
+      "id": "trains",
+      "file": "trains/feed.zip",
+      "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
+      "sha256": "52c4c80f66057213ac479e6bce4dffa42195bc560b42c3ef3213adf617e7af2a",
+      "producer": "Informatică Feroviară, converted by Jonah Brüchert",
+      "licence": "OGL-ROU-1.0",
+      "updated": "2026-12-20",
+      "page": "https://gitlab.spline.de/spline/transitous/gov-ro-gtfs/",
+      "use": "timetable"
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    }
+  ]
+}

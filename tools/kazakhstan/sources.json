@@ -1,0 +1,819 @@
+{
+  "reviewed": "2026-12-31",
+  "evidence": {
+    "city-almaty": {
+      "title": "Kalkaman metro station opens in Almaty",
+      "url": "https://24.kz/ru/news/social/809429-v-almaty-otkryli-novuyu-stantsiyu-metro-kalkaman",
+      "date": "2026-12-01",
+      "operating": true,
+      "also": [
+        "https://forbes.kz/articles/v-almaty-otkryli-novuyu-stantsiyu-metro-kalkaman-60067a",
+        "https://en.wikipedia.org/wiki/Almaty_Metro"
+      ]
+    },
+    "city-astana": {
+      "title": "Passenger numbers on the Astana LRT",
+      "url": "https://astanatimes.com/2026/12/astanas-tarlan-lrt-records-16-million-passenger-trips-since-launch/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://astanatimes.com/2026/05/astana-lrt-to-launch-this-week-at-long-last/",
+        "https://en.wikipedia.org/wiki/Astana_Light_Metro"
+      ]
+    },
+    "city-oskemen": {
+      "title": "Oskemen tram news",
+      "url": "https://transphoto.org/city/261/",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://ru.wikipedia.org/wiki/%D0%A3%D1%81%D1%82%D1%8C-%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D0%BE%D0%B3%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9"
+      ]
+    },
+    "city-pavlodar": {
+      "title": "Pavlodar tram routes",
+      "url": "https://ru.wikipedia.org/wiki/%D0%9F%D0%B0%D0%B2%D0%BB%D0%BE%D0%B4%D0%B0%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9",
+      "date": "2026-12-08",
+      "operating": true,
+      "also": [
+        "https://tengrinews.kz/kazakhstan_news/kak-v-pavlodare-sohranyayut-i-obnovlyayut-tramvaynyiy-park-615289/"
+      ]
+    },
+    "city-temirtau": {
+      "title": "Temirtau tram, route 4",
+      "url": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%BC%D0%B8%D1%80%D1%82%D0%B0%D1%83%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D1%80%D0%B0%D0%BC%D0%B2%D0%B0%D0%B9",
+      "date": "2026-12-31",
+      "operating": true,
+      "also": [
+        "https://24.kz/ru/news/top-news/803313-prezident-oznakomilsya-s-vosstanovlennoj-sistemoj-tramvajnogo-dvizheniya-temirtau",
+        "https://transphoto.org/city/274/"
+      ]
+    },
+    "pavlodar-plans": {
+      "title": "Pavlodar tram: new cars and the Dostyk line",
+      "url": "https://365info.kz/2026/12/pavlodar-tramvay-65-vagonov-liniya-dostyk",
+      "date": "2026-12-31",
+      "operating": false
+    },
+    "holiday-trains": {
+      "title": "Extra trains for the December and New Year holidays",
+      "url": "https://www.gov.kz/org/transport/press/news/details/1336515?lang=ru",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "geometry": {
+      "title": "Railways in OpenStreetMap",
+      "url": "https://download.geofabrik.de/asia/kazakhstan.html",
+      "date": "2026-12-30",
+      "operating": false
+    },
+    "train-mangistau-semey": {
+      "title": "Train 37 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/37--mangyshlak--semipalatinsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kostanay-karaganda": {
+      "title": "Train 328 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/328--kustanaj--karagandy-pass/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-dina-nurpeyisova-mangistau": {
+      "title": "Train 325 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/325--astrahan-1--mangyshlak/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-1-atyrau": {
+      "title": "Train 41 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/41--almaty-1--atyrau/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-mangistau-almaty-2": {
+      "title": "Train 77 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/77--mangyshlak--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aktobe-1-almaty-1": {
+      "title": "Train 24 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/24--aktobe--almaty-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kulsary-almaty-2": {
+      "title": "Train 110 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/110--kulsary--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-dostyk": {
+      "title": "Train 122 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/122--nur-sultan--dostyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-mangistau-atyrau": {
+      "title": "Train 313 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/313--mangyshlak--atyrau/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-1-kostanay": {
+      "title": "Train 43 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/43--almaty-1--kustanaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-semey-astana-1": {
+      "title": "Train 121 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/121--semipalatinsk--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-karaganda-mangistau": {
+      "title": "Train 80 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/80--karagandy-pass--mangyshlak/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-semey-kyzylorda": {
+      "title": "Train 21 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/21--semipalatinsk--kzyl-orda/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kyzylorda-kokshetau-1": {
+      "title": "Train 56 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/56--kzyl-orda--kokshetau-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kyzylorda-pavlodar": {
+      "title": "Train 117 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/117--kzyl-orda--pavlodar/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-dostyk-pavlodar": {
+      "title": "Train 54 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/54--dostyk--pavlodar/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kyzylorda-petropavlovsk": {
+      "title": "Train 76 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/76--kzyl-orda--petropavlovsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-petropavlovsk": {
+      "title": "Train 323 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/323--nur-sultan-nurly-zhol--petropavlovsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-pavlodar-turkistan": {
+      "title": "Train 45 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/45--pavlodar--turkestan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-oskemen-1": {
+      "title": "Train 351 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/351--almaty-2--zashchita/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-mangistau-aktobe-1": {
+      "title": "Train 109 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/109--mangyshlak--aktobe/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-petropavlovsk": {
+      "title": "Train 15 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/15--almaty-2--petropavlovsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-atyrau-nurly-zhol": {
+      "title": "Train 47 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/47--atyrau--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-kzyl-tu": {
+      "title": "Train 323 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/323--nur-sultan-nurly-zhol--kzyl-tu/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhaisan-merke": {
+      "title": "Train 317 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/317--moskva-paveletskaya--bishkek-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-pavlodar-presnogorkovskaya": {
+      "title": "Train 139 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/139--pavlodar--presnogorkovskaya/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-pavlodar-almaty-1": {
+      "title": "Train 31 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/31--pavlodar--almaty-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-zhaisan": {
+      "title": "Train 7 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/7--almaty-2--saratov-1-pass/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-zhaisan": {
+      "title": "Train 57 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/57--nur-sultan--uralsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aktobe-1-almaty-2": {
+      "title": "Train 28 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/28--uralsk--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhaisan-arys-1": {
+      "title": "Train 55 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/55--chelyabinsk--tashkent-pass/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shemonaikha-ridder": {
+      "title": "Train 307 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/307--lokot-gr--leninogorsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-saryagash": {
+      "title": "Train 87 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/87--almaty-2--sary-agach/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kyzylorda-nurly-zhol": {
+      "title": "Train 65 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/65--kzyl-orda--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-dostyk": {
+      "title": "Train 337 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/337--almaty-2--dostyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-auyl-almaty-2": {
+      "title": "Train 301 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/301--novosibirsk-glavnyj--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-zhezkazgan": {
+      "title": "Train 73 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/73--almaty-2--zhezkazgan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-petropavlovsk-merke": {
+      "title": "Train 114 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/114--kazan-pass--bishkek-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-oskemen-1-nurly-zhol": {
+      "title": "Train 67 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/67--zashchita--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-zhezkazgan": {
+      "title": "Train 108 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/108--nur-sultan--zhezkazgan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-atyrau-dina-nurpeyisova": {
+      "title": "Train 325 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/325--atyrau--astrahan-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-aktobe-1": {
+      "title": "Train 205 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/205--nur-sultan--aktobe/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-shymkent": {
+      "title": "Train 204 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/204--nur-sultan-nurly-zhol--shymkent/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-aktobe-1": {
+      "title": "Train 81 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/81--nur-sultan-nurly-zhol--uralsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-semey-nurly-zhol": {
+      "title": "Train 153 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/153--semipalatinsk--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-beyneu-isatay": {
+      "title": "Train 329 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/329--dushanbe-1--volzhskij/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shyngyrlau-dostyk": {
+      "title": "Train 7 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/7--almaty-2--saratov-1-pass/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-karaganda-karazhal": {
+      "title": "Train 108 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/108--karagandy-pass--karazhal/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-astana-1": {
+      "title": "Train 201 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/201--almaty-2--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-shymkent": {
+      "title": "Train 11 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/11--almaty-2--shymkent/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-bulayevo": {
+      "title": "Train 145 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/145--nur-sultan-nurly-zhol--omsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-beyneu-aktobe-1": {
+      "title": "Train 423 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/423--dushanbe-1--moskva-paveletskaya/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-karaganda-petropavlovsk": {
+      "title": "Train 83 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/83--karagandy-pass--moskva-paveletskaya/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shyngyrlau-uralsk": {
+      "title": "Train 57 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/57--nur-sultan--uralsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shu-merke": {
+      "title": "Train 310 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/310--chu--bishkek-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-uralsk-kazakhstan-aksai": {
+      "title": "Train 28 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/28--uralsk--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-atyrau-aktobe-1": {
+      "title": "Train 691 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/691--atyrau--aktobe/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aktogay-saryozek": {
+      "title": "Train 833 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/833--aktogaj--sary-ozek/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shalkar-aktobe-1": {
+      "title": "Train 661 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/661--shalkar--aktobe/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kostanay-arkalyk": {
+      "title": "Train 621 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/621--kustanaj--arkalyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-balkhash-2-karaganda": {
+      "title": "Train 605 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/605--balhash-2--karagandy-pass/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-turkistan-kyzylorda": {
+      "title": "Train 843 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/843--turkestan--kzyl-orda/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-akadyr-temirtau": {
+      "title": "Train 869 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/869--akadyr--temirtau/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-saryagash-turkistan": {
+      "title": "Train 857 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/857--sary-agach--turkestan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kazaly-aktobe-1": {
+      "title": "Train 629 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/629--kazalinsk--aktobe/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-1-altynkol": {
+      "title": "Train 886 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/886--almaty-1--altynkol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-saryozek-almaty-1": {
+      "title": "Train 831 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/831--sary-ozek--almaty-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-mangistau-zhaisan": {
+      "title": "Train 613 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/613--mangyshlak--uralsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-arkalyk": {
+      "title": "Train 655 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/655--nur-sultan-nurly-zhol--arkalyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-karaganda-astana-1": {
+      "title": "Train 857 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/857--karagandy-pass--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shymkent-turkistan": {
+      "title": "Train 837 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/837--shymkent--turkestan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nurly-zhol-zhitikara": {
+      "title": "Train 603 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/603--nur-sultan-nurly-zhol--dzhetygara/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-kokshetau-1": {
+      "title": "Train 829 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/829--nur-sultan--kokshetau-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shokay-kulaaygyr": {
+      "title": "Train 852 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/852--shokaj--kalagir/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kulaaygyr-temirtau": {
+      "title": "Train 867 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/867--kalagir--temirtau/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-sekseuil-koskol": {
+      "title": "Train 829 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/829--saksaulskaya--koskol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhem-shalkar": {
+      "title": "Train 840 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/840--zhem--shalkar/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-dostyk-aktogay": {
+      "title": "Train 842 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/842--dostyk--aktogaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-saryshagan-shu": {
+      "title": "Train 869 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/869--sary-shagan--chu/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shalkar-sekseuil": {
+      "title": "Train 842 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/842--shalkar--saksaulskaya/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-mangistau-beyneu": {
+      "title": "Train 657 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/657--mangyshlak--bejneu/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-beyneu-tassay": {
+      "title": "Train 819 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/819--bejneu--tassaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhezkazgan-koskol": {
+      "title": "Train 840 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/840--zhezkazgan--koskol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-novoishimskaya-kostanay": {
+      "title": "Train 821 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/821--novoishimskaya--kustanaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aysary-nurly-zhol": {
+      "title": "Train 660 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/660--ajsary--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-atbasar-1-astana-1": {
+      "title": "Train 804 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/804--atbasar--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-otar-shu": {
+      "title": "Train 845 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/845--otar--chu/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhitikara-kostanay": {
+      "title": "Train 824 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/824--dzhetygara--kustanaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-karaganda-shokay": {
+      "title": "Train 815 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/815--karagandy-pass--shokaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-oskemen-1-zyryanovsk": {
+      "title": "Train 641 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/641--zashchita--zyryanovsk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-semey-charskaya": {
+      "title": "Train 833 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/833--semipalatinsk--shar/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shalkar-tassay": {
+      "title": "Train 814 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/814--shalkar--tassaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kostanay-kayrak": {
+      "title": "Train 814 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/814--kustanaj--kaerak/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-uralsk-dostyk": {
+      "title": "Train 871 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/871--uralsk--semiglavyj-mar/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aktogay-ayagoz": {
+      "title": "Train 824 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/824--aktogaj--ayagoz/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-balkhash-1-sayak": {
+      "title": "Train 880 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/880--balhash-1--sayak/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kulaaygyr-karaganda-freight-yard": {
+      "title": "Train 851 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/851--kalagir--karagandy-sort/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kzyl-tu-kokshetau-1": {
+      "title": "Train 895 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/895--kzyl-tu--kokshetau-1/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-moyynty-akadyr": {
+      "title": "Train 887 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/887--mojynty--akadyr/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-aktogay-taldykorgan": {
+      "title": "Train 631 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/631--aktogaj--taldy-kurgan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-shubarkol-arkalyk": {
+      "title": "Train 811 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/811--shubarkol--arkalyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-yereymentau-astana-1": {
+      "title": "Train 831 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/831--ermentau--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kushmurun-yesil": {
+      "title": "Train 884 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/884--kushmurun--esil/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-petropavlovsk-zarosloye": {
+      "title": "Train 6974 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/6974--petropavlovsk--isilkul/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-kushmurun-tobyl": {
+      "title": "Train 895 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/895--kushmurun--tobol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-2-zhyngyldy": {
+      "title": "Train 847 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/847--almaty-2--kazybek-bek/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-astana-1-zhaltyr": {
+      "title": "Train 891 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/891--nur-sultan--dzhaltyr/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-pavlodar-astana-1": {
+      "title": "Train 801 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/801--pavlodar--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-atbasar-1-yesil": {
+      "title": "Train 889 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/889--atbasar--esil/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-moyynty-balkhash-2": {
+      "title": "Train 878 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/878--mojynty--balhash-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-moyynty-saryshagan": {
+      "title": "Train 859 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/859--mojynty--sary-shagan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-sayak-aktogay": {
+      "title": "Train 890 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/890--sayak--aktogaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-derzhavinskaya-arkalyk": {
+      "title": "Train 808 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/808--derzhavinskaya--arkalyk/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-petropavlovsk-orlyonok": {
+      "title": "Train 6975 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/6975--petropavlovsk--petuhovo/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-almaty-1-konaev": {
+      "title": "Train 807 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/807--almaty-1--kapchagaj/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-zhangaarka-karazhal": {
+      "title": "Train 612 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/612--zhanaarka--karazhal/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-saumalkol-novoishimskaya": {
+      "title": "Train 809 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/809--volodarskoe--novoishimskaya/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-burabay-nurly-zhol": {
+      "title": "Train 888 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/888--kurort-borovoe--nur-sultan-nurly-zhol/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-nikeltau-ashchelisayskaya": {
+      "title": "Train 877 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-elektrichki/877--nikeltau--kirgilda/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-boralday-almaty-2": {
+      "title": "Train 938 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/938--burundaj--almaty-2/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-tastak-astana-1": {
+      "title": "Train 934 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/934--tastak--nur-sultan/",
+      "date": "2026-12-31",
+      "operating": true
+    },
+    "train-balkhash-1-balkhash-2": {
+      "title": "Train 818 timetable, December 2026 and January 2027",
+      "url": "https://poezdato.net/raspisanie-poezda/818--balhash-1--balhash-2/",
+      "date": "2026-12-31",
+      "operating": true
+    }
+  },
+  "geometry": {
+    "osm": {
+      "url": "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-261230.osm.pbf",
+      "snapshot": "2026-12-30",
+      "bytes": 231258728,
+      "sha256": "65049ddc2465c9472b1320faeb4d43892dec5d56a665e41c4fd3f89f57007c5b",
+      "licence": "ODbL 1.0"
+    },
+    "naturalEarth": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "version": "5.1.2",
+      "licence": "Public domain",
+      "bytes": 13287234,
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    }
+  }
+}

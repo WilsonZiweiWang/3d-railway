@@ -1,0 +1,28 @@
+// What the map must have before it may be published. A row names stops that one drawn pattern of the category must call at,
+// in this order or the reverse; | separates spellings and > marks a stop abroad.
+const row = category => (...stops) => ({ category, stops });
+const far = row('intercity'), local = row('regional');
+
+export const corridors = [
+  far('Gdynia', 'Gdańsk Główny', 'Warszawa Centralna', 'Kraków Główny'), far('Warszawa Centralna', 'Katowice', 'Gliwice'), far('Warszawa Centralna', 'Wrocław Główny'), far('Warszawa Centralna', 'Poznań Główny', 'Szczecin Główny'),
+  far('Warszawa Centralna', 'Bielsko-Biała'), far('Warszawa Centralna', 'Kraków Główny', 'Rzeszów Główny'), far('Kraków Główny', 'Zakopane'), far('Kraków Główny', 'Rzeszów Główny', 'Przemyśl Główny'), far('Kraków Główny', 'Nowy Sącz', 'Krynica-Zdrój'),
+  far('Warszawa Centralna', 'Lublin'), far('Lublin', 'Chełm'), far('Warszawa Centralna', 'Białystok'), far('Białystok', 'Suwałki'), far('Warszawa Centralna', 'Olsztyn'), far('Warszawa', 'Terespol'), far('Warszawa', 'Łódź Fabryczna'), far('Poznań Główny', 'Gdynia'),
+  far('Wrocław Główny', 'Jelenia Góra'), far('Wrocław Główny', 'Poznań Główny', 'Szczecin Główny'), far('Kraków Główny', 'Kielce'), far('Szczecin', 'Świnoujście'), far('Kołobrzeg', 'Gdynia'), far('Słupsk', 'Ustka'), far('Poznań Główny', 'Zielona Góra'), far('Wrocław', 'Opole', 'Katowice'),
+  far('Poznań Główny', '>Berlin'), far('Warszawa Centralna', '>Berlin'), far('Katowice', '>Praha'), far('Katowice', '>Wien'), far('Białystok', '>Vilnius'), far('Przemyśl', '>Київ'), far('Chełm', '>Київ'),
+  local('Warszawa', 'Skierniewice'), local('Warszawa', 'Siedlce', 'Łuków'), local('Warszawa', 'Kutno'), local('Warszawa', 'Małkinia'), local('Warszawa', 'Dęblin'), local('Warszawa', 'Radom', 'Skarżysko-Kamienna'), local('Warszawa', 'Działdowo'), local('Tłuszcz', 'Ostrołęka'), local('Nasielsk', 'Sierpc'), local('Siedlce', 'Czeremcha'),
+  local('Warszawa', 'Modlin'), local('Gdynia Główna', 'Władysławowo', 'Hel'), local('Gdańsk', 'Kartuzy'), local('Tczew', 'Chojnice'), local('Malbork', 'Grudziądz'), local('Elbląg', 'Olsztyn'), local('Olsztyn', 'Ełk'), local('Olsztyn', 'Braniewo'), local('Białystok', 'Ełk'), local('Białystok', 'Suwałki'), local('Białystok', 'Kuźnica Białostocka'),
+  local('Bydgoszcz Główna', 'Toruń'), local('Bydgoszcz Główna', 'Chojnice'), local('Toruń', 'Grudziądz'), local('Bydgoszcz Główna', 'Piła'), local('Szczecin', 'Stargard', 'Koszalin'), local('Szczecin', 'Świnoujście'), local('Szczecin', 'Kamień Pomorski'), local('Słupsk', 'Szczecinek'), local('Kostrzyn', 'Gorzów Wielkopolski', 'Krzyż'), local('Rzepin', 'Zbąszynek'),
+  local('Poznań Główny', 'Wolsztyn'), local('Poznań Główny', 'Leszno', 'Wrocław Główny'), local('Poznań Główny', 'Kluczbork'), local('Leszno', 'Ostrów Wielkopolski'), local('Wrocław Główny', 'Legnica', 'Zgorzelec'), local('Zgorzelec', '>Görlitz'), local('Legnica', 'Żary', '>Forst'), local('Wrocław Główny', 'Wałbrzych', 'Jelenia Góra', 'Szklarska Poręba Górna'), local('Wrocław Główny', 'Kłodzko', 'Kudowa-Zdrój'), local('Wrocław Główny', 'Trzebnica'), local('Wrocław Główny', 'Świdnica', 'Bielawa'), local('Jelenia Góra', 'Karpacz'),
+  local('Wrocław Główny', 'Opole Główne'), local('Opole Główne', 'Kluczbork'), local('Opole Główne', 'Nysa'), local('Gliwice', 'Katowice', 'Częstochowa'), local('Katowice', 'Bielsko-Biała', 'Zwardoń'), local('Katowice', 'Wisła'), local('Katowice', 'Rybnik', 'Racibórz'), local('Katowice', 'Kraków Główny'), local('Częstochowa', 'Lubliniec'), local('Skoczów', 'Cieszyn'),
+  local('Kraków Główny', 'Sucha Beskidzka', 'Zakopane'), local('Kraków Główny', 'Tarnów', 'Krynica-Zdrój'), local('Kraków Główny', 'Wadowice', 'Bielsko-Biała'), local('Kraków Główny', 'Kielce'), local('Jasło', 'Stróże'), local('Rzeszów Główny', 'Przemyśl'), local('Rzeszów Główny', 'Jasło'), local('Rzeszów Główny', 'Horyniec-Zdrój'), local('Rzeszów Główny', 'Stalowa Wola'), local('Rzeszów', 'Jasionka'), local('Kielce', 'Sandomierz'), local('Kielce', 'Busko-Zdrój'),
+  local('Lublin', 'Dęblin'), local('Lublin', 'Terespol'), local('Lublin', 'Chełm'), local('Lublin', 'Zamość'), local('Lublin', 'Stalowa Wola'), local('Lublin', 'Lublin Airport'), local('Łódź Kaliska', 'Sieradz'), local('Łódź Fabryczna', 'Skierniewice'), local('Łódź Widzew', 'Kutno'), local('Łódź', 'Łowicz'), local('Łódź Kaliska', 'Częstochowa'),
+];
+
+const city = (type, names) => names.split(' ').map(name => ({ type, name }));
+export const cityLines = [
+  ...city('suburban-warsaw', 'S1 S2 S3 S4 S40 WKD'), ...city('suburban-tricity', 'S1 S2'), ...city('suburban-krakow', 'SKA1 SKA2 SKA3'), ...city('suburban-poznan', 'PKM1 PKM2 PKM3 PKM4 PKM5'), ...city('metro-warsaw', 'M1 M2'),
+  ...city('tram-warsaw', '1 2 3 4 6 7 9 10 11 13 14 15 16 17 18 19 20 22 23 24 25 26 27 28 31 33'), ...city('tram-krakow', '1 2 3 5 6 7 9 10 11 12 13 14 15 16 17 18 21 22 49'),
+  ...city('tram-gzm', '0 1 2 3 4 5 6 7 9 11 13 15 16 17 20 21 22 23 24 26 27 28 30 34 36 38 41 45 46'), ...city('tram-lodz', '1 2 3 4 5 6 7 8 9 10A 10B 11 12 13 14 15 17 19 41 43 45'), ...city('tram-gdansk', '2 3 4 5 6 7 8 9 10 11 12'),
+  ...city('tram-poznan', '1 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18'), ...city('tram-szczecin', '1 2 3 5 6 7 8 9 10 11 12'), ...city('tram-bydgoszcz', '1 2 3 4 5 6 7 8 9 10 11'), ...city('tram-torun', '1 2 3 4 5 6 7'),
+  ...city('tram-elblag', '1 2 3 4 5'), ...city('tram-gorzow', '1 2 3 4'), ...city('tram-wroclaw', '0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24'), ...city('tram-czestochowa', '1 2 3'), ...city('tram-olsztyn', '1 2 3 4 5'), ...city('tram-grudziadz', 'T2'),
+];

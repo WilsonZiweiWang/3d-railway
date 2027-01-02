@@ -77,7 +77,17 @@ RailMaps.addLanguage('ja', {
     'Italy': 'イタリア',
     'South Africa': '南アフリカ',
     'Mexico': 'メキシコ',
+    'Poland': 'ポーランド',
+    'Argentina': 'アルゼンチン',
+    'Kazakhstan': 'カザフスタン',
+    'Spain': 'スペイン',
+    'Sweden': 'スウェーデン',
+    'Romania': 'ルーマニア',
+    'Czechia': 'チェコ',
     'Brazil': 'ブラジル',
-    'India': 'インド'
+    'India': 'インド',
+    'Iran': 'イラン',
+    'United Kingdom': 'イギリス',
+    'Turkey': 'トルコ'
   }
 });

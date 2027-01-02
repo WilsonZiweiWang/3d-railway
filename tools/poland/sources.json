@@ -1,0 +1,246 @@
+{
+  "snapshot": {
+    "start": "20261231",
+    "end": "20270127",
+    "asOf": "31 December 2026"
+  },
+  "extract": {
+    "relation": 49715,
+    "regions": [
+      "PL-02",
+      "PL-04",
+      "PL-06",
+      "PL-08",
+      "PL-10",
+      "PL-12",
+      "PL-14",
+      "PL-16",
+      "PL-18",
+      "PL-20",
+      "PL-22",
+      "PL-24",
+      "PL-26",
+      "PL-28",
+      "PL-30",
+      "PL-32"
+    ],
+    "joins": [
+      {
+        "nodes": [
+          2843822745,
+          12388001975
+        ],
+        "why": "Line 201 north of Maksymilianowo: 0.4 km is mapped as under construction, but the timetable has trains on it"
+      },
+      {
+        "nodes": [
+          3554460097,
+          14080257462
+        ],
+        "why": "The west end of the same curve, joined to the open track 0.3 km before it"
+      }
+    ],
+    "open": [
+      {
+        "ways": [
+          1548101121,
+          1548101126
+        ],
+        "why": "The curve east of Chybie towards Skoczów: S76 and S77 use it in the timetable, and the shapes in the national GTFS file follow it"
+      }
+    ]
+  },
+  "neighbours": {
+    "codes": [
+      "DEU",
+      "CZE",
+      "SVK",
+      "UKR",
+      "BLR",
+      "LTU",
+      "RUS"
+    ],
+    "frame": [
+      10.5,
+      47.9,
+      27.6,
+      56.2
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/poland-261230.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/poland/poland-261230.osm.pbf",
+      "sha256": "354eae83a2319dca6d7acb05f7b6e322bf074658eaebf52e71078c4d3a9c5f89",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2026-12-30",
+      "page": "https://download.geofabrik.de/europe/poland.html",
+      "use": "track"
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    },
+    {
+      "id": "trains",
+      "file": "trains/feed.zip",
+      "url": "https://mkuran.pl/gtfs/polish_trains.zip",
+      "sha256": "5f83be5eb8ebac08f78c9735a72b068d80f9efc4a1184af40c54aece67e568db",
+      "producer": "PKP Polskie Linie Kolejowe S.A., Koleje Mazowieckie",
+      "licence": "PKP PLK public sector information terms",
+      "updated": "2026-12-30",
+      "page": "https://bip.plk-sa.pl/ponowne-wykorzystywanie/",
+      "use": "timetable",
+      "shapes": true
+    },
+    {
+      "id": "wkd",
+      "file": "wkd/feed.zip",
+      "url": "https://mkuran.pl/gtfs/wkd.zip",
+      "sha256": "d81599eb1cde4c650c7a42aca4b137bc2aa0b06fa9f022b821fdab99ed1e4f10",
+      "producer": "Warszawska Kolej Dojazdowa",
+      "licence": "CC0 1.0",
+      "updated": "2026-12-30",
+      "page": "https://mkuran.pl/gtfs/",
+      "use": "timetable"
+    },
+    {
+      "id": "warsaw",
+      "file": "warsaw/feed.zip",
+      "url": "https://mkuran.pl/gtfs/warsaw.zip",
+      "sha256": "254eb5c588c0ec249f2f08688b46b5a97ffd8550df16c2d17b7297854217193c",
+      "producer": "Zarząd Transportu Miejskiego w Warszawie",
+      "licence": "ZTM Warszawa terms",
+      "updated": "2026-12-30",
+      "page": "https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/",
+      "use": "timetable"
+    },
+    {
+      "id": "gzm",
+      "file": "gzm/feed.zip",
+      "url": "https://mkuran.pl/gtfs/gzm.zip",
+      "sha256": "513abb64eb5f42d33fb3ec8a4e6f8879d31cf15f587f9a14376effd9b1b2b895",
+      "producer": "Zarząd Transportu Metropolitalnego (GZM)",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-30",
+      "page": "https://otwartedane.metropoliagzm.pl/dataset/rozklady-jazdy-i-lokalizacja-przystankow-gtfs-wersja-rozszerzona",
+      "use": "timetable"
+    },
+    {
+      "id": "torun",
+      "file": "torun/feed.zip",
+      "url": "https://mkuran.pl/gtfs/torun.zip",
+      "sha256": "548271d75b227457f011a0f94f6f2a84077201d9328350168398c44d2496dfd9",
+      "producer": "MZK Toruń",
+      "licence": "CC0 1.0",
+      "updated": "2026-12-24",
+      "page": "https://mkuran.pl/gtfs/",
+      "use": "timetable"
+    },
+    {
+      "id": "bydgoszcz",
+      "file": "bydgoszcz/feed.zip",
+      "url": "https://mkuran.pl/gtfs/bydgoszcz.zip",
+      "sha256": "2d756d0a85a459dd187b7f0666142100000e26ae04d67a5085dcb1de11b38524",
+      "producer": "ZDMiKP Bydgoszcz",
+      "licence": "CC0 1.0",
+      "updated": "2026-12-28",
+      "page": "https://mkuran.pl/gtfs/",
+      "use": "timetable"
+    },
+    {
+      "id": "gorzow",
+      "file": "gorzow/feed.zip",
+      "url": "https://mkuran.pl/gtfs/gorzow_wlkp.zip",
+      "sha256": "65fe842c850ac93f2c722dc3b83ff801d06ee84acda6212509f3deb2d567eef6",
+      "producer": "MZK Gorzów Wielkopolski",
+      "licence": "CC0 1.0",
+      "updated": "2026-10-26",
+      "page": "https://mkuran.pl/gtfs/",
+      "use": "timetable",
+      "snapshot": {
+        "start": "20261201",
+        "end": "20261230"
+      }
+    },
+    {
+      "id": "elblag",
+      "file": "elblag/feed.zip",
+      "url": "https://mkuran.pl/gtfs/elblag.zip",
+      "sha256": "7f42ba5445e3e99b57155a38754c3b07a8baf99e58a21be463720a74b57c1ad8",
+      "producer": "ZKM Elbląg",
+      "licence": "CC0 1.0",
+      "updated": "2026-06-02",
+      "page": "https://mkuran.pl/gtfs/",
+      "use": "timetable",
+      "snapshot": {
+        "start": "20261201",
+        "end": "20261231"
+      }
+    },
+    {
+      "id": "krakow",
+      "file": "krakow/feed.zip",
+      "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip",
+      "sha256": "c5efbd4fbf3d01a8dd0102e726042772d29451d470509fdcc8429a49189f05e8",
+      "producer": "ZTP Kraków",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-31",
+      "page": "https://gtfs.ztp.krakow.pl/",
+      "use": "timetable"
+    },
+    {
+      "id": "szczecin",
+      "file": "szczecin/feed.zip",
+      "url": "https://www.zditm.szczecin.pl/storage/gtfs/gtfs.zip",
+      "sha256": "6559d5ab5189c86e3538157829518ad0e9a52ce1683859bb709c4bfe1a44df9d",
+      "producer": "ZDiTM Szczecin",
+      "licence": "CC0 1.0",
+      "updated": "2026-12-30",
+      "page": "https://www.zditm.szczecin.pl/en/zditm/for-developers/gtfs",
+      "use": "timetable"
+    },
+    {
+      "id": "lodz",
+      "file": "lodz/feed.zip",
+      "url": "https://otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip",
+      "sha256": "8e14dc4fd0aa6f036f707741ae9c47f0ccf16afc7bd1b559b9e89a9d89af303d",
+      "producer": "ZDiT Łódź",
+      "licence": "Łódź open data terms",
+      "updated": "2026-12-31",
+      "page": "https://otwarte.miasto.lodz.pl/transport_komunikacja/",
+      "use": "timetable"
+    },
+    {
+      "id": "gdansk",
+      "file": "gdansk/feed.zip",
+      "url": "https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/30e783e4-2bec-4a7d-bb22-ee3e3b26ca96/download/gtfsgoogle.zip",
+      "sha256": "ed3a69f674706a394a0f2842cdad706caf0e562cad8612cb66956e8143fdbc9d",
+      "producer": "ZTM Gdańsk",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-31",
+      "page": "https://ckan.multimediagdansk.pl/dataset/tristar",
+      "use": "timetable"
+    },
+    {
+      "id": "poznan",
+      "file": "poznan/feed.zip",
+      "url": "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile",
+      "sha256": "77535bc8f0f3a6219e169f350b2178cc9259f21d11ec854fc00fa2b2b43f57dd",
+      "producer": "ZTM Poznań",
+      "licence": "ZTM Poznań terms",
+      "updated": "2026-12-31",
+      "page": "https://www.ztm.poznan.pl/otwarte-dane/dla-deweloperow/",
+      "use": "timetable"
+    }
+  ]
+}

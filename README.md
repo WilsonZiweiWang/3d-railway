@@ -1,6 +1,6 @@
 # 3D Railway Maps
 
-Interactive 3D railway maps of thirteen places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Brazil (preview) and India (preview).
+Interactive 3D railway maps of twenty-three places: Greater China, Japan, the United States, Russia, Australia, Canada, Germany, France, Italy, South Africa, Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil (preview), India (preview), Iran (preview), the United Kingdom (preview) and Turkey (preview).
 Choose a map from the selector, or open one directly with the link in its section below.
 
 **Live map: https://wilsonziweiwang.github.io/3d-railway/**
@@ -169,6 +169,99 @@ confirmed passenger service when checked. Open it directly with
 [coverage report](tools/mexico/coverage.md) and
 [build instructions](tools/mexico/README.md).
 
+## Poland
+
+- InterCity, TLK and night trains, and international trains as far as the border
+- Regional trains of PolRegio and the voivodeships' own railways
+- Suburban rail around Warsaw, Gdańsk, Kraków and Poznań, and the Warsaw metro
+- Trams in 15 cities
+
+The map shows 670 lines and 4,817 stations and stops, from timetables of 31 December
+2026. Open it directly with
+[`?map=poland`](https://wilsonziweiwang.github.io/3d-railway/?map=poland). See the
+[coverage report](tools/poland/coverage.md) and
+[build instructions](tools/poland/README.md).
+
+## Argentina
+
+- Long-distance trains to Mar del Plata, Rosario, Junín, Bragado and Bariloche
+- The commuter lines of Buenos Aires, including the Tren de la Costa
+- Regional trains in Chaco, Salta, Córdoba, Santiago del Estero and Posadas
+- The Buenos Aires Subte and Premetro, and the Mendoza light rail
+
+The map shows 49 services and 548 stations, as they ran on 31 December 2026. Open it
+directly with
+[`?map=argentina`](https://wilsonziweiwang.github.io/3d-railway/?map=argentina). See the
+[coverage report](tools/argentina/coverage.md) and
+[build instructions](tools/argentina/README.md).
+
+## Kazakhstan
+
+- Long-distance, regional and commuter trains across the country
+- Trains to and from Russia, Kyrgyzstan, Uzbekistan and Tajikistan, as far as the
+  last mapped station in Kazakhstan
+- The Almaty Metro and the Astana light metro
+- The trams of Pavlodar, Oskemen and Temirtau
+
+The map shows 141 services and 798 stations, as they ran in late December 2026. Open it
+directly with
+[`?map=kazakhstan`](https://wilsonziweiwang.github.io/3d-railway/?map=kazakhstan). See the
+[coverage report](tools/kazakhstan/coverage.md) and
+[build instructions](tools/kazakhstan/README.md).
+
+## Spain
+
+- AVE, Avlo, Avant, OUIGO, iryo and TGV high-speed trains, and Intercity trains
+- Regional trains on standard, Iberian and metre-gauge track
+- Suburban rail in 16 areas, among them Madrid, Barcelona and Mallorca
+- Metros in 8 cities and trams in 11 cities
+
+The map shows 327 lines and 2,533 stations and stops, from timetables of 31 December
+2026. Open it directly with
+[`?map=spain`](https://wilsonziweiwang.github.io/3d-railway/?map=spain). See the
+[coverage report](tools/spain/coverage.md) and
+[build instructions](tools/spain/README.md).
+
+## Sweden
+
+- Long-distance trains of SJ, VR, Snälltåget, Tågab and Vy, and every regional network
+- Commuter rail in Stockholm and Gothenburg
+- The Stockholm metro, and trams in Stockholm, Gothenburg, Norrköping and Lund
+
+The map shows 158 lines and 912 stations and stops, from the national timetable
+published on 31 December 2026, for 11 January to 21 March 2027. Open it directly with
+[`?map=sweden`](https://wilsonziweiwang.github.io/3d-railway/?map=sweden). See the
+[coverage report](tools/sweden/coverage.md) and
+[build instructions](tools/sweden/README.md).
+
+## Romania
+
+- Long-distance and regional trains of CFR Călători and the six private operators
+- The Bucharest metro and the airport trains
+- Trams in Bucharest, Arad, Brăila, Cluj-Napoca, Craiova, Galați, Iași, Oradea,
+  Ploiești, Reșița and Timișoara
+
+The map shows 319 lines and 2,216 stations and stops. The trains come from the national
+timetable published on 20 December 2026, for 11 January to 11 December 2027; the metro and
+trams come from OpenStreetMap. Open it directly with
+[`?map=romania`](https://wilsonziweiwang.github.io/3d-railway/?map=romania). See the
+[coverage report](tools/romania/coverage.md) and
+[build instructions](tools/romania/README.md).
+
+## Czechia
+
+- Long-distance, regional and suburban trains of every operator, including the lines of
+  Prague, Brno and Ostrava
+- The Prague metro
+- Trams in Prague, Brno, Ostrava, Plzeň, Olomouc, Liberec and Most
+
+The map shows 502 lines and 3,314 stations and stops. The timetables were published on
+2 January 2027: trains for 11 January to 11 December 2027, the metro and trams for
+11 January to 31 March 2027. Open it directly with
+[`?map=czechia`](https://wilsonziweiwang.github.io/3d-railway/?map=czechia). See the
+[coverage report](tools/czechia/coverage.md) and
+[build instructions](tools/czechia/README.md).
+
 ## Brazil preview
 
 Metros, commuter trains, light rail and trams in Brazil's cities, and Vale's two
@@ -188,6 +281,43 @@ rapid rail line: 102 lines and 1,349 stations, as of 29 December 2026. Coverage
 is incomplete. Open it directly with
 [`?map=india`](https://wilsonziweiwang.github.io/3d-railway/?map=india). See the
 [coverage report](tools/india/coverage.md) and [build instructions](tools/india/README.md).
+
+## Iran preview
+
+Intercity trains, the commuter trains of Tehran, local trains, and the metros of Tehran,
+Mashhad, Karaj, Isfahan, Tabriz and Shiraz: 57 services, 407 stations and 9,902.1 km of
+track, as of 31 December 2026. The intercity timetable names only the end stations, so
+many stops come from ticket sites. Open it directly with
+[`?map=iran`](https://wilsonziweiwang.github.io/3d-railway/?map=iran). See the
+[coverage report](tools/iran/coverage.md) and
+[build instructions](tools/iran/README.md).
+
+## United Kingdom preview
+
+- High Speed 1, intercity, sleeper and regional trains of all National Rail operators
+- The Elizabeth line, London Overground and Merseyrail
+- Metros in London, Glasgow and Newcastle, and trams in seven places
+- NI Railways and the Enterprise in Northern Ireland
+
+The map shows 422 lines and 3,281 stations and stops. It is a preview because its
+National Rail trains come from OpenStreetMap, as of 31 December 2026, and have not been
+checked against a timetable. Open it directly with
+[`?map=united-kingdom`](https://wilsonziweiwang.github.io/3d-railway/?map=united-kingdom).
+See the [coverage report](tools/united-kingdom/coverage.md) and
+[build instructions](tools/united-kingdom/README.md).
+
+## Turkey preview
+
+- High-speed (YHT), long-distance and regional trains of TCDD Taşımacılık, with the line to Edirne opened in October 2026
+- Marmaray, Başkentray, İZBAN, Gaziray, Adaray and AYBAN
+- Metros in Istanbul, Ankara, İzmir, Bursa and Adana, and trams in eleven places
+
+The map shows 106 lines and 1,364 stations and stops, as known on 1 January 2027. It is a
+preview because the stops of its trains come from published lists, not from TCDD itself, and
+most city lines come from OpenStreetMap; only İzmir's metro and trams come from timetables.
+Open it directly with [`?map=turkey`](https://wilsonziweiwang.github.io/3d-railway/?map=turkey).
+See the [coverage report](tools/turkey/coverage.md) and
+[build instructions](tools/turkey/README.md).
 
 ## Using the map
 
@@ -239,8 +369,9 @@ track is generally drawn once. Japanese and Chinese text has not been
 reviewed by native speakers.
 
 The maps of Russia, Australia, Canada, Germany, France, Italy, South Africa,
-Mexico, Brazil and India show passenger services only. Their lengths and counts cannot be compared with
-national railway totals, which include freight.
+Mexico, Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil, India, Iran, the United Kingdom and Turkey show passenger services only. Their
+lengths and counts cannot be compared with national railway totals, which include
+freight.
 
 - **Russia:** Moscow–Makhachkala has two empty stretches where the train crosses
   Kazakhstan. Many networks are not fully mapped; see
@@ -269,6 +400,31 @@ national railway totals, which include freight.
   mirrors of PRASA timetables, so later changes may be missing.
 - **Mexico:** the Tren Maya timetable names only the main stops, so the map shows
   every station on each line. Sufragio is placed at the rail yard of that name.
+- **Poland:** long-distance trains and some regional trains have no line numbers, so
+  their line names are this map's own. The trams of Wrocław, Częstochowa, Olsztyn and
+  Grudziądz come from OpenStreetMap and were not checked against a timetable. Trains
+  that do not run between 31 December 2026 and 27 January 2027 are missing.
+- **Argentina:** lines that were suspended on 31 December 2026 and stations closed for
+  works are left out. Fray Rossi in Chaco is missing because its position is not mapped.
+  The Urquiza Line stations come from an unofficial timetable site.
+- **Kazakhstan:** train stops come from one unofficial timetable site, because the
+  railway's own sites could not be reached. About 185 small stops, mostly numbered halts,
+  could not be placed and are missing. The map is
+  empty where trains cross Russia near Sol-Iletsk and Kyrgyzstan near Maimak. See [the coverage report](tools/kazakhstan/coverage.md).
+- **Spain:** the Canary Islands, Ceuta and Melilla are left out. High-speed, Intercity
+  and regional trains have no line numbers, so their line names are this map's own.
+  Lines where buses replace trains, such as Ronda–Algeciras and Xàtiva–Alcoi, are not
+  drawn. The Madrid, Málaga and TMB metros and the Barcelona and Jaén trams come from
+  OpenStreetMap. The iryo timetable is an unofficial compilation.
+- **Sweden:** trains that do not run in those weeks are missing, and so are Inlandsbanan's,
+  which the timetable lists without dates. Trains between Gothenburg and Stenungsund run again from mid-March
+  2027. See [the coverage report](tools/sweden/coverage.md).
+- **Romania:** trains added after 20 December 2026 are missing, as are Galați's tram line
+  39B and some tram stops in Arad, Brăila and Oradea that OpenStreetMap does not have.
+  See [the coverage report](tools/romania/coverage.md).
+- **Czechia:** trains added after 2 January 2027, the cog tram in Ústí nad Labem and three
+  late-night diversions in Prague are missing. Some trams in Prague and Most are shown on
+  temporary routes. See [the coverage report](tools/czechia/coverage.md).
 - **Brazil:** six stops on the Carajás railway may be several kilometres out, and
   Ara Ketu in Salvador is placed by track length, because no surveyed position was
   found. All seven are marked with ≈. Some sources are second-hand. See
@@ -277,6 +433,21 @@ national railway totals, which include freight.
   the Kolkata suburban railway. Train stops were compared with a public timetable
   site because the official timetable could not be opened. Boundaries show a
   de facto view and take no position on disputed borders.
+- **Iran:** the stops and tracks of intercity trains are likely, not confirmed, because the
+  timetable names only the end stations. Tehran–Isfahan and Tehran–Rasht trains could not
+  be confirmed and are left out, and seven small stops are missing. Sources disagree on
+  which metro stations are open. See [the coverage report](tools/iran/coverage.md).
+- **United Kingdom:** the timetable files of National Rail trains may not be republished,
+  so those trains come from OpenStreetMap and may be out of date or incomplete, above all
+  for changes of 13 December 2026. About sixty small stations were added by hand to a
+  local train that passes them. Northern Ireland's timetable ended on 13 December 2026.
+  No train is drawn through Whitehaven Tunnel, which has been shut since July 2025. See
+  [the coverage report](tools/united-kingdom/coverage.md).
+- **Turkey:** TCDD publishes no open timetable, so the stops of its trains were typed from
+  published lists and no times were checked. Trains around Adana and Mersin and between
+  İzmir and Söke are suspended and left out, as is the Van–Tehran train, which could not be
+  confirmed. A few small halts could not be placed. See
+  [the coverage report](tools/turkey/coverage.md).
 
 For the United States:
 
@@ -352,10 +523,62 @@ Other data and credits:
 - **Mexico:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/north-america/mexico.html), and Natural
   Earth country outlines.
+- **Poland:** timetables of PKP Polskie Linie Kolejowe, Koleje Mazowieckie and city
+  operators, filtered and matched to track, partly from the GTFS files of
+  [Mikołaj Kuranowski](https://mkuran.pl/gtfs/); each is listed with its terms in the
+  map's Sources panel. Track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/poland.html); Natural Earth
+  outlines of the neighbouring countries.
+- **Argentina:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/south-america/argentina.html), and Natural
+  Earth country outlines.
+- **Kazakhstan:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/asia/kazakhstan.html), and Natural Earth
+  country outlines.
+- **Spain:** timetables of Renfe Operadora ("Origen de los datos: Renfe Operadora"),
+  Spain's National Access Point (powered by [MITRAMS](https://www.transportes.gob.es/))
+  and local operators, filtered and matched to track; each is listed with its terms in
+  the map's Sources panel. Track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/spain.html); Natural Earth outlines
+  of the neighbouring countries.
+- **Sweden:** the national timetable
+  [GTFS Sverige 2](https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/) of
+  Samtrafiken (CC0 1.0), filtered and matched to track; track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/sweden.html); Natural Earth outlines
+  of the neighbouring countries.
+- **Romania:** the national train timetable of Informatică Feroviară
+  ([OGL-ROU-1.0](https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf)), as
+  [converted to GTFS](https://gitlab.spline.de/spline/transitous/gov-ro-gtfs/) by Jonah
+  Brüchert, filtered and matched to track; track, metro and trams from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/romania.html); Natural Earth outlines
+  of the neighbouring countries.
+- **Czechia:** timetables of CIS JŘ, the national timetable system, as
+  [converted to GTFS](https://motis.obehy.cz/get-feeds/) by Oběhy (trains CC0 1.0; metro
+  and trams [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with data of
+  [PID (ROPID)](https://pid.cz/o-systemu/opendata/) and IDS JMK (KORDIS JMK)), filtered
+  and matched to track; track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/czech-republic.html); Natural Earth
+  outlines of the neighbouring countries.
 - **Brazil:** OpenStreetMap data via
   [Geofabrik](https://download.geofabrik.de/south-america/brazil.html), and Natural
   Earth boundaries.
 - **India:** Natural Earth boundaries.
+- **Iran:** OpenStreetMap data via
+  [Geofabrik](https://download.geofabrik.de/asia/iran.html), and Natural Earth country
+  outlines.
+- **United Kingdom:** timetables from the Department for Transport's
+  [Bus Open Data Service](https://www.bus-data.dft.gov.uk/) (trams and metros) and
+  Translink, filtered and matched to track. Contains public sector information licensed
+  under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  National Rail trains, Nottingham's trams and track from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/united-kingdom.html); Natural Earth
+  outlines of the neighbouring countries.
+- **Turkey:** timetables of İzmir Metro and İzmir Tramvay from the
+  [İzmir open data portal](https://acikveri.bizizmir.com/) (CC BY 4.0), filtered and matched
+  to track; track and other city lines from OpenStreetMap via
+  [Geofabrik](https://download.geofabrik.de/europe/turkey.html); Natural Earth outlines of
+  the neighbouring countries. Stops of trains were checked in the lists of
+  [e-yasamrehberi.com](https://www.e-yasamrehberi.com/tren-saatleri/).
 
 ## Contributing
 
@@ -367,8 +590,8 @@ Corrections and missing lines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 font and boundary data derived from Apache ECharts, keeps its own license.
 OpenStreetMap data is licensed separately under the ODbL. The map data of the
 United States, Russia, Canada, Germany, France, Italy, South Africa, Mexico,
-Brazil and India (`data/us/`, `data/russia/`, `data/canada/`,
+Poland, Argentina, Kazakhstan, Spain, Sweden, Romania, Czechia, Brazil, India, Iran, the United Kingdom and Turkey (`data/us/`, `data/russia/`, `data/canada/`,
 `data/germany/`, `data/france/`, `data/italy/`, `data/south-africa/`, `data/mexico/`,
-`data/brazil/` and `data/india/`) is a database offered under the
+`data/poland/`, `data/argentina/`, `data/kazakhstan/`, `data/spain/`, `data/sweden/`, `data/romania/`, `data/czechia/`, `data/brazil/`, `data/india/`, `data/iran/`, `data/united-kingdom/` and `data/turkey/`) is a database offered under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT license, and
 so is the Japan map database. Australia's source data is under CC BY 4.0.

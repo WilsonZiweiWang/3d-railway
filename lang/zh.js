@@ -80,7 +80,17 @@ RailMaps.addLanguage('zh', {
     'Italy': '意大利',
     'South Africa': '南非',
     'Mexico': '墨西哥',
+    'Poland': '波兰',
+    'Argentina': '阿根廷',
+    'Kazakhstan': '哈萨克斯坦',
+    'Spain': '西班牙',
+    'Sweden': '瑞典',
+    'Romania': '罗马尼亚',
+    'Czechia': '捷克',
     'Brazil': '巴西',
-    'India': '印度'
+    'India': '印度',
+    'Iran': '伊朗',
+    'United Kingdom': '英国',
+    'Turkey': '土耳其'
   }
 });

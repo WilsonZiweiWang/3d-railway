@@ -1,0 +1,274 @@
+{
+  "snapshot": {
+    "start": "20261231",
+    "end": "20270127",
+    "asOf": "31 December 2026"
+  },
+  "extract": {
+    "relation": 1311341,
+    "regions": [
+      "ES-AN",
+      "ES-AR",
+      "ES-AS",
+      "ES-CB",
+      "ES-CL",
+      "ES-CM",
+      "ES-CT",
+      "ES-EX",
+      "ES-GA",
+      "ES-IB",
+      "ES-MC",
+      "ES-MD",
+      "ES-NC",
+      "ES-PV",
+      "ES-RI",
+      "ES-VC"
+    ],
+    "joins": [],
+    "mend": 0.02,
+    "open": [
+      {
+        "ways": [
+          1523990965,
+          1523990966
+        ],
+        "why": "Line 10 of the Madrid metro between Cuzco and Santiago Bernabéu: closed for works since 28 March 2026, open again from 11 January 2027"
+      }
+    ]
+  },
+  "neighbours": {
+    "codes": [
+      "PRT",
+      "FRA",
+      "AND",
+      "MAR",
+      "DZA"
+    ],
+    "frame": [
+      -13,
+      34,
+      8,
+      47
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/spain-261230.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/spain-261230.osm.pbf",
+      "sha256": "22981d5d993fd8134a272fc8eb898422d66c9883e2b82476375c194bb2e8f65c",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2026-12-30",
+      "page": "https://download.geofabrik.de/europe/spain.html",
+      "use": "track"
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    },
+    {
+      "id": "renfe",
+      "file": "renfe/feed.zip",
+      "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip",
+      "sha256": "5264773f3f0913a157e689191ed6d0a6e8f87207c4dbbd750ed3c7f3ed9e68b5",
+      "producer": "Renfe Operadora (long-distance and regional trains)",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-31",
+      "page": "https://data.renfe.com/dataset/horarios-de-alta-velocidad-larga-distancia-y-media-distancia",
+      "use": "timetable"
+    },
+    {
+      "id": "cercanias",
+      "file": "cercanias/feed.zip",
+      "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
+      "sha256": "d1a32bfe5cdab93bfee442c8c32c91341056a20d285f2a8b337f4e112831fcd3",
+      "producer": "Renfe Operadora (Cercanías and Rodalies)",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-28",
+      "page": "https://data.renfe.com/dataset/horarios-cercanias",
+      "use": "timetable",
+      "shapes": true
+    },
+    {
+      "id": "ouigo",
+      "file": "ouigo/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2785/latest.zip",
+      "sha256": "8622a1dcab7f37798f1315f14adb5f35535b17608689910d36031b1c845ad1fc",
+      "producer": "OUIGO España",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-12-27",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "iryo",
+      "file": "iryo/feed.zip",
+      "url": "https://deryclem.github.io/iryo-gtfs/gtfs-iryo.zip",
+      "sha256": "4180a2e9d3e027ddec099437e937aa6f4773bfae80b60d21f65f922438bd7191",
+      "producer": "iryo, compiled by Clément Desouche",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-29",
+      "page": "https://clementdesouche.fr/gtfs",
+      "use": "timetable"
+    },
+    {
+      "id": "sncf",
+      "file": "sncf/feed.zip",
+      "url": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
+      "sha256": "20dbdebc1e1f994715eca8a7af35aa19f13800ac03c759ca87e76414907ebcc5",
+      "producer": "SNCF Voyageurs",
+      "licence": "ODbL 1.0",
+      "updated": "2026-12-30",
+      "page": "https://data.sncf.com/explore/dataset/horaires-sncf/",
+      "use": "timetable"
+    },
+    {
+      "id": "fgc",
+      "file": "fgc/feed.zip",
+      "url": "https://www.fgc.cat/google/google_transit.zip",
+      "sha256": "3ce6e4087065a43d92f25d9e27b9db3127b3a26163ee032859a48984e959b243",
+      "producer": "Ferrocarrils de la Generalitat de Catalunya",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-28",
+      "page": "https://dadesobertes.fgc.cat/explore/dataset/gtfs_zip/",
+      "use": "timetable"
+    },
+    {
+      "id": "euskotren",
+      "file": "euskotren/feed.zip",
+      "url": "https://opendata.euskadi.eus/transport/moveuskadi/euskotren/gtfs_euskotren.zip",
+      "sha256": "078b99121564640d7a63e329be3c82f84300d1b386a590f63e45109ffedbdadb",
+      "producer": "Euskotren (Basque Government open data)",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-31",
+      "page": "https://opendata.euskadi.eus/",
+      "use": "timetable"
+    },
+    {
+      "id": "bilbao",
+      "file": "bilbao/feed.zip",
+      "url": "https://ctb-gtfs.s3.eu-south-2.amazonaws.com/metrobilbao.zip",
+      "sha256": "749a371bad7795056694d95183636132e2624502e9d7764028ee0732a30bb08e",
+      "producer": "Metro Bilbao (Consorcio de Transportes de Bizkaia)",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-30",
+      "page": "https://data.ctb.eus/en/pages/legal-notice",
+      "use": "timetable"
+    },
+    {
+      "id": "ligero",
+      "file": "ligero/feed.zip",
+      "url": "https://www.arcgis.com/sharing/rest/content/items/aaed26cc0ff64b0c947ac0bc3e033196/data",
+      "sha256": "10c57ab71e2d0abebe48f6d95e90a2b4ef0977ab8e6b38a3c52f28779c200402",
+      "producer": "Consorcio Regional de Transportes de Madrid",
+      "licence": "CRTM open data licence",
+      "updated": "2026-12-10",
+      "page": "https://www.crtm.es/licencia-de-uso",
+      "use": "timetable"
+    },
+    {
+      "id": "valencia",
+      "file": "valencia/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2830/latest.zip",
+      "sha256": "b72fdd7b6d8303c051d32c502a4637f3f4c392fad04f3e9c2295ee3e828b83c2",
+      "producer": "Ferrocarrils de la Generalitat Valenciana (Metrovalencia)",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-12-13",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "alicante",
+      "file": "alicante/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2829/latest.zip",
+      "sha256": "6b71d19a70b109de820c9230f6a11bad308928bfc56eed78045df4cda7489295",
+      "producer": "Ferrocarrils de la Generalitat Valenciana (TRAM d’Alacant)",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2025-12-22",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable",
+      "snapshot": {
+        "start": "20261201",
+        "end": "20261231"
+      }
+    },
+    {
+      "id": "zaragoza",
+      "file": "zaragoza/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2801/latest.zip",
+      "sha256": "57a4b4df21987a69376a80288d7069143c8c92e145cd1f4da963c04c15892f4b",
+      "producer": "Tranvías de Zaragoza",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-07-06",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable",
+      "snapshot": {
+        "start": "20261201",
+        "end": "20261231"
+      }
+    },
+    {
+      "id": "murcia",
+      "file": "murcia/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2729/latest.zip",
+      "sha256": "500350d0ddfe6cd66ed521b0575ba186e1f190d96acbf6b2232688b2f5223691",
+      "producer": "Tranvía de Murcia",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-12-30",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "sevilla",
+      "file": "sevilla/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2781/latest.zip",
+      "sha256": "1bd7aae5abb48b04ed2f9a2c2819b9d4c7bfae22a27725c9b1d40a5286f2875b",
+      "producer": "Metro de Sevilla",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-12-23",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "granada",
+      "file": "granada/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2784/latest.zip",
+      "sha256": "e3ba73e9017c5b9af9fae6a8ec1053d2c6b216e2f54cde4889b95cbad9bc9569",
+      "producer": "Metropolitano de Granada (Junta de Andalucía)",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-10-27",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "tussam",
+      "file": "tussam/feed.zip",
+      "url": "https://files.mobilitydatabase.org/mdb-2770/latest.zip",
+      "sha256": "27c3de58dcf65496ea5033544fb07060c3d47126e84129b6bfb9b5f0225da6f9",
+      "producer": "Transportes Urbanos de Sevilla (TUSSAM)",
+      "licence": "Spanish National Access Point open data licence",
+      "updated": "2026-09-29",
+      "page": "https://nap.transportes.gob.es/licencia-datos",
+      "use": "timetable"
+    },
+    {
+      "id": "mallorca",
+      "file": "mallorca/feed.zip",
+      "url": "https://www.tib.org/documents/20124/478141/ctm-mallorca-es.zip",
+      "sha256": "838436004c183e79a6a845f555095164f2c1459916f899dd497eff437932c29d",
+      "producer": "Consorci de Transports de Mallorca",
+      "licence": "CC BY 4.0",
+      "updated": "2026-12-23",
+      "page": "https://www.tib.org/en/sobre-ctm/portal-de-transparencia/dades-obertes",
+      "use": "timetable"
+    }
+  ]
+}

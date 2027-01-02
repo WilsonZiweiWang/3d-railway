@@ -1,0 +1,107 @@
+{
+  "snapshot": {
+    "start": "20270111",
+    "end": "20270321",
+    "asOf": "31 December 2026"
+  },
+  "extract": {
+    "relation": 52822,
+    "regions": [
+      "SE-AB",
+      "SE-AC",
+      "SE-BD",
+      "SE-C",
+      "SE-D",
+      "SE-E",
+      "SE-F",
+      "SE-G",
+      "SE-H",
+      "SE-I",
+      "SE-K",
+      "SE-M",
+      "SE-N",
+      "SE-O",
+      "SE-S",
+      "SE-T",
+      "SE-U",
+      "SE-W",
+      "SE-X",
+      "SE-Y",
+      "SE-Z"
+    ],
+    "joins": [
+      {
+        "nodes": [
+          2865496423,
+          20936272
+        ],
+        "why": "Bohusbanan north of Gothenburg: the old track is gone and the new one is mapped as being built. Trains run here again from mid-March 2027."
+      },
+      {
+        "nodes": [
+          1303900527,
+          1303900479
+        ],
+        "railway": "tram",
+        "why": "Gothenburg, east of Redbergsplatsen: the switch towards Stockholmsgatan is mapped as a flat crossing, at which no tram could turn off. Lines 1, 3 and 5 do."
+      },
+      {
+        "nodes": [
+          1303900498,
+          1303900477
+        ],
+        "railway": "tram",
+        "why": "Gothenburg, east of Redbergsplatsen: the switch towards Stockholmsgatan is mapped as a flat crossing, at which no tram could turn off. Lines 1, 3 and 5 do."
+      }
+    ],
+    "mend": 0.02
+  },
+  "neighbours": {
+    "codes": [
+      "NOR",
+      "FIN",
+      "DNK"
+    ],
+    "frame": [
+      4,
+      54.5,
+      31,
+      70
+    ]
+  },
+  "downloads": [
+    {
+      "id": "osm",
+      "file": "osm/sweden-261231.osm.pbf",
+      "url": "https://download.geofabrik.de/europe/sweden/sweden-261231.osm.pbf",
+      "sha256": "70c3a0a032e5c2761ec24df078084fb7b6e2583b4a7fa3ec4f5c5c5ea557ad7c",
+      "producer": "OpenStreetMap contributors via Geofabrik",
+      "licence": "ODbL 1.0",
+      "updated": "2026-12-31",
+      "page": "https://download.geofabrik.de/europe/sweden.html",
+      "use": "track"
+    },
+    {
+      "id": "sverige",
+      "file": "sverige/feed.zip",
+      "url": "https://data.samtrafiken.se/trafiklab/gtfs-sverige-2/2026/12/sweden-20261231.zip",
+      "sha256": "ac26e1cccc3facd607a101ffb1124d8112ee68634dcd1c8eabb576f29e3a3043",
+      "producer": "Samtrafiken (GTFS Sverige 2)",
+      "licence": "CC0 1.0",
+      "updated": "2026-12-31",
+      "page": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
+      "use": "timetable"
+    },
+    {
+      "id": "ne",
+      "file": "ne/ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+      "producer": "Natural Earth",
+      "licence": "Public domain",
+      "updated": "2022-05-13",
+      "page": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "use": "outline"
+    }
+  ]
+}

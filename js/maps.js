@@ -13,8 +13,18 @@ const RailMaps = (() => {
     { id: 'italy', name: 'Italy', short: 'Italy', folder: 'data/italy', languages: ['zh', 'ja'] },
     { id: 'south-africa', name: 'South Africa', short: 'South Africa', folder: 'data/south-africa', languages: ['zh', 'ja'] },
     { id: 'mexico', name: 'Mexico', short: 'Mexico', folder: 'data/mexico', languages: ['zh', 'ja'] },
+    { id: 'poland', name: 'Poland', short: 'Poland', folder: 'data/poland', languages: ['zh', 'ja'] },
+    { id: 'argentina', name: 'Argentina', short: 'Argentina', folder: 'data/argentina', languages: ['zh', 'ja'] },
+    { id: 'kazakhstan', name: 'Kazakhstan', short: 'Kazakhstan', folder: 'data/kazakhstan', languages: ['zh', 'ja'] },
+    { id: 'spain', name: 'Spain', short: 'Spain', folder: 'data/spain', languages: ['zh', 'ja'] },
+    { id: 'sweden', name: 'Sweden', short: 'Sweden', folder: 'data/sweden', languages: ['zh', 'ja'] },
+    { id: 'romania', name: 'Romania', short: 'Romania', folder: 'data/romania', languages: ['zh', 'ja'] },
+    { id: 'czechia', name: 'Czechia', short: 'Czechia', folder: 'data/czechia', languages: ['zh', 'ja'] },
     { id: 'brazil', name: 'Brazil', short: 'Brazil', folder: 'data/brazil', languages: ['zh', 'ja'], preview: true, listed: true },
-    { id: 'india', name: 'India', short: 'India', folder: 'data/india', languages: ['zh', 'ja'], preview: true, listed: true }
+    { id: 'india', name: 'India', short: 'India', folder: 'data/india', languages: ['zh', 'ja'], preview: true, listed: true },
+    { id: 'iran', name: 'Iran', short: 'Iran', folder: 'data/iran', languages: ['zh', 'ja'], preview: true, listed: true },
+    { id: 'united-kingdom', name: 'United Kingdom', short: 'United Kingdom', folder: 'data/united-kingdom', languages: ['zh', 'ja'], preview: true, listed: true },
+    { id: 'turkey', name: 'Turkey', short: 'Turkey', folder: 'data/turkey', languages: ['zh', 'ja'], preview: true, listed: true }
   ];
   const languages = [
     { id: 'en', name: 'English' },
